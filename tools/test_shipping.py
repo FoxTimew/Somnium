@@ -13,7 +13,7 @@ class ShippingTests(unittest.TestCase):
         validate("somnium_scene: phony", [{"file": "engine/scene/src/serialization.cpp"}], self.cache)
 
     def test_each_optional_target_is_rejected(self):
-        for target in ["somnium_imgui", "somnium_platform_imgui", "somnium_gpu_imgui",
+        for target in ["TracyClient", "somnium_imgui", "somnium_platform_imgui", "somnium_gpu_imgui",
                        "somnium_debug_ui", "somnium_iteration", "somnium_editor_camera",
                        "somnium_file_watch", "somnium_shader_reload", "somnium_game_module",
                        "somnium_module_loader", "somnium_engine_shared", "somnium_game_v2",
@@ -36,13 +36,13 @@ class ShippingTests(unittest.TestCase):
                     validate("", [{"file": path}], self.cache)
 
     def test_enabled_options_are_rejected(self):
-        for feature in ["ITERATION", "SHADER_RELOAD", "GAMEPLAY_RELOAD"]:
+        for feature in ["ITERATION", "SHADER_RELOAD", "GAMEPLAY_RELOAD", "PROFILING"]:
             for value in ["ON", "TRUE", "1", "YES"]:
                 with self.subTest(feature=feature, value=value), self.assertRaisesRegex(ValueError, "enables"):
                     validate("", [], self.cache + f"SOMNIUM_ENABLE_{feature}:BOOL={value}\n")
 
     def test_definitions_cannot_hide_in_an_otherwise_allowed_source(self):
-        for definition in ["/DSOMNIUM_ENABLE_ITERATION", "-DSOMNIUM_ENABLE_GAMEPLAY_RELOAD=1",
+        for definition in ["/DSOMNIUM_ENABLE_ITERATION", "-DSOMNIUM_ENABLE_PROFILING=0", "-DSOMNIUM_ENABLE_GAMEPLAY_RELOAD=1",
                            "-DSOMNIUM_ENABLE_SHADER_RELOAD=0"]:
             for flags in [{"command": "c++ " + definition}, {"arguments": ["c++", definition]}]:
                 with self.subTest(flags=flags), self.assertRaisesRegex(ValueError, "definition"):
