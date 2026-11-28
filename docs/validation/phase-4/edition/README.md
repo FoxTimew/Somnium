@@ -2,6 +2,11 @@
      Les résultats des jobs requis et de profilage sont conservés par tools/ci. -->
 # Édition, enregistrement et restauration
 
+Archive du jalon des lots 1 et 2. Après sa validation, le seuil de 1 ms a été
+retiré par le propriétaire : Annuler/Rétablir est maintenant implémenté et mesure
+capture **et restauration**, avec une pile de 16 états/16 Mio. Le report décrit
+plus bas est la décision historique du jalon, remplacée par l’ADR-0009 amendé.
+
 Exécution locale Windows du 27 novembre 2026 sur Radeon RX 6600M,
 commit `5afc84b3144b3d1ea7d916f6d1df37031e322bdc`, arbre propre.
 Les rapports contiennent les SHA du binaire, du scénario et de chaque image.

@@ -57,4 +57,4 @@ Manifeste et CLI de réflexion étendent la chaîne hors ligne. L'échange peut
 temporairement doubler les ressources du programme.
 Pas d'I/O, de parsing ni d'allocation de surveillance quand les outils sont inactifs.
 
-Preuves : CI Windows/Radeon et Linux/lavapipe du lot 3 ; rechargement Metal en best effort.
+Preuves : rechargement Metal non validé en phase 4, hors couverture requise.

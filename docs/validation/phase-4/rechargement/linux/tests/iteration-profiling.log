@@ -1,0 +1,80 @@
+Internal ctest changing into directory: /home/foxti/somnium-ci/runs/46146855840-1/build/iteration-profiling
+Test project /home/foxti/somnium-ci/runs/46146855840-1/build/iteration-profiling
+      Start  1: somnium_game_module_link_guard
+ 1/35 Test  #1: somnium_game_module_link_guard ..........   Passed    0.03 sec
+      Start  2: somnium_core_tests
+ 2/35 Test  #2: somnium_core_tests ......................   Passed    0.26 sec
+      Start  3: somnium_log_output
+ 3/35 Test  #3: somnium_log_output ......................   Passed    0.28 sec
+      Start  4: somnium_platform_tests
+ 4/35 Test  #4: somnium_platform_tests ..................   Passed    0.27 sec
+      Start  5: somnium_gpu_tests
+ 5/35 Test  #5: somnium_gpu_tests .......................   Passed    0.26 sec
+      Start  6: somnium_gpu_comparison_tests
+ 6/35 Test  #6: somnium_gpu_comparison_tests ............   Passed    0.08 sec
+      Start  7: somnium_renderer_tests
+ 7/35 Test  #7: somnium_renderer_tests ..................   Passed    0.26 sec
+      Start  8: somnium_assets_tests
+ 8/35 Test  #8: somnium_assets_tests ....................   Passed    0.26 sec
+      Start  9: somnium_assets_warning
+ 9/35 Test  #9: somnium_assets_warning ..................   Passed    0.28 sec
+      Start 10: somnium_scene_tests
+10/35 Test #10: somnium_scene_tests .....................   Passed    0.26 sec
+      Start 11: somnium_scene_structure_guard
+11/35 Test #11: somnium_scene_structure_guard ...........   Passed    0.79 sec
+      Start 12: somnium_input_tests
+12/35 Test #12: somnium_input_tests .....................   Passed    0.26 sec
+      Start 13: somnium_debug_ui_tests
+13/35 Test #13: somnium_debug_ui_tests ..................   Passed    0.26 sec
+      Start 14: somnium_inspector_tests
+14/35 Test #14: somnium_inspector_tests .................   Passed    0.26 sec
+      Start 15: somnium_runtime_tests
+15/35 Test #15: somnium_runtime_tests ...................   Passed    0.26 sec
+      Start 16: somnium_scene_extraction_tests
+16/35 Test #16: somnium_scene_extraction_tests ..........   Passed    0.26 sec
+      Start 17: somnium_cube_reference_tests
+17/35 Test #17: somnium_cube_reference_tests ............   Passed    0.75 sec
+      Start 18: somnium_scene_reference_tests
+18/35 Test #18: somnium_scene_reference_tests ...........   Passed    1.05 sec
+      Start 19: somnium_game_module_tests
+19/35 Test #19: somnium_game_module_tests ...............   Passed    1.17 sec
+      Start 20: somnium_game_tests
+20/35 Test #20: somnium_game_tests ......................   Passed    0.26 sec
+      Start 21: somnium_game_scene_tests
+21/35 Test #21: somnium_game_scene_tests ................   Passed    0.26 sec
+      Start 22: somnium_gameplay_tests
+22/35 Test #22: somnium_gameplay_tests ..................   Passed    0.42 sec
+      Start 23: somnium_editor_tests
+23/35 Test #23: somnium_editor_tests ....................   Passed    2.23 sec
+      Start 24: somnium_iteration_benchmark
+24/35 Test #24: somnium_iteration_benchmark .............   Passed    0.40 sec
+      Start 25: somnium_sandbox_asset_sources
+25/35 Test #25: somnium_sandbox_asset_sources ...........   Passed    0.03 sec
+      Start 26: somnium_window_smoke
+26/35 Test #26: somnium_window_smoke ....................   Passed    0.54 sec
+      Start 27: somnium_iteration_window_smoke
+27/35 Test #27: somnium_iteration_window_smoke ..........   Passed    0.50 sec
+      Start 28: somnium_game_module_guard_rules
+28/35 Test #28: somnium_game_module_guard_rules .........   Passed    0.04 sec
+      Start 29: somnium_game_publication_tests
+29/35 Test #29: somnium_game_publication_tests ..........   Passed    0.05 sec
+      Start 30: somnium_shader_reload_tool_tests
+30/35 Test #30: somnium_shader_reload_tool_tests ........   Passed    0.27 sec
+      Start 31: somnium_shader_reload_reference_tests
+31/35 Test #31: somnium_shader_reload_reference_tests ...   Passed    0.04 sec
+      Start 32: somnium_shader_build_tests
+32/35 Test #32: somnium_shader_build_tests ..............   Passed    3.48 sec
+      Start 33: somnium_dependency_tests
+33/35 Test #33: somnium_dependency_tests ................   Passed    0.25 sec
+      Start 34: somnium_architecture
+34/35 Test #34: somnium_architecture ....................   Passed    0.05 sec
+      Start 35: somnium_architecture_rules
+35/35 Test #35: somnium_architecture_rules ..............   Passed    0.87 sec
+
+100% tests passed, 0 tests failed out of 35
+
+Label Time Summary:
+shaders    =   3.48 sec*proc (1 test)
+window     =   1.04 sec*proc (2 tests)
+
+Total Test time (real) =  16.99 sec

@@ -1,0 +1,29 @@
+Compile requests                   1411
+Compile requests executed          1411
+Cache hits                           67
+Cache hits (C/C++)                   67
+Cache misses                       1344
+Cache misses (C/C++)               1344
+Cache hits rate                    4.75 %
+Cache hits rate (C/C++)            4.75 %
+Cache timeouts                        0
+Cache read errors                     0
+Forced recaches                       0
+Cache write errors                    0
+Cache errors                          0
+Compilations                       1344
+Compilation failures                  0
+Non-cacheable compilations            0
+Non-cacheable calls                   0
+Non-compilation calls                 0
+Unsupported compiler calls            0
+Average cache write               0.000 s
+Average compiler                  0.830 s
+Average cache read hit            0.000 s
+Failed distributed compilations       0
+Cache location                  Local disk: "/home/foxti/somnium-ci/cache/sccache/95dd08498fdc9a0faca166fc"
+Base directories                (none)
+Use direct/preprocessor mode?   yes
+Version (client)                0.18.0
+Cache size                            6 GiB
+Max cache size                       20 GiB

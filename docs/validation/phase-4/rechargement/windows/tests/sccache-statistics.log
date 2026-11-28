@@ -1,0 +1,34 @@
+Compile requests                   1745
+Compile requests executed           435
+Cache hits                          127
+Cache hits (C/C++)                  127
+Cache misses                        308
+Cache misses (C/C++)                308
+Cache hits rate                   29.20 %
+Cache hits rate (C/C++)           29.20 %
+Cache timeouts                        0
+Cache read errors                     0
+Forced recaches                       0
+Cache write errors                    0
+Cache errors                          0
+Compilations                        308
+Compilation failures                  0
+Non-cacheable compilations            0
+Non-cacheable calls                1310
+Non-compilation calls                 0
+Unsupported compiler calls            0
+Average cache write               0.002 s
+Average compiler                  2.907 s
+Average cache read hit            0.002 s
+Failed distributed compilations       0
+
+Non-cacheable reasons:
+/Fp                                1300
+/Yc                                  10
+
+Cache location                  Local disk: "C:\\SomniumCI\\cache\\sccache\\dd42bcb6a86fca555a1d5594"
+Base directories                (none)
+Use direct/preprocessor mode?   yes
+Version (client)                0.18.0
+Cache size                            2 GiB
+Max cache size                       20 GiB

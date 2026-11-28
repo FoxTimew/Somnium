@@ -15,7 +15,9 @@ explicitement par le propriétaire du projet.
 ## Décision
 
 C++20 sans modules de langage, exceptions ni RTTI dans les cibles moteur ;
-CMake ≥ 3.28, bibliothèques statiques, CPM et `CPM_SOURCE_CACHE`. Warnings
+CMake ≥ 3.28, bibliothèques statiques, CPM et `CPM_SOURCE_CACHE`. Exception
+[ADR-0011](0011-module-gameplay.md) : image moteur, SDL et client Tracy partagés
+dans iteration, jeu en module rechargeable ; les autres presets restent statiques. Warnings
 `-Wall -Wextra -Wpedantic` ou `/W4`, traités en erreurs en CI. Les includes tiers
 sont `SYSTEM`. Les tests et outils hors ligne peuvent utiliser exceptions/RTTI.
 Les tests de phase 0 utilisent toutefois la même configuration sans exceptions
@@ -119,4 +121,4 @@ ce minimum et aucun binaire compatible macOS 11/12 n'est promis. Ce minimum est
 distinct du prérequis `.metallib` du futur cuiseur ; le MSL 2.3 utilisé au MVP reste
 compatible avec la cible déclarée.
 
-Preuves : CLI shadercross lié à DXC et compilation HLSL sur les trois OS, sélection WARP, comparaison hors écran et captures GPU à établir en phase 1.
+Preuves : distribution cuite et metallib macOS reportés au cuiseur ; WARP hors couverture depuis l'ADR-0006.

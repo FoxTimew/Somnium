@@ -1,4 +1,5 @@
-<!-- Plan accepté ; lots 1 et 2 intégrés, lots 3 et 4 après le jalon intermédiaire. -->
+<!-- Plan accepté ; les quatre lots et les contrôles shipping sont intégrés.
+     Les rapports de CI distinguent les preuves requises du profilage manuel. -->
 # Phase 4 — Plan de tests et conditions de passage
 
 Le périmètre est celui d'[AGENTS.md](../AGENTS.md), §6. Les
@@ -16,8 +17,11 @@ produites par le moteur, sans entrée système ni lecture du bureau. Format 18,
 clang-tidy 18, warnings en erreurs, frontières CMake/scanner, debug/release/shipping/
 profiling et ASan/UBSan Linux restent requis. macOS manuel reste non bloquant.
 
-Les tests des lots 1 et 2 sont intégrés. Ceux des lots 3 et 4 restent le contrat
-de leurs étapes ultérieures, après validation du jalon intermédiaire.
+Les tests des quatre lots sont intégrés. Le jalon des lots 1 et 2 est validé ;
+les exigences ci-dessous restent exécutées, y compris après le passage à l’image
+moteur partagée. Les versions statiques conservent leurs tests snapshot/v2.
+Le [dossier de preuves](validation/phase-4/rechargement/README.md) associe chaque
+résultat final au commit testé, au job CI et à ses mesures.
 
 ## Lot 1 — Instantanés et modes
 
@@ -39,7 +43,8 @@ orbite de reset déplacée dans un composant, tick initial fourni par le context
 de démarrage. Des références empruntées ne survivent jamais à une transaction.
 Toute référence d'entité durable hors World est un PersistentId. Instantané et
 sérialisation canonique v2 sont testés dans tous les presets, shipping compris ;
-les modes et outils seulement dans iteration. Lots 1 à 3 : jeu et moteur statiques.
+les modes et outils seulement dans iteration. Lots 1 à 3 validés avec jeu/moteur
+statiques ; l’intégration finale d’iteration emploie l’image partagée du lot 4.
 
 ## Lot 2 — Édition et enregistrement
 
@@ -79,9 +84,10 @@ Le réenregistrement des seuls `assets/scenes/*.json` est isolé dans un commit 
 après les tests de migration. Les fixtures des preuves analytiques restent en v1
 pour préserver leurs empreintes et exercer la compatibilité de lecture.
 
-**Arrêt obligatoire après le lot 2** : CI verte et captures moteur montrant
+**Point de contrôle du lot 2 validé** : CI verte et captures moteur montrant
 édition, résultat enregistré/rechargé et retour à l'édition après Jeu ; validation
-utilisateur avant shaders et module de production.
+utilisateur obtenue avant shaders et module de production. L’annulation a ensuite
+été acceptée avec un coût par action, sans seuil de 1 ms.
 
 ## Lot 3 — Shaders
 
@@ -99,12 +105,14 @@ La publication garde les formats SPIR-V/DXIL/MSL ensemble ; MSL/metallib ne chan
 
 ## Lot 4 — Gameplay
 
-Étendre la preuve du spike au chargeur réel et au jeu de la cour :
+`somnium_game_module_tests` étend la preuve du spike au chargeur réel et au jeu
+de la cour ; les captures de `tools/gameplay/prove_sandbox.py` complètent le test CPU :
 
 1. Enregistrer le module, démarrer et rejouer jusqu'à une porte partiellement ouverte.
    Capturer position, progression, caméra, identités, historique et demandes d'assets.
 2. Recompiler v2 avec une vitesse différente et une disposition de composant modifiée.
-   Charger une copie avec symboles ; assurer que la sortie du linker reste remplaçable.
+   Charger une copie avec symboles ; ouvrir en écriture et réécrire à l’identique
+   un octet des sorties linker DLL/PDB pendant que le sandbox utilise sa copie.
 3. Au tick courant, comparer l'instantané avant/après échange puis vérifier le nouveau
    déplacement et la continuation de la porte. Aucun événement perdu ni rejoué.
 4. Module absent, binaire invalide, symbole/ABI/empreinte refusés, codec incompatible,
@@ -115,7 +123,8 @@ La publication garde les formats SPIR-V/DXIL/MSL ensemble ; MSL/metallib ne chan
    de support ; aucune adresse de composant ni vtable n'est réutilisée. Vérifier que
    seules les images inertes et les métadonnées Tracy autorisées restent retenues.
 6. Répéter les cycles et atteindre la limite de 64 images : refus récupérable,
-   ancien jeu actif, compteur mémoire affiché. ASan/LSan/UBSan sur hôte, image moteur
+   ancien jeu actif, compteur d’octets des fichiers retenus affiché (pas RSS).
+   ASan/LSan/UBSan sur hôte, image moteur
    et modules ; profilage avec collecteur Tracy connecté et événements après échange.
 
 Tous les scénarios logiques sont sans fenêtre, avec rejeu JSON neutre, sur Windows
@@ -131,7 +140,8 @@ dans l'image moteur. Tests négatifs avec objet moteur et état mutable injecté
 
 Les workflows restent des enveloppes : `tools/ci/windows.ps1 pipeline --jobs 2
 --window-mode interactive` et `bash tools/ci/linux.sh pipeline --jobs 2`. Le spike
-dispose déjà de l'opération `hot-reload-spike`, identique en local et CI. Cache CPM
+conserve l’opération autonome `hot-reload-spike` ; la preuve du module réel le
+remplace dans le pipeline requis. Cache CPM
 et sccache existants, preuves dans un répertoire par run, aucune dépendance à
 actions/cache ou au service d'artefacts. Budget global conservé : 120 min Windows,
 150 min Linux comme limites d'arrêt ; objectif mesuré de **moins de 60 min par
@@ -149,13 +159,18 @@ restent dans son compte rendu ; aucune mesure n'est annoncée comme cache froid.
   ou simplement présentes des options ITERATION/SHADER_RELOAD/GAMEPLAY_RELOAD ;
 - options CMake activées, racine de développement ou mode autre que COOKED.
 
-L'absence des nouvelles options est admise tant que les lots ne sont pas intégrés.
-Les options d'outils seront OFF dans tous les presets existants, ON dans `iteration`,
-avec variante de profilage manuelle. Snapshot/v2 ne dépendent pas de ces options.
-La liaison partagée est introduite seulement au lot 4. Le configure refusera
-iteration sans debug_ui ou avec COOKED. Les cibles/services porteront les noms
-contrôlés ; à leur introduction, compléter le contrôle par inspection des dépendances
-du binaire shipping et de son installation : aucun module de jeu ni image moteur
-partagée ni outil. Le symbole SDL_LoadObject seul n'est pas un critère, SDL pouvant
+TracyClient, l’option de profilage et sa définition de compilation sont aussi
+interdits en shipping. Les dépendances embarquées sont exclues des installations
+automatiques de leurs SDK ; Tracy n’est créé que si le profilage est activé.
+
+Les outils sont OFF dans les presets existants, ON dans `iteration`, avec variante
+de profilage manuelle. Snapshot/v2 ne dépendent pas de ces options. Le configure
+refuse iteration sans debug_ui ou avec COOKED. La liaison partagée appartient
+seulement à iteration depuis le lot 4. `check_game_module.py` lit le codemodel CMake
+et les imports du binaire, avec injections négatives d’objets/archives moteur.
+`check_shipping.py --verify-binary` contrôle les imports du sandbox et effectue
+une installation dans un temporaire neuf du build, avec inventaire JSON conservé :
+aucun module de jeu, image moteur partagée ni
+outil. Le symbole SDL_LoadObject seul n'est pas un critère, SDL pouvant
 l'utiliser pour ses propres pilotes. Les six tests négatifs/positifs du scanner
 sont exécutés avant le build, puis son contrôle réel après configure shipping.

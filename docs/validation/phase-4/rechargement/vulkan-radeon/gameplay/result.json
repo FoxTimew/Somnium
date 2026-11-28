@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "status": "validated",
+  "backend": "vulkan",
+  "single_process": true,
+  "exchange_tick": 366,
+  "linker_outputs_writable": [
+    "binary",
+    "symbols"
+  ],
+  "image": "reloaded.png",
+  "metadata": {
+    "debug_ui": true,
+    "encoding": "sRGB",
+    "format": "RGBA8",
+    "height": 720,
+    "source": "engine-composed-frame",
+    "steps": 540,
+    "version": 1,
+    "width": 1280
+  },
+  "sha256": "1ca06db4f23bd627f89768be0c00cf7ba19e46d2c7403a54570baf4d6b7670f8"
+}

@@ -221,8 +221,8 @@ SPIR-V sont exclus ; ordre des membres conservé. Les outils de réflexion reste
 hors du moteur.
 
 `somnium_add_shader_program(TARGET somnium_renderer NAME model STAGES
-vertex=modelVertex lambert=modelFragment ambient=modelAmbient)` publie les trois
-étages ensemble. `<bin>/assets/shaders/model.generations/<SHA256>/` contient leurs
+vertex=modelVertex lambert=modelFragment ambient=modelAmbient)` publie le vertex
+et les deux variantes fragment ensemble. `<bin>/assets/shaders/model.generations/<SHA256>/` contient leurs
 18 fichiers immuables. `model.program.json`, remplacé atomiquement en dernier,
 référence tous les formats, réflexions et empreintes. Une génération incomplète
 ne remplace jamais la précédente. Les anciennes générations restent présentes
@@ -261,3 +261,5 @@ versionnées sous `engine/renderer/tests/reference/shader_reload_*` (PNG sous LF
 Régénération explicite : `python tools/shaders/reload_reference.py --regenerate`,
 interdite en CI ; CTest emploie `--verify`. Images, générations et journaux restent
 dans le run CI.
+Une sélection d’images et les rapports complets par backend sont conservés dans
+les [preuves de phase 4](validation/phase-4/rechargement/README.md).

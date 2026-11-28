@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "run_id": 46146733347,
+      "id": 140984317150,
+      "name": "linux",
+      "conclusion": "success",
+      "started_at": "2026-11-28T12:51:42Z",
+      "completed_at": "2026-11-28T13:28:05Z",
+      "url": "https://github.com/FoxTimew/Somnium/actions/runs/46146733347/job/140984317150",
+      "source_commit": "bbdf1d83e02205afaa6defbdba30c8c6e42438aa"
+    },
+    {
+      "run_id": 46146733347,
+      "id": 140984317365,
+      "name": "windows",
+      "conclusion": "success",
+      "started_at": "2026-11-28T12:51:42Z",
+      "completed_at": "2026-11-28T13:12:56Z",
+      "url": "https://github.com/FoxTimew/Somnium/actions/runs/46146733347/job/140984317365",
+      "source_commit": "bbdf1d83e02205afaa6defbdba30c8c6e42438aa"
+    },
+    {
+      "run_id": 46146855840,
+      "id": 140984690604,
+      "name": "iteration-profiling-windows",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:12:58Z",
+      "completed_at": "2026-11-28T13:19:59Z",
+      "url": "https://github.com/FoxTimew/Somnium/actions/runs/46146855840/job/140984690604",
+      "source_commit": "bbdf1d83e02205afaa6defbdba30c8c6e42438aa"
+    },
+    {
+      "run_id": 46146855840,
+      "id": 140984690814,
+      "name": "iteration-profiling-linux",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:28:07Z",
+      "completed_at": "2026-11-28T13:34:45Z",
+      "url": "https://github.com/FoxTimew/Somnium/actions/runs/46146855840/job/140984690814",
+      "source_commit": "bbdf1d83e02205afaa6defbdba30c8c6e42438aa"
+    }
+  ]
+}

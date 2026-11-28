@@ -59,10 +59,16 @@ sont hors de cette règle, y compris DXC utilisé comme outil.
 
 ## 3. Modules et visibilité CMake
 
-Chaque module moteur ayant des sources réelles aura une cible statique `somnium_<module>` et un alias
+Chaque module moteur ayant des sources réelles a une cible statique `somnium_<module>` et un alias
 `somnium::<module>`. Ses en-têtes publics résident dans
 `engine/<module>/include/somnium/<module>/`, ses implémentations dans `src/`,
 ses tests doctest dans `tests/`.
+
+Exception acceptée par l’ADR-0011 : `iteration` rassemble ces objets dans une seule
+image `somnium_engine_shared`. Les façades CMake `_api` propagent uniquement les
+interfaces publiques autorisées ; le graphe logique ci-dessous reste vérifié avant
+la transformation du lien. Aucun objet/archive moteur n’entre dans le module game.
+Les autres presets gardent leurs bibliothèques statiques.
 
 La table décrit les dépendances **directes autorisées**. `PUBLIC` signifie que
 des types de la dépendance appartiennent au contrat public ; `PRIVATE` réserve
@@ -83,11 +89,13 @@ l'ADR-0001.
 | `gpu_imgui` | Backend officiel SDL GPU et coopération privée | aucune | `gpu` |
 | `runtime` | Engine, orchestration, simulation, extraction et correspondance assets/rendu | `core`, `scene`, `input` | `platform`, `gpu`, `assets`, `renderer`, `debug_ui` si activé |
 
-`game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`.
+`game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`, et
+dans iteration le module `somnium_game_module` à partir des mêmes sources.
 `sandbox/` contient l'exécutable et assemble le gameplay et `Engine`. C'est la
 lecture retenue de « game/ et sandbox/ sont les seuls exécutables » : aucun
 `main` dans le moteur ; un éventuel autre lanceur restera dans ces répertoires.
-Le jeu est compilé dès la phase 0. Sa frontière dynamique n'est pas implémentée.
+Le sandbox iteration importe le moteur partagé et charge la publication du jeu ;
+il ne lie pas la bibliothèque statique du jeu. Les tests CPU statiques subsistent.
 
 Le contrat Gameplay emprunte World et les inputs ; aucun type renderer n’est
 visible du jeu. Runtime → renderer est PRIVATE, vérifié au configure et par le
@@ -559,9 +567,9 @@ génériques ne sont pas introduits par les modes exclusifs de l'outil.
 
 Le format v2 quaternion, la migration v1 et les contrats sont acceptés.
 WorldSnapshot et la sérialisation canonique appartiennent à scene dans tous les
-presets, shipping compris. Les outils seuls dépendent d'iteration ; les lots 1
-à 3 restent statiques et le moteur partagé arrive au lot 4. L'intégration suit
-le plan de tests, avec arrêt après édition/enregistrement au lot 2.
+presets, shipping compris. Les outils seuls dépendent d'iteration. Les lots 1
+à 3 ont été validés avec moteur et jeu statiques ; le lot 4 introduit le partagé
+dans iteration. Le point de contrôle édition/enregistrement est validé.
 
 Le lot 1 implémente cette séparation : `scene::snapshot/restore`, migrations
 v1→v2 des codecs et frères canoniques, puis `runtime::IterationSession` privé.
@@ -614,8 +622,8 @@ les jobs manuels iteration-profiling requis aux jalons.
 
 Le lot 3 ajoute une publication hors ligne par programme : le CLI SPIRV-Cross
 épinglé décrit les types et dispositions, en complément des compteurs
-shadercross. Les trois étages du modèle sont regroupés avec leurs formats et
-réflexions dans une génération immuable ; le manifeste atomique est publié en
+shadercross. Le vertex et les deux variantes fragment du modèle sont regroupés
+avec leurs formats et réflexions dans une génération immuable ; le manifeste atomique est publié en
 dernier. Le watcher Python relance la cible CMake après modification des sources
 ou includes ; il ne fait pas partie du moteur. Sur `--watch-shaders on` seulement,
 `platform::FileWatch` sonde manifeste et statut à 4 Hz. Runtime traite les nouveaux
@@ -625,3 +633,40 @@ pipelines dépendants dans leur format courant. L’échange est global au progr
 un refus conserve le rendu et alimente le diagnostic de debug_ui. Un layout changé
 demande explicitement un redémarrage. L’ancien programme reprend après une
 publication valide ; aucune surveillance ni source de rechargement dans shipping.
+
+Le lot 4 ajoute `runtime::ReloadableGame`, proxy stable réalisant Gameplay. Son
+registre de codecs garde une adresse stable, tandis que ses fonctions et son
+instance sont remplacées. `platform::ModuleLoader` reste un service neutre de copie,
+chargement et recherche de symbole SDL ; manifeste, ABI et transaction sont dans
+runtime. Une publication immuable Python externe contient le binaire et ses symboles
+avec empreintes ; seul son manifeste est remplacé en dernier. La sortie du linker
+n’est jamais chargée directement. Le jeu ne voit ni renderer ni ImGui.
+
+Au prochain pas, runtime appelle stop, capture World, détruit Gameplay, retire
+codecs et stockages (`registry.reset`, pas clear), puis construit un candidat avec
+les nouveaux codecs. Le World retiré reste inerte et possède les demandes d’assets
+jusqu’au succès. Les instantanés d’édition et d’annulation sont aussi validés avec
+les nouveaux codecs. Start reçoit le tick courant ; propagation puis publication
+précèdent extraction et enregistrement GPU. En Édition, start/stop valide un candidat
+et l’état d’édition intact est restauré. Un échec reconstruit l’ancien jeu depuis
+l’instantané, sans rejouer les inputs ; une perte environnementale empêchant aussi
+ce retour arrière arrête explicitement le moteur avec les deux diagnostics.
+
+L’ABI vérifiée avant factory couvre le build moteur, le compilateur, la bibliothèque
+standard, les options et les tailles/alignements, dont `ComponentCodec.editor`
+conditionnel à iteration. Exports de fonctions explicites, pas de données exportées
+ni d’état mutable inline/statique public. SDL est partagé pour les hooks des hôtes
+de tests ; Tracy est un client partagé unique en profilage. Les types game sont dans
+un namespace de génération non inline (Clang omet l’inline dans le nom EnTT), les
+noms des codecs persistants sont stables. Hors World, seul PersistentId est durable.
+
+Les images sont conservées jusqu’à la sortie, avec un plafond de 64 puis diagnostic
+« redémarrage requis ». Aucun ancien callback n’est actif ; les descriptions Tracy
+peuvent encore désigner les images inertes. Debug_ui affiche le nombre et les octets
+de fichiers retenus, ainsi que les erreurs. Sans surveillance activée, aucun sondage
+disque ; les transactions allouent uniquement sur action/publication explicite.
+Les tests contrôlent l’absence d’objets moteur dans game et, après installation
+shipping, l’absence d’UI, d’outils, de module et d’import de l’image moteur partagée.
+Les [preuves intégrées](validation/phase-4/rechargement/README.md) rassemblent les
+résultats Windows/Linux, les captures moteur et les mesures de coût ; les références
+analytiques D5/cube/scène des phases précédentes restent inchangées.

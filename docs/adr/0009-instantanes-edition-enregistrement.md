@@ -2,7 +2,7 @@
      Les outils seuls dépendent de la configuration de développement. -->
 # ADR-0009 — Instantanés, modes, édition et enregistrement
 
-Date : 27 novembre 2026. Statut : **accepté**.
+Date : 27 novembre 2026, amendé le 28 novembre. Statut : **accepté**.
 
 ## Contexte
 
@@ -41,7 +41,8 @@ L'aller-retour Euler n'est pas exact ([mesure](../HOT_RELOAD_SPIKE.md#rotations)
   Réenregistrement de `assets/scenes/` dans un commit dédié ; fixtures analytiques
   et provenances inchangées.
 - **Annuler/Rétablir** : pile commune de 16 états/16 Mio ; coût par édition validée,
-  jamais par frame (capture Debug 5–7 ms, optimisée 0,3 ms ; 16 états ≈ 0,55 Mio).
+  jamais par frame (Windows optimisé : p95 capture 0,43 ms, restauration 0,84 ms ;
+  16 états 552 176 octets ; [mesures CI](../validation/phase-4/rechargement/README.md)).
   Nouvel edit invalide redo ; restauration candidate avant tout échange de curseur,
   échec sans effet sur World/demandes/pile. Save garde la pile et actualise la base
   dirty ; Reload réussi la vide. Éviction des états les plus éloignés du curseur ;
@@ -61,4 +62,4 @@ Codecs versionnés et données transitoires, lecteurs vérifiés. Tout état dur
 du jeu appartient à World ; références extérieures par PersistentId. Reconstruction
 aux actions explicites, aucun travail d'édition inactif.
 
-Preuves : restauration lors du rechargement du module réel (lot 4) ; édition macOS hors couverture requise.
+Preuves : édition macOS non validée en phase 4, hors couverture requise.

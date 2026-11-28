@@ -1,16 +1,74 @@
-<!-- Usage des outils d’édition et de rechargement de shaders.
+<!-- Usage des outils d’édition et de rechargement de shaders et gameplay.
      Les preuves partagent les commandes de l’UI et la publication hors ligne. -->
-# Modifier et enregistrer une scène
+# Itérer sur la scène, les shaders et le gameplay
 
 Configurer/compiler/tester avec le preset `iteration`, puis lancer
 `build/iteration/bin/sandbox --mode edit` (ajouter `.exe` sous Windows).
-Le moteur et le jeu restent statiques. Les presets sans iteration démarrent en Jeu et
+Dans ce seul preset, le sandbox importe `somnium_engine_shared` et charge le module
+`somnium_game_module` ; SDL et, en profilage, le client Tracy sont également partagés.
+Les presets sans iteration restent statiques, démarrent en Jeu et
 n’incluent aucun outil d’édition ; shipping conserve les capacités de snapshot/v2
 de scene, sans interface, mode d’édition ni écriture de sources.
 
 Pour recharger les shaders, ajouter `--watch-shaders on` et lancer en parallèle
 `python tools/shaders/watch.py --build build/iteration --config Debug`.
 Voir le [protocole de publication et ses preuves](SHADERS.md#rechargement-en-iteration).
+
+## Recharger le gameplay
+
+Le build complet publie le module initial sous `build/iteration/bin/modules/`.
+Lancer le sandbox depuis le répertoire de build avec `--watch-gameplay on`, puis
+modifier les sources de `game/` et construire sa seule cible de publication :
+
+```sh
+build/iteration/bin/sandbox --watch-gameplay on --watch-shaders on
+cmake --build --preset iteration --target somnium_game_module_publication --parallel 2
+```
+
+Ce sont deux commandes dans des terminaux distincts ; garder le processus sandbox
+ouvert pendant le build. Le watcher HLSL se lance séparément, comme décrit plus haut.
+Sans l’option de surveillance, le module initial est chargé une fois et aucun
+sondage périodique du gameplay n’a lieu. `--module-root <chemin-absolu>` permet une
+publication isolée pour les preuves. L’usage d’iteration est celui du build de
+développement ; la distribution cuite reste hors périmètre de cette phase.
+
+La publication Python vérifie la présence du binaire et des symboles Windows,
+les copie dans une génération immuable, puis remplace `game.json` atomiquement.
+Platform en charge une seconde copie unique avec le même nom DLL/PDB. Les sorties
+du linker restent réinscriptibles ; la CI le vérifie pendant l’exécution.
+Le moteur observe le manifeste à 4 Hz et échange uniquement avant un pas fixe.
+
+Tout l’état durable doit être dans World et passer par les codecs ; `start`
+reconstruit seulement les caches dérivés. Le retrait des codecs, stockages EnTT,
+groupes, contextes et abonnements précède la restauration dans le nouveau World.
+Les références durables hors World sont des PersistentId. Les historiques
+précédent/courant, la file d’input et les instantanés Play/Stop et Undo/Redo sont
+préservés ; un nouveau codec doit pouvoir lire chacun de ces instantanés.
+
+Un module absent, invalide, incompatible ou dont `start` échoue est refusé :
+l’ancien jeu reprend son état et le panneau d’itération affiche le diagnostic.
+L’entrée C vérifie l’empreinte avant tout échange C++ : compilateur, CRT/stdlib,
+build moteur, options et taille/alignement des contrats. `ComponentCodec.editor`
+reste conditionnel, avec l’option iteration dans cette empreinte. Un changement
+moteur/ABI exige un redémarrage, pas une migration implicite. Les types privés du
+jeu portent un namespace de génération non inline, pour distinguer les dispositions
+dans EnTT sur MSVC comme sur Clang ; les noms persistants des codecs restent stables.
+
+Les images déjà chargées restent mappées jusqu’à la sortie du processus, car Tracy
+peut conserver leurs descriptions de zones. La limite est de 64 images, y compris
+les candidats chargés puis refusés ; à la limite, l’ancien jeu continue et demande
+un redémarrage. Le panneau affiche le nombre et la somme des tailles des fichiers
+retenus, **pas** une mesure de mémoire résidente. Les copies et générations sur
+disque vivent dans le build ; les builds CI suivent le nettoyage du runner.
+
+Le test CPU `somnium_game_module_tests` échange les vrais composants de la cour à
+la porte partiellement ouverte, vérifie une disposition modifiée et une vitesse
+doublée, puis exerce les refus, le retour arrière, les abonnements et la limite.
+`python tools/gameplay/prove_sandbox.py --executable /chemin/sandbox --backend vulkan
+--output /chemin/preuves` complète cette preuve par une capture moteur après échange
+dans un seul processus. D3D12 est aussi requis sous Windows. Les jobs manuels
+iteration-profiling connectent un collecteur Tracy et vérifient les zones des deux
+générations dans la trace, au-delà du simple chargement de la bibliothèque.
 
 ## Édition
 
@@ -97,3 +155,6 @@ La capture Debug de 5–7 ms et optimisée de 0,3 ms est payée par édition val
 jamais par frame ; le seuil de 1 ms a été retiré. La variante
 `iteration-profiling` mesure aussi ce coût avec optimisation et Tracy, dans
 des jobs manuels exigés aux points de contrôle.
+Les [mesures et preuves intégrées](validation/phase-4/rechargement/README.md)
+conservent p50/p95/max des deux opérations, en Debug et avec optimisation,
+ainsi que les captures moteur et les traces Tracy après échange de module.

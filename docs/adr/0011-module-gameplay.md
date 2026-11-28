@@ -2,7 +2,7 @@
      Les presets existants conservent leur liaison statique. -->
 # ADR-0011 — Module de gameplay rechargeable
 
-Date : 27 novembre 2026. Statut : **accepté**.
+Date : 27 novembre 2026, amendé le 28 novembre. Statut : **accepté**.
 
 ## Contexte
 
@@ -63,4 +63,4 @@ Copie d'octets : migration de disposition impossible.
 ABI incompatible = redémarrage ; octets retenus affichés. Services exclus de
 shipping ; profilage iteration manuel exigé aux jalons, macOS non bloquant.
 
-Preuves : passage CI requis et Tracy manuel après intégration, contrôle final shipping installé.
+Preuves : rechargement du module macOS non validé, hors couverture requise de phase 4.
