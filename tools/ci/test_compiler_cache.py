@@ -3,10 +3,10 @@
 This catches localized MSVC /showIncludes corruption on both misses and hits.
 """
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import tempfile
-import time
 
 
 def main():
@@ -28,8 +28,13 @@ add_executable(probe probe.cpp)
         subprocess.run([args.cmake, "-S", str(source), "-B", str(build), "-G", "Ninja",
                         "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"], check=True)
         for value in [1, 2, 1]:
-            time.sleep(1.05)
             header.write_text(f"constexpr int value = {value};\n")
+            # WSL can adjust its wall clock backwards after resuming. Establish
+            # the mtime ordering this dependency test needs, without a timed sleep.
+            latest = max((path.stat().st_mtime_ns for path in build.rglob("*")
+                          if path.is_file()), default=header.stat().st_mtime_ns)
+            stamp = max(header.stat().st_mtime_ns, latest + 1_000_000_000)
+            os.utime(header, ns=(stamp, stamp))
             subprocess.run([args.cmake, "--build", str(build)], check=True)
             executable = build / ("probe.exe" if (build / "probe.exe").exists() else "probe")
             actual = subprocess.run([str(executable)]).returncode
