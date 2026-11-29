@@ -7,3 +7,10 @@ Le mesh 1 contient une primitive sans matériau, avec le repli blanc. Les positi
 normales et UV sont entrelacés sur 32 octets. Le PNG 2×2 est rouge/vert puis bleu/blanc.
 La hiérarchie applique une rotation de 90° autour de Z, une translation et une échelle :
 la translation monde attendue du mesh 0 est `(1, 6, 3)`, sans conversion de repère.
+
+`skin.gltf` / `skin.bin` : fixture originale CC0 de 85 articulations, produite par
+`tools/assets/generate_skin_fixture.py --confirm-regeneration` (`--verify` en CI).
+Quatre influences égales, indices 0/1/2/84, translations 0, t/4, t/2, 5t/4 :
+la translation du quad est exactement t/2. Le transform du nœud mesh est
+volontairement différent et doit être ignoré pour le skin. La preuve du personnage
+charge séparément le véritable `assets/models/courtyard-animated.glb`.

@@ -27,7 +27,7 @@ les frontières CPU/GPU et les preuves D5 communes aux trois backends.
   Hiérarchie aplatie en matrices monde sans conversion de repère. Failed pour
   donnée requise absente/invalide, topologie hors périmètre, extension requise
   non supportée ou sparse. NORMAL absent : normales géométriques ; UV0 absent :
-  zéro. Skins/animations/caméras/lumières exclus. Options non supportées
+  zéro. Skins/animations étendus par l'ADR-0012 (phase 5) ; caméras/lumières exclues. Options non supportées
   (MASK/BLEND, doubleSided, COLOR_n, UV1+, autres textures) ignorées avec un seul
   avertissement par modèle ; repli opaque/BACK.
 - **Textures et lumière.** stb_image RGBA8 sans flip ni mipmaps ; min/mag

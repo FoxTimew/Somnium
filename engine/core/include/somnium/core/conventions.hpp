@@ -19,6 +19,7 @@ inline constexpr std::uint32_t kInvalidHandleIndex = std::numeric_limits<std::ui
 inline constexpr std::uint32_t kInvalidGeneration = 0;
 inline constexpr std::uint32_t kFirstGeneration = 1;
 inline constexpr std::uint64_t kMaxResourceBytes = 256ULL * 1024ULL * 1024ULL;
+inline constexpr std::uint32_t kMaxSkinJoints = 85;
 inline constexpr float kClipNearDepth = 0.0F;
 inline constexpr float kClipFarDepth = 1.0F;
 } // namespace somnium::core
