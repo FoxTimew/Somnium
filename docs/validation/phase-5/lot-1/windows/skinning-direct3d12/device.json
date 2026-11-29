@@ -1,0 +1,13 @@
+{
+  "affine_bytes": 4080,
+  "backend": "direct3d12",
+  "debug": true,
+  "device": "AMD Radeon RX 6600M",
+  "driver_version": "32.0.21037.1004",
+  "joint_count": 85,
+  "measured_frames": 128,
+  "measured_palettes": 64,
+  "output_encoding": "shader sRGB into RGBA8 UNORM",
+  "steady_cpp_allocations": 0,
+  "warmed_frames": 32
+}

@@ -1,0 +1,416 @@
+[2026-11-29 18:56:36.117] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.120] [game] [info] GAMEPLAY_PLAYER position=(0.01222,0.00000,-1.15311) steps=300
+[2026-11-29 18:56:36.120] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.20000 target=1 fade=0.10000 speed=1.00000
+[2026-11-29 18:56:36.120] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.120] [game] [info] GAMEPLAY_DOOR id=door-west degrees=30.00001 open=false
+[2026-11-29 18:56:36.120] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.216] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.217] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.217] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.217] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.217] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.217] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.308] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.309] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.309] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.309] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.309] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.309] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.312] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.313] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.313] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.313] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.313] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.313] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.338] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.339] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.339] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.339] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.339] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.339] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.440] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.440] [game] [info] GAMEPLAY_PLAYER position=(99.98748,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.440] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.440] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.440] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.440] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.442] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.443] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.443] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.443] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.443] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.443] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.546] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.547] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.547] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.547] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.547] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.547] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.688] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.689] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.689] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.689] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.689] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.689] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.694] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.694] [game] [info] GAMEPLAY_PLAYER position=(-0.01252,0.00000,-1.25001) steps=341
+[2026-11-29 18:56:36.694] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.90000 target=1 fade=0.01667 speed=2.00000
+[2026-11-29 18:56:36.694] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.694] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.694] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.789] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.789] [game] [info] GAMEPLAY_PLAYER position=(-0.03726,0.00000,-1.34690) steps=342
+[2026-11-29 18:56:36.789] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.93333 target=1 fade=0.03333 speed=2.00000
+[2026-11-29 18:56:36.789] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.789] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.789] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:36.912] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:36.913] [game] [info] GAMEPLAY_PLAYER position=(-0.06200,0.00000,-1.44379) steps=343
+[2026-11-29 18:56:36.913] [game] [info] GAMEPLAY_ANIMATION clip=0 time=1.96667 target=1 fade=0.05000 speed=2.00000
+[2026-11-29 18:56:36.913] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:36.913] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:36.913] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.008] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.008] [game] [info] GAMEPLAY_PLAYER position=(-0.08674,0.00000,-1.54068) steps=344
+[2026-11-29 18:56:37.008] [game] [info] GAMEPLAY_ANIMATION clip=0 time=2.00000 target=1 fade=0.06667 speed=2.00000
+[2026-11-29 18:56:37.008] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.008] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.008] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.133] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.134] [game] [info] GAMEPLAY_PLAYER position=(-0.11148,0.00000,-1.63757) steps=345
+[2026-11-29 18:56:37.134] [game] [info] GAMEPLAY_ANIMATION clip=0 time=2.03333 target=1 fade=0.08333 speed=2.00000
+[2026-11-29 18:56:37.134] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.134] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.134] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.229] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.230] [game] [info] GAMEPLAY_PLAYER position=(-0.13622,0.00000,-1.73446) steps=346
+[2026-11-29 18:56:37.230] [game] [info] GAMEPLAY_ANIMATION clip=0 time=2.06667 target=1 fade=0.10000 speed=2.00000
+[2026-11-29 18:56:37.230] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.230] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.230] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.327] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.328] [game] [info] GAMEPLAY_PLAYER position=(-0.16096,0.00000,-1.83135) steps=347
+[2026-11-29 18:56:37.328] [game] [info] GAMEPLAY_ANIMATION clip=0 time=2.10000 target=1 fade=0.11667 speed=2.00000
+[2026-11-29 18:56:37.328] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.328] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.328] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.424] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.425] [game] [info] GAMEPLAY_PLAYER position=(-0.18570,0.00000,-1.92824) steps=348
+[2026-11-29 18:56:37.425] [game] [info] GAMEPLAY_ANIMATION clip=0 time=2.13333 target=1 fade=0.13333 speed=2.00000
+[2026-11-29 18:56:37.425] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.425] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.425] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.520] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.521] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.521] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.521] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.521] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.521] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.645] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.645] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.645] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.645] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.645] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.645] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.646] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.647] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.647] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.647] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.647] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.647] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.673] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.674] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.674] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.674] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.674] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.674] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.700] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.701] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.701] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.701] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.701] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.701] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.729] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.729] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.729] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.729] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.729] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.729] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.754] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.754] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.754] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.754] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.754] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.754] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.779] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.780] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.780] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.780] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.780] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.780] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.808] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.809] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.809] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.809] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.809] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.809] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.835] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.836] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.836] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.836] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.836] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.836] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.862] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.863] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.863] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.863] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.863] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.863] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.887] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.888] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.888] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.888] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.888] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.888] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.914] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.915] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.915] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.915] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.915] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.915] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.940] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.941] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.941] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.941] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.941] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.941] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.967] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.967] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.967] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.967] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.967] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.967] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:37.992] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:37.993] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:37.993] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:37.993] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:37.993] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:37.993] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.018] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.018] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.018] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.018] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.018] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.018] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.043] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.044] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.044] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.044] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.044] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.044] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.071] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.072] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.072] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.072] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.072] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.072] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.096] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.097] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.097] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.097] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.097] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.097] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.123] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.124] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.124] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.124] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.124] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.124] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.149] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.150] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.150] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.150] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.150] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.150] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.175] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.175] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.175] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.175] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.175] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.175] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.200] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.201] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.201] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.201] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.201] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.201] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.227] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.228] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.228] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.228] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.228] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.228] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.254] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.254] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.254] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.254] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.254] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.254] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.281] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.282] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.282] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.282] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.282] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.282] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.308] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.309] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.309] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.309] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.309] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.309] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.336] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.336] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.336] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.336] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.336] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.336] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.362] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.363] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.363] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.363] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.363] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.363] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.387] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.388] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.388] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.388] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.388] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.388] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.414] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.415] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.415] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.415] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.415] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.415] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.439] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.440] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.440] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.440] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.440] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.440] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.466] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.467] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.467] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.467] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.467] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.467] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.491] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.492] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.492] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.492] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.492] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.492] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.517] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.517] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.517] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.517] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.517] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.517] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.543] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.544] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.544] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.544] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.544] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.544] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.570] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.571] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.571] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.571] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.571] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.571] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.597] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.597] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.597] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.598] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.598] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.598] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.623] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.624] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.624] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.624] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.624] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.624] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.650] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.651] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.651] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.651] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.651] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.651] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.677] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.678] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.678] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.678] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.678] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.678] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.703] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.704] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.704] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.704] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.704] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.704] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.730] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.731] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.731] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.731] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.731] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.731] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.757] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.758] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.758] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.758] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.758] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.758] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.785] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.786] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.786] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.786] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.786] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.786] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.812] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.813] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.813] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.813] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.813] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.813] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.838] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.839] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.839] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.839] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.839] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.839] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.865] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.865] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.865] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.865] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.865] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.865] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.890] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.891] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.891] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.891] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.891] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.891] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.916] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.916] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=401
+[2026-11-29 18:56:38.916] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.01667 target=0 fade=0.01667 speed=1.00000
+[2026-11-29 18:56:38.916] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.916] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.916] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-29 18:56:38.988] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-29 18:56:38.988] [game] [info] GAMEPLAY_PLAYER position=(-1.47221,0.00000,-6.96659) steps=402
+[2026-11-29 18:56:38.988] [game] [info] GAMEPLAY_ANIMATION clip=1 time=2.03333 target=0 fade=0.03333 speed=1.00000
+[2026-11-29 18:56:38.988] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-29 18:56:38.988] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-11-29 18:56:38.988] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+GAME_TYPES v1=2371098259/8 v2=4081363500/32
+MODULE_RELOAD_VALIDATED ticks=402 images=64 v1=8 v2=32 tracy=1

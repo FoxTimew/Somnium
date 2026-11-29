@@ -1,5 +1,5 @@
-<!-- Point de contrôle préalable : contrats à implémenter après validation.
-     Les deux expériences sous tools ne constituent pas l'implémentation du moteur. -->
+<!-- Plan accepté et suivi des preuves de la phase 5.
+     Les expériences isolées et les tests intégrés sont distingués explicitement. -->
 # Phase 5 — Plan de tests et extensions
 
 Les [ADR-0012](adr/0012-animation-squelettale.md) et
@@ -47,7 +47,8 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
 3. **Preuve riggée** : fixture analytique minimale, positions fermées à trois
    temps, influence multiple et joint 84, variante miroir, normals/éclairage
    connus. JSON de géométrie/sondes/seuils et générateur indépendant versionnés ;
-   PNG unique sous engine/renderer/tests/reference et LFS, provenance SHA.
+   même PNG par pose pour tous les backends, sous engine/renderer/tests/reference
+   et LFS, provenance SHA.
    D5 : centres exacts, budget global 2/255 et 0,1 % ; objectif zéro différence.
    Le spike n'est que la preuve de transport, pas ce test d'import intégré.
    Palette affine : trois float4/joint, offsets/stride/tailles statiquement contrôlés,
@@ -62,6 +63,10 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    allocations après préchauffage ; captures moteur du personnage repos/marche.
    CI D3D12/RX 6600M, Vulkan/RX 6600M et Linux/lavapipe avec validation native.
    Arrêt pour validation du lot 1, avec iteration-profiling manuel et durées CI.
+
+Les [résultats du lot 1](validation/phase-5/lot-1/README.md) rassemblent les preuves
+intégrées, les captures du personnage et les durées CI. Les lots suivants restent
+soumis à la validation de ce point de contrôle.
 
 ## Lots 2/3 — Audio et cible
 
@@ -112,9 +117,11 @@ restent de simples appels aux scripts ; macOS reste manuel et non requis.
 
 Tous les presets existants et ASan/UBSan Linux restent requis. Les PNG/provenances
 D5, cube, scène et rechargement sont inchangés. L'extension de check_shipping
-rejette les cibles/sources des deux spikes et teste ces rejets ; au lot 1/2,
-elle vérifiera positivement la présence d'animation/audio dans le graphe et les
-binaires, ainsi que l'absence de leurs diagnostics. Tests CPU de codecs/snapshot
+rejette les cibles/sources des deux spikes et teste ces rejets. Au lot 1,
+elle vérifie positivement import, échantillonnage et codec dans le graphe,
+AnimationPlayer dans le binaire et le manifeste skinné installé ; ses tests
+négatifs retirent chaque capacité. Le lot 2 ajoutera la présence de l'audio et
+l'absence de ses diagnostics. Tests CPU de codecs/snapshot
 et animation/audio également en shipping ; pas de nouvelle option cachant ces capacités.
 
 À la fin de phase : retrait des deux spikes et de leur commande CI, archive

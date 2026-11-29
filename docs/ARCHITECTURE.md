@@ -224,10 +224,11 @@ Ces contrats décrivent les structures et possessions actuellement implémentée
 | Lecture de données | Identifiant logique et résultat de lecture d'octets possédés ; aucune notion de chemin OS dans les loaders | contrat minimal dans `core`, implémentation `platform`, injection par `runtime` |
 | Asset CPU | Mesh, matériau ou image immuable après `Ready` ; références internes par handles | `AssetManager` ; emprunts bornés au traitement |
 | `Transform` | Position, quaternion et échelle locaux ; matrice monde dérivée ; historique nécessaire à l'interpolation | composant plat dans le namespace `somnium`, stocké dans World |
+| `AnimationPlayer` | Clips source/destination, horloges doubles non rebouclées et historique de fondu ; indices dans le modèle de MeshRenderer | World ; décisions game, avance scene, extraction runtime |
 | Hiérarchie | Parent et liens enfants utilisant les identités EnTT ; arbre acyclique, ordre de propagation défini | `scene` |
 | Caméra | Entité Camera + Transform interpolé ; vue inverse, projection RH_ZO, aspect de l’extent | World possède ; game pilote la pose ; runtime extrait |
 | Draw packet | Matrice monde interpolée, handle renderer de mesh, handle renderer de matériau, clé de tri | stockage réutilisable détenu par `runtime` |
-| `DrawList` | Séquence de mesh/matériau/monde ; `FrameData` porte séparément vue/projection/lumière/ambiant ; aucune registry ni donnée CPU empruntée | `runtime` produit, `renderer` lit |
+| `DrawList` | Séquence de mesh/matériau/monde et vue de palette affine éventuelle ; `FrameData` porte vue/projection/lumière/ambiant ; aucune registry | `runtime` produit et possède les palettes, `renderer` emprunte jusqu'à la fin de l'enregistrement |
 | État d'input | Actions tenues et transitions, axes, deltas et informations de périphérique utiles | `input` produit, gameplay consulte |
 | Frame GPU | Ressources temporaires et commandes d'une frame ; fin par soumission ou abandon contrôlé | `gpu`, emprunts limités à la frame |
 
@@ -366,7 +367,8 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    événements différés du poll précédent et ceux du poll courant, dans cet ordre.
 3. Pour chaque pas fixe : demander le rejeu éventuel à platform, `input.advance(tick)`,
    appliquer les commandes d’iteration sur un World candidat.
-   En Jeu, appeler `World::beginStep` puis `game.fixedUpdate(world,{seconds,tick,inputs})` ; en Édition,
+   En Jeu, appeler `World::beginStep`, `game.fixedUpdate(world,{seconds,tick,inputs})`,
+   puis `scene::advanceAnimations(world, seconds)` ; en Édition,
    mettre à jour seulement la caméra d’outil. Terminer par `World::propagate`.
    Seul game exécute déplacement, collisions, portes et caméra. Chaque transition
    et impulsion n’est consommée qu’une fois.
@@ -379,7 +381,10 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    D32 à l’extent acquis et différer la libération précédente selon ADR-0004.
 7. Interpoler les TRS locaux (lerp/slerp court), recomposer parent avant enfant,
    caméra et lumière comprises. Vue inverse, `perspectiveRH_ZO`, aspect acquis ;
-   DrawList = monde interpolé × instance glTF. Buffers pmr réutilisés ; renderer
+   DrawList = monde interpolé × instance glTF. Pour un skin, interpoler aussi les
+   horloges et le fondu, échantillonner la pose puis produire monde joint × inverseBind
+   dans les palettes de frame ; le transform du nœud mesh skinné est ignoré.
+   Buffers pmr réutilisés ; renderer
    ne voit jamais World. Un rejeu figé pour capture utilise alpha=1.
 8. Préparer les uploads UI, enregistrer renderer puis l’UI ; textures sRGB → facteur
    × (Lambert + ambiant) linéaire → swapchain SDR_LINEAR. Soumettre, présenter et
@@ -622,13 +627,13 @@ les jobs manuels iteration-profiling requis aux jalons.
 
 Le lot 3 ajoute une publication hors ligne par programme : le CLI SPIRV-Cross
 épinglé décrit les types et dispositions, en complément des compteurs
-shadercross. Le vertex et les deux variantes fragment du modèle sont regroupés
+shadercross. Les vertex statique/skinné et les deux variantes fragment du modèle sont regroupés
 avec leurs formats et réflexions dans une génération immuable ; le manifeste atomique est publié en
 dernier. Le watcher Python relance la cible CMake après modification des sources
 ou includes ; il ne fait pas partie du moteur. Sur `--watch-shaders on` seulement,
 `platform::FileWatch` sonde manifeste et statut à 4 Hz. Runtime traite les nouveaux
 octets avant le pas fixe et toute frame GPU. Renderer vérifie chemins, empreintes
-et signature structurelle, conserve les octets vérifiés puis recrée les quatre
+et signature structurelle, conserve les octets vérifiés puis recrée les huit
 pipelines dépendants dans leur format courant. L’échange est global au programme ;
 un refus conserve le rendu et alimente le diagnostic de debug_ui. Un layout changé
 demande explicitement un redémarrage. L’ancien programme reprend après une
@@ -670,3 +675,30 @@ shipping, l’absence d’UI, d’outils, de module et d’import de l’image m
 Les [preuves intégrées](validation/phase-4/rechargement/README.md) rassemblent les
 résultats Windows/Linux, les captures moteur et les mesures de coût ; les références
 analytiques D5/cube/scène des phases précédentes restent inchangées.
+
+## 11. Phase 5 — animation intégrée
+
+Le lot 1 conserve les frontières : skins, topologie et clips sont des données CPU
+immuables dans assets ; scene expose échantillonnage, mélange, palette et horloges.
+Un modèle animé reste une entité avec MeshRenderer et AnimationPlayer. Les codecs
+et instantanés fonctionnent dans tous les presets, shipping compris. Aucun type
+renderer ni décision de clip ne rejoint le contrat Gameplay.
+
+Runtime prépare les layouts statique/skinné, puis extrait les palettes affines
+interpolées. Sa réserve contient 64 palettes de 85 joints (255 Kio), réutilisées
+entre primitives d'une même instance/skin. Chaque draw emprunte au plus 4 080
+octets dans cette réserve, immuable pendant l'enregistrement. Renderer choisit
+parmi huit pipelines : statique/skinné, Lambert/ambiant, winding normal/miroir.
+Les constantes et layouts de transfert sont contrôlés en C++ et dans la réflexion
+HLSL ; gpu refuse les uniforms dépassant 4 096 octets.
+
+Le personnage original possède sept articulations. Game choisit repos/marche
+selon la vitesse après collision, règle la vitesse de lecture et demande un fondu
+de 0,2 s. Une collision bloquante conduit au repos ; un retour pendant fondu
+échange ses deux clips et horloges sans rupture. L'orientation progressive et
+les décisions sonores restent dans le lot 3. Le lot 2 audio n'est pas implémenté.
+
+La preuve analytique intégrée passe par les vrais loaders et vérifie le joint 84,
+les influences multiples, le miroir, les normales et leur repli singulier. Les
+références D5/cube/scène antérieures restent inchangées. Les détails du format,
+des bornes et des commandes figurent dans [ANIMATION.md](ANIMATION.md).

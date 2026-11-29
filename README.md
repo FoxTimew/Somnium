@@ -5,20 +5,21 @@ Les résultats de rendu et les limites de l'environnement restent explicitement 
 # Somnium
 
 Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox
-charge une scène JSON : personnage non animé, sol, murs bloquants, deux portes
+charge une scène JSON : personnage animé, sol, murs bloquants, deux portes
 sur pivot, caméra troisième personne et inspecteur ImGui. Déplacement clavier/
 souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
 
 Les phases 0 à 4 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
-La phase 5 est au point de contrôle avant implémentation : deux
-[spikes isolés](docs/PHASE_5_SPIKES.md), propositions
+La phase 5 intègre le lot animation, après validation des deux
+[spikes isolés](docs/PHASE_5_SPIKES.md) et des décisions
 [animation](docs/adr/0012-animation-squelettale.md) et
 [audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
 Les commandes `tools/ci/windows.ps1 content-spikes` ou
 `bash tools/ci/linux.sh content-spikes` reproduisent les preuves CI après bootstrap.
 `audio-latency` mesure explicitement le périphérique réel en local ; la CI audio
-reste sur périphérique factice. Aucun code de contenu n'est encore intégré au moteur.
+reste sur périphérique factice. L'audio moteur attend la validation du lot animation.
+Le [contrat d'animation](docs/ANIMATION.md) décrit l'import, les palettes et les preuves.
 [Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
 [World et codecs](docs/SCENE.md), [preuve analytique de scène](docs/SCENE_VALIDATION.md).
 Windows/Radeon et Linux/WSL2 sont requis ; macOS reste manuel best effort,
@@ -87,6 +88,9 @@ la boucle, avec deux frames en vol et aucun délai artificiel.
 
 Le sandbox charge `assets/scenes/courtyard.json`, ses modèles originaux CC0
 ([licences](assets/LICENSES.md)) et `assets/input/courtyard.json`.
+Le personnage `courtyard-animated.glb` a sept articulations et deux clips LINEAR.
+Le jeu choisit repos/marche selon le déplacement après collision, avec fondu de
+0,2 s et vitesse de lecture proportionnelle à la vitesse obtenue.
 
 | Commande | Clavier/souris physiques | Manette |
 | --- | --- | --- |
@@ -156,9 +160,12 @@ provoque un diagnostic, jamais un modèle factice.
 
 `cmake --install build/debug --prefix <dossier>` installe binaire et shaders ;
 il ne conditionne pas les modèles. Avant le futur cuiseur, constituer
-explicitement un package de démonstration hors du build : les quatre
+explicitement un package de démonstration hors du build : les
 `models/courtyard-*.glb`, `scenes/courtyard.json` et `input/courtyard.json` sous
 `bin/assets/` ; ajouter `replays/courtyard.json` pour le rejeu.
+`replays/animation.json` reproduit repos, marche et retour au repos ;
+`tools/presentation/capture.py --scenario tools/presentation/animation.json`
+emploie les mêmes options `--executable`, `--backend` et `--output` que les autres captures.
 Le test shipping vérifie l’échec sans scène puis sans modèle, et enfin le paquet
 complet depuis un répertoire courant sans rapport.
 Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shipping macOS.
@@ -217,6 +224,13 @@ dans le [plan CI](docs/PHASE_1_CI.md). D5 hors écran et captures de présentati
 sont des preuves distinctes. Sans device/couche disponible, le résultat publié
 est explicitement « non validé ».
 
+La [preuve de skinning du lot 1](docs/validation/phase-5/lot-1/README.md) passe par
+le loader glTF et l'extraction réelle : quatre poses analytiques, joint 84,
+miroir et normales, **zéro pixel différent** sur D3D12/Radeon, Vulkan/Radeon et
+Vulkan/lavapipe. Les captures moteur montrent le personnage au repos et en marche.
+Les palettes affines portent au plus 85 articulations dans 4 080 octets ;
+animation et codecs restent présents en shipping.
+
 ## Qualité, logs et profilage
 
 Le [test cube de phase 2](docs/CUBE_VALIDATION.md) rend le même glTF normal puis
@@ -226,7 +240,7 @@ ambiant de 0,15 dans une variante shader et utilise SDR_LINEAR : un seul encodag
 sRGB à la sortie. Les tests input/caméra sont entièrement CPU.
 
 La CI requise configure, construit et teste **debug, iteration, release, shipping
-et profiling sur Windows et Linux**. Elle vérifie D5/cube/scène, fenêtre,
+et profiling sur Windows et Linux**. Elle vérifie D5/cube/scène/skinning, fenêtre,
 édition/enregistrement et rechargements ; clang-tidy **18** et ASan/LSan/UBSan
 couvrent aussi le moteur partagé et le module sous Linux. Iteration-profiling
 est manuel, exigé aux jalons avec collecteur Tracy connecté. macOS reste best effort.

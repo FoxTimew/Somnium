@@ -1,6 +1,11 @@
-<!-- Résultats des expériences isolées ; les ADR restent des propositions.
+<!-- Résultats historiques des expériences isolées avant acceptation des ADR.
      Les mesures de transport et de sortie ne remplacent pas les futurs tests intégrés. -->
 # Phase 5 — Palette de skinning et audio
+
+Ce rapport conserve les mesures et la proposition initiale du spike (64 mat4).
+L'[ADR-0012 accepté](adr/0012-animation-squelettale.md) retient ensuite 85 matrices
+affines ; le [contrat intégré du lot 1](ANIMATION.md) décrit cette implémentation
+et la correction de la borne GPU à 4 096 octets.
 
 Point de contrôle avant tout code dans engine/ ou game/. SDL **3.4.18**, cgltf
 **1.15** pour l'étude d'import, nlohmann/json **3.12.0** ; compilateurs et chaîne

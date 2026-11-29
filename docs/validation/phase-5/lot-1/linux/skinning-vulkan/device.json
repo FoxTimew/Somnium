@@ -1,0 +1,13 @@
+{
+  "affine_bytes": 4080,
+  "backend": "vulkan",
+  "debug": true,
+  "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "driver_version": "25.2.8",
+  "joint_count": 85,
+  "measured_frames": 128,
+  "measured_palettes": 64,
+  "output_encoding": "shader sRGB into RGBA8 UNORM",
+  "steady_cpp_allocations": 0,
+  "warmed_frames": 32
+}
