@@ -1,8 +1,8 @@
-<!-- Proposition de phase 5 : séparer décisions déterministes et sortie SDL.
+<!-- Décision de phase 5 : séparer décisions déterministes et sortie SDL.
      La mesure de latence est logicielle, selon l'accord explicite de l'utilisateur. -->
 # ADR-0013 — Voix audio et sortie SDL
 
-Date : 29 novembre 2026. Statut : **proposé, en attente de validation**.
+Date : 29 novembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -25,14 +25,20 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
 - **Tampons** : WAV convertis hors chemin chaud au format stéréo float 48 kHz.
   Blocs de 1 024 frames, deux blocs/voix (42,67 ms), streams/tableaux préchauffés,
   aucun agrandissement stabilisé. Retard : silence et compteur d'underrun,
-  rattrapage borné. Le device peut utiliser une autre fréquence.
+  rattrapage borné. Mesurer les underruns pendant échange de module, restauration
+  et Jouer/Arrêter ; si nécessaire, préremplir les voix actives avant ces opérations
+  bloquantes, pour une durée bornée mesurée/documentée, sans agrandir la file normale.
+  Le device peut utiliser une autre fréquence.
 - **Position** : source spatiale mono, stéréo réservée aux sons non spatiaux.
   Atténuation linéaire entre min/max ; pan = projection de la direction vers
   la source sur la droite de l'auditeur, bornée [-1,1]. Gains `(1-pan)/2`,
   `(1+pan)/2` appliqués au remplissage. Résolveur CPU sans SDL/GPU.
 - **État et jeu** : AudioSource/AudioListener en scene, codecs par chemin logique,
   paramètres/temps logique au pas fixe dans World ; curseur de file SDL dérivé,
-  distinct. Gain général/mute dans les réglages de scène, éditables et sérialisés.
+  distinct. Gain général/mute : réglages d’application du service audio possédé
+  par runtime, modifiables dans debug_ui et par `--gain`/`--mute`, jamais dans
+  World, JSON, instantanés ou annulation ; aucune modification du statut sauvegardé.
+  Seul le gain par source reste un composant.
   Service ponctuel neutre dans GameContext. Jeu : sons et pas selon
   phase de marche, déduplication par tick/identité. Aucun pointeur d'entité durable.
   Édition muette ; Arrêter coupe les voix. Audio survit à l'échange de module :

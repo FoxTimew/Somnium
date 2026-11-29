@@ -201,6 +201,7 @@ class Runner:
         self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
+        self.py("character-source", "tools/assets/generate_character.py", "--verify")
 
     def compiler_cache(self):
         self.check_space(self.run)

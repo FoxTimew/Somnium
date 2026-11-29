@@ -18,3 +18,9 @@ texture damier sont construits par `tools/assets/generate_sandbox.py` ; aucune
 source tierce. `--verify` contrôle les octets ; seule l’option explicite
 `--confirm-regeneration` réécrit ces modèles. La scène `scenes/courtyard.json`
 les instancie ; ses dimensions et colliders sont exprimés en mètres.
+
+`models/courtyard-animated.glb` : personnage original Somnium, 2026, CC0 1.0.
+Géométrie issue du personnage ci-dessus ; rig de sept articulations et clips
+LINEAR `idle` (2 s) / `walk` (0,8 s) écrits dans
+`tools/assets/generate_character.py`, sans source tierce. Quatre slots
+JOINTS_0/WEIGHTS_0 ; régénération explicite et vérification byte à byte.

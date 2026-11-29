@@ -3,9 +3,9 @@
 # Phase 5 — Plan de tests et extensions
 
 Les [ADR-0012](adr/0012-animation-squelettale.md) et
-[ADR-0013](adr/0013-audio.md) restent proposés jusqu'à validation.
+[ADR-0013](adr/0013-audio.md) sont acceptés.
 Le [rapport des spikes](PHASE_5_SPIKES.md) distingue acquis et preuves restantes.
-Aucune modification de phase 5 dans engine/ ou game/ à ce jalon.
+Lot 1 autorisé ; arrêt au point de contrôle intermédiaire avant le lot 2.
 
 ## Extensions par module
 
@@ -13,12 +13,12 @@ Aucune modification de phase 5 dans engine/ ou game/ à ce jalon.
 | --- | --- | --- |
 | gpu | Format vertex uint16×4 ; corriger la borne de validUniforms de 32 768 à 4 096 octets/binding ; trois slots existants réutilisés | SDL GPU seul, handles et libération différée inchangés |
 | assets | Sous-ressources skin/clip, vertex riggé, topology/liaison ; loader WAV PCM et SoundHandle/état/lease | Données CPU immuables, ByteReader injecté, aucun SDL |
-| scene | AnimationPlayer, AudioSource/Listener, gain général/mute de scène et codecs ; sampling/blending/palette purs, avance des temps au pas | Aucun renderer/GPU/audio device, identités persistantes |
+| scene | AnimationPlayer, AudioSource/Listener, codecs de sources/auditeur ; sampling/blending/palette purs, avance des temps au pas | Aucun renderer/GPU/audio device, identités persistantes |
 | renderer | Pipeline skinné et miroir, vertex 56 octets, palettes bornées fournies dans DrawList ; normales inverse-transposées | Aucun scene/audio ; ressources GPU créées depuis assets |
 | audio (nouveau) | Device/32 voix SDL, cache de conversion PCM hors chemin chaud, paramètres spatiaux et remplissage borné | core/assets seulement ; aucun World, aucun callback de jeu sur fil audio |
-| runtime | Extraction des temps interpolés et palettes ; propriété audio, réconciliation par PersistentId, service ponctuel, modes et échange de module | Le jeu garde toutes les décisions, aucune logique de personnage |
+| runtime | Extraction des temps interpolés et palettes ; propriété audio et réglages d’application gain/mute, réconciliation par PersistentId, service ponctuel, modes et échange de module | Le jeu garde toutes les décisions, aucune logique de personnage |
 | game | Repos/marche, vitesse et orientation progressive, phase de pas, sons de portes | Ni SDL ni renderer ; tout état persistant dans World |
-| debug_ui | Gain/mute via World, compteurs transmis par runtime et diagnostic animation | Absent de shipping ; commandes appliquées à la frontière de pas, aucune dépendance audio |
+| debug_ui | Gain/mute via le service d’application runtime, hors World, compteurs transmis par runtime et diagnostic animation | Absent de shipping ; commandes appliquées à la frontière de pas, aucune dépendance audio |
 | platform/input | Aucun nouveau mécanisme requis | Rejeu neutre et service de fichiers existants |
 
 Les nouvelles dépendances audio sont ajoutées à l'allowlist CMake/scanner au lot 2,
@@ -32,9 +32,12 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    LFS ; modèle statique sans skin, IBM absentes remplacées par l'identité selon
    glTF, indices et tailles invalides,
    poids uint8/uint16 normalisés et float, somme nulle/non finie, joint hors borne,
-   64 joints acceptés/65 refusés, influences secondaires/CUBICSPLINE refusées,
+   85 joints acceptés/86 refusés, influences secondaires/CUBICSPLINE refusées,
    canaux manquants, ancêtres intermédiaires animés inclus dans la topologie,
-   erreurs contextualisées.
+   erreurs contextualisées ; canaux hors topologie ignorés avec un seul avertissement
+   par modèle, durée limitée aux canaux de squelette. Personnage original CC0
+   `courtyard-animated.glb` (7 joints, clips idle/walk LINEAR, quatre slots)
+   vérifié par le vrai loader, jamais par un assouplissement des règles.
 2. **Maths CPU** : clés exactes et entre clés, STEP/LINEAR, arc quaternion court,
    durée nulle, fin non bouclée, passages de boucle multiples, vitesse nulle,
    fondu aux bornes/milieu et retour repos/marche pendant fondu sans rupture de
@@ -42,12 +45,13 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    échelle non uniforme et repli de normale en cas de singularité.
    Interpolation à alpha 0/0,5/1, au franchissement de boucle et début/fin de fondu.
 3. **Preuve riggée** : fixture analytique minimale, positions fermées à trois
-   temps, influence multiple et joint 63, variante miroir, normals/éclairage
+   temps, influence multiple et joint 84, variante miroir, normals/éclairage
    connus. JSON de géométrie/sondes/seuils et générateur indépendant versionnés ;
    PNG unique sous engine/renderer/tests/reference et LFS, provenance SHA.
    D5 : centres exacts, budget global 2/255 et 0,1 % ; objectif zéro différence.
    Le spike n'est que la preuve de transport, pas ce test d'import intégré.
-   Contrat GPU : 4 096 octets acceptés, 4 112 refusés avant appel SDL ; les
+   Palette affine : trois float4/joint, offsets/stride/tailles statiquement contrôlés,
+   dernière ligne reconstruite ; 85 × 48 = 4 080 octets. Contrat GPU : 4 096 octets acceptés, 4 112 refusés avant appel SDL ; les
    uniforms existants, plus petits, gardent leurs preuves inchangées.
 4. **Persistance** : snapshot en plein fondu, sérialisation canonique v2, arrêt
    exact, échec transactionnel sans changement d'assets, échange de game v1/v2
@@ -86,8 +90,12 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    continue à l'échange de module réussi et au rollback, sans nouveau front de
    lecture ; World reconstruit, assets équilibrés ; chargement/snapshot conservent
    paramètres et cursors. Service audio survit à game, pas de callback d'ancienne DLL.
-   Gain général/mute : édition, JSON, snapshot, Stop et échange de module ; le
-   silence imposé en Édition ne modifie pas le réglage sérialisé de l'utilisateur.
+   Gain général/mute : options sandbox et UI agissent sur le service runtime,
+   sans JSON/World/snapshot/annulation ni statut modifié ; restent identiques après
+   restauration, Stop, annulation et échange de module. Gain source : codec/édition.
+   Mesurer les underruns pour échange de module, restauration et Jouer/Arrêter.
+   Si présents, préremplissage anticipé borné et documenté avant ces opérations ;
+   vérifier sa borne et la file normale inchangée, puis répéter les mesures.
    Minimisation/restauration : suspension du device avec la simulation, mêmes
    voix à la reprise, aucune boucle relancée ; CI moteur avec driver dummy au lot 2.
 5. **Cible** : modèles et sons originaux/CC0 sous assets, licences/LFS ; inspecteur

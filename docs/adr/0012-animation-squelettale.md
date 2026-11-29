@@ -1,8 +1,8 @@
-<!-- Proposition de phase 5, fondée sur le spike isolé de palette SDL GPU.
+<!-- Décision de phase 5, fondée sur le spike isolé de palette SDL GPU.
      Les protocoles détaillés restent dans le plan de tests et le rapport du spike. -->
 # ADR-0012 — Animation squelettale
 
-Date : 29 novembre 2026. Statut : **proposé, en attente de validation**.
+Date : 29 novembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -17,8 +17,12 @@ encore l'import ni l'animation intégrés au moteur.
   négatifs/non finis, somme nulle, indices hors skin : `Failed`. Skins/clips
   identifiés par indices glTF stables pour le fichier, références persistées par
   chemin logique + indice, jamais par handle. TRS `LINEAR`/`STEP` ;
-  `CUBICSPLINE`, morphs, canaux hors squelette et influences supplémentaires
-  refusés explicitement pour un modèle animé, sans animation partielle silencieuse.
+  `CUBICSPLINE` ou morphs ciblant la topologie du squelette, données de skin
+  invalides et influences supplémentaires : `Failed`. Canaux hors topologie
+  ignorés avec un avertissement agrégé par modèle ; durée du clip calculée
+  exclusivement sur ses canaux de squelette. Personnage choisi au début du lot :
+  `courtyard-animated.glb`, original CC0, **7 articulations**, repos/marche LINEAR,
+  quatre slots ; son import réel doit passer sans assouplir ces règles.
 - **Pose** : données immuables dans assets ; primitives pures dans scene :
   échantillonner, mélanger deux poses, calculer les mondes parent avant enfant.
   Les ancêtres intermédiaires du skin sont conservés dans sa topologie CPU,
@@ -35,10 +39,11 @@ encore l'import ni l'animation intégrés au moteur.
   non rebouclés, puis modulo/clamp et échantillonnage ; le fondu interpole aussi
   sa progression. Instantanés/restauration préservent le fondu et ses deux temps.
 - **GPU** : vertex position/normale/UV0 + uint16×4 + float×4 (56 octets).
-  Palette de **64 mat4 maximum, 4 096 octets/draw**, uniforme vertex b2/space1,
+  Palette de **85 matrices affines maximum, 4 080 octets/draw**, uniforme vertex b2/space1,
   après frame b0 et draw b1 ; rejet au chargement au-delà. SDL épinglé offre
-  quatre slots/étage ; sa plage Vulkan par slot est de 4 Kio ; le spike couvre l'indice 63.
-  Matrices column-major. Normale transformée par l'inverse transposée du 3×3
+  quatre slots/étage, 4 096 octets/slot. Transfert contrôlé : trois float4
+  contenant les lignes affines (48 octets/joint), dernière ligne (0,0,0,1)
+  reconstruite en HLSL ; 85 acceptées/86 refusées, preuve indice 84 et miroir. Normale transformée par l'inverse transposée du 3×3
   skinné (cofacteurs) ; si |déterminant| ≤ 1e-8, repli sur la normale de liaison.
   Ce seuil rejoint conventions.hpp au lot 1. Pipelines dédiés, y compris miroir.
 - **Bornes** : 64 palettes de frame préallouées (256 Kio), réutilisées par les
