@@ -1,0 +1,6 @@
+/* Keep C++ overrides and weak template instantiations inside this static test.
+   ELF drivers/validation must not route their containers through the test allocator. */
+{
+    local:
+        _Z*;
+};

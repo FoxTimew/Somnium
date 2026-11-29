@@ -318,7 +318,7 @@ class Runner:
             output = self.run / ("skinning-" + backend)
             self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
                     self.build_dir(preset) / "bin" / ("somnium_skinning_offscreen" + self.suffix),
-                    "--backend", backend, "--output", output, env=env)
+                    "--backend", backend, "--output", output, env=env, window=True)
             report = json.loads((output / "result.json").read_text(encoding="utf-8"))
             if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
                 raise RuntimeError("Skinning proof did not use Radeon RX 6600M")
