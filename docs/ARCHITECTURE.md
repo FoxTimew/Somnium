@@ -552,8 +552,8 @@ module vide audio/tilemap/network, système physique ni scripting n'est ajouté.
 
 Les phases 0 à 3 sont fusionnées et taguées. [AGENTS.md](../AGENTS.md) remplace
 l'ancien découpage de la phase 4 : l'itération précède le cuiseur d'assets.
-Le [spike](HOT_RELOAD_SPIKE.md) reste un projet autonome sous tools ; il ne change
-aucune source ni frontière moteur/game. Les [ADR-0009](adr/0009-instantanes-edition-enregistrement.md),
+Le [spike](HOT_RELOAD_SPIKE.md) est archivé et retiré de l’arbre à la clôture.
+Ses preuves sont remplacées par celles du module intégré. Les [ADR-0009](adr/0009-instantanes-edition-enregistrement.md),
 [0010](adr/0010-rechargement-shaders.md) et [0011](adr/0011-module-gameplay.md)
 fixent instantanés/édition/sauvegarde, rechargement des shaders et module du jeu.
 Le [plan de tests](PHASE_4_TEST_PLAN.md) fixe les preuves avant chaque passage.

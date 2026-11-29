@@ -1,6 +1,13 @@
 <!-- Preuves du projet autonome ; ne pas confondre ces résultats avec l'intégration des lots. -->
 # Phase 4 — Spike du module de gameplay
 
+**Archive historique.** Le spike et sa commande CI ont été retirés à la clôture
+de phase 4. Les sources restent consultables au
+[commit audité](https://github.com/FoxTimew/Somnium/tree/38c8436bc52c47b3f32a2bdddef39d2ebf8b4e0a/tools/hot_reload_spike).
+Les commandes et limites ci-dessous décrivent cette expérience ; pour le code
+intégré, utiliser le [guide d’itération](ITERATION.md) et ses
+[preuves finales](validation/phase-4/rechargement/README.md).
+
 Le premier commit de `phase/4-iteration`, `a95e2f1`, contient uniquement le nouvel
 AGENTS.md ; sa [CI Windows/Linux est verte](https://github.com/FoxTimew/Somnium/actions/runs/45999924364).
 Le spike est sur `feat/hot-reload-spike`, proposé dans la

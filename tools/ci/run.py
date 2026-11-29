@@ -212,31 +212,6 @@ class Runner:
                 "--jobs", self.args.jobs, "--cache-root", self.shader_cache,
                 "--report-dir", self.run / "shader-toolchain")
 
-    def hot_reload_spike(self):
-        if SYSTEM not in ["Windows", "Linux"]:
-            raise RuntimeError("The isolated reload spike is validated on Windows/Linux only")
-        variants = ["plain", "profiling"] + (["sanitizers"] if SYSTEM == "Linux" else [])
-        for variant in variants:
-            build = self.run / "hot-reload-spike" / variant
-            self.check_space(build)
-            command = [self.cmake, "-S", ROOT / "tools/hot_reload_spike", "-B", build,
-                       "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug",
-                       f"-DSPIKE_PROFILING={'ON' if variant == 'profiling' else 'OFF'}",
-                       f"-DSOMNIUM_ENABLE_SANITIZERS={'ON' if variant == 'sanitizers' else 'OFF'}",
-                       "-DCMAKE_C_COMPILER_LAUNCHER=sccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"]
-            if SYSTEM == "Linux":
-                command += ["-DCMAKE_C_COMPILER=clang-18", "-DCMAKE_CXX_COMPILER=clang++-18"]
-            else:
-                command += ["-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"]
-            self.call(f"reload-{variant}-configure", command)
-            self.call(f"reload-{variant}-build", [self.cmake, "--build", build, "--parallel", self.args.jobs])
-            self.call(f"reload-{variant}-test", [self.ctest, "--test-dir", build, "--output-on-failure", "-V"],
-                      env={**self.env, "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
-                           "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"})
-            if SYSTEM == "Linux" and variant == "plain":
-                self.py("reload-tidy", "tools/run_clang_tidy.py", "--build", build,
-                        "--tool", self.tidy_tool, "--jobs", self.args.jobs)
-
     def configure(self, preset):
         self.check_space(self.build_dir(preset))
         if not self.compiler.is_file():
@@ -401,7 +376,6 @@ class Runner:
         self.cache_server()
         self.compiler_cache()
         # The actual game-module CPU proof now replaces the isolated spike here.
-        # hot-reload-spike remains an independently callable investigation command.
         self.shader_toolchain()
         self.configure("debug")
         self.build("debug")
@@ -484,7 +458,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "hot-reload-spike", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -504,7 +478,7 @@ def main():
                          minimum_free=MIN_FREE_BYTES if args.operation == "cleanup" else 0,
                          summary=runner.summary)
             (runner.run / "run.json").write_text(json.dumps({"owner": "somnium-ci", "status": "running", "operation": args.operation}), encoding="utf-8")
-            if args.operation in ["build", "sanitizers", "compiler-cache", "hot-reload-spike"]:
+            if args.operation in ["build", "sanitizers", "compiler-cache"]:
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)

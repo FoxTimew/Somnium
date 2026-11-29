@@ -9,8 +9,8 @@ charge une scène JSON : personnage non animé, sol, murs bloquants, deux portes
 sur pivot, caméra troisième personne et inspecteur ImGui. Déplacement clavier/
 souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
 
-Les phases 0 à 3 sont validées, fusionnées et taguées sur `main`. La phase 4
-« Itération » a franchi son point de contrôle ; ses ADR sont acceptés.
+Les phases 0 à 4 sont validées. La clôture d’« Itération » retire son spike :
+les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
 [Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
 [World et codecs](docs/SCENE.md), [preuve analytique de scène](docs/SCENE_VALIDATION.md).
 Windows/Radeon et Linux/WSL2 sont requis ; macOS reste manuel best effort,
@@ -262,12 +262,10 @@ fuites reste active, sans suppression. Wayland n'est pas couvert par ce job.
 
 ## Phase 4 — itération
 
-Les phases 0 à 3 sont validées sur `main` et taguées. Le cadrage d'itération est dans
-[AGENTS.md](AGENTS.md). Le [spike autonome](docs/HOT_RELOAD_SPIKE.md), les
-[ADR-0009 à ADR-0011 et le plan de tests](docs/PHASE_4_TEST_PLAN.md) sont acceptés ;
-les lots 1 et 2 sont validés. Annuler/Rétablir, le rechargement des shaders et
-le module de gameplay sont implémentés sur la branche de phase ; leur fusion
-attend la validation de fin de phase.
+La phase 4 est validée. Les [résultats du spike](docs/HOT_RELOAD_SPIKE.md) sont
+archivés ; son code et sa commande CI ont été retirés à la clôture.
+Les [ADR-0009 à ADR-0011 et le plan de tests](docs/PHASE_4_TEST_PLAN.md) décrivent
+Annuler/Rétablir, le rechargement des shaders et le module de gameplay intégrés.
 
 ```sh
 # Terminal 1
@@ -293,8 +291,5 @@ Le [dossier de preuves de fin de phase](docs/validation/phase-4/rechargement/REA
 réunit les captures, rapports par backend, traces Tracy, durées CI et mesures
 de capture/restauration des instantanés.
 
-`tools/ci/windows.ps1 hot-reload-spike --jobs 2` et
-`bash tools/ci/linux.sh hot-reload-spike --jobs 2` exécutent les mêmes preuves
-localement et en CI. Le premier compile avec MSVC, le second avec clang 18 ; ils
-utilisent les prérequis et caches du [guide des runners](docs/CI_RUNNER.md).
-Le spike ne fait pas partie du graphe de build du sandbox, y compris shipping.
+Les commandes `gameplay-proof` et `iteration-profiling` du
+[guide des runners](docs/CI_RUNNER.md) exécutent désormais les preuves du module réel.

@@ -129,7 +129,7 @@ Les preuves d’édition et de rechargement utilisent le build iteration du mêm
 Sous Linux, remplacer le lanceur par `bash tools/ci/linux.sh` et le backend par
 `vulkan`. Le preset iteration construit un moteur partagé unique et les variantes
 du vrai jeu ; la preuve CPU du module remplace le spike dans le pipeline requis.
-`hot-reload-spike` reste disponible séparément. Shipping est contrôlé au configure,
+Le spike et sa commande ont été retirés à la clôture de phase 4. Shipping est contrôlé au configure,
 puis par inspection des imports et d’une installation temporaire neuve dans le build.
 `shipping-install-files.json` conserve l’inventaire ; aucune bibliothèque ni en-tête
 Tracy, aucun SDK de dépendance n’est installé implicitement avec le sandbox.
@@ -196,7 +196,7 @@ L’arbre de travail, les preuves/journaux encore dans leur rétention et tout c
 hors racine CI nécessitent toujours l’accord du propriétaire.
 
 Doctor vérifie **12 Gio libres** ; chaque opération configure/build, sonde de
-cache ou construction de chaîne/spike refait ce contrôle avant de compiler.
+cache ou construction de chaîne refait ce contrôle avant de compiler.
 Un manque de place déclenche une purge supplémentaire des plus anciens builds
 inactifs, même récents, puis refuse la compilation si le seuil reste impossible.
 Le diagnostic nomme le répertoire et la commande à exécuter :

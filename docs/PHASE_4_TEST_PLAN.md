@@ -6,7 +6,7 @@ Le périmètre est celui d'[AGENTS.md](../AGENTS.md), §6. Les
 [ADR-0009](adr/0009-instantanes-edition-enregistrement.md),
 [ADR-0010](adr/0010-rechargement-shaders.md) et
 [ADR-0011](adr/0011-module-gameplay.md) sont acceptés avec les précisions du
-27 novembre. Le [spike](HOT_RELOAD_SPIKE.md) reste autonome sous tools.
+27 novembre. Les résultats du [spike retiré à la clôture](HOT_RELOAD_SPIKE.md) restent archivés.
 
 ## Acquis à préserver à chaque push
 
@@ -139,9 +139,9 @@ dans l'image moteur. Tests négatifs avec objet moteur et état mutable injecté
 ## CI et shipping
 
 Les workflows restent des enveloppes : `tools/ci/windows.ps1 pipeline --jobs 2
---window-mode interactive` et `bash tools/ci/linux.sh pipeline --jobs 2`. Le spike
-conserve l’opération autonome `hot-reload-spike` ; la preuve du module réel le
-remplace dans le pipeline requis. Cache CPM
+--window-mode interactive` et `bash tools/ci/linux.sh pipeline --jobs 2`.
+La preuve du module réel remplace le spike, dont le code et la commande ont été
+retirés à la clôture. Cache CPM
 et sccache existants, preuves dans un répertoire par run, aucune dépendance à
 actions/cache ou au service d'artefacts. Budget global conservé : 120 min Windows,
 150 min Linux comme limites d'arrêt ; objectif mesuré de **moins de 60 min par

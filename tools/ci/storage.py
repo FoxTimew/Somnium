@@ -14,6 +14,7 @@ GIB = 1024 ** 3
 MIN_FREE_BYTES = 12 * GIB
 BUILD_QUOTA_BYTES = 24 * GIB
 BUILD_MAX_AGE_DAYS = 2
+# Keep retiring legacy spike builds even after removal of their source/CLI.
 BUILD_NAMES = ("build", "hot-reload-spike")
 EVIDENCE_SUFFIXES = {".log", ".json", ".yaml", ".yml", ".xml", ".png", ".rgba", ".ppm", ".tracy"}
 
