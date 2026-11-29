@@ -254,6 +254,12 @@ class Runner:
             command += ["-LE", "window"]
             self.summary("Window tests: **non validé** (session 0/service); manual proof required")
         self.call("test-" + preset, command, window=True)
+        audio_path = self.build_dir(preset) / "audio-output.json"
+        audio = json.loads(audio_path.read_text(encoding="utf-8"))
+        self.summary(f"Audio {preset}: {audio['device_mix_exact_samples']} exact mixed samples, "
+                     f"{audio['max_voices']} active voices, allocations C++/SDL "
+                     f"{audio['steady_cpp_allocations']}/{audio['steady_sdl_allocations']}, "
+                     f"injected underruns {audio['injected_underruns']}; `{audio_path}`")
         if preset in ["iteration", "iteration-profiling"]:
             measurement = json.loads((self.build_dir(preset) / "iteration-benchmark.json").read_text(encoding="utf-8"))
             self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "

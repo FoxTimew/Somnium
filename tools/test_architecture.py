@@ -50,6 +50,19 @@ class Boundaries(unittest.TestCase):
             self.check_source("input/src/mapping.cpp", source, False)
         self.check_source("input/include/input.hpp", '#include <somnium/core/input_event.hpp>', True)
 
+    def test_audio_is_confined_and_renderer_stays_scene_free(self):
+        self.check_source("audio/src/device.cpp", '#include <SDL3/SDL_audio.h>', True)
+        for module in ["assets", "platform", "gpu", "renderer", "scene", "input", "runtime"]:
+            self.check_source(f"{module}/src/leak.cpp", '#include <SDL3/SDL_audio.h>', False)
+        for dependency in ["audio", "scene"]:
+            self.check_source("renderer/src/leak.cpp", f'#include <somnium/{dependency}/api.hpp>', False)
+        self.check_source("audio/src/device.cpp", '#include <somnium/assets/sound.hpp>', True)
+        self.check_source("gpu/src/device.cpp", '#include <SDL3/SDL.h>', False)
+        self.check_source("audio/include/api.hpp", '#include <SDL3/SDL_audio.h>', False)
+        for source in ['#include <SDL3/SDL_audio.h>', 'SDL_AudioStream* stream;',
+                       '#include <somnium/audio/device.hpp>']:
+            self.check_source("../game/src/leak.cpp", source, False)
+
     def test_public_headers_cannot_duplicate_mutable_engine_state(self):
         for source in ["inline int state = 1;", "struct X { static int state; };",
                        "inline int& state = other;", "inline const int* state = nullptr;",
