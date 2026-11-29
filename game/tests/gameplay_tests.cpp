@@ -5,6 +5,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include <somnium/game/codecs.hpp>
 #include <somnium/game/sandbox_game.hpp>
+#include <somnium/scene/animation.hpp>
 #if defined(SOMNIUM_ENABLE_ITERATION)
 #include "iteration_session.hpp"
 #endif
@@ -17,6 +18,22 @@ std::string read(const char* path) {
     return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
 }
 struct Fixture {
+    struct Reader final : core::ByteReader {
+        Result<core::Bytes> read(std::string_view) const override {
+            return tl::unexpected(Error{ErrorCode::Io, "No files in synthetic animation test"});
+        }
+    } reader;
+    struct Loader final : assets::Loader<assets::Model> {
+        Result<assets::Model> load(const core::ByteReader&, std::string_view) const override {
+            assets::Model model;
+            model.topology.resize(1);
+            model.skins.push_back({{0}, {glm::mat4(1)}});
+            model.clips = {{"idle", 2, {}}, {"walk", .8, {}}};
+            return model;
+        }
+    } loader;
+    assets::AssetManager<assets::Model> models{reader, loader};
+    scene::AssetContext assets{models};
     scene::CodecRegistry codecs;
     std::unique_ptr<scene::World> world;
     input::Configuration mapping;
@@ -24,12 +41,19 @@ struct Fixture {
     std::vector<input::ButtonState> actions;
     std::vector<float> axes;
     std::uint64_t tick = 0;
-    Fixture() {
+    explicit Fixture(bool animated = false) {
         REQUIRE(scene::registerBuiltinCodecs(codecs));
         REQUIRE(registerCodecs(codecs));
-        auto loaded = scene::deserialize(read(SOMNIUM_GAME_FIXTURE), codecs);
+        auto loaded = scene::deserialize(read(SOMNIUM_GAME_FIXTURE), codecs, &assets);
         REQUIRE(loaded);
         world = std::move(*loaded);
+        if (animated) {
+            const auto visual = entity("character-visual");
+            const auto handle = world->requestModel("synthetic.gltf");
+            REQUIRE(handle);
+            world->registry().emplace<MeshRenderer>(visual, *handle);
+            world->registry().emplace<AnimationPlayer>(visual);
+        }
         auto configured = input::Configuration::parse(read(SOMNIUM_GAME_MAPPING));
         REQUIRE(configured);
         mapping = std::move(*configured);
@@ -65,6 +89,7 @@ struct Fixture {
             auto result = game.fixedUpdate(*world, {1. / 60., tick, state});
             INFO((result ? "ok" : result.error().message));
             REQUIRE(result);
+            REQUIRE(scene::advanceAnimations(*world, 1. / 60.));
             REQUIRE(world->propagate());
             ++tick;
             std::fill(actions.begin(), actions.end(), input::ButtonState{});
@@ -80,6 +105,43 @@ struct Fixture {
     }
 };
 } // namespace
+
+TEST_CASE("Animation uses resolved speed, reverses fades and idles against a wall") {
+    Fixture f(true);
+    f.get<FollowCamera>("camera").orbit.yaw = 0;
+    auto& player = f.get<AnimationPlayer>("character-visual");
+    f.step(2);
+    CHECK(player.clip == 0);
+    CHECK(player.time == doctest::Approx(2. / 60.));
+    f.axis("MoveX", .5F);
+    f.step(15);
+    CHECK(player.clip == 1);
+    CHECK(player.targetClip == core::kInvalidHandleIndex);
+    CHECK(player.speed == doctest::Approx(.5));
+    f.axis("MoveX", 0);
+    f.step(6);
+    CHECK(player.targetClip == 0);
+    CHECK(player.fade == doctest::Approx(.1));
+    f.axis("MoveX", 1);
+    f.step();
+    CHECK(player.targetClip == 1);
+    f.step(15);
+    CHECK(player.clip == 1);
+    f.place({2, 0, -1.45F});
+    f.axis("MoveX", 0);
+    f.axis("MoveZ", -1);
+    f.step(20);
+    CHECK(f.position().z == doctest::Approx(-1.45F));
+    CHECK(player.clip == 0);
+    CHECK(player.targetClip == core::kInvalidHandleIndex);
+    CHECK(player.speed == 1);
+    const auto saved = scene::snapshot(*f.world, f.codecs);
+    REQUIRE(saved);
+    auto restored = scene::restore(*saved, f.codecs, &f.assets);
+    REQUIRE(restored);
+    CHECK(scene::snapshot(**restored, f.codecs)->canonical == saved->canonical);
+    CHECK(scene::snapshot(**restored, f.codecs)->temporal == saved->temporal);
+}
 
 TEST_CASE("Character travels at authored speed with normalized diagonal input") {
     for (float yaw : {0.F, .25F, glm::radians(90.F), glm::radians(-90.F), glm::radians(180.F)}) {

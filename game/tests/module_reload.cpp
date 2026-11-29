@@ -10,6 +10,7 @@
 #include <somnium/platform/file_reader.hpp>
 #include <somnium/platform/input_replay.hpp>
 #include <somnium/runtime/reloadable_game.hpp>
+#include <somnium/scene/animation.hpp>
 #include <thread>
 
 namespace {
@@ -112,12 +113,23 @@ int main(int argc, char** argv) {
         auto state = must(inputs.advance(tick));
         world->beginStep();
         must(game->fixedUpdate(*world, {1. / 60., tick, state}));
+        must(scene::advanceAnimations(*world, 1. / 60.));
         must(world->propagate());
         ++tick;
         SOMNIUM_PROFILE_FRAME();
     };
     while (tick < 300)
         step();
+    // Exchange in the middle of a real two-clip fade, with distinct interpolation clocks.
+    const auto visual = must(world->find("character-visual"));
+    auto& animation = world->registry().get<AnimationPlayer>(visual);
+    must(scene::advanceAnimation(animation, animation.fadeDuration));
+    world->beginStep();
+    const auto targetClip = animation.clip == 0 ? 1U : 0U;
+    must(scene::transitionAnimation(animation, targetClip, .2));
+    must(scene::advanceAnimation(animation, .1));
+    check(animation.targetClip == targetClip && animation.fade == .1 && animation.previousFade == 0,
+          "module proof must exchange a partial animation fade");
     const auto before = must(scene::snapshot(*world, game->codecs()));
     const auto progress = doorProgress(*world, *game);
     check(progress > 0 && progress < 1, "replay must exchange a partially open door");
@@ -217,6 +229,7 @@ int main(int argc, char** argv) {
                        {"v1_type", v1.id},
                        {"v2_type", v2.id},
                        {"partial_door", progress},
+                       {"animation_fade_preserved", true},
                        {"v2_step_distance", distance},
                        {"cycles", 8},
                        {"retained_images", imageCount},

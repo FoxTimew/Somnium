@@ -343,6 +343,12 @@ class Runner:
                      "--output", output, "--backend", backend]
         try:
             self.py("capture-" + backend, "tools/presentation/capture.py", *arguments, env=self.gpu_environment(backend), window=True)
+            if SYSTEM in ["Windows", "Linux"]:
+                self.py("animation-capture-" + backend, "tools/presentation/capture.py",
+                        "--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
+                        "--output", self.run / ("animation-" + backend), "--backend", backend,
+                        "--scenario", ROOT / "tools/presentation/animation.json",
+                        env=self.gpu_environment(backend), window=True)
         finally:
             # Hosted disks are ephemeral. Retain produced frames even if comparison fails.
             if SYSTEM == "Darwin":

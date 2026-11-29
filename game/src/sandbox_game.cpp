@@ -9,6 +9,7 @@
 #include <somnium/core/log.hpp>
 #include <somnium/core/profile.hpp>
 #include <somnium/game/sandbox_game.hpp>
+#include <somnium/scene/animation.hpp>
 namespace somnium::game::SOMNIUM_GAME_GENERATION {
 namespace {
 auto invalid(std::string message) {
@@ -207,6 +208,15 @@ Result<void> SandboxGame::moveCharacter(scene::World& world, const runtime::Fixe
     auto changed = world.setLocal(resolve(world, m_character), pose);
     if (!changed)
         return changed;
+    if (auto* animation = registry.try_get<AnimationPlayer>(character.visual)) {
+        // The resolved displacement, including collision, decides the clip and its clock rate.
+        const auto velocity = glm::length(*movement) / static_cast<float>(update.seconds);
+        const bool walking = velocity > .001F;
+        auto transitioned = scene::transitionAnimation(*animation, walking ? 1U : 0U, .2);
+        if (!transitioned)
+            return transitioned;
+        animation->speed = walking ? velocity / 3.F : 1.F;
+    }
     if (length > 0) {
         if (!registry.valid(character.visual))
             return invalid("Character visual was destroyed during gameplay");
@@ -271,6 +281,12 @@ void SandboxGame::stop(scene::World& world) {
         Log::write("game", Log::Level::Info,
                    "GAMEPLAY_PLAYER position=({:.5f},{:.5f},{:.5f}) steps={}", p.x, p.y, p.z,
                    m_tick);
+        const auto visual = registry.get<Character>(resolve(world, m_character)).visual;
+        if (const auto* animation = registry.try_get<AnimationPlayer>(visual))
+            Log::write("game", Log::Level::Info,
+                       "GAMEPLAY_ANIMATION clip={} time={:.5f} target={} fade={:.5f} speed={:.5f}",
+                       animation->clip, animation->time, animation->targetClip, animation->fade,
+                       animation->speed);
     }
     for (const auto& id : m_doors)
         if (const auto found = world.find(id)) {

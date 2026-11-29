@@ -234,9 +234,22 @@
           },
           "version": 1
         },
+        "somnium.AnimationPlayer": {
+          "data": {
+            "clip": 0,
+            "targetClip": 4294967295,
+            "time": 0.0,
+            "targetTime": 0.0,
+            "fade": 0.0,
+            "fadeDuration": 0.0,
+            "speed": 1.0,
+            "loop": true
+          },
+          "version": 1
+        },
         "somnium.MeshRenderer": {
           "data": {
-            "model": "models/courtyard-character.glb"
+            "model": "models/courtyard-animated.glb"
           },
           "version": 1
         },

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "events": [
+    {"step": 60, "kind": "key", "control": "W", "down": true},
+    {"step": 110, "kind": "key", "control": "W", "down": false}
+  ]
+}
