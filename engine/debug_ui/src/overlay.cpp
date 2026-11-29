@@ -2,6 +2,9 @@
 // Only integration facades cross module boundaries; native backends stay private.
 #include "frame_times.hpp"
 #include "inspector.hpp"
+#if defined(SOMNIUM_ENABLE_ITERATION)
+#include "editor_camera.hpp"
+#endif
 #include <imgui.h>
 #include <somnium/core/profile.hpp>
 #include <somnium/debug_ui/overlay.hpp>
@@ -18,6 +21,15 @@ struct Overlay::Impl {
     detail::Inspector inspector;
     gpu_imgui::Counters previous{};
     std::string label;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    detail::EditorCamera camera;
+    bool playing = true;
+    bool dirty = false, discard = false;
+    std::size_t undo = 0, redo = 0, historyBytes = 0;
+    std::vector<std::string> commands;
+    std::string iterationError, shaderError, moduleError;
+    std::size_t moduleImages = 0, moduleBytes = 0;
+#endif
     ~Impl() {
         if (context) {
             ImGui::SetCurrentContext(context);
@@ -83,14 +95,116 @@ input::Capture Overlay::update(double frameSeconds, const scene::World& world,
     }
     ImGui::End();
     m_impl->previous = counters;
-    m_impl->inspector.draw(world, mapping, inputs, replay);
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    ImGui::SetNextWindowPos(ImVec2(16, 190), ImGuiCond_Always);
+    if (ImGui::Begin("Iteration", nullptr,
+                     ImGuiWindowFlags_AlwaysAutoResize |
+                         (replay ? ImGuiWindowFlags_NoInputs : 0))) {
+        ImGui::TextUnformatted(m_impl->playing ? "Play / simulation running"
+                                               : "Edit / simulation stopped");
+        if (ImGui::Button(m_impl->playing ? "Stop" : "Play"))
+            m_impl->commands.push_back(m_impl->playing ? R"({"op":"stop"})" : R"({"op":"play"})");
+        ImGui::SameLine();
+        ImGui::TextUnformatted(m_impl->dirty ? "* Unsaved changes" : "Saved scene");
+        ImGui::BeginDisabled(m_impl->playing);
+        if (ImGui::Button("Save"))
+            m_impl->commands.emplace_back(R"({"op":"save"})");
+        ImGui::SameLine();
+        if (ImGui::Button("Reload"))
+            m_impl->commands.push_back(m_impl->discard ? R"({"op":"reload","discard":true})"
+                                                       : R"({"op":"reload","discard":false})");
+        ImGui::Checkbox("Discard unsaved changes on reload", &m_impl->discard);
+        ImGui::BeginDisabled(m_impl->undo == 0);
+        if (ImGui::Button("Undo"))
+            m_impl->commands.emplace_back(R"({"op":"undo"})");
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        ImGui::BeginDisabled(m_impl->redo == 0);
+        if (ImGui::Button("Redo"))
+            m_impl->commands.emplace_back(R"({"op":"redo"})");
+        ImGui::EndDisabled();
+        ImGui::Text("History: %zu undo / %zu redo / %.2f MiB", m_impl->undo, m_impl->redo,
+                    static_cast<double>(m_impl->historyBytes) / (1024 * 1024));
+        ImGui::EndDisabled();
+        if (!m_impl->playing)
+            ImGui::TextUnformatted("Tool camera: RMB look, WASD + Q/E, wheel");
+        if (!m_impl->iterationError.empty())
+            ImGui::TextWrapped("Rejected: %s", m_impl->iterationError.c_str());
+        if (!m_impl->shaderError.empty())
+            ImGui::TextWrapped("Shader reload: %s", m_impl->shaderError.c_str());
+        if (m_impl->moduleImages != 0)
+            ImGui::Text("Game images: %zu / 64, %.2f MiB of files", m_impl->moduleImages,
+                        static_cast<double>(m_impl->moduleBytes) / (1024 * 1024));
+        if (!m_impl->moduleError.empty())
+            ImGui::TextWrapped("Gameplay reload: %s", m_impl->moduleError.c_str());
+    }
+    ImGui::End();
+#endif
+    bool editing = false;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    editing = !m_impl->playing;
+#endif
+    m_impl->inspector.draw(world, mapping, inputs, replay, editing);
     ImGui::Render();
     const auto& io = ImGui::GetIO();
     return replay ? input::Capture{} : input::Capture{io.WantCaptureKeyboard, io.WantCaptureMouse};
 }
-void Overlay::applyEdits(scene::World& world) {
-    m_impl->inspector.apply(world);
+#if defined(SOMNIUM_ENABLE_ITERATION)
+void Overlay::shaderDiagnostic(std::string_view message) {
+    if (m_impl->shaderError != message)
+        m_impl->shaderError = message;
 }
+void Overlay::moduleDiagnostic(std::string_view message, ModuleStats stats) {
+    if (m_impl->moduleError != message)
+        m_impl->moduleError = message;
+    m_impl->moduleImages = stats.images;
+    m_impl->moduleBytes = stats.fileBytes;
+}
+Result<input::Configuration> Overlay::iterationMapping() {
+    return detail::EditorCamera::configuration();
+}
+Result<void> Overlay::initializeToolCamera(const scene::World& world,
+                                           const input::Configuration& mapping) {
+    return m_impl->camera.initialize(world, mapping);
+}
+void Overlay::updateToolCamera(const input::State& state, double seconds) {
+    m_impl->camera.update(state, seconds);
+}
+const Trs& Overlay::toolPose() const {
+    return m_impl->camera.pose();
+}
+const Camera& Overlay::toolLens() const {
+    return m_impl->camera.lens();
+}
+void Overlay::configureEditor(const scene::CodecRegistry& codecs) {
+    m_impl->inspector.configure(codecs);
+}
+void Overlay::iterationState(bool playing, bool dirty, std::uint64_t revision,
+                             std::string_view error) {
+    m_impl->playing = playing;
+    m_impl->dirty = dirty;
+    m_impl->inspector.revision(revision);
+    m_impl->iterationError = error;
+}
+std::vector<std::string> Overlay::takeCommands() {
+    auto commands = m_impl->inspector.takeCommands();
+    for (auto& command : m_impl->commands)
+        commands.push_back(std::move(command));
+    m_impl->commands.clear();
+    return commands;
+}
+void Overlay::historyState(HistoryStats state) {
+    m_impl->undo = state.undoCount;
+    m_impl->redo = state.redoCount;
+    m_impl->historyBytes = state.bytes;
+}
+void Overlay::selectEntity(std::string_view id) {
+    m_impl->inspector.selectEntity(id);
+}
+void Overlay::selectComponent(std::string_view component) {
+    m_impl->inspector.selectComponent(component);
+}
+#endif
 Result<void> Overlay::prepare() {
     SOMNIUM_PROFILE_SCOPE("debug_ui.prepare");
     ImGui::SetCurrentContext(m_impl->context);

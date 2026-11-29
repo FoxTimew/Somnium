@@ -1,6 +1,11 @@
 // Drives bounded simulation and VSYNC presentation on the window thread.
 // An initialized game's stop hook runs on both successful and failed exits.
 #include "scene_rendering.hpp"
+#if defined(SOMNIUM_ENABLE_ITERATION)
+#include "edit_session.hpp"
+#include "shader_reload.hpp"
+#include <somnium/runtime/reloadable_game.hpp>
+#endif
 #include <somnium/runtime/engine.hpp>
 
 #include <somnium/core/assert.hpp>
@@ -48,6 +53,11 @@ struct Engine::Impl {
     std::unique_ptr<debug_ui::Overlay> overlay = nullptr;
 #endif
     bool hasRun = false;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    std::optional<platform::SourceFiles> sourceFiles;
+    std::string editorReplayPath;
+    ReloadableGame* module = nullptr;
+#endif
 };
 
 Engine::Engine(std::unique_ptr<Impl> impl) : m_impl(std::move(impl)) {
@@ -64,7 +74,17 @@ Result<std::unique_ptr<Engine>> Engine::create(const EngineConfig& config) {
     if (!platform) {
         return tl::unexpected(platform.error());
     }
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    if (!config.resourceRoot.empty())
+        return tl::unexpected(
+            Error{ErrorCode::InvalidArgument, "Iteration uses sourceRoot instead of resourceRoot"});
+    auto sourceFiles = platform::SourceFiles::create(config.sourceRoot);
+    if (!sourceFiles)
+        return tl::unexpected(sourceFiles.error());
+    auto resources = sourceFiles->dataReader();
+#else
     auto resources = platform::FileReader::create(config.resourceRoot);
+#endif
     if (!resources) {
         return tl::unexpected(resources.error());
     }
@@ -102,12 +122,24 @@ Result<std::unique_ptr<Engine>> Engine::create(const EngineConfig& config) {
     impl->scenePath = config.scenePath;
     impl->presentationFormat = *format;
     impl->inputPath = config.inputPath;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    impl->sourceFiles = std::move(*sourceFiles);
+    impl->editorReplayPath = config.editorReplayPath;
+#endif
     if (!config.replayPath.empty()) {
         auto replay = platform::InputReplay::load(impl->resources, config.replayPath);
         if (!replay)
             return tl::unexpected(replay.error());
         impl->platform->setReplay(std::move(*replay));
     }
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    else if (!config.editorReplayPath.empty()) {
+        auto replay = platform::InputReplay::parse(R"({"version":1,"events":[]})");
+        if (!replay)
+            return tl::unexpected(replay.error());
+        impl->platform->setReplay(std::move(*replay));
+    }
+#endif
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
     auto overlay = debug_ui::Overlay::create(*impl->platform, *impl->gpu);
     if (!overlay)
@@ -117,6 +149,12 @@ Result<std::unique_ptr<Engine>> Engine::create(const EngineConfig& config) {
     return std::unique_ptr<Engine>(new Engine(std::move(impl)));
 }
 
+#if defined(SOMNIUM_ENABLE_ITERATION)
+Result<RunStats> Engine::run(ReloadableGame& game, RunOptions options) {
+    m_impl->module = &game;
+    return run(game, game.codecs(), options);
+}
+#endif
 Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                              RunOptions options) {
     if (m_impl->hasRun) {
@@ -130,7 +168,6 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     if (!loaded)
         return tl::unexpected(loaded.error());
     m_impl->world = std::move(*loaded);
-    auto& world = *m_impl->world;
     auto mapping = input::Configuration::load(m_impl->resources, m_impl->inputPath);
     if (!mapping)
         return tl::unexpected(mapping.error());
@@ -138,21 +175,83 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     if (options.captureSteps != 0 && !m_impl->platform->replaying())
         return tl::unexpected(
             Error{ErrorCode::InvalidArgument, "Capture requires an input replay"});
-    auto started = game.start(world, input.configuration());
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    IterationSession session(m_impl->world, game, codecs, input.configuration(), &m_impl->assets);
+    EditSession editor(m_impl->world, session, codecs, *m_impl->sourceFiles, m_impl->scenePath,
+                       &m_impl->assets);
+    std::unique_ptr<ShaderReload> shaderReload;
+    std::string moduleDiagnostic;
+    double watchSeconds = 0;
+    if (options.watchShaders)
+        shaderReload = std::make_unique<ShaderReload>(m_impl->resources, *m_impl->renderer);
+    auto baseline = editor.initialize();
+    if (!baseline)
+        return tl::unexpected(baseline.error());
+    m_impl->overlay->configureEditor(codecs);
+    if (m_impl->module)
+        m_impl->overlay->moduleDiagnostic(
+            {}, {m_impl->module->imageCount(), m_impl->module->retainedBytes()});
+    std::vector<EditorReplayEntry> editorReplay;
+    std::size_t editorCursor = 0;
+    if (!m_impl->editorReplayPath.empty()) {
+        auto bytes = m_impl->resources.read(m_impl->editorReplayPath);
+        if (!bytes)
+            return tl::unexpected(bytes.error());
+        auto replay = parseEditorReplay(
+            std::string_view(reinterpret_cast<const char*>(bytes->data()), bytes->size()));
+        if (!replay)
+            return tl::unexpected(replay.error());
+        editorReplay = std::move(*replay);
+    }
+    scene::Json report;
+    if (options.iterationReport) {
+        auto initial = scene::serialize(*m_impl->world, codecs);
+        if (!initial)
+            return tl::unexpected(initial.error());
+        report = {
+            {"version", 1}, {"initial", std::move(*initial)}, {"events", scene::Json::array()}};
+    }
+    if (!options.startEditing) {
+        auto started = session.play(0);
+        if (!started)
+            return tl::unexpected(started.error());
+    }
+    auto toolMapping = debug_ui::Overlay::iterationMapping();
+    if (!toolMapping)
+        return tl::unexpected(toolMapping.error());
+    std::unique_ptr<input::Input> toolInput;
+    if (options.startEditing)
+        toolInput = std::make_unique<input::Input>(*toolMapping);
+    auto initialized = m_impl->overlay->initializeToolCamera(*m_impl->world, *toolMapping);
+    if (!initialized)
+        return tl::unexpected(initialized.error());
+#else
+    auto started = game.start(*m_impl->world, {input.configuration(), 0});
     if (!started)
         return tl::unexpected(started.error());
     struct StopGame {
         Gameplay& game;
-        scene::World& world;
+        std::unique_ptr<scene::World>& world;
         ~StopGame() {
-            game.stop(world);
+            game.stop(*world);
         }
-    } stopGame{game, world};
-    auto propagated = world.propagate();
+    } stopGame{game, m_impl->world};
+#endif
+    auto propagated = m_impl->world->propagate();
     if (!propagated)
         return tl::unexpected(propagated.error());
+    auto enqueue = [&](std::span<const core::InputEvent> events) -> Result<void> {
+        auto queued = input.enqueue(events);
+        if (!queued)
+            return queued;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        if (toolInput)
+            return toolInput->enqueue(events);
+#endif
+        return {};
+    };
     m_impl->scene = std::make_unique<SceneRendering>(*m_impl->renderer, m_impl->models);
-    auto resources = m_impl->scene->prepare(world);
+    auto resources = m_impl->scene->prepare(*m_impl->world);
     if (!resources)
         return tl::unexpected(resources.error());
     core::Clock clock;
@@ -160,6 +259,7 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     RunStats stats;
     double captureSeconds = 0;
     bool captureReady = false;
+    std::uint32_t frozenFrames = 0;
     gpu::FrameSize previousSize;
     bool firstModelFrame = true;
     // Events collected after acquisition wait for the next UI capture decision.
@@ -176,15 +276,31 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             accumulator.reset();
         }
         const auto frameSeconds = clock.sampleSeconds();
-#if defined(SOMNIUM_ENABLE_DEBUG_UI)
-        input.setCapture(m_impl->overlay->update(frameSeconds, world, input.configuration(),
-                                                 input.state(), m_impl->platform->replaying()));
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        if (shaderReload || options.watchGameplay)
+            watchSeconds += frameSeconds;
 #endif
-        auto queued = input.enqueue(deferredInput);
+#if defined(SOMNIUM_ENABLE_DEBUG_UI)
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        m_impl->overlay->iterationState(session.playing(), editor.dirty(), editor.revision(),
+                                        editor.error());
+        m_impl->overlay->historyState(
+            {editor.undoCount(), editor.redoCount(), editor.historyBytes()});
+#endif
+        const auto captureInput =
+            m_impl->overlay->update(frameSeconds, *m_impl->world, input.configuration(),
+                                    input.state(), m_impl->platform->replaying());
+        input.setCapture(captureInput);
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        if (toolInput)
+            toolInput->setCapture(captureInput);
+#endif
+#endif
+        auto queued = enqueue(deferredInput);
         if (!queued)
             return tl::unexpected(queued.error());
         deferredInput.clear();
-        queued = input.enqueue(events.input);
+        queued = enqueue(events.input);
         if (!queued)
             return tl::unexpected(queued.error());
         auto batch = accumulator.advance(frameSeconds);
@@ -195,24 +311,121 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             if (options.captureSteps != 0 && stats.fixedSteps >= options.captureSteps)
                 break;
             SOMNIUM_PROFILE_SCOPE("runtime.fixed_update");
+#if defined(SOMNIUM_ENABLE_ITERATION)
+            if (shaderReload) {
+                shaderReload->poll(watchSeconds);
+                m_impl->overlay->shaderDiagnostic(shaderReload->diagnostic());
+            }
+            if (options.watchGameplay && m_impl->module) {
+                auto& module = *m_impl->module;
+                auto changed = module.changed(watchSeconds);
+                if (!changed) {
+                    moduleDiagnostic = changed.error().message;
+                    Log::write("iteration", Log::Level::Warning, moduleDiagnostic);
+                } else if (*changed) {
+                    std::vector<const scene::WorldSnapshot*> preserved;
+                    preserved.reserve(editor.history().size() + 1);
+                    for (const auto& snapshot : editor.history())
+                        preserved.push_back(&snapshot);
+                    if (session.playing())
+                        preserved.push_back(&session.editingSnapshot());
+                    auto replaced =
+                        module.replace(m_impl->world, {input.configuration(), stats.fixedSteps},
+                                       session.playing(), &m_impl->assets, preserved);
+                    if (!module.usable()) {
+                        session.abandon();
+                        return tl::unexpected(replaced.error());
+                    }
+                    editor.exchangedWorld();
+                    moduleDiagnostic = replaced ? std::string{} : replaced.error().message;
+                    if (!replaced)
+                        Log::write("iteration", Log::Level::Warning, moduleDiagnostic);
+                    else
+                        Log::write("iteration", Log::Level::Info, "Gameplay reloaded at tick {}",
+                                   stats.fixedSteps);
+                }
+                m_impl->overlay->moduleDiagnostic(moduleDiagnostic,
+                                                  {module.imageCount(), module.retainedBytes()});
+            }
+#endif
             auto replay = m_impl->platform->replayEvents(stats.fixedSteps);
             if (!replay)
                 return tl::unexpected(replay.error());
-            queued = input.enqueue(*replay);
+            queued = enqueue(*replay);
             if (!queued)
                 return tl::unexpected(queued.error());
             auto state = input.advance(stats.fixedSteps);
             if (!state)
                 return tl::unexpected(state.error());
-            world.beginStep();
-#if defined(SOMNIUM_ENABLE_DEBUG_UI)
-            m_impl->overlay->applyEdits(world);
+#if defined(SOMNIUM_ENABLE_ITERATION)
+            const auto command = [&](const scene::Json& value) -> Result<EditEffect> {
+                const bool wasPlaying = session.playing();
+                auto effect = editor.execute(value, stats.fixedSteps);
+                if (!effect)
+                    Log::write("iteration", Log::Level::Warning, effect.error().message);
+                else {
+                    if (effect->selected) {
+                        m_impl->overlay->selectEntity(*effect->selected);
+                        m_impl->overlay->selectComponent(effect->component);
+                    }
+                    if (wasPlaying != session.playing()) {
+                        if (session.playing())
+                            toolInput.reset();
+                        else
+                            toolInput = std::make_unique<input::Input>(
+                                *toolMapping, std::pmr::get_default_resource(), stats.fixedSteps);
+                    }
+                }
+                return effect;
+            };
+            for (const auto& text : m_impl->overlay->takeCommands())
+                (void)command(scene::Json::parse(text, nullptr, false));
+            while (editorCursor < editorReplay.size() &&
+                   editorReplay[editorCursor].step <= stats.fixedSteps) {
+                const auto& entry = editorReplay[editorCursor++];
+                if (entry.step != stats.fixedSteps)
+                    return tl::unexpected(
+                        Error{ErrorCode::InvalidState, "Editor replay step was missed"});
+                auto effect = command(entry.command);
+                const bool expected =
+                    entry.errorContains.empty()
+                        ? bool(effect)
+                        : !effect &&
+                              effect.error().message.find(entry.errorContains) != std::string::npos;
+                if (!expected)
+                    return tl::unexpected(Error{
+                        ErrorCode::InvalidState,
+                        "Editor replay expectation failed: " +
+                            (effect ? std::string("unexpected success") : effect.error().message)});
+                if (options.iterationReport) {
+                    auto canonical = scene::serialize(*m_impl->world, codecs);
+                    if (!canonical)
+                        return tl::unexpected(canonical.error());
+                    report["events"].push_back({{"step", entry.step},
+                                                {"command", entry.command},
+                                                {"accepted", bool(effect)},
+                                                {"error", effect ? "" : effect.error().message},
+                                                {"playing", session.playing()},
+                                                {"dirty", editor.dirty()},
+                                                {"canonical", std::move(*canonical)}});
+                }
+            }
+            if (session.playing()) {
 #endif
-            auto updated =
-                game.fixedUpdate(world, {core::kFixedStepSeconds, stats.fixedSteps, *state});
-            if (!updated)
-                return tl::unexpected(updated.error());
-            propagated = world.propagate();
+                m_impl->world->beginStep();
+                auto updated = game.fixedUpdate(
+                    *m_impl->world, {core::kFixedStepSeconds, stats.fixedSteps, *state});
+                if (!updated)
+                    return tl::unexpected(updated.error());
+#if defined(SOMNIUM_ENABLE_ITERATION)
+            } else {
+                auto toolState = toolInput->advance(stats.fixedSteps);
+                if (!toolState)
+                    return tl::unexpected(toolState.error());
+                m_impl->overlay->updateToolCamera(*toolState, core::kFixedStepSeconds);
+            }
+#endif
+            propagated = m_impl->world->propagate();
             if (!propagated)
                 return tl::unexpected(propagated.error());
             ++stats.fixedSteps;
@@ -220,7 +433,7 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
         const bool frozen = options.captureSteps != 0 && stats.fixedSteps >= options.captureSteps;
         if (captureReady)
             captureSeconds += frameSeconds;
-        resources = m_impl->scene->prepare(world);
+        resources = m_impl->scene->prepare(*m_impl->world);
         if (!resources)
             return tl::unexpected(resources.error());
         auto begun = m_impl->gpu->beginFrame();
@@ -299,13 +512,21 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             m_impl->depth = *depth;
             previousSize = *size;
         }
-        auto extracted =
-            m_impl->scene->extract(world, frozen ? 1.F : static_cast<float>(batch->alpha), *size);
+        const SceneView* view = nullptr;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        std::optional<SceneView> toolView;
+        if (!session.playing()) {
+            toolView.emplace(m_impl->overlay->toolPose(), m_impl->overlay->toolLens());
+            view = &*toolView;
+        }
+#endif
+        auto extracted = m_impl->scene->extract(
+            *m_impl->world, frozen || view ? 1.F : static_cast<float>(batch->alpha), *size, view);
         if (!extracted)
             return tl::unexpected(extracted.error());
         const auto& sceneFrame = m_impl->scene->frame();
-        // The first frozen frame primes the UI. On the next frame both the scene
-        // and the UI were built from the exact requested fixed-step state.
+        // Frozen frames prime the UI from the exact requested fixed-step state.
+        // Iteration also lets a selection's deferred hierarchy scroll take effect.
         const bool capture = options.captureFrame && captureReady;
         if (capture) {
             gpu::TextureKind kind{};
@@ -370,9 +591,16 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                 return tl::unexpected(released.error());
         }
         if (frozen && !captureReady) {
-            captureReady = true;
-            Log::write("runtime", Log::Level::Info, "CAPTURE_READY steps={}", stats.fixedSteps);
-            Log::flush();
+            std::uint32_t requiredFrames = 1;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+            if (!session.playing())
+                requiredFrames = 2;
+#endif
+            captureReady = ++frozenFrames >= requiredFrames;
+            if (captureReady) {
+                Log::write("runtime", Log::Level::Info, "CAPTURE_READY steps={}", stats.fixedSteps);
+                Log::flush();
+            }
         }
         if (firstModelFrame && !sceneFrame.draws.empty()) {
             Log::write("runtime", Log::Level::Info, "First model frame presented");
@@ -385,6 +613,18 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     }
     if (options.captureFrame && !stats.capture)
         return tl::unexpected(Error{ErrorCode::InvalidState, "Session ended before frame capture"});
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    if (options.iterationReport) {
+        auto canonical = scene::serialize(*m_impl->world, codecs);
+        if (!canonical)
+            return tl::unexpected(canonical.error());
+        report["final"] = std::move(*canonical);
+        report["playing"] = session.playing();
+        report["dirty"] = editor.dirty();
+        report["steps"] = stats.fixedSteps;
+        stats.editorReport = report.dump(2) + "\n";
+    }
+#endif
     return stats;
 }
 } // namespace somnium::runtime

@@ -107,13 +107,49 @@ suivies d'une opération et des mêmes options. Exemples :
 & tools/ci/windows.ps1 captures --backend direct3d12 --run-id manuel
 ```
 
-Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`.
+Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`,
+`iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`.
 `pipeline` ordonne version/format/architecture → shaders → debug/tests/GPU hors
-écran/captures moteur → tidy Linux → release/shipping/profiling → sanitizers
+écran/captures moteur → iteration/tests/édition/shaders/gameplay → tidy Linux →
+release/shipping/profiling → sanitizers
 Linux. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
 Xvfb Linux : aucun pixel n'est lu sur le bureau. Un échec interrompt la suite.
 Garder le même `--run-id` pour reprendre un configure/build/test. Aucun accès
 GitHub n'est requis hors acquisition des dépendances publiques au premier passage.
+
+Les preuves d’édition et de rechargement utilisent le build iteration du même run :
+
+```powershell
+& tools/ci/windows.ps1 iteration-proof --backend direct3d12 --run-id manuel
+& tools/ci/windows.ps1 shader-reload-proof --backend vulkan --run-id manuel
+& tools/ci/windows.ps1 gameplay-proof --backend direct3d12 --run-id manuel
+& tools/ci/windows.ps1 iteration-profiling --jobs 2 --window-mode interactive
+```
+
+Sous Linux, remplacer le lanceur par `bash tools/ci/linux.sh` et le backend par
+`vulkan`. Le preset iteration construit un moteur partagé unique et les variantes
+du vrai jeu ; la preuve CPU du module remplace le spike dans le pipeline requis.
+Le spike et sa commande ont été retirés à la clôture de phase 4. Shipping est contrôlé au configure,
+puis par inspection des imports et d’une installation temporaire neuve dans le build.
+`shipping-install-files.json` conserve l’inventaire ; aucune bibliothèque ni en-tête
+Tracy, aucun SDK de dépendance n’est installé implicitement avec le sandbox.
+
+Le workflow manuel `CI self-hosted`, avec `iteration_profiling=true`, lance les
+deux jobs de profilage exigés aux points de contrôle. Ils compilent/testent
+iteration-profiling, mesurent capture **et restauration** des instantanés et
+connectent un collecteur Tracy au test du module. L’export CSV doit contenir les
+zones de gameplay avant et après échange. Les outils headless Tracy 0.14.1 sont
+installés dans `cache/tracy-tools/<hash>` ; leur build temporaire sous le run est
+jetable. Le hash couvre dépendances, recette et versions d’outils. Ni outils ni
+collecteur ne sont liés au jeu. Trace, CSV, rapport et journaux vivent sous
+`runs/<id>/gameplay-tracy/` ; pas d’upload d’artefacts GitHub.
+
+Chaque opération écrit ses durées dans `run.json` et `SUMMARY.md`. Objectif à
+cache chaud : moins de 60 minutes par push et par runner ; les plafonds d’arrêt
+restent 120 minutes Windows, 150 Linux et 90 pour les jobs manuels de profilage.
+Les mesures finales distinguent durée d’exécution et attente dans la file du
+runner unique. Les captures du rechargement utilisent toujours la relecture
+du moteur et ne touchent ni souris ni clavier système.
 
 Racines par défaut : `C:\SomniumCI` et `$HOME/somnium-ci` sous Linux ; override
 `--root`/`SOMNIUM_CI_ROOT`. `tools/` contient les installations ; `cache/cpm/<hash>`,
@@ -136,6 +172,49 @@ runs de plus de **14 jours**, identifiés par leur marqueur et bornés à la rac
 des runs ; elle ne suit aucun lien/jonction et ne supprime jamais les caches.
 Les pièces de phase retenues sont copiées explicitement dans `docs/validation/`
 (PNG sous LFS) avant expiration.
+
+### Builds jetables et espace libre
+
+Autorisation permanente du propriétaire : les répertoires de build sous la racine
+CI sont jetables et peuvent être purgés sans demande. Le nettoyage automatique
+vise les arbres gérés `runs/<id>/build` et `runs/<id>/hot-reload-spike` portant le
+marqueur `somnium-ci`. Il conserve au plus **24 Gio de builds inactifs** et supprime
+ceux dont la dernière opération date de plus de **deux jours**, les plus anciens
+en premier. Le run courant et tout run verrouillé restent exclus ; leur taille
+peut donc s’ajouter au quota. Les annulations libèrent les verrous OS, ce qui rend
+leurs builds récupérables au passage suivant. Une racine ou un build redirigé
+par lien/jonction n’est jamais suivi. Le contrôle compare les chemins physiques,
+y compris les alias de répertoires temporaires.
+
+Le nettoyage garde **14 jours** les preuves/journaux voisins des builds. Avant
+suppression, il archive aussi les rapports internes (CTest, clang-tidy, benchmark,
+JSON, images et logs) sous `runs/<id>/logs/retired-builds/<build>-<horodatage>/`.
+Un échec d’archivage interdit la purge. Les binaires sont reconstruisibles ; garder
+une preuve durable dans `docs/validation/`. Aucun arbre de travail, checkout,
+cache CPM/shaders/sccache, installation ni chemin hors racine CI n’est purgé.
+L’arbre de travail, les preuves/journaux encore dans leur rétention et tout chemin
+hors racine CI nécessitent toujours l’accord du propriétaire.
+
+Doctor vérifie **12 Gio libres** ; chaque opération configure/build, sonde de
+cache ou construction de chaîne refait ce contrôle avant de compiler.
+Un manque de place déclenche une purge supplémentaire des plus anciens builds
+inactifs, même récents, puis refuse la compilation si le seuil reste impossible.
+Le diagnostic nomme le répertoire et la commande à exécuter :
+
+```powershell
+./tools/ci/windows.ps1 cleanup --root C:/SomniumCI
+./tools/ci/windows.ps1 doctor --root C:/SomniumCI
+```
+
+```sh
+bash tools/ci/linux.sh cleanup --root /home/foxti/somnium-ci
+bash tools/ci/linux.sh doctor --root /home/foxti/somnium-ci
+```
+
+Le quota, l’âge et le seuil sont centralisés dans `tools/ci/storage.py`, sans
+modifier les clefs des caches d’outils. Ce seuil est une marge de départ, pas une
+réservation de disque ; l’espace Windows doit aussi absorber la croissance du
+disque virtuel WSL. Prévoir toujours 100 Gio pour les deux OS et leurs caches.
 
 ## Sécurité et couverture
 

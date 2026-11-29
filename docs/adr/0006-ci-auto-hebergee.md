@@ -1,7 +1,7 @@
 <!-- Infrastructure et compromis de sécurité du poste personnel ; exploitation dans CI_RUNNER.md. -->
 # ADR-0006 — CI auto-hébergée
 
-Date : 5 novembre 2026, amendé le 26 novembre 2026. Statut : **accepté**.
+Date : 5 novembre 2026, amendé le 28 novembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -25,8 +25,10 @@ l'arrivée d'un second contributeur avec droit d'écriture, l'ajout de secrets �
 la CI, ou l'ouverture d'un dépôt public acceptant des PR. Il faudra alors revoir
 aussi les ACL et l'accès aux disques Windows depuis WSL.
 
-Windows/D3D12/Vulkan matériel et Linux/lavapipe sont requis : quatre presets,
-format, architecture, test de fenêtre, D5/cube/scène ; tidy 18 et ASan/UBSan sur Linux.
+Windows/D3D12/Vulkan matériel et Linux/lavapipe sont requis : debug, release,
+shipping, profiling et iteration ; format, architecture, fenêtre, D5/cube/scène,
+édition/rechargements ; tidy 18 et ASan/UBSan Linux. Iteration-profiling est manuel
+et exigé aux jalons, avec collecteur Tracy connecté au module réel.
 Les captures utilisent un rejeu neutre dans platform et une relecture GPU de la
 frame composée scène + UI, copiée vers la swapchain. Sans injection système ni
 lecture du bureau, elles redeviennent **requises** sous Windows interactif et
@@ -36,10 +38,19 @@ macOS reste best effort, manuel : build macos-latest, build/Metal macos-15, cibl
 
 Scripts locaux/CI communs, un runner par OS, vérifications courtes avant longues,
 timeouts et annulation des runs dépassés par branche. Versions/SHA épinglés ;
-caches CPM/shaders/sccache sur disque par hash, preuves par run, rétention 14 jours,
+caches CPM/shaders/sccache/outils Tracy par hash, preuves par run, rétention 14 jours,
 résumé dans le journal et GITHUB_STEP_SUMMARY. Aucun cache/artefact GitHub ni
 transfert de chaîne entre jobs. WSL construit sur ext4 ; le test shader utilise
 CMake/Ninja natifs et garde son timeout de 120 s.
+
+**Stockage** : autorisation permanente de purger les builds jetables sous la
+racine CI, sans demande. Nettoyage des `runs/*/{build,hot-reload-spike}` inactifs :
+quota commun 24 Gio, ancienneté deux jours, plus anciens d’abord ; run courant
+et verrous actifs exclus. Rapports internes archivés avant suppression ; preuves
+et journaux gardent leurs 14 jours. Doctor et chaque opération de compilation
+exigent 12 Gio libres ; sous ce seuil, purge puis erreur nommant le répertoire
+et la commande cleanup. Arbre de travail, preuves dans leur rétention et chemins
+hors racine CI restent soumis à accord ; caches/installations ne sont pas purgés.
 
 ## Alternatives
 
@@ -55,4 +66,4 @@ Le risque d'accès aux données personnelles est accepté dans le périmètre ci
 Installation : [CI_RUNNER.md](../CI_RUNNER.md) ; démarrage : [guide](../DEMARRER_RUNNERS.md).
 Les contrats scène/input sont dans ADR-0007/0008.
 
-Preuves : CI Windows/Linux, D5/cube/scène, captures moteur D3D12/Vulkan, fenêtre, tidy et ASan/UBSan verts sur a7c8ed2 (45795328234) ; Metal manuel vert sur dd376fa (45794898319), aucun blocage du contrôle d'application Windows ; pièces dans le bilan de phase 3.
+Preuves : WARP hors couverture ; macOS/Metal de phase 4 non validé, manuel non bloquant.

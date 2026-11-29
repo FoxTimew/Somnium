@@ -1,0 +1,120 @@
+{
+  "owner": "somnium-ci",
+  "operation": "iteration-profiling",
+  "status": "success",
+  "source": "bbdf1d83e02205afaa6defbdba30c8c6e42438aa",
+  "source_dirty": false,
+  "os": "Linux",
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.005,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.002,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.007,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.002,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 0.011,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-lfs.log"
+    },
+    {
+      "step": "version-clang",
+      "seconds": 0.025,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-clang.log"
+    },
+    {
+      "step": "version-tidy",
+      "seconds": 0.075,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/version-tidy.log"
+    },
+    {
+      "step": "platform-packages",
+      "seconds": 0.013,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/platform-packages.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.01,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/sccache-start.log"
+    },
+    {
+      "step": "compiler-cache-dependencies",
+      "seconds": 6.709,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/compiler-cache-dependencies.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 0.212,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/shader-toolchain.log"
+    },
+    {
+      "step": "configure-iteration-profiling",
+      "seconds": 31.576,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/configure-iteration-profiling.log"
+    },
+    {
+      "step": "build-iteration-profiling",
+      "seconds": 259.806,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/build-iteration-profiling.log"
+    },
+    {
+      "step": "test-iteration-profiling",
+      "seconds": 17.098,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/test-iteration-profiling.log"
+    },
+    {
+      "step": "tracy-tools-configure",
+      "seconds": 27.583,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/tracy-tools-configure.log"
+    },
+    {
+      "step": "tracy-tools-build",
+      "seconds": 41.352,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/tracy-tools-build.log"
+    },
+    {
+      "step": "tracy-tools-install",
+      "seconds": 0.036,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/tracy-tools-install.log"
+    },
+    {
+      "step": "gameplay-tracy",
+      "seconds": 2.098,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46146855840-1/logs/gameplay-tracy.log"
+    }
+  ],
+  "elapsed_seconds": 392.537,
+  "finished": "2026-11-28T13:34:41.538203+00:00"
+}

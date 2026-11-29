@@ -25,6 +25,7 @@
 *.dxil
 *.metallib
 *.tracy
+!docs/validation/**/*.tracy
 __pycache__/
 .DS_Store
 Thumbs.db

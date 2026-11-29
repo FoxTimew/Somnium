@@ -6,10 +6,10 @@ Document validé ; distingue les contrats du MVP des capacités déjà implémen
 
 Statut : **accepté**, 20 octobre 2026, avec les arbitrages D1 à D5 ci-dessous.
 
-Les phases 0 à 2 sont validées, fusionnées `--no-ff` et taguées sur `main`.
+Les phases 0 à 3 sont validées, fusionnées `--no-ff` et taguées sur `main`.
 La phase 2 se termine au tag `phase-2` (`bf0976a`, PR #4) ; `main` est la branche
 par défaut. Infrastructure auto-hébergée intégrée ; [bilan et preuves](validation/phase-2/FIN_DE_PHASE.md).
-`phase/3-scene` implémente les contrats acceptés des
+Le tag `phase-3` implémente les contrats acceptés des
 [ADR-0007](adr/0007-scene-entites-serialisation.md) et
 [ADR-0008](adr/0008-inputs-configurables.md). World et ses codecs sont décrits dans
 [SCENE.md](SCENE.md) ; extraction/interpolation et preuve hors écran sont raccordées.
@@ -44,7 +44,7 @@ dans l'ADR-0002. Leur traduction en constantes aura une seule autorité :
 | --- | --- |
 | D1 | Toute dépendance sans release est épinglée par SHA complet, jamais par branche ; cette règle inclut stb et shadercross. |
 | D2 | Les backends officiels sont compilés dans `somnium_platform_imgui` et `somnium_gpu_imgui`, cibles séparées activées uniquement par `SOMNIUM_ENABLE_DEBUG_UI=ON` et liées par `debug_ui`. Les sources de platform/gpu ne contiennent aucun include ImGui ni condition UI. SDL_Event reste dans platform (collecte, traduction neutre et intégration privée). Input ne contient aucun include SDL. Aucun type SDL public. |
-| D3 | Le MVP charge le MSL produit hors ligne par shadercross. Le travail du driver est autorisé ; aucun compilateur HLSL dans le moteur. Le `.metallib` est reporté au cuiseur de phase 4 ; l'ADR-0003 le consigne comme prérequis de shipping macOS. |
+| D3 | Le MVP charge le MSL produit hors ligne par shadercross. Le travail du driver est autorisé ; aucun compilateur HLSL dans le moteur. Le `.metallib` est reporté au futur cuiseur ; l'ADR-0003 le consigne comme prérequis de shipping macOS. |
 | D4 | Pas de zones de durée GPU Tracy. Zones CPU, hooks mémoire, compteurs de draw calls/soumissions/uploads et marqueurs SDL visibles dans RenderDoc/PIX/Xcode. Critère de phase 2 amendé. |
 | D5 | Test de rendu hors écran, relecture et comparaison à une référence avec tolérance. Depuis ADR-0006 : Vulkan/lavapipe Linux et D3D12/Vulkan Radeon Windows requis, Metal manuel best effort ; WARP n'est plus couvert. Sans device/couche sur un backend optionnel : résultat explicitement « non validé ». Une absence sur les deux runners requis fait échouer le job. Captures et journaux de validation joints à la PR. |
 
@@ -59,10 +59,16 @@ sont hors de cette règle, y compris DXC utilisé comme outil.
 
 ## 3. Modules et visibilité CMake
 
-Chaque module moteur ayant des sources réelles aura une cible statique `somnium_<module>` et un alias
+Chaque module moteur ayant des sources réelles a une cible statique `somnium_<module>` et un alias
 `somnium::<module>`. Ses en-têtes publics résident dans
 `engine/<module>/include/somnium/<module>/`, ses implémentations dans `src/`,
 ses tests doctest dans `tests/`.
+
+Exception acceptée par l’ADR-0011 : `iteration` rassemble ces objets dans une seule
+image `somnium_engine_shared`. Les façades CMake `_api` propagent uniquement les
+interfaces publiques autorisées ; le graphe logique ci-dessous reste vérifié avant
+la transformation du lien. Aucun objet/archive moteur n’entre dans le module game.
+Les autres presets gardent leurs bibliothèques statiques.
 
 La table décrit les dépendances **directes autorisées**. `PUBLIC` signifie que
 des types de la dépendance appartiennent au contrat public ; `PRIVATE` réserve
@@ -83,11 +89,13 @@ l'ADR-0001.
 | `gpu_imgui` | Backend officiel SDL GPU et coopération privée | aucune | `gpu` |
 | `runtime` | Engine, orchestration, simulation, extraction et correspondance assets/rendu | `core`, `scene`, `input` | `platform`, `gpu`, `assets`, `renderer`, `debug_ui` si activé |
 
-`game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`.
+`game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`, et
+dans iteration le module `somnium_game_module` à partir des mêmes sources.
 `sandbox/` contient l'exécutable et assemble le gameplay et `Engine`. C'est la
 lecture retenue de « game/ et sandbox/ sont les seuls exécutables » : aucun
 `main` dans le moteur ; un éventuel autre lanceur restera dans ces répertoires.
-Le jeu est compilé dès la phase 0. Sa frontière dynamique n'est pas implémentée.
+Le sandbox iteration importe le moteur partagé et charge la publication du jeu ;
+il ne lie pas la bibliothèque statique du jeu. Les tests CPU statiques subsistent.
 
 Le contrat Gameplay emprunte World et les inputs ; aucun type renderer n’est
 visible du jeu. Runtime → renderer est PRIVATE, vérifié au configure et par le
@@ -261,7 +269,7 @@ Le `FileReader` résout dans l’ordre `<exécutable>/assets` (shaders compilés
 la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
 CMake ne copie aucun asset source dans le build. Un package shipping doit apporter
 la scène, le mapping et les modèles dans cette racine ; le test de conditionnement le prépare explicitement
-dans un dossier temporaire extérieur au build, avant le cuiseur de phase 4. Son implémentation boucle sur les lectures partielles
+dans un dossier temporaire extérieur au build, avant le futur cuiseur. Son implémentation boucle sur les lectures partielles
 jusqu'à complétion ; erreur, zéro progression prématuré ou taille supérieure à
 256 MiB échouent explicitement. Les tests injectent un flux SDL fragmenté privé.
 
@@ -347,7 +355,8 @@ L'horloge monotone de `core` exprime les durées en secondes.
 Au démarrage, sandbox fournit le chemin de scène et la table de codecs (moteur
 puis ajouts game). Runtime charge le World transactionnel via le lecteur et le
 contexte d’assets, compile le mapping, appelle
-`Gameplay::start(World&, const input::Configuration&)`, propage et prépare les ressources. `requestModel`, `camera()` et les réglages de rendu ont quitté le
+`Gameplay::start(World&, const StartContext&)` (mapping et tick courant), propage et
+prépare les ressources. En iteration, le démarrage Édition omet start. `requestModel`, `camera()` et les réglages de rendu ont quitté le
 contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
 
 1. Platform collecte les événements natifs, transmet les événements à son adaptateur
@@ -356,8 +365,9 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    d’input. Runtime applique la demande neutre de capture, puis met en file les
    événements différés du poll précédent et ceux du poll courant, dans cet ordre.
 3. Pour chaque pas fixe : demander le rejeu éventuel à platform, `input.advance(tick)`,
-   `World::beginStep`, appliquer les éditions UI par `World::teleport`, appeler
-   `game.fixedUpdate(world,{seconds,tick,inputs})`, puis `World::propagate`.
+   appliquer les commandes d’iteration sur un World candidat.
+   En Jeu, appeler `World::beginStep` puis `game.fixedUpdate(world,{seconds,tick,inputs})` ; en Édition,
+   mettre à jour seulement la caméra d’outil. Terminer par `World::propagate`.
    Seul game exécute déplacement, collisions, portes et caméra. Chaque transition
    et impulsion n’est consommée qu’une fois.
 4. SceneRendering prépare les nouveaux handles de Model et retire les ressources
@@ -375,8 +385,9 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    × (Lambert + ambiant) linéaire → swapchain SDR_LINEAR. Soumettre, présenter et
    marquer la frame Tracy ; aucune attente artificielle.
 
-Sur demande explicite de capture, après un premier frame figé stabilisant l’UI,
-le frame suivant utilise une cible couleur possédée au format/extent acquis.
+Sur demande explicite de capture, après un frame figé stabilisant l’UI (deux en
+Édition pour le défilement de la sélection), le suivant utilise une cible couleur
+possédée au format/extent acquis.
 Renderer et intégration UI la partagent par la coopération privée GPU ; copie
 vers swapchain avant soumission, relecture par transfer buffer après fence.
 Le sandbox écrit RGBA8 sRGB et métadonnées ; aucun contenu de bureau n’est lu.
@@ -526,8 +537,8 @@ précèdent le gameplay. Les phases suivantes attendent une nouvelle validation.
 | Arènes | Conteneurs `std::pmr` réutilisables ; aucune arène custom aujourd'hui |
 | Render graph, ombres, PBR | Passe forward isolée, données de matériau et pipeline |
 | Cuiseur, formats binaires, textures compressées, asynchrone | Lecture injectée, loaders par type, handles et états |
-| Éditeur | Sérialisation par composant et inspecteur séparé |
-| Hot-reload gameplay/shaders | Cible game distincte et chargement de shader centralisé ; aucune DLL ni surveillance de fichiers |
+| Éditeur complet : gizmos, prefabs, navigateur | Édition de base par codecs et inspecteur séparé dans iteration |
+| Rechargement des modèles/textures et modules moteur | Identité d'asset stable ; shaders et module game seulement au périmètre de la phase 4 |
 | Contextes d'input et modes partageant une source | IDs résolus à la configuration ; une source physique, une destination au MVP, condition limitée aux deltas pendant une action maintenue (ADR-0008) |
 | Audio | Emplacement futur `engine/audio`, sous-système possédé par Engine |
 | Tilemaps 2D | Emplacement futur `engine/tilemap`, données sans dépendance GPU |
@@ -536,3 +547,126 @@ précèdent le gameplay. Les phases suivantes attendent une nouvelle validation.
 
 Les trois derniers emplacements sont réservés dans ce plan uniquement. Aucun
 module vide audio/tilemap/network, système physique ni scripting n'est ajouté.
+
+## 10. Phase 4 — contrats acceptés, intégration par lots
+
+Les phases 0 à 3 sont fusionnées et taguées. [AGENTS.md](../AGENTS.md) remplace
+l'ancien découpage de la phase 4 : l'itération précède le cuiseur d'assets.
+Le [spike](HOT_RELOAD_SPIKE.md) est archivé et retiré de l’arbre à la clôture.
+Ses preuves sont remplacées par celles du module intégré. Les [ADR-0009](adr/0009-instantanes-edition-enregistrement.md),
+[0010](adr/0010-rechargement-shaders.md) et [0011](adr/0011-module-gameplay.md)
+fixent instantanés/édition/sauvegarde, rechargement des shaders et module du jeu.
+Le [plan de tests](PHASE_4_TEST_PLAN.md) fixe les preuves avant chaque passage.
+
+L’édition de base est validée ; les rechargements sont intégrés aux lots 3 et 4.
+Gizmos, sélection dans la vue, prefabs, scènes multiples, navigateur
+d'assets, hot-reload modèles/textures ou modules moteur restent reportés. Le
+cuiseur, l'empaquetage shipping, KTX2/BC, mipmaps et metallib restent également
+reportés ; metallib demeure un prérequis de shipping macOS. Les contextes d'input
+génériques ne sont pas introduits par les modes exclusifs de l'outil.
+
+Le format v2 quaternion, la migration v1 et les contrats sont acceptés.
+WorldSnapshot et la sérialisation canonique appartiennent à scene dans tous les
+presets, shipping compris. Les outils seuls dépendent d'iteration. Les lots 1
+à 3 ont été validés avec moteur et jeu statiques ; le lot 4 introduit le partagé
+dans iteration. Le point de contrôle édition/enregistrement est validé.
+
+Le lot 1 implémente cette séparation : `scene::snapshot/restore`, migrations
+v1→v2 des codecs et frères canoniques, puis `runtime::IterationSession` privé.
+Une commande Play/Stop est consommée avant le pas fixe. En Édition, le tick des
+services avance, mais seul l’input de l’outil est consommé ; aucun appel gameplay.
+En Jeu, seul le gameplay consomme les actions et l’état d’input de l’outil n’existe
+pas : aucun second mapping dans le chemin chaud. Il est créé au tick de Stop,
+sans reprendre les transitions antérieures ; les touches déjà tenues doivent
+être relâchées puis pressées pour commander l’outil. L’état du jeu continue de
+consommer ses événements, sans transmettre les transitions inactives au jeu. Debug_ui
+possède la caméra d’outil ; l’extraction adapte sa pose sans l’ajouter à World.
+Les candidats de Play/Stop acquièrent les assets avant de remplacer le World
+actif, et un start refusé laisse l’édition intacte. StartContext fournit le tick
+courant ; les références durables du jeu sont des PersistentId.
+
+Le lot 2 ajoute `runtime::EditSession` et des commandes JSON par ID, communes à
+l’inspecteur et au rejeu d’édition versionné. Les actions explicites reconstruisent
+un candidat par les codecs. Les opérations structurelles passent par World ;
+les références et assets sont validés avant l’échange. Les modèles supprimés ne
+conservent aucune demande dans le World publié, et SceneRendering retire son cache
+GPU avant l’enregistrement de la frame suivante. Les historiques inchangés sont
+conservés ; TRS/parent édités synchronisent uniquement leur branche.
+
+Debug_ui affiche un brouillon générique de composant, ses défauts et ses indications
+de champs en données. La conversion quaternion→Euler n’est qu’une vue, sans
+réécriture avant une modification explicite. La caméra d’outil et la sélection ne
+sont jamais dans le fichier. Play/Stop, création, suppression de sous-arbre,
+reparentage, nom, composants et réglages sont consommés en frontière de pas.
+Le jeu ne reçoit ni commande d’éditeur ni type renderer.
+
+`platform::SourceFiles`, compilé seulement dans iteration, borne l’écriture à une
+racine source absolue. Save est refusé en Jeu ; en Édition, il vérifie les octets
+observés, écrit et synchronise un temporaire voisin exclusif, revérifie la source
+puis la remplace atomiquement. Le contrôle de modification externe est optimiste,
+pas un verrou interprocessus. Reload exige un abandon explicite si dirty et valide
+un candidat avant de remplacer World. Deux Save sans changement conservent les
+mêmes octets. Les sources ne sont pas copiées dans le build.
+
+L’éditeur n’effectue ni sérialisation, ni accès disque, ni allocation de commandes
+dans la boucle lorsque ses outils sont inactifs. Les transactions explicites et
+le dessin de brouillons en Édition allouent ; la préparation des nouveaux modèles
+peut agrandir les réserves hors enregistrement GPU. Annuler/Rétablir échangent
+des instantanés sur une pile commune bornée à 16 états/16 Mio, après validation
+du World candidat ; un échec conserve curseur, monde et demandes d’assets. Une
+nouvelle édition coupe la branche redo ; Save conserve la pile et actualise la
+base canonique dirty, Reload réussi la vide. Les états les plus éloignés du
+curseur sont évincés ; une opération dépassant seule 16 Mio est refusée.
+Le benchmark CPU mesure capture et restauration par action, en CI et dans
+les jobs manuels iteration-profiling requis aux jalons.
+
+Le lot 3 ajoute une publication hors ligne par programme : le CLI SPIRV-Cross
+épinglé décrit les types et dispositions, en complément des compteurs
+shadercross. Le vertex et les deux variantes fragment du modèle sont regroupés
+avec leurs formats et réflexions dans une génération immuable ; le manifeste atomique est publié en
+dernier. Le watcher Python relance la cible CMake après modification des sources
+ou includes ; il ne fait pas partie du moteur. Sur `--watch-shaders on` seulement,
+`platform::FileWatch` sonde manifeste et statut à 4 Hz. Runtime traite les nouveaux
+octets avant le pas fixe et toute frame GPU. Renderer vérifie chemins, empreintes
+et signature structurelle, conserve les octets vérifiés puis recrée les quatre
+pipelines dépendants dans leur format courant. L’échange est global au programme ;
+un refus conserve le rendu et alimente le diagnostic de debug_ui. Un layout changé
+demande explicitement un redémarrage. L’ancien programme reprend après une
+publication valide ; aucune surveillance ni source de rechargement dans shipping.
+
+Le lot 4 ajoute `runtime::ReloadableGame`, proxy stable réalisant Gameplay. Son
+registre de codecs garde une adresse stable, tandis que ses fonctions et son
+instance sont remplacées. `platform::ModuleLoader` reste un service neutre de copie,
+chargement et recherche de symbole SDL ; manifeste, ABI et transaction sont dans
+runtime. Une publication immuable Python externe contient le binaire et ses symboles
+avec empreintes ; seul son manifeste est remplacé en dernier. La sortie du linker
+n’est jamais chargée directement. Le jeu ne voit ni renderer ni ImGui.
+
+Au prochain pas, runtime appelle stop, capture World, détruit Gameplay, retire
+codecs et stockages (`registry.reset`, pas clear), puis construit un candidat avec
+les nouveaux codecs. Le World retiré reste inerte et possède les demandes d’assets
+jusqu’au succès. Les instantanés d’édition et d’annulation sont aussi validés avec
+les nouveaux codecs. Start reçoit le tick courant ; propagation puis publication
+précèdent extraction et enregistrement GPU. En Édition, start/stop valide un candidat
+et l’état d’édition intact est restauré. Un échec reconstruit l’ancien jeu depuis
+l’instantané, sans rejouer les inputs ; une perte environnementale empêchant aussi
+ce retour arrière arrête explicitement le moteur avec les deux diagnostics.
+
+L’ABI vérifiée avant factory couvre le build moteur, le compilateur, la bibliothèque
+standard, les options et les tailles/alignements, dont `ComponentCodec.editor`
+conditionnel à iteration. Exports de fonctions explicites, pas de données exportées
+ni d’état mutable inline/statique public. SDL est partagé pour les hooks des hôtes
+de tests ; Tracy est un client partagé unique en profilage. Les types game sont dans
+un namespace de génération non inline (Clang omet l’inline dans le nom EnTT), les
+noms des codecs persistants sont stables. Hors World, seul PersistentId est durable.
+
+Les images sont conservées jusqu’à la sortie, avec un plafond de 64 puis diagnostic
+« redémarrage requis ». Aucun ancien callback n’est actif ; les descriptions Tracy
+peuvent encore désigner les images inertes. Debug_ui affiche le nombre et les octets
+de fichiers retenus, ainsi que les erreurs. Sans surveillance activée, aucun sondage
+disque ; les transactions allouent uniquement sur action/publication explicite.
+Les tests contrôlent l’absence d’objets moteur dans game et, après installation
+shipping, l’absence d’UI, d’outils, de module et d’import de l’image moteur partagée.
+Les [preuves intégrées](validation/phase-4/rechargement/README.md) rassemblent les
+résultats Windows/Linux, les captures moteur et les mesures de coût ; les références
+analytiques D5/cube/scène des phases précédentes restent inchangées.

@@ -4,13 +4,14 @@ Les résultats de rendu et les limites de l'environnement restent explicitement 
 -->
 # Somnium
 
-Moteur de jeu 3D C++20 pour Windows, Linux et macOS. La branche `phase/3-scene`
+Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox
 charge une scène JSON : personnage non animé, sol, murs bloquants, deux portes
 sur pivot, caméra troisième personne et inspecteur ImGui. Déplacement clavier/
 souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
 
-Les phases 0 à 2 sont validées et taguées sur `main` ; la phase 3 attend sa
-validation finale, sans fusion ni tag. [Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
+Les phases 0 à 4 sont validées. La clôture d’« Itération » retire son spike :
+les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
+[Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
 [World et codecs](docs/SCENE.md), [preuve analytique de scène](docs/SCENE_VALIDATION.md).
 Windows/Radeon et Linux/WSL2 sont requis ; macOS reste manuel best effort,
 WARP hors couverture. [Installation des runners](docs/CI_RUNNER.md).
@@ -90,10 +91,40 @@ Le sandbox charge `assets/scenes/courtyard.json`, ses modèles originaux CC0
 Vitesse 3 m/s, diagonale normalisée, déplacement horizontal relatif au yaw de la
 caméra (orbite/reset pris en compte dans le même pas). Caméra à 4–30 m, pitch 5–75°. Une porte
 s’ouvre à 90° en 60 pas et reste bloquante jusqu’à ouverture complète. L’inspecteur
-à droite permet la sélection et l’édition des TRS locaux au prochain pas fixe ;
-les inputs affichés sont en lecture seule. Les champs pilotés par le jeu peuvent
-être réécrits par celui-ci. Pas de sauvegarde de scène depuis l’UI à cette phase.
+à droite montre la hiérarchie et les inputs. L’édition est réservée au preset
+`iteration`, avec une image moteur partagée et le jeu rechargeable. Les autres
+presets gardent leur liaison statique. Les composants sont édités par leurs
+codecs, puis enregistrés dans la scène source ; voir le [guide d’itération](docs/ITERATION.md).
 Les entrées captées par l’inspecteur ne commandent pas le personnage.
+
+```sh
+cmake --preset iteration
+cmake --build --preset iteration --parallel
+ctest --preset iteration
+build/iteration/bin/sandbox --mode edit
+```
+
+Sans `--mode edit`, le sandbox démarre en Jeu. **Stop** restaure l’instantané
+d’édition ; **Play** redémarre au tick courant. La caméra d’outil ne fait pas partie
+de la scène : bouton droit + souris, W/A/S/D, Q/E vertical et molette.
+`iteration-profiling` ajoute Tracy ; sa CI est manuelle et requise aux jalons.
+Les instantanés et la sérialisation canonique v2 restent disponibles en shipping.
+
+Le rechargement des shaders s’active avec `--watch-shaders on`. Dans un autre
+terminal, `python tools/shaders/watch.py --build build/iteration --config Debug`
+surveille HLSL/includes et publie le programme après compilation hors ligne.
+Le bootstrap installe aussi le CLI SPIRV-Cross épinglé ; le relancer après une
+mise à jour de la recette. Un layout changé demande un redémarrage ; une erreur
+conserve le rendu actif et apparaît dans le panneau d’itération.
+
+En Édition, créer/supprimer/reparenter depuis l’inspecteur, choisir un composant
+et appliquer son brouillon validé. **Save** écrit la scène v2 canonique par
+remplacement atomique ; **Reload** demande un abandon explicite si elle est modifiée.
+Save est refusé en Jeu. Les modèles restent des chemins logiques, par exemple
+`models/courtyard-wall.glb` ; aucun asset source n’est copié dans le build.
+**Undo/Redo** parcourent une pile commune de 16 états/16 Mio, conservée par Save.
+Une nouvelle édition invalide Redo ; Reload réussi vide la pile. Le coût de capture
+et de restauration est mesuré par action explicite, jamais par frame.
 
 Rejouer les mêmes événements sans injection dans le système :
 
@@ -109,14 +140,14 @@ Le troisième écrit `door.rgba` et `door.json` depuis la frame composée scène
 Le panneau reste visible, non interactif. Schémas et garanties : [INPUT.md](docs/INPUT.md).
 
 Les chemins sont **logiques et indépendants du répertoire courant**. En mode
-DEVELOPMENT (debug/release/profiling), platform cherche `<exécutable>/assets`
+DEVELOPMENT (debug/release/profiling et iteration), platform cherche `<exécutable>/assets`
 d’abord — les shaders compilés du build — puis `<dépôt>/assets`. Aucun asset
 source n’est copié dans le build. Shipping utilise COOKED : **une seule racine**
 `<exécutable>/assets`, sans repli vers le dépôt. Un fichier absent ou invalide
 provoque un diagnostic, jamais un modèle factice.
 
 `cmake --install build/debug --prefix <dossier>` installe binaire et shaders ;
-il ne conditionne pas les modèles. Avant le cuiseur de phase 4, constituer
+il ne conditionne pas les modèles. Avant le futur cuiseur, constituer
 explicitement un package de démonstration hors du build : les quatre
 `models/courtyard-*.glb`, `scenes/courtyard.json` et `input/courtyard.json` sous
 `bin/assets/` ; ajouter `replays/courtyard.json` pour le rejeu.
@@ -127,7 +158,7 @@ Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shi
 La chaîne actuelle est glTF/GLB + PNG/JPEG → loaders CPU cgltf/stb_image →
 AssetManager typé (Unloaded/Loading/Ready/Failed) → préparation renderer par runtime
 → World JSON → DrawList indexée interpolée. Les sources restent l’autorité ; KTX2/BC, mipmaps, formats cuits,
-jobs et hot-reload sont reportés. La lecture boucle sur les retours partiels,
+jobs et rechargement des modèles/textures sont reportés. La lecture boucle sur les retours partiels,
 limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des racines.
 
 | Preset | Build | UI | Tracy | Validation GPU / sanitizers |
@@ -137,6 +168,8 @@ limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des r
 | `profiling` | RelWithDebInfo | ON | CPU/mémoire | OFF |
 | `shipping` | Release | OFF | OFF | OFF |
 | `asan-ubsan` | Debug, Linux/macOS | ON | OFF | Debug GPU, ASan + UBSan |
+| `iteration` | Debug, moteur partagé + module game | ON | OFF | Debug GPU, édition et rechargements |
+| `iteration-profiling` | RelWithDebInfo, moteur partagé + module game | ON | CPU/mémoire | Édition et rechargements ; job manuel aux jalons |
 
 Chaque preset possède les commandes configure/build/ctest correspondantes.
 L'overlay affiche FPS, temps moyen de frame et compteurs de dessins, soumissions
@@ -154,7 +187,7 @@ avec depfiles sur les includes HLSL transitifs. Entrées `vsMain`/`psMain`, jama
 un ancien cache doit être reconfiguré avec `-DCMAKE_OSX_DEPLOYMENT_TARGET=13.3`.
 MSL reste explicitement **2.3.0**, compatible avec cette cible. Aucun compilateur HLSL n'est lié
 ou livré au moteur ; le driver compile le MSL. Le `.metallib` reste un prérequis
-de shipping macOS à réaliser au cuiseur de phase 4.
+de shipping macOS à réaliser au futur cuiseur (hors phase 4 « Itération »).
 `SOMNIUM_VERIFY_SHADERCROSS_LIBRARY=OFF` désactive l'ancienne archive de vérification.
 
 D5 crée un device sans fenêtre, rend une scène RGBA8/D32, relit après une fence
@@ -184,14 +217,18 @@ l’ambiant y reste nul, référence et provenance inchangées. Le sandbox ajout
 ambiant de 0,15 dans une variante shader et utilise SDR_LINEAR : un seul encodage
 sRGB à la sortie. Les tests input/caméra sont entièrement CPU.
 
-La CI requise configure, construit et teste **debug, release, shipping et profiling
-sur Windows et Linux**, puis vérifie D5/cube/scène et le test de fenêtre ; clang-tidy **18**
-et ASan/UBSan tournent sous Linux. macOS est un workflow manuel best effort.
+La CI requise configure, construit et teste **debug, iteration, release, shipping
+et profiling sur Windows et Linux**. Elle vérifie D5/cube/scène, fenêtre,
+édition/enregistrement et rechargements ; clang-tidy **18** et ASan/LSan/UBSan
+couvrent aussi le moteur partagé et le module sous Linux. Iteration-profiling
+est manuel, exigé aux jalons avec collecteur Tracy connecté. macOS reste best effort.
 Les captures utilisent le rejeu neutre et la relecture GPU de la frame scène + UI,
 sans injection système ni lecture du bureau. Elles sont requises sous Windows
 interactif et Linux/Xvfb ; Metal reste manuel. [Démarrer les runners](docs/DEMARRER_RUNNERS.md).
-Logs, binaires et images restent sur le disque du runner par run, pendant 14 jours ;
-le résumé GitHub indique leurs chemins. Les actions restantes sont épinglées par SHA.
+Les preuves et journaux restent sur le disque du runner par run pendant 14 jours ;
+les builds sont jetables, purgés par quota de 24 Gio et âge de deux jours, avec
+archivage de leurs rapports. Doctor exige 12 Gio libres avant compilation.
+Le résumé GitHub indique leurs chemins. Les actions restantes sont épinglées par SHA.
 
 ```sh
 python -m pip install clang-format==18.1.8
@@ -222,3 +259,37 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 python
 Ce passage utilise X11/Xvfb, lie Xlib et conserve lavapipe chargé jusqu'au contrôle
 LSan pour que les racines de caches natifs restent visibles. La détection des
 fuites reste active, sans suppression. Wayland n'est pas couvert par ce job.
+
+## Phase 4 — itération
+
+La phase 4 est validée. Les [résultats du spike](docs/HOT_RELOAD_SPIKE.md) sont
+archivés ; son code et sa commande CI ont été retirés à la clôture.
+Les [ADR-0009 à ADR-0011 et le plan de tests](docs/PHASE_4_TEST_PLAN.md) décrivent
+Annuler/Rétablir, le rechargement des shaders et le module de gameplay intégrés.
+
+```sh
+# Terminal 1
+build/iteration/bin/sandbox --watch-shaders on --watch-gameplay on
+# Terminal 2
+python tools/shaders/watch.py --build build/iteration --config Debug
+# Terminal 3, après modification du C++ de game/
+cmake --build --preset iteration --target somnium_game_module_publication --parallel 2
+```
+
+Ajouter `.exe` au sandbox sous Windows et utiliser le même environnement MSVC que
+pour sa construction. Le watcher shader est externe ; le moteur ne compile rien.
+Le module est publié après le lien, puis chargé depuis une copie avec ses symboles.
+L’échange conserve le World, les positions, portes et historiques. Une génération
+refusée laisse l’ancien programme actif avec son diagnostic. Changer l’ABI moteur
+ou atteindre 64 images chargées impose un redémarrage. L’option `iteration` fait
+partie de l’empreinte ABI de `ComponentCodec`.
+
+Le [guide d’itération](docs/ITERATION.md) détaille ces commandes, les limites,
+les tests et les captures. `shipping` conserve snapshot/v2, sans éditeur,
+surveillance, chargeur de module, UI ni dépendance à l’image moteur partagée.
+Le [dossier de preuves de fin de phase](docs/validation/phase-4/rechargement/README.md)
+réunit les captures, rapports par backend, traces Tracy, durées CI et mesures
+de capture/restauration des instantanés.
+
+Les commandes `gameplay-proof` et `iteration-profiling` du
+[guide des runners](docs/CI_RUNNER.md) exécutent désormais les preuves du module réel.

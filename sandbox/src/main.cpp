@@ -1,8 +1,12 @@
 // Assembles the concrete game and engine without exposing SDL to the launcher.
 // Bounded runs exercise the ordinary event-driven shutdown path for CI.
 #include <somnium/core/log.hpp>
+#if defined(SOMNIUM_ENABLE_ITERATION)
+#include <somnium/runtime/reloadable_game.hpp>
+#else
 #include <somnium/game/codecs.hpp>
 #include <somnium/game/sandbox_game.hpp>
+#endif
 #include <somnium/runtime/engine.hpp>
 
 #include <charconv>
@@ -14,6 +18,10 @@
 int main(int argc, char** argv) {
     somnium::runtime::RunOptions options;
     std::string captureOutput;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    std::string iterationOutput;
+    std::string moduleRoot;
+#endif
     somnium::runtime::EngineConfig config;
     config.scenePath = "scenes/courtyard.json";
     config.inputPath = "input/courtyard.json";
@@ -27,6 +35,32 @@ int main(int argc, char** argv) {
         const std::string_view key(argv[index]), value(argv[index + 1]);
         if (key == "--backend")
             config.backend = value;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        else if (key == "--mode") {
+            if (value != "edit" && value != "play")
+                return 2;
+            options.startEditing = value == "edit";
+        } else if (key == "--watch-shaders") {
+            if (value != "on" && value != "off")
+                return 2;
+            options.watchShaders = value == "on";
+        } else if (key == "--watch-gameplay") {
+            if (value != "on" && value != "off")
+                return 2;
+            options.watchGameplay = value == "on";
+        } else if (key == "--module-root") {
+            moduleRoot = value;
+        } else if (key == "--source-root")
+            config.sourceRoot = value;
+        else if (key == "--editor-replay")
+            config.editorReplayPath = value;
+        else if (key == "--iteration-report") {
+            iterationOutput = value;
+            options.iterationReport = true;
+        }
+#endif
+        else if (key == "--scene")
+            config.scenePath = value;
         else if (key == "--replay")
             config.replayPath = value;
         else if (key == "--capture-output") {
@@ -40,12 +74,23 @@ int main(int argc, char** argv) {
         } else
             return 2;
     }
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    auto game = somnium::runtime::ReloadableGame::create({moduleRoot});
+    if (!game) {
+        somnium::Log::write("sandbox", somnium::Log::Level::Error, game.error().message);
+        return 1;
+    }
+#else
     somnium::game::SandboxGame game;
+#endif
     auto engine = somnium::runtime::Engine::create(config);
     if (!engine) {
         somnium::Log::write("sandbox", somnium::Log::Level::Error, engine.error().message);
         return 1;
     }
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    auto result = (*engine)->run(**game, options);
+#else
     somnium::scene::CodecRegistry codecs;
     auto registered = somnium::scene::registerBuiltinCodecs(codecs);
     if (!registered) {
@@ -58,6 +103,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     auto result = (*engine)->run(game, codecs, options);
+#endif
     if (!result) {
         somnium::Log::write("sandbox", somnium::Log::Level::Error, result.error().message);
         return 1;
@@ -67,6 +113,18 @@ int main(int argc, char** argv) {
                 static_cast<unsigned long long>(result->fixedSteps), result->interpolationAlpha,
                 result->droppedSeconds);
     const auto& capturedFrame = result->capture;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    if (options.iterationReport) {
+        std::ofstream report(iterationOutput, std::ios::binary);
+        report << result->editorReport;
+        report.close();
+        if (!report) {
+            somnium::Log::write("sandbox", somnium::Log::Level::Error,
+                                "Could not write iteration report");
+            return 1;
+        }
+    }
+#endif
     if (capturedFrame) {
         const auto& capture = *capturedFrame;
         std::ofstream pixels(captureOutput + ".rgba", std::ios::binary);

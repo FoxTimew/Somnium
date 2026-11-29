@@ -4,7 +4,6 @@ Only summaries use GitHub environment variables; no operation requires GitHub.
 """
 import argparse
 import base64
-import contextlib
 import ctypes
 from datetime import datetime, timezone
 import hashlib
@@ -18,11 +17,12 @@ import subprocess
 import sys
 import time
 import uuid
+from storage import clean_builds, exclusive, files, require_space, WorktreePresent, MIN_FREE_BYTES
 
 ROOT = Path(__file__).resolve().parents[2]
 PINS = json.loads((ROOT / "tools/ci/toolchain.json").read_text(encoding="utf-8"))
 SYSTEM = platform.system()
-PRESETS = ["debug", "release", "shipping", "profiling", "asan-ubsan"]
+PRESETS = ["debug", "release", "shipping", "profiling", "asan-ubsan", "iteration", "iteration-profiling"]
 
 
 def key(*files, context=""):
@@ -34,31 +34,11 @@ def key(*files, context=""):
     return digest.hexdigest()[:24]
 
 
-@contextlib.contextmanager
-def exclusive(path):
-    """An OS lock is released even when concurrency cancellation kills the process."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as stream:
-        stream.write(b"0")
-        stream.flush()
-        stream.seek(0)
-        if SYSTEM == "Windows":
-            import msvcrt
-            try:
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError as error:
-                raise RuntimeError(f"Another local/CI operation holds {path}") from error
-        else:
-            import fcntl
-            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
-
-
 def clean_runs(root, current, days):
-    runs = (root / "runs").resolve()
+    runs = root.resolve() / "runs"
     # Compare physical paths on both sides, including macOS temporary aliases.
     current = current.resolve()
-    if not runs.is_dir():
+    if runs.is_symlink() or runs.is_junction() or not runs.is_dir():
         return
     cutoff = time.time() - days * 86400
     for path in runs.iterdir():
@@ -67,12 +47,21 @@ def clean_runs(root, current, days):
             continue
         resolved = path.resolve()
         marker = resolved / "run.json"
-        if resolved == current or resolved.parent != runs or not marker.is_file():
+        if (resolved == current or resolved.parent != runs or marker.is_symlink()
+                or not marker.is_file()):
             continue
-        data = json.loads(marker.read_text(encoding="utf-8"))
+        try:
+            data = json.loads(marker.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            continue
         if data.get("owner") != "somnium-ci" or marker.stat().st_mtime >= cutoff:
             continue
         with exclusive(resolved / "active.lock"):
+            try:
+                for _ in files(resolved):
+                    pass
+            except WorktreePresent:
+                continue
             # Validate again immediately before the recursive removal on Windows.
             if resolved.parent != runs or resolved.is_symlink() or resolved.is_junction():
                 raise RuntimeError("Unsafe retention path")
@@ -152,7 +141,17 @@ class Runner:
     def build_dir(self, preset):
         return self.run / "build" / preset
 
+    def check_space(self, directory):
+        # Cheap at every configure/build; scan again only under disk pressure.
+        if shutil.disk_usage(self.root).free < MIN_FREE_BYTES:
+            clean_builds(self.root, self.run, minimum_free=MIN_FREE_BYTES, summary=self.summary)
+        wrapper = "./tools/ci/windows.ps1" if SYSTEM == "Windows" else "bash tools/ci/linux.sh"
+        command = f'{wrapper} cleanup --root "{self.root}"'
+        free = require_space(directory, command)
+        self.summary(f"Free space before build in `{directory}`: {free / 1024**3:.2f} GiB (minimum 12 GiB)")
+
     def doctor(self):
+        self.check_space(self.run / "build")
         if platform.python_version() != PINS["python"]:
             raise RuntimeError(f"Python {PINS['python']} required, got {platform.python_version()}")
         checks = [("cmake", [self.cmake, "--version"], PINS["cmake"]),
@@ -199,18 +198,22 @@ class Runner:
         self.py("format", "tools/format.py", "--check")
         self.py("architecture", "tools/check_architecture.py", ROOT)
         self.py("architecture-rules", "tools/test_architecture.py")
+        self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
 
     def compiler_cache(self):
+        self.check_space(self.run)
         self.py("compiler-cache-dependencies", "tools/ci/test_compiler_cache.py", "--cmake", self.cmake, "--work", self.run)
 
     def shader_toolchain(self):
+        self.check_space(self.shader_cache)
         self.py("shader-toolchain", "tools/shader_toolchain/build.py", "--provider", self.provider,
                 "--jobs", self.args.jobs, "--cache-root", self.shader_cache,
                 "--report-dir", self.run / "shader-toolchain")
 
     def configure(self, preset):
+        self.check_space(self.build_dir(preset))
         if not self.compiler.is_file():
             raise RuntimeError("Shader CLI missing; run the shader-toolchain command first")
         command = [self.cmake, "--preset", preset, "-B", self.build_dir(preset),
@@ -223,13 +226,16 @@ class Runner:
         if SYSTEM == "Windows":
             command += ["-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"]
         if preset == "asan-ubsan":
-            command += ["-DSDL_X11_SHARED=OFF"]
+            command += ["-DSDL_X11_SHARED=OFF", "-DSOMNIUM_ENABLE_ITERATION=ON"]
         self.call("configure-" + preset, command)
         if preset == "shipping":
             self.py("shipping-graph", "tools/check_shipping.py", self.build_dir(preset))
 
     def build(self, preset):
+        self.check_space(self.build_dir(preset))
         self.call("build-" + preset, [self.cmake, "--build", self.build_dir(preset), "--parallel", self.args.jobs])
+        if preset == "shipping":
+            self.py("shipping-binary", "tools/check_shipping.py", self.build_dir(preset), "--verify-binary")
         if SYSTEM == "Windows":
             dependencies = subprocess.check_output(["ninja", "-C", self.build_dir(preset), "-t", "deps"],
                 env=self.env, text=True, encoding="utf-8", errors="replace")
@@ -246,9 +252,15 @@ class Runner:
             command += ["-LE", "window"]
             self.summary("Window tests: **non validé** (session 0/service); manual proof required")
         self.call("test-" + preset, command, window=True)
+        if preset in ["iteration", "iteration-profiling"]:
+            measurement = json.loads((self.build_dir(preset) / "iteration-benchmark.json").read_text(encoding="utf-8"))
+            self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "
+                         f"restore p95 {measurement['restore_p95_ms']:.3f} ms, "
+                         f"16 retained states {measurement['retained_16_bytes']} bytes; "
+                         f"undo memory budget met: {measurement['undo_memory_budget_met']}")
 
     def tidy(self):
-        self.py("tidy", "tools/run_clang_tidy.py", "--build", self.build_dir("debug"), "--tool", self.tidy_tool, "--jobs", self.args.jobs)
+        self.py("tidy", "tools/run_clang_tidy.py", "--build", self.build_dir("iteration"), "--tool", self.tidy_tool, "--jobs", self.args.jobs)
 
     def sanitizers(self):
         if SYSTEM != "Linux":
@@ -275,11 +287,11 @@ class Runner:
                 env["LD_LIBRARY_PATH"] = str(sdk / "x86_64/lib") + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         return env
 
-    def gpu(self, backend):
+    def gpu(self, backend, preset="debug"):
         env = self.gpu_environment(backend)
         for test, executable in [("d5", "somnium_gpu_offscreen"), ("cube", "somnium_renderer_offscreen"), ("scene", "somnium_scene_offscreen")]:
             output = self.run / (test + "-" + backend)
-            arguments = ["--test", test, "--executable", self.build_dir("debug") / "bin" / (executable + self.suffix),
+            arguments = ["--test", test, "--executable", self.build_dir(preset) / "bin" / (executable + self.suffix),
                          "--backend", backend, "--output", output]
             if SYSTEM == "Darwin":
                 arguments += ["--allow-unavailable"]
@@ -300,7 +312,7 @@ class Runner:
                         print("SOMNIUM_SCENE_IMAGE " + json.dumps({"name": path.name,
                               "sha256": hashlib.sha256(data).hexdigest(),
                               "base64": base64.b64encode(data).decode("ascii")}), flush=True)
-        self.call("composition-" + backend, [self.build_dir("debug") / "bin" / ("somnium_gpu_capabilities" + self.suffix), backend,
+        self.call("composition-" + backend, [self.build_dir(preset) / "bin" / ("somnium_gpu_capabilities" + self.suffix), backend,
                   self.run / ("composition-" + backend + ".json")], env=env, window=True)
         log = (self.logs / ("composition-" + backend + ".log")).read_text(encoding="utf-8")
         sys.path.insert(0, str(ROOT / "tools/gpu"))
@@ -309,14 +321,14 @@ class Runner:
         if native_validation_error(log) or "COMPOSITION_PROBE_COMPLETE" not in log:
             raise RuntimeError("Composition probe missing or native validation diagnostic")
 
-    def captures(self, backend):
+    def captures(self, backend, preset="debug"):
         output = self.run / ("presentation-" + backend)
         if SYSTEM == "Windows" and self.args.window_mode == "service":
             output.mkdir(exist_ok=True)
             (output / "result.json").write_text(json.dumps({"status": "non validé", "reason": "Session 0/service; manual proof required"}), encoding="utf-8")
             self.summary("Presentation: **non validé** (service mode)")
             return
-        arguments = ["--executable", self.build_dir("debug") / "bin" / ("sandbox" + self.suffix),
+        arguments = ["--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
                      "--output", output, "--backend", backend]
         try:
             self.py("capture-" + backend, "tools/presentation/capture.py", *arguments, env=self.gpu_environment(backend), window=True)
@@ -331,12 +343,39 @@ class Runner:
                           "sha256": hashlib.sha256(data).hexdigest(),
                           "base64": base64.b64encode(data).decode("ascii")}), flush=True)
 
+    def iteration_proof(self, backend=None):
+        backend = backend or self.args.backend
+        output = self.run / ("iteration-" + backend)
+        if SYSTEM == "Windows" and self.args.window_mode == "service":
+            output.mkdir(exist_ok=True)
+            (output / "result.json").write_text(json.dumps(
+                {"status": "non validé", "reason": "Session 0/service; interactive proof required"}), encoding="utf-8")
+            self.summary("Iteration captures: **non validé** (service mode)")
+            return
+        self.py("iteration-" + backend, "tools/iteration/prove.py",
+                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+                "--backend", backend, "--output", output,
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Edition, atomic save, Stop and process restart {backend}: **validé** — {output}")
+
+    def shader_reload_proof(self, backend=None):
+        backend = backend or self.args.backend
+        output = self.run / ("shader-reload-" + backend)
+        self.py("shader-reload-" + backend, "tools/shaders/prove_reload.py",
+                "--executable", self.build_dir("iteration") / "bin" / ("somnium_shader_reload_offscreen" + self.suffix),
+                "--backend", backend, "--output", output, env=self.gpu_environment(backend), window=True)
+        report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        if SYSTEM == "Windows" and any("6600M" not in value.get("device", "") for value in report["formats"].values()):
+            raise RuntimeError("Windows shader reload proof did not use Radeon RX 6600M")
+        self.summary(f"Shader reload {backend}: **validé** — 40 exact images, lighting/winding and UNORM/sRGB, invalid/layout rollback and recovery — `{output}`")
+
     def pipeline(self):
         # One job per OS: cheap checks first, GPU smoke before four full build variants.
         self.doctor()
         self.format()
         self.cache_server()
         self.compiler_cache()
+        # The actual game-module CPU proof now replaces the isolated spike here.
         self.shader_toolchain()
         self.configure("debug")
         self.build("debug")
@@ -350,6 +389,14 @@ class Runner:
             # Engine readback is independent of desktop overlap/focus and injects no OS input.
             # A usable window/swapchain is still required, as for the existing window tests.
             self.captures(backend)
+        self.configure("iteration")
+        self.build("iteration")
+        self.test("iteration")
+        for backend in backends:
+            self.shader_reload_proof(backend)
+            self.iteration_proof(backend)
+            if SYSTEM in ["Windows", "Linux"]:
+                self.gameplay_proof(backend)
         if SYSTEM == "Linux":
             self.tidy()
         for preset in ["release", "shipping", "profiling"]:
@@ -360,10 +407,58 @@ class Runner:
             self.sanitizers()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
 
+    def iteration_profiling(self):
+        self.doctor()
+        self.cache_server()
+        self.compiler_cache()
+        self.shader_toolchain()
+        self.configure("iteration-profiling")
+        self.build("iteration-profiling")
+        self.test("iteration-profiling")
+        self.tracy_module_proof()
+        self.summary("Iteration + Tracy: CPU contracts, Play/Edit windows and connected real module exchange; GPU validation remains in the required Debug jobs")
+
+    def gameplay_proof(self, backend):
+        if SYSTEM == "Windows" and self.args.window_mode == "service":
+            self.summary("Gameplay presentation: **non validé** in session 0; interactive proof required")
+            return
+        output = self.run / ("gameplay-" + backend)
+        self.py("gameplay-" + backend, "tools/gameplay/prove_sandbox.py",
+                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+                "--backend", backend, "--output", output, env=self.gpu_environment(backend), window=True)
+        self.summary(f"Gameplay exchange in one sandbox process: **validated** {backend} — `{output}`")
+
+    def tracy_module_proof(self):
+        build = self.build_dir("iteration-profiling")
+        cache = (build / "CMakeCache.txt").read_text(encoding="utf-8")
+        source = re.search(r"^Tracy_SOURCE_DIR:[^=]+=(.+)$", cache, re.MULTILINE)
+        if not source:
+            raise RuntimeError("Pinned Tracy source missing from configured build")
+        install = self.root / "cache/tracy-tools" / key("cmake/Dependencies.cmake",
+            "tools/tracy/CMakeLists.txt", "tools/ci/toolchain.json")
+        capture = install / "bin" / ("tracy-capture" + self.suffix)
+        exporter = install / "bin" / ("tracy-csvexport" + self.suffix)
+        if not capture.is_file() or not exporter.is_file():
+            tools_build = self.run / "build/tracy-tools"
+            self.check_space(tools_build)
+            command = [self.cmake, "-S", ROOT / "tools/tracy", "-B", tools_build, "-G", "Ninja",
+                f"-DSOMNIUM_TRACY_SOURCE={source.group(1).strip()}", f"-DCMAKE_INSTALL_PREFIX={install}",
+                "-DCMAKE_C_COMPILER_LAUNCHER=sccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"]
+            if SYSTEM == "Linux":
+                command += ["-DCMAKE_C_COMPILER=clang-18", "-DCMAKE_CXX_COMPILER=clang++-18"]
+            self.call("tracy-tools-configure", command)
+            self.call("tracy-tools-build", [self.cmake, "--build", tools_build, "--parallel", self.args.jobs])
+            self.call("tracy-tools-install", [self.cmake, "--install", tools_build])
+        output = self.run / "gameplay-tracy"
+        self.py("gameplay-tracy", "tools/gameplay/tracy_proof.py", "--capture", capture,
+                "--exporter", exporter, "--host", build / "bin" / ("somnium_game_module_tests" + self.suffix),
+                "--modules", build / "bin/modules", "--assets", ROOT / "assets", "--output", output)
+        self.summary(f"Tracy connected: both game generations and 64 retained images validated — `{output}`")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "pipeline", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -374,17 +469,21 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", args.run_id) or args.jobs < 1:
         parser.error("Unsafe run id or invalid job count")
     runner = Runner(args)
+    started = time.monotonic()
     status = "failure"
     with exclusive(runner.root / "operation.lock"), exclusive(runner.run / "active.lock"):
         try:
             clean_runs(runner.root, runner.run, PINS["retention_days"])
+            clean_builds(runner.root, runner.run,
+                         minimum_free=MIN_FREE_BYTES if args.operation == "cleanup" else 0,
+                         summary=runner.summary)
             (runner.run / "run.json").write_text(json.dumps({"owner": "somnium-ci", "status": "running", "operation": args.operation}), encoding="utf-8")
             if args.operation in ["build", "sanitizers", "compiler-cache"]:
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)
-            elif args.operation in ["gpu", "captures"]:
-                getattr(runner, args.operation)(args.backend)
+            elif args.operation in ["gpu", "captures", "gameplay-proof"]:
+                getattr(runner, args.operation.replace("-", "_"))(args.backend)
             elif args.operation != "cleanup":
                 getattr(runner, args.operation.replace("-", "_"))()
             status = "success"
@@ -392,9 +491,11 @@ def main():
             data = {"owner": "somnium-ci", "operation": args.operation, "status": status,
                     "source": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
-                    "os": SYSTEM, "records": runner.records, "finished": datetime.now(timezone.utc).isoformat()}
+                    "os": SYSTEM, "records": runner.records, "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "finished": datetime.now(timezone.utc).isoformat()}
             (runner.run / "run.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             runner.summary(f"**{status}**: {args.operation}. Evidence retained locally: `{runner.run}`")
+            runner.summary(f"Total: {data['elapsed_seconds']:.3f} seconds; warm per-push objective: < 3600 seconds per runner")
 
 
 if __name__ == "__main__":

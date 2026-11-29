@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "status": "validé",
+  "backend": "direct3d12",
+  "origin": "CI Windows",
+  "source_commit": "bbdf1d83e02205afaa6defbdba30c8c6e42438aa",
+  "source_dirty": false,
+  "binary_sha256": "f6c66079f1e3e76b05e39d94a80aafec347de5d9bc01e3d67dbbf8b80c45b52d",
+  "scenario_sha256": "1e73d9e0440ddaef8ed579b217c7e52e3c359063e93570ffe52e803f9aa00be4",
+  "source": "engine-composed-frame; fixed-step editor commands and neutral input; no OS injection",
+  "captures": [
+    {
+      "name": "initial.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1260
+        }
+      ],
+      "canonical_sha256": "65bf2e1fb9a0b7c380890ccf6fadd96eccfe2f789f278a76d03f941daf476ee9",
+      "sha256": "f858f101f066b101072d68e402b1c5d73be0d3ef3c469c8145a80fa3395f7a3c"
+    },
+    {
+      "name": "edited-saved.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 20,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1330
+        }
+      ],
+      "canonical_sha256": "6c0d36832151d9a615973c56b9051acf7b6a9018385109861b680fa542119f7b",
+      "sha256": "3050afa22ecc62bf2439dc940e05132b184dfb6d984df8b9acccf55275e4a1f2"
+    },
+    {
+      "name": "stopped-restored.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 92,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1330
+        }
+      ],
+      "canonical_sha256": "6c0d36832151d9a615973c56b9051acf7b6a9018385109861b680fa542119f7b",
+      "sha256": "58eb0a1f6185fa21bc45bc3f397d83a61104e9d7ac75d9200ae8500ad025ac71"
+    },
+    {
+      "name": "reloaded.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 2,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1260
+        }
+      ],
+      "canonical_sha256": "6c0d36832151d9a615973c56b9051acf7b6a9018385109861b680fa542119f7b",
+      "sha256": "99aea82d8885b69364311522bb3b661583a701b1c93d515e9b82fb09335702ac"
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "initial",
+      "b": "edited-saved",
+      "different_pixels": 10839
+    },
+    {
+      "a": "edited-saved",
+      "b": "stopped-restored",
+      "different_pixels": 0
+    },
+    {
+      "a": "edited-saved",
+      "b": "reloaded",
+      "different_pixels": 0
+    }
+  ],
+  "saved_sha256": "6c0d36832151d9a615973c56b9051acf7b6a9018385109861b680fa542119f7b"
+}
