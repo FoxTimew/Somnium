@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "author": "Somnium",
+  "license": "CC0-1.0",
+  "generator": "tools/assets/generate_wav_fixtures.py",
+  "fixtures": [
+    {
+      "name": "pcm8-mono.wav",
+      "bits": 8,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        0.9921875
+      ],
+      "sha256": "5b10607e1c2196ca89b83cb74f06223f76b0ed46a3a3e65609cae38804cad617"
+    },
+    {
+      "name": "pcm8-stereo.wav",
+      "bits": 8,
+      "channels": 2,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        0.9921875,
+        -0.5,
+        0.5,
+        0.0,
+        0.0,
+        0.5,
+        -0.5,
+        0.9921875,
+        -1.0
+      ],
+      "sha256": "dbea0c73fd9d974321f03bfffd8280d5d781119aad16b56fc5eb75eb65cc94e1"
+    },
+    {
+      "name": "pcm16-mono.wav",
+      "bits": 16,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        0.999969482421875
+      ],
+      "sha256": "a77643fdd11365ffda573e6fe5747a2c586f3ce18c327cef18e957b0cd6c66b0"
+    },
+    {
+      "name": "pcm16-stereo.wav",
+      "bits": 16,
+      "channels": 2,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        0.999969482421875,
+        -0.5,
+        0.5,
+        0.0,
+        0.0,
+        0.5,
+        -0.5,
+        0.999969482421875,
+        -1.0
+      ],
+      "sha256": "78b302134e528dba497691368fc61a58a476d861b363b62c5db45c783518d5f4"
+    },
+    {
+      "name": "pcm24-mono.wav",
+      "bits": 24,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        0.9999998807907104
+      ],
+      "sha256": "62e0ef356c08cd80050cb38ccfc5a0ddc8423e1036ba6f4a2e57a930b959fa23"
+    },
+    {
+      "name": "pcm24-stereo.wav",
+      "bits": 24,
+      "channels": 2,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        0.9999998807907104,
+        -0.5,
+        0.5,
+        0.0,
+        0.0,
+        0.5,
+        -0.5,
+        0.9999998807907104,
+        -1.0
+      ],
+      "sha256": "48403717d9c549701cbe51fab48e164ddafe3bebf3fbf1e94b39aa319fb49acb"
+    },
+    {
+      "name": "pcm32-mono.wav",
+      "bits": 32,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        0.9999999995343387
+      ],
+      "sha256": "0a8d6e4a5c1039f67367f75d13b31eb3d541193f6f949c64c1083ca412c4e1e7"
+    },
+    {
+      "name": "pcm32-stereo.wav",
+      "bits": 32,
+      "channels": 2,
+      "rate": 48000,
+      "frames": 5,
+      "samples": [
+        -1.0,
+        0.9999999995343387,
+        -0.5,
+        0.5,
+        0.0,
+        0.0,
+        0.5,
+        -0.5,
+        0.9999999995343387,
+        -1.0
+      ],
+      "sha256": "3a3f619d0cc7a7b43bef5b3f665e3a81c6f05b9396630f7dc43697f582a419a8"
+    }
+  ]
+}

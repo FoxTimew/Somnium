@@ -36,3 +36,9 @@ SHA-256 : `69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997`
 exacte de l'archive amont n'est pas fournie ; cette empreinte identifie les octets
 testés. [Page de distribution de l'auteur](https://quaternius.itch.io/universal-animation-library).
 La fixture reste distincte du personnage original du sandbox, qui est inchangé.
+
+`engine/assets/tests/fixtures/audio/pcm{8,16,24,32}-{mono,stereo}.wav` : fixtures
+originales Somnium, 2026, CC0 1.0. Cinq frames d'extrema entiers connus,
+sans enregistrement ni source tierce, produites par
+`tools/assets/generate_wav_fixtures.py`. Le fichier `provenance.json` adjacent
+consigne les échantillons attendus et les SHA-256 ; régénération explicite.

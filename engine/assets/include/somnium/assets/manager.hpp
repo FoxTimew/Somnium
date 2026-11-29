@@ -100,11 +100,21 @@ template <typename T> class AssetManager final {
         auto handle = request(path);
         if (!handle)
             return handle;
-        auto* entry = find(*handle);
+        auto retained = acquire(*handle);
+        if (!retained)
+            return tl::unexpected(retained.error());
+        return *handle;
+    }
+    // Retains an already identified asset without a path lookup or string allocation.
+    [[nodiscard]] Result<void> acquire(AssetHandle<T> handle) {
+        auto loaded = request(handle);
+        if (!loaded)
+            return loaded;
+        auto* entry = find(handle);
         if (entry->references == std::numeric_limits<std::uint32_t>::max())
             return tl::unexpected(Error{ErrorCode::CapacityExceeded, "Asset reference overflow"});
         ++entry->references;
-        return *handle;
+        return {};
     }
     [[nodiscard]] Result<void> release(AssetHandle<T> handle) {
         auto* entry = find(handle);
