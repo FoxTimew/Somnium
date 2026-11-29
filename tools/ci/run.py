@@ -323,6 +323,14 @@ class Runner:
             if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
                 raise RuntimeError("Skinning proof did not use Radeon RX 6600M")
             self.summary(f"skinning {backend}: **{report['status']}** — `{output}`")
+            output = self.run / ("third-party-" + backend)
+            self.py("third-party-" + backend, "tools/gpu/run_third_party.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_third_party_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
+                raise RuntimeError("Third-party proof did not use Radeon RX 6600M")
+            self.summary(f"third-party {backend}: **{report['status']}** — `{output}`")
         self.call("composition-" + backend, [self.build_dir(preset) / "bin" / ("somnium_gpu_capabilities" + self.suffix), backend,
                   self.run / ("composition-" + backend + ".json")], env=env, window=True)
         log = (self.logs / ("composition-" + backend + ".log")).read_text(encoding="utf-8")

@@ -7,7 +7,7 @@ target_link_libraries(somnium_assets PUBLIC somnium::core PRIVATE somnium_cgltf 
 somnium_configure_target(somnium_assets)
 if(BUILD_TESTING)
     somnium_add_test(somnium_assets_tests tests/asset_tests.cpp assets)
-    target_sources(somnium_assets_tests PRIVATE tests/animation_import_tests.cpp)
+    target_sources(somnium_assets_tests PRIVATE tests/animation_import_tests.cpp tests/third_party_import_tests.cpp)
     target_link_libraries(somnium_assets_tests PRIVATE nlohmann_json::nlohmann_json)
     target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_ASSET_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_CHARACTER="${PROJECT_SOURCE_DIR}/assets/models/courtyard-animated.glb")

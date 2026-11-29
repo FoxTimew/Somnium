@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "fixture": "third_party/UAL1_Standard.glb",
+  "clip": "Walk_Loop",
+  "time_fraction": 0.375,
+  "width": 640,
+  "height": 480,
+  "eye": [3.0, 1.8, 4.0],
+  "target": [0.0, 0.9, 0.0],
+  "vertical_fov": 0.65,
+  "near": 0.1,
+  "far": 30.0,
+  "clear": [0.0, 0.0, 0.0, 1.0],
+  "ambient": 0.3,
+  "minimum_visible_pixels": 1000
+}

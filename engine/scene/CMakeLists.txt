@@ -8,7 +8,7 @@ target_link_libraries(somnium_scene PUBLIC somnium::core somnium::assets EnTT::E
 somnium_configure_target(somnium_scene)
 if(BUILD_TESTING)
     somnium_add_test(somnium_scene_tests tests/world_tests.cpp scene)
-    target_sources(somnium_scene_tests PRIVATE tests/animation_tests.cpp)
+    target_sources(somnium_scene_tests PRIVATE tests/animation_tests.cpp tests/third_party_animation_tests.cpp)
     target_compile_definitions(somnium_scene_tests PRIVATE
         SOMNIUM_ASSET_FIXTURES="${PROJECT_SOURCE_DIR}/engine/assets/tests/fixtures")
     add_executable(somnium_scene_structure_guard tests/structure_guard.cpp)
