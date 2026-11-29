@@ -265,6 +265,22 @@ TEST_CASE("a longer ignored channel cannot determine the clip duration") {
     CHECK(result->clips[0].duration == 1);
 }
 
+TEST_CASE("clip names resolve exactly and reject missing or ambiguous names") {
+    Model model;
+    model.clips = {{"walk", .8, {}}, {"idle", 2, {}}, {"", 1, {}}};
+    const auto walk = findClip(model, "walk"), idle = findClip(model, "idle");
+    REQUIRE(walk);
+    REQUIRE(idle);
+    CHECK(model.clips[*walk].name == "walk");
+    CHECK(model.clips[*idle].name == "idle");
+    CHECK_FALSE(findClip(model, ""));
+    CHECK_FALSE(findClip(model, "Walk"));
+    model.clips.push_back(model.clips[*walk]);
+    const auto ambiguous = findClip(model, "walk");
+    REQUIRE_FALSE(ambiguous);
+    CHECK(ambiguous.error().message == "Ambiguous animation clip: walk");
+}
+
 TEST_CASE("morph channels on a joint and non-unit quaternion keys fail") {
     RigReader reader;
     auto& document = reader.document;

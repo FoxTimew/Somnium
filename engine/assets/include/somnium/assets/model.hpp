@@ -93,6 +93,9 @@ struct Model {
     std::vector<Skin> skins; // File-local skin and clip indices are stable subresource identities.
     std::vector<AnimationClip> clips;
 };
+// Resolve at configuration time; imported names are exact and need not be unique.
+[[nodiscard]] SOMNIUM_ENGINE_API Result<std::uint32_t> findClip(const Model& model,
+                                                                std::string_view name);
 class SOMNIUM_ENGINE_TYPE ImageLoader final : public Loader<Image> {
   public:
     [[nodiscard]] SOMNIUM_ENGINE_API Result<Image> load(const core::ByteReader& reader,

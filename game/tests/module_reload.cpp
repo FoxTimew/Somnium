@@ -125,7 +125,10 @@ int main(int argc, char** argv) {
     auto& animation = world->registry().get<AnimationPlayer>(visual);
     must(scene::advanceAnimation(animation, animation.fadeDuration));
     world->beginStep();
-    const auto targetClip = animation.clip == 0 ? 1U : 0U;
+    const auto model = must(world->modelData(world->registry().get<MeshRenderer>(visual).model));
+    const auto idle = must(assets::findClip(model.get(), "idle"));
+    const auto walk = must(assets::findClip(model.get(), "walk"));
+    const auto targetClip = animation.clip == idle ? walk : idle;
     must(scene::transitionAnimation(animation, targetClip, .2));
     must(scene::advanceAnimation(animation, .1));
     check(animation.targetClip == targetClip && animation.fade == .1 && animation.previousFade == 0,

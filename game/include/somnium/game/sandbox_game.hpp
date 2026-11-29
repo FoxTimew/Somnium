@@ -26,6 +26,7 @@ class SandboxGame final : public runtime::Gameplay {
     OrbitControls m_orbit;
     input::ActionId m_interact;
     input::AxisId m_moveX, m_moveZ;
+    std::uint32_t m_idleClip = core::kInvalidHandleIndex, m_walkClip = core::kInvalidHandleIndex;
     std::uint64_t m_tick = 0;
     bool m_running = false;
 };

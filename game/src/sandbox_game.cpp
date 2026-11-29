@@ -84,6 +84,23 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
     if (!registry.valid(visual) ||
         registry.get<Hierarchy>(visual).parent != resolve(world, m_character))
         return invalid("Character visual must be its direct child");
+    m_idleClip = m_walkClip = core::kInvalidHandleIndex;
+    if (registry.all_of<AnimationPlayer>(visual)) {
+        const auto* mesh = registry.try_get<MeshRenderer>(visual);
+        if (!mesh)
+            return invalid("Animated Character visual requires MeshRenderer");
+        auto model = world.modelData(mesh->model);
+        if (!model)
+            return tl::unexpected(model.error());
+        auto idle = assets::findClip(model->get(), "idle");
+        auto walk = assets::findClip(model->get(), "walk");
+        if (!idle || !walk)
+            return invalid("Character visual '" + std::string(*world.id(visual)) +
+                           "': " + (!idle ? idle.error().message : walk.error().message));
+        m_idleClip = *idle;
+        m_walkClip = *walk;
+        // Keep serialized clocks and fades intact, including during module exchange.
+    }
     if (world.activeCamera == entt::null)
         return invalid("Active camera is required");
     m_camera = *world.id(world.activeCamera);
@@ -212,7 +229,8 @@ Result<void> SandboxGame::moveCharacter(scene::World& world, const runtime::Fixe
         // The resolved displacement, including collision, decides the clip and its clock rate.
         const auto velocity = glm::length(*movement) / static_cast<float>(update.seconds);
         const bool walking = velocity > .001F;
-        auto transitioned = scene::transitionAnimation(*animation, walking ? 1U : 0U, .2);
+        auto transitioned =
+            scene::transitionAnimation(*animation, walking ? m_walkClip : m_idleClip, .2);
         if (!transitioned)
             return transitioned;
         animation->speed = walking ? velocity / 3.F : 1.F;

@@ -156,10 +156,15 @@ TEST_CASE("Animation codec edits save reload undo and redo through the generic e
         f.apply(set("child", "somnium.MeshRenderer", {{"model", "models/animated.glb"}}, "add")));
     const auto initial = f.codecs.find("somnium.AnimationPlayer")->editor.initial;
     REQUIRE(f.apply(set("child", "somnium.AnimationPlayer", initial, "add")));
+    const auto model = f.world->modelData(f.get<MeshRenderer>("child").model);
+    REQUIRE(model);
+    const auto walk = assets::findClip(model->get(), "walk");
+    REQUIRE(walk);
+    const auto missingClip = model->get().clips.size();
     withEditor(f, [&](runtime::EditSession& editor) {
         auto edited = initial;
         edited["speed"] = .5;
-        edited["targetClip"] = 1;
+        edited["targetClip"] = *walk;
         edited["fadeDuration"] = .4;
         edited["fade"] = .1;
         edited["time"] = .75;
@@ -178,7 +183,7 @@ TEST_CASE("Animation codec edits save reload undo and redo through the generic e
         CHECK(canonical(*f.world, f.codecs) == expected);
         CHECK(f.get<AnimationPlayer>("child").targetTime == .125);
         CHECK(f.get<AnimationPlayer>("child").fade == .1);
-        edited["clip"] = 999;
+        edited["clip"] = missingClip;
         CHECK_FALSE(editor.execute(set("child", "somnium.AnimationPlayer", edited), 0));
         CHECK(canonical(*f.world, f.codecs) == expected);
         CHECK_FALSE(editor.dirty());
@@ -444,7 +449,11 @@ TEST_CASE("Save, Play Stop and explicit reload preserve the editor baseline tran
         REQUIRE(advanceAnimations(*f.world, 1. / 60.));
         REQUIRE(f.world->propagate());
     }
-    CHECK(f.get<AnimationPlayer>("character-visual").targetClip == 1);
+    const auto model = f.world->modelData(f.get<MeshRenderer>("character-visual").model);
+    REQUIRE(model);
+    const auto walk = assets::findClip(model->get(), "walk");
+    REQUIRE(walk);
+    CHECK(f.get<AnimationPlayer>("character-visual").targetClip == *walk);
     CHECK(f.get<AnimationPlayer>("character-visual").time > 0);
     CHECK(canonical(*f.world, f.codecs) != editing);
     CHECK_FALSE(editor.execute({{"op", "save"}}, 30));

@@ -1,6 +1,6 @@
 # Imports immutable CPU data through injected readers, with private pinned decoders.
 # The module has no platform or GPU dependency.
-add_library(somnium_assets STATIC src/image_loader.cpp src/model_loader.cpp src/animation_import.cpp)
+add_library(somnium_assets STATIC src/image_loader.cpp src/model.cpp src/model_loader.cpp src/animation_import.cpp)
 add_library(somnium::assets ALIAS somnium_assets)
 target_include_directories(somnium_assets PUBLIC include)
 target_link_libraries(somnium_assets PUBLIC somnium::core PRIVATE somnium_cgltf somnium_stb)
