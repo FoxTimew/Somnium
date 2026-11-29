@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "source_commit": "c9ce86e5d3a71287da7f9ee655b262db81192932",
+  "tracked_worktree_dirty": false,
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "executable_sha256": "0c5d852dd00a3d0a61c959196d43ffe463571864c5afc05ae99010f90ae41094",
+  "sources": {
+    "CMakeLists.txt": "63da607fbc415c298e4bafd2aae02accf4052d09edc88e9d630583f235180e47",
+    "README.md": "0523fad0c740218af42972e4e2ba79a51bcda9033365008f82ce9a7cec58c1ce",
+    "audio.cpp": "2b1387e7d09b0c4b3a9631525fdc300fac36095683f6a610389ba36843c7a9fc",
+    "palette.cpp": "84a498c2266ce232f94388f8918be2e41ce7d562ab4bb1ddf0a73b2bc20d9230",
+    "palette.hlsl": "740504f484b14b87ad6562ef4e1f137038a8677ace375d415e384f3f7f7d58b4",
+    "prove.py": "1aaa4c646bc78a84168dd1027ce8c4b4342086eac737e6d5921eafc552244f1c"
+  },
+  "files": {
+    "execution.log": "cae6e00de4a3a137b97a2507b6437d7e4d0cd4d4b5c488183c16d46428348fd6",
+    "pose-0-mirror.png": "e2d66dce378e9746891ce9fd147e761298df9f7a7a5630efc8d06e8027ba5ecf",
+    "pose-0-normal.png": "514ffd5ec09416e302cf70784aa810956ae785fbbcb3155b99254c8cb6bef3f6",
+    "pose-1-mirror.png": "7b9ef7873bde2371169fea61d909c41e07c65059600c180af4b287eff9f9c642",
+    "pose-1-normal.png": "a7d588951c8123f6b947450878d4c0c376d1eeb5f8a5480c63a305786e5391f0",
+    "pose-2-mirror.png": "53e0380650eddd10ba02b8cbd9370a6e69b8cef690f10b5c34bd080094b158b6",
+    "pose-2-normal.png": "53e0380650eddd10ba02b8cbd9370a6e69b8cef690f10b5c34bd080094b158b6",
+    "result.json": "04739a79cb04ae98565ffd53b350a2f4ac5933f1886ec83ce3df4e8c47e0f132"
+  },
+  "capture_files": {
+    "execution.log": "cae6e00de4a3a137b97a2507b6437d7e4d0cd4d4b5c488183c16d46428348fd6",
+    "pose-0-mirror.png": "e2d66dce378e9746891ce9fd147e761298df9f7a7a5630efc8d06e8027ba5ecf",
+    "pose-0-normal.png": "514ffd5ec09416e302cf70784aa810956ae785fbbcb3155b99254c8cb6bef3f6",
+    "pose-1-mirror.png": "7b9ef7873bde2371169fea61d909c41e07c65059600c180af4b287eff9f9c642",
+    "pose-1-normal.png": "a7d588951c8123f6b947450878d4c0c376d1eeb5f8a5480c63a305786e5391f0",
+    "pose-2-mirror.png": "53e0380650eddd10ba02b8cbd9370a6e69b8cef690f10b5c34bd080094b158b6",
+    "pose-2-normal.png": "53e0380650eddd10ba02b8cbd9370a6e69b8cef690f10b5c34bd080094b158b6",
+    "result.json": "04739a79cb04ae98565ffd53b350a2f4ac5933f1886ec83ce3df4e8c47e0f132"
+  },
+  "archive_transform": "Text CRLF normalized to LF; binary PNG unchanged; capture_files retains original hashes"
+}

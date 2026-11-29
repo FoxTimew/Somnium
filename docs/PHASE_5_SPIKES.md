@@ -21,13 +21,18 @@ binding Vulkan** (`src/gpu/vulkan/SDL_gpu_vulkan.c`, `MAX_UBO_SECTION_SIZE`, uti
 comme `VkDescriptorBufferInfo.range`). La réserve de 32 Kio de SDL n'est pas une
 limite par binding. Un premier essai visuellement exact à 128 matrices sur Radeon
 n'était donc pas une base portable valide : la proposition retient **64 mat4**.
+Cette lecture révèle aussi une validation trop permissive dans le moteur actuel :
+`gpu::validUniforms` accepte 32 768 octets. Les uniforms existants sont plus petits
+que 4 Kio ; le lot 1 corrigera cette borne et testera 4 096 acceptés/4 112 refusés.
+Aucun code de gpu n'est modifié avant validation de ce point de contrôle.
 
 L'oracle indépendant, détaillé dans le README du spike, utilise quatre influences
 dont le joint 63, trois poses et leur miroir. Deux draws par image vérifient aussi
 le changement de l'uniforme de draw ; six images 64×64 par backend, comparaison
 exacte de tous les canaux/pixels. Windows D3D12 et Vulkan/RX 6600M et Linux/lavapipe
-sont validés localement avec **zéro pixel différent** ; les preuves CI seront
-consignées après exécution du commit publié.
+sont validés localement et dans la [CI du spike](https://github.com/FoxTimew/Somnium/actions/runs/46271661182)
+avec **zéro pixel différent**, soit 18 images. Les
+[images, résultats et journaux](validation/phase-5/checkpoint/README.md) sont archivés.
 
 La fixture est synthétique : elle démontre le transport et le skinning des
 positions, pas encore le loader glTF, les normales, les clips ni les fondus.
@@ -44,8 +49,8 @@ Metal reste non validé pour ce jalon, hors couverture requise.
   `(1/4×1/2 + 1/2×1/4)×1/2 = 1/8` sur **2 048 échantillons**.
 - **Périphérique réel Windows** : WASAPI, haut-parleurs Realtek, stéréo 48 kHz,
   tampon de 512 frames (**10,67 ms**). Vingt mesures entre enqueue et première
-  contribution au postmix SDL : **min 0,2584 ms, médiane 2,9488 ms,
-  p95 3,5288 ms, max 3,9663 ms**. Les valeurs brutes sont
+  contribution au postmix SDL avec le binaire exact de la CI : **min 0,5373 ms,
+  médiane 2,8553 ms, p95 3,5424 ms, max 3,8275 ms**. Les valeurs brutes sont
   [archivées](validation/phase-5/checkpoint/local-windows-audio/result.json),
   avec le binaire et les sources identifiés par SHA dans la provenance locale.
 
@@ -74,7 +79,15 @@ La commande construit en Release avec warnings en erreurs, réutilise CPM/sccach
 et le CLI installé, contrôle l'espace libre, écrit journaux/JSON/PNG/provenance sous
 la racine CI. Le pipeline l'exécute avant les builds moteur ; workflows inchangés.
 `check_shipping` rejette les deux cibles et leurs sources, avec tests de régression.
-Les résultats des jobs et leurs durées complèteront l'archive du point de contrôle.
+Coût des nouvelles étapes, caches chauds (secondes) :
+
+| Runner | Configure | Build | Audio | Palette |
+| --- | ---: | ---: | ---: | ---: |
+| Windows | 11,328 | 32,032 | 2,390 | D3D12 1,828 + Vulkan 1,156 |
+| Linux | 23,481 | 44,039 | 2,063 | lavapipe 0,213 |
+
+Les durées complètes des jobs et la couverture sont conservées dans
+l'[archive du point de contrôle](validation/phase-5/checkpoint/README.md).
 
 Propositions à valider : [ADR-0012](adr/0012-animation-squelettale.md),
 [ADR-0013](adr/0013-audio.md), [extensions par module et plan de tests](PHASE_5_TEST_PLAN.md).

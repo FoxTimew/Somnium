@@ -13,8 +13,8 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
 
 - **Frontière** : audio dépend de core/assets, possède SDL audio, seul à inclure
   ses en-têtes ; Engine le détruit avant platform. Assets décode RIFF/WAVE PCM
-  entier little-endian 8/16/24/32 bits mono/stéréo en float CPU ; compressé/float
-  WAV refusés explicitement. Aucune dépendance supplémentaire ni SDL dans assets.
+  tag 1, entier little-endian 8/16/24/32 bits mono/stéréo en float CPU ; extensible,
+  compressé/float refusés explicitement. Aucune dépendance supplémentaire ni SDL dans assets.
 - **Voix** : 32 slots à génération, un SDL_AudioStream précréé par voix, liés
   à un device logique. Fil principal : sélection, curseurs, boucle, spatialisation,
   remplissage ; SDL : conversion finale, mixage et sortie sur son fil.
@@ -32,7 +32,8 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
   `(1+pan)/2` appliqués au remplissage. Résolveur CPU sans SDL/GPU.
 - **État et jeu** : AudioSource/AudioListener en scene, codecs par chemin logique,
   paramètres/temps logique au pas fixe dans World ; curseur de file SDL dérivé,
-  distinct. Service ponctuel neutre dans GameContext. Jeu : sons et pas selon
+  distinct. Gain général/mute dans les réglages de scène, éditables et sérialisés.
+  Service ponctuel neutre dans GameContext. Jeu : sons et pas selon
   phase de marche, déduplication par tick/identité. Aucun pointeur d'entité durable.
   Édition muette ; Arrêter coupe les voix. Audio survit à l'échange de module :
   réconciliation par PersistentId/source, voix conservées, boucle non redémarrée.

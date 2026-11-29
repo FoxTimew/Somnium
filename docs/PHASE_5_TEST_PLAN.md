@@ -11,14 +11,14 @@ Aucune modification de phase 5 dans engine/ ou game/ à ce jalon.
 
 | Module | Extension nécessaire | Frontière préservée |
 | --- | --- | --- |
-| gpu | Format vertex uint16×4 ; validation des tailles de palettes ; trois slots d'uniformes existants réutilisés | SDL GPU seul, handles et libération différée inchangés |
+| gpu | Format vertex uint16×4 ; corriger la borne de validUniforms de 32 768 à 4 096 octets/binding ; trois slots existants réutilisés | SDL GPU seul, handles et libération différée inchangés |
 | assets | Sous-ressources skin/clip, vertex riggé, topology/liaison ; loader WAV PCM et SoundHandle/état/lease | Données CPU immuables, ByteReader injecté, aucun SDL |
-| scene | AnimationPlayer, AudioSource/Listener et codecs ; sampling/blending/palette purs, avance des temps au pas | Aucun renderer/GPU/audio device, identités persistantes |
+| scene | AnimationPlayer, AudioSource/Listener, gain général/mute de scène et codecs ; sampling/blending/palette purs, avance des temps au pas | Aucun renderer/GPU/audio device, identités persistantes |
 | renderer | Pipeline skinné et miroir, vertex 56 octets, palettes bornées fournies dans DrawList ; normales inverse-transposées | Aucun scene/audio ; ressources GPU créées depuis assets |
 | audio (nouveau) | Device/32 voix SDL, cache de conversion PCM hors chemin chaud, paramètres spatiaux et remplissage borné | core/assets seulement ; aucun World, aucun callback de jeu sur fil audio |
 | runtime | Extraction des temps interpolés et palettes ; propriété audio, réconciliation par PersistentId, service ponctuel, modes et échange de module | Le jeu garde toutes les décisions, aucune logique de personnage |
 | game | Repos/marche, vitesse et orientation progressive, phase de pas, sons de portes | Ni SDL ni renderer ; tout état persistant dans World |
-| debug_ui | Gain/mute, compteurs de voix/underruns et diagnostic animation | Absent de shipping ; commandes appliquées à la frontière de pas |
+| debug_ui | Gain/mute via World, compteurs transmis par runtime et diagnostic animation | Absent de shipping ; commandes appliquées à la frontière de pas, aucune dépendance audio |
 | platform/input | Aucun nouveau mécanisme requis | Rejeu neutre et service de fichiers existants |
 
 Les nouvelles dépendances audio sont ajoutées à l'allowlist CMake/scanner au lot 2,
@@ -47,9 +47,13 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    PNG unique sous engine/renderer/tests/reference et LFS, provenance SHA.
    D5 : centres exacts, budget global 2/255 et 0,1 % ; objectif zéro différence.
    Le spike n'est que la preuve de transport, pas ce test d'import intégré.
+   Contrat GPU : 4 096 octets acceptés, 4 112 refusés avant appel SDL ; les
+   uniforms existants, plus petits, gardent leurs preuves inchangées.
 4. **Persistance** : snapshot en plein fondu, sérialisation canonique v2, arrêt
    exact, échec transactionnel sans changement d'assets, échange de game v1/v2
    conservant les deux horloges et le fondu. États externes adressés par ID.
+   Rechargement des shaders : publication cohérente des variantes statique,
+   skinnée et miroir ; changement de signature de palette → redémarrage requis.
 5. **Coût** : 64 palettes actives, dépassement explicite, instrumentation des
    allocations après préchauffage ; captures moteur du personnage repos/marche.
    CI D3D12/RX 6600M, Vulkan/RX 6600M et Linux/lavapipe avec validation native.
@@ -58,9 +62,12 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
 ## Lots 2/3 — Audio et cible
 
 1. **Assets** : WAV mono/stéréo 8/16/24/32 PCM entier, RIFF tronqué/chunks inconnus,
-   alignement impair, fréquence/tailles invalides, formats non supportés ; mêmes
+   alignement impair, fréquence/tailles invalides, extensible/float/compression
+   refusés (seul PCM tag 1 accepté) ; mêmes
    tests de handle, Failed et leases que les autres assets. Conversion audio vers
    stéréo float 48 kHz préparée via SDL dans audio, jamais dans assets.
+   Fixtures binaires sous engine/assets/tests ; règle LFS pour les WAV de tests
+   ajoutée avec elles au lot 2, en complément de celle déjà présente pour assets/.
 2. **Décisions CPU** : rejeu de pas fixes attendu (identité, tick, son, boucle,
    cursor, gain, pan), plusieurs rattrapages sans événement perdu/rejoué ; murs
    empêchant les faux pas, cadence proportionnelle à la marche, porte hors portée
@@ -79,6 +86,8 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    continue à l'échange de module réussi et au rollback, sans nouveau front de
    lecture ; World reconstruit, assets équilibrés ; chargement/snapshot conservent
    paramètres et cursors. Service audio survit à game, pas de callback d'ancienne DLL.
+   Gain général/mute : édition, JSON, snapshot, Stop et échange de module ; le
+   silence imposé en Édition ne modifie pas le réglage sérialisé de l'utilisateur.
    Minimisation/restauration : suspension du device avec la simulation, mêmes
    voix à la reprise, aucune boucle relancée ; CI moteur avec driver dummy au lot 2.
 5. **Cible** : modèles et sons originaux/CC0 sous assets, licences/LFS ; inspecteur

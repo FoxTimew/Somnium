@@ -1,0 +1,36 @@
+{
+  "backend": "vulkan",
+  "device": "AMD Radeon RX 6600M",
+  "images": [
+    {
+      "different_pixels": 0,
+      "name": "pose-0-normal"
+    },
+    {
+      "different_pixels": 0,
+      "name": "pose-0-mirror"
+    },
+    {
+      "different_pixels": 0,
+      "name": "pose-1-normal"
+    },
+    {
+      "different_pixels": 0,
+      "name": "pose-1-mirror"
+    },
+    {
+      "different_pixels": 0,
+      "name": "pose-2-normal"
+    },
+    {
+      "different_pixels": 0,
+      "name": "pose-2-mirror"
+    }
+  ],
+  "palette_bytes_per_draw": 4096,
+  "palette_joints": 64,
+  "status": "validated",
+  "uniform_slots": 3,
+  "version": 1,
+  "vertex_stride": 36
+}
