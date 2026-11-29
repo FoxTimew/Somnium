@@ -46,11 +46,19 @@ def build(config, build_directory, configuration):
     command = [config["cmake"], "--build", str(build_directory), "--config", configuration,
                "--target", config["target"], "--parallel", "2"]
     try:
+        # Content changes can preserve an mtime (or share its filesystem tick).
+        # Invalidate only build intermediates, never the live immutable publication.
+        root = Path(build_directory).resolve()
+        for name in config["depfiles"]:
+            depfile = Path(name).resolve()
+            if depfile.suffix != ".d" or not depfile.is_relative_to(root):
+                raise ValueError(f"Shader intermediate outside build directory: {depfile}")
+            depfile.with_suffix(".json").unlink(missing_ok=True)
         completed = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
                                    errors="replace", timeout=600)
         output = completed.stdout + completed.stderr
         ok = completed.returncode == 0
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         output, ok = str(error), False
     print(output, flush=True)
     status = {"version": 1, "ok": ok, "message": "" if ok else output[-8192:]}

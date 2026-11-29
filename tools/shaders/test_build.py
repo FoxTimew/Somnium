@@ -2,6 +2,7 @@
 # This uses the pinned CLI, never a mock compiler or a generated reference implementation.
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import shutil
@@ -100,7 +101,11 @@ somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragme
         config = json.loads((build / "shader-watch/Debug/probe.json").read_text())
         assert watch_build(config, build, "Debug")
         previous_program = program.read_bytes()
-        (source / "probe.hlsl").write_text("deliberate invalid HLSL\n")
+        probe = source / "probe.hlsl"
+        timestamp = probe.stat()
+        probe.write_text("deliberate invalid HLSL\n")
+        # A content watcher must not delegate correctness to Ninja's mtime test.
+        os.utime(probe, ns=(timestamp.st_atime_ns, timestamp.st_mtime_ns))
         assert not watch_build(config, build, "Debug")
         assert program.read_bytes() == previous_program, "Failed HLSL replaced the live publication"
         status = json.loads((program.parent / "probe.status.json").read_text())

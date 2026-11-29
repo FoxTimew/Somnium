@@ -238,6 +238,10 @@ Le watcher externe suit les depfiles et les racines d’include, regroupe les
 deux builds Ninja simultanés dans le même répertoire. Une erreur conserve le
 manifeste et publie un diagnostic borné dans `model.status.json`. `--once` exécute
 exactement une génération et rend son code de succès/échec.
+Un changement est identifié par contenu : avant cet appel, le watcher invalide
+les seuls manifestes intermédiaires sous le build. Un horodatage conservé ou
+identique au tick précédent ne peut donc masquer une édition à Ninja ; les
+générations publiées restent intactes. Hors watcher, le build reste incrémental.
 Sous Windows, un lecteur peut bloquer brièvement le renommage : le producteur
 réessaie pendant deux secondes au plus, sans jamais tronquer le manifeste actif.
 

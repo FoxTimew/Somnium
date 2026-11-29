@@ -189,6 +189,28 @@ class PublicationTests(unittest.TestCase):
 
 
 class WatchTests(unittest.TestCase):
+    def test_watch_invalidates_only_build_stage_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            intermediate = root / "shader.json"
+            intermediate.write_text("old stage")
+            publication = root / "live.program.json"
+            publication.write_text("last good program")
+            config = {"cmake": "cmake", "target": "program", "program": "live",
+                      "manifest": str(publication), "depfiles": [str(root / "shader.d")]}
+            with patch("watch.subprocess.run") as call:
+                call.return_value.returncode = 1
+                call.return_value.stdout = "compiler error"
+                call.return_value.stderr = ""
+                self.assertFalse(build(config, root, "Debug"))
+            self.assertFalse(intermediate.exists())
+            self.assertEqual(publication.read_text(), "last good program")
+            intermediate.write_text("keep outside")
+            with patch("watch.subprocess.run") as call:
+                self.assertFalse(build(config, root / "other-build", "Debug"))
+                call.assert_not_called()
+            self.assertEqual(intermediate.read_text(), "keep outside")
+
     def test_includes_and_failed_build_leave_publication_intact(self):
         with tempfile.TemporaryDirectory(prefix="shader watch ") as directory:
             root = Path(directory)
