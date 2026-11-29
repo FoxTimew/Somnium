@@ -186,9 +186,10 @@
         "game.Character": {
           "data": {
             "speed": 3.0,
-            "visual": "character-visual"
+            "visual": "character-visual",
+            "walkReferenceSpeed": 3.0
           },
-          "version": 1
+          "version": 2
         },
         "somnium.Hierarchy": {
           "data": {

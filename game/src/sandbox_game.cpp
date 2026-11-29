@@ -80,7 +80,10 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
     }
     if (m_character.empty() || !registry.all_of<AabbCollider>(resolve(world, m_character)))
         return invalid("Character requires a root AabbCollider");
-    const auto visual = registry.get<Character>(resolve(world, m_character)).visual;
+    const auto& character = registry.get<Character>(resolve(world, m_character));
+    if (!std::isfinite(character.walkReferenceSpeed) || character.walkReferenceSpeed <= 0)
+        return invalid("Character walkReferenceSpeed must be positive and finite");
+    const auto visual = character.visual;
     if (!registry.valid(visual) ||
         registry.get<Hierarchy>(visual).parent != resolve(world, m_character))
         return invalid("Character visual must be its direct child");
@@ -233,7 +236,7 @@ Result<void> SandboxGame::moveCharacter(scene::World& world, const runtime::Fixe
             scene::transitionAnimation(*animation, walking ? m_walkClip : m_idleClip, .2);
         if (!transitioned)
             return transitioned;
-        animation->speed = walking ? velocity / 3.F : 1.F;
+        animation->speed = walking ? velocity / character.walkReferenceSpeed : 1.F;
     }
     if (length > 0) {
         if (!registry.valid(character.visual))

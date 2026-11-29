@@ -16,6 +16,7 @@ struct Character {
     std::array<std::uint64_t, 3> generationPadding{};
 #endif
     float speed = 3.F;
+    float walkReferenceSpeed = 3.F; // Metres per second represented by the authored walk cycle.
     entt::entity visual = entt::null;
 };
 enum class DoorState : std::uint8_t { Closed, Opening, Open };

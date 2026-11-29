@@ -40,23 +40,31 @@ Result<Json> writeCharacter(const World& world, entt::entity entity) {
     auto visual = world.id(value.visual);
     if (!visual)
         return tl::unexpected(visual.error());
-    return Json{{"speed", value.speed}, {"visual", std::string(*visual)}};
+    return Json{{"speed", value.speed},
+                {"walkReferenceSpeed", value.walkReferenceSpeed},
+                {"visual", std::string(*visual)}};
 }
 Result<void> readCharacter(World& world, entt::entity entity, const Json& data,
                            DeserializeContext& context) {
-    auto fields = requireFields(data, {"speed", "visual"});
+    auto fields = requireFields(data, {"speed", "walkReferenceSpeed", "visual"});
     if (!fields)
         return fields;
     auto speed = readNumber(data, "speed");
+    auto referenceSpeed = readNumber(data, "walkReferenceSpeed");
     auto visual = readString(data, "visual");
     if (!speed)
         return tl::unexpected(speed.error());
+    if (!referenceSpeed)
+        return tl::unexpected(referenceSpeed.error());
     if (!visual)
         return tl::unexpected(visual.error());
     if (*speed <= 0)
         return invalid("speed must be positive");
+    if (*referenceSpeed <= 0)
+        return invalid("walkReferenceSpeed must be positive");
     auto& character = world.registry().emplace<Character>(entity);
     character.speed = *speed;
+    character.walkReferenceSpeed = *referenceSpeed;
     character.visual = entt::null;
     context.deferEntity(
         entity, "game.Character/visual", std::move(*visual),
@@ -65,6 +73,16 @@ Result<void> readCharacter(World& world, entt::entity entity, const Json& data,
             return {};
         });
     return {};
+}
+Result<Json> migrateCharacter(std::uint32_t version, const Json& data) {
+    if (version != 1)
+        return invalid("Unsupported Character version");
+    auto fields = requireFields(data, {"speed", "visual"});
+    if (!fields)
+        return tl::unexpected(fields.error());
+    auto migrated = data;
+    migrated["walkReferenceSpeed"] = Character{}.walkReferenceSpeed;
+    return migrated;
 }
 Result<Json> writeDoor(const World& world, entt::entity entity) {
     const auto& value = world.registry().get<Door>(entity);
@@ -227,8 +245,8 @@ Result<void> registerCodecs(scene::CodecRegistry& table) {
     for (auto codec :
          {scene::ComponentCodec{"game.AabbCollider", 1, contains<AabbCollider>, writeCollider,
                                 readCollider},
-          scene::ComponentCodec{"game.Character", 1, contains<Character>, writeCharacter,
-                                readCharacter},
+          scene::ComponentCodec{"game.Character", 2, contains<Character>, writeCharacter,
+                                readCharacter, migrateCharacter},
           scene::ComponentCodec{"game.Door", 2, contains<Door>, writeDoor, readDoor, migrateDoor},
           scene::ComponentCodec{"game.FollowCamera", 2, contains<FollowCamera>, writeCamera,
                                 readCamera, migrateCamera}}) {
@@ -236,7 +254,9 @@ Result<void> registerCodecs(scene::CodecRegistry& table) {
         if (codec.name == "game.AabbCollider")
             codec.editor.initial = {{"center", {0, 0, 0}}, {"halfExtent", {.5, .5, .5}}};
         else if (codec.name == "game.Character")
-            codec.editor.initial = {{"speed", 3}, {"visual", ""}};
+            codec.editor.initial = {{"speed", 3},
+                                    {"walkReferenceSpeed", Character{}.walkReferenceSpeed},
+                                    {"visual", ""}};
         else if (codec.name == "game.Door") {
             codec.editor.initial = {{"pivot", ""},
                                     {"reach", 2},

@@ -189,6 +189,30 @@ TEST_CASE("Animation codec edits save reload undo and redo through the generic e
         CHECK_FALSE(editor.dirty());
     });
 }
+TEST_CASE("Walk reference speed is editable, saved and restored by undo and redo") {
+    Editing f;
+    auto initial = f.codecs.find("game.Character")->editor.initial;
+    initial["visual"] = "child";
+    REQUIRE(f.apply(set("other", "game.Character", initial, "add")));
+    withEditor(f, [&](runtime::EditSession& editor) {
+        auto edited = initial;
+        edited["walkReferenceSpeed"] = 1.25;
+        REQUIRE(editor.execute(set("other", "game.Character", edited), 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 1.25F);
+        CHECK(editor.dirty());
+        REQUIRE(editor.execute({{"op", "save"}}, 0));
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(editor.execute({{"op", "undo"}}, 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 3);
+        CHECK(editor.dirty());
+        REQUIRE(editor.execute({{"op", "redo"}}, 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 1.25F);
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(editor.execute({{"op", "reload"}, {"discard", false}}, 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 1.25F);
+        CHECK_FALSE(editor.dirty());
+    });
+}
 TEST_CASE("Undo and redo preserve exact snapshots and follow the saved baseline") {
     Editing f;
     REQUIRE(f.apply(set("child", "consumer.Widget", {{"value", 2}, {"label", "initial"}}, "add")));
@@ -345,7 +369,8 @@ TEST_CASE("Generic editor creates, assigns, reparents and deletes through ordina
 TEST_CASE("Invalid edits preserve the active World, history and all model requests") {
     Editing f;
     REQUIRE(f.apply(set("child", "somnium.MeshRenderer", {{"model", "models/valid.glb"}}, "add")));
-    REQUIRE(f.apply(set("other", "game.Character", {{"speed", 3}, {"visual", "child"}}, "add")));
+    REQUIRE(f.apply(set("other", "game.Character",
+                        {{"speed", 3}, {"walkReferenceSpeed", 3}, {"visual", "child"}}, "add")));
     REQUIRE(f.apply(set("child", "consumer.Widget", {{"value", 2}, {"label", "ok"}}, "add")));
     const auto original = snapshot(*f.world, f.codecs);
     REQUIRE(original);
@@ -436,7 +461,9 @@ TEST_CASE("Save, Play Stop and explicit reload preserve the editor baseline tran
     runtime::EditSession editor(f.world, modes, f.codecs, *files, "scene.json", &f.assets);
     REQUIRE(editor.initialize());
     REQUIRE(editor.execute(
-        set("character", "game.Character", {{"speed", 4}, {"visual", "character-visual"}}), 0));
+        set("character", "game.Character",
+            {{"speed", 4}, {"walkReferenceSpeed", 3}, {"visual", "character-visual"}}),
+        0));
     CHECK(editor.dirty());
     const auto editing = canonical(*f.world, f.codecs);
     REQUIRE(editor.execute({{"op", "play"}}, 20));

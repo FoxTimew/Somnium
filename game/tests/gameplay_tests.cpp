@@ -221,6 +221,53 @@ TEST_CASE("Character travels at authored speed with normalized diagonal input") 
         CHECK(glm::length(f.position() - glm::vec3(0, 0, 4)) == doctest::Approx(3).epsilon(.00001));
     }
 }
+TEST_CASE("Authored walk reference speed changes cadence without changing travel speed") {
+    Fixture f(true);
+    auto& character = f.get<Character>("character");
+    // The fixture is Character v1: migration supplies the original 3 m/s cycle speed.
+    CHECK(character.walkReferenceSpeed == 3);
+    character.walkReferenceSpeed = 1.5F;
+    f.get<FollowCamera>("camera").orbit.yaw = 0;
+    f.axis("MoveX", 1);
+    f.step(20);
+    CHECK(f.position().x == doctest::Approx(1));
+    CHECK(f.get<AnimationPlayer>("character-visual").speed == doctest::Approx(2));
+    const auto saved = scene::snapshot(*f.world, f.codecs);
+    REQUIRE(saved);
+    const auto restored = scene::restore(*saved, f.codecs, &f.assets);
+    REQUIRE(restored);
+    CHECK((*restored)
+              ->registry()
+              .get<Character>(*(*restored)->find("character"))
+              .walkReferenceSpeed == 1.5F);
+    const auto canonical = scene::Json::parse(saved->canonical);
+    for (const auto& entity : canonical["entities"])
+        if (entity["id"] == "character") {
+            const auto& component = entity["components"]["game.Character"];
+            CHECK(component["version"] == 2);
+            CHECK(component["data"]["walkReferenceSpeed"] == 1.5);
+        }
+}
+TEST_CASE("Walk reference speed rejects invalid authored and direct game state") {
+    Fixture f;
+    const auto saved = scene::serialize(*f.world, f.codecs);
+    REQUIRE(saved);
+    for (const auto& invalid : std::array<scene::Json, 4>{0, -1, "fast", nullptr}) {
+        auto data = scene::Json::parse(*saved);
+        for (auto& entity : data["entities"])
+            if (entity["id"] == "character")
+                entity["components"]["game.Character"]["data"]["walkReferenceSpeed"] = invalid;
+        const auto rejected = scene::deserialize(data.dump(), f.codecs);
+        REQUIRE_FALSE(rejected);
+        CHECK(rejected.error().message.find("game.Character") != std::string::npos);
+        CHECK(rejected.error().message.find("walkReferenceSpeed") != std::string::npos);
+    }
+    f.game.stop(*f.world);
+    f.get<Character>("character").walkReferenceSpeed = 0;
+    const auto rejected = f.game.start(*f.world, {f.mapping, f.tick});
+    REQUIRE_FALSE(rejected);
+    CHECK(rejected.error().message.find("walkReferenceSpeed") != std::string::npos);
+}
 TEST_CASE("Orbit and reset affect camera-relative movement in the same fixed step") {
     Fixture f;
     const auto initial = f.get<FollowCamera>("camera").orbit;
