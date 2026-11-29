@@ -1,0 +1,80 @@
+<!-- Résultats des expériences isolées ; les ADR restent des propositions.
+     Les mesures de transport et de sortie ne remplacent pas les futurs tests intégrés. -->
+# Phase 5 — Palette de skinning et audio
+
+Point de contrôle avant tout code dans engine/ ou game/. SDL **3.4.18**, cgltf
+**1.15** pour l'étude d'import, nlohmann/json **3.12.0** ; compilateurs et chaîne
+HLSL déjà épinglés. Les deux exécutables autonomes sous
+[tools/content_spikes](../tools/content_spikes/README.md) ne lient aucun objet du moteur.
+Ils seront retirés à la clôture, avec conservation de ces preuves.
+
+## Palette : résultat et limite retenue
+
+Le chemin prouvé utilise `SDL_GPU_VERTEXELEMENTFORMAT_USHORT4`, quatre poids float,
+trois uniforms vertex denses (frame b0, draw b1, palette b2/space1) et
+`SDL_PushGPUVertexUniformData`. Les shaders sont compilés hors ligne en SPIR-V,
+DXIL et MSL ; le spike exécute les deux premiers formats.
+
+La lecture du cache CPM épinglé distingue **quatre slots par étage**
+(`src/gpu/SDL_sysgpu.h`, `MAX_UNIFORM_BUFFERS_PER_STAGE`) et **4 096 octets par
+binding Vulkan** (`src/gpu/vulkan/SDL_gpu_vulkan.c`, `MAX_UBO_SECTION_SIZE`, utilisé
+comme `VkDescriptorBufferInfo.range`). La réserve de 32 Kio de SDL n'est pas une
+limite par binding. Un premier essai visuellement exact à 128 matrices sur Radeon
+n'était donc pas une base portable valide : la proposition retient **64 mat4**.
+
+L'oracle indépendant, détaillé dans le README du spike, utilise quatre influences
+dont le joint 63, trois poses et leur miroir. Deux draws par image vérifient aussi
+le changement de l'uniforme de draw ; six images 64×64 par backend, comparaison
+exacte de tous les canaux/pixels. Windows D3D12 et Vulkan/RX 6600M et Linux/lavapipe
+sont validés localement avec **zéro pixel différent** ; les preuves CI seront
+consignées après exécution du commit publié.
+
+La fixture est synthétique : elle démontre le transport et le skinning des
+positions, pas encore le loader glTF, les normales, les clips ni les fondus.
+Le [plan de tests](PHASE_5_TEST_PLAN.md) exige ces preuves intégrées au lot 1.
+Metal reste non validé pour ce jalon, hors couverture requise.
+
+## Audio : preuves séparées
+
+- **Hors périphérique** : 32 streams float stéréo 48 kHz, 16 tours de préchauffage
+  puis 64 tours instrumentés. Gains et mix de deux signaux binaires exacts :
+  **5 244 928 échantillons**, **zéro allocation SDL** après préchauffage.
+- **Périphérique factice** : one-shot consommé, boucle entretenue pendant 250 ms,
+  gain source/général, mute exact ; deux voix simultanées donnent exactement
+  `(1/4×1/2 + 1/2×1/4)×1/2 = 1/8` sur **2 048 échantillons**.
+- **Périphérique réel Windows** : WASAPI, haut-parleurs Realtek, stéréo 48 kHz,
+  tampon de 512 frames (**10,67 ms**). Vingt mesures entre enqueue et première
+  contribution au postmix SDL : **min 0,2584 ms, médiane 2,9488 ms,
+  p95 3,5288 ms, max 3,9663 ms**. Les valeurs brutes sont
+  [archivées](validation/phase-5/checkpoint/local-windows-audio/result.json),
+  avec le binaire et les sources identifiés par SHA dans la provenance locale.
+
+Le callback de mesure n'existe que dans cet outil : scan borné, atomiques
+lock-free, pas d'allocation ni d'attente ; retrait synchronisé avant destruction.
+Le chemin de production proposé n'a aucun callback applicatif sur le fil audio.
+Les hooks globaux d'allocation sont eux aussi uniquement de l'instrumentation.
+
+La mesure réelle est **logicielle**, selon l'accord utilisateur : elle ne mesure
+ni sortie acoustique ni latence de bout en bout. Le préremplissage de la future
+file de deux blocs ajoute sa latence propre. L'oracle d'allocation actuel ne couvre
+pas le driver, le resampling ni le chemin de voix complet ; ceux-ci restent au lot 2.
+L'écoute de la cible complète reste un contrôle humain de fin de phase.
+
+## Reproduction et CI
+
+Après provisionnement et `shader-toolchain`, lancer `content-spikes` avec le wrapper
+Windows ou Linux ; mêmes arguments qu'en CI. `audio-latency` est une opération
+locale explicite et refuse `GITHUB_ACTIONS=true`. Aucun accès au vrai périphérique
+audio en CI. Les processus sont bornés à 60 s ; un device requis absent, un
+erreur de validation GPU ou un résultat non exact fait échouer le job.
+L'avertissement SDL sur WinPixEventRuntime absent n'est pas une erreur de
+validation ; les marqueurs PIX ne sont pas requis, conformément à l'arbitrage existant.
+
+La commande construit en Release avec warnings en erreurs, réutilise CPM/sccache
+et le CLI installé, contrôle l'espace libre, écrit journaux/JSON/PNG/provenance sous
+la racine CI. Le pipeline l'exécute avant les builds moteur ; workflows inchangés.
+`check_shipping` rejette les deux cibles et leurs sources, avec tests de régression.
+Les résultats des jobs et leurs durées complèteront l'archive du point de contrôle.
+
+Propositions à valider : [ADR-0012](adr/0012-animation-squelettale.md),
+[ADR-0013](adr/0013-audio.md), [extensions par module et plan de tests](PHASE_5_TEST_PLAN.md).

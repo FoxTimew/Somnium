@@ -255,7 +255,7 @@ class InfrastructureTests(unittest.TestCase):
 
     def test_windows_pipeline_requires_both_engine_captures(self):
         runner = object.__new__(run.Runner)
-        for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain",
+        for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain", "content_spikes",
                      "configure", "build", "test", "gpu", "call", "summary"]:
             setattr(runner, name, lambda *args, **kwargs: None)
         captures = []
@@ -268,6 +268,8 @@ class InfrastructureTests(unittest.TestCase):
         runner.gameplay_proof = gameplay.append
         presets = []
         runner.configure = presets.append
+        spikes = []
+        runner.content_spikes = lambda: spikes.append("content-spikes")
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
@@ -277,6 +279,7 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(gameplay, ["direct3d12", "vulkan"])
         self.assertIn("iteration", presets)
         self.assertNotIn("iteration-profiling", presets)
+        self.assertEqual(spikes, ["content-spikes"])
         workflow = (run.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertNotIn("windows-presentation:", workflow)
 

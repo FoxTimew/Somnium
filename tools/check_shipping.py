@@ -14,7 +14,7 @@ FORBIDDEN_TARGET = re.compile(
 ITERATION_OPTIONS = ("SOMNIUM_ENABLE_ITERATION", "SOMNIUM_ENABLE_SHADER_RELOAD",
                      "SOMNIUM_ENABLE_GAMEPLAY_RELOAD")
 FORBIDDEN_SOURCE = re.compile(
-    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|"
+    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|/content_spikes/|"
     r"/(?:file_watch|module_loader|module_entry|module_abi|module_reload|gameplay_reload|shader_reload|edit_session|iteration_session|iteration_benchmark|source_files|editor_camera|scene_editor)[^/]*\.)")
 
 

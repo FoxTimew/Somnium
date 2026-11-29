@@ -377,6 +377,10 @@ class Runner:
         self.compiler_cache()
         # The actual game-module CPU proof now replaces the isolated spike here.
         self.shader_toolchain()
+        if SYSTEM in ["Windows", "Linux"]:
+            self.content_spikes()
+        else:
+            self.summary("Phase 5 content spikes: **non validé** on macOS (outside required checkpoint coverage)")
         self.configure("debug")
         self.build("debug")
         self.test("debug")
@@ -406,6 +410,42 @@ class Runner:
         if SYSTEM == "Linux":
             self.sanitizers()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
+
+    def build_content_spikes(self):
+        directory = self.run / "build/content-spikes"
+        self.check_space(directory)
+        if not self.compiler.is_file():
+            raise RuntimeError("Shader CLI missing; run shader-toolchain before content-spikes")
+        command = [self.cmake, "-S", ROOT / "tools/content_spikes", "-B", directory, "-G", "Ninja",
+            f"-DSOMNIUM_ROOT={ROOT}", "-DCMAKE_BUILD_TYPE=Release", "-DSDL_WAYLAND=OFF",
+            "-DSOMNIUM_WARNINGS_AS_ERRORS=ON", f"-DSOMNIUM_SHADERCROSS_EXECUTABLE={self.compiler}",
+            f"-DPython3_EXECUTABLE={sys.executable}", "-DCMAKE_C_COMPILER_LAUNCHER=sccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"]
+        if SYSTEM == "Linux":
+            command += ["-DCMAKE_C_COMPILER=clang-18", "-DCMAKE_CXX_COMPILER=clang++-18"]
+        self.call("content-spikes-configure", command)
+        self.check_space(directory)
+        self.call("content-spikes-build", [self.cmake, "--build", directory, "--parallel", self.args.jobs])
+        return directory
+
+    def content_spikes(self):
+        if SYSTEM not in ["Windows", "Linux"]:
+            raise RuntimeError("Content spike checkpoint requires Windows or Linux")
+        directory = self.build_content_spikes()
+        self.py("audio-spike", "tools/content_spikes/prove.py", "audio", "--build", directory,
+            "--output", self.run / "audio-spike", "--mode", "dummy")
+        for backend in (["direct3d12", "vulkan"] if SYSTEM == "Windows" else ["vulkan"]):
+            self.py("palette-spike-" + backend, "tools/content_spikes/prove.py", "palette",
+                "--build", directory, "--output", self.run / ("palette-spike-" + backend),
+                "--backend", backend, env=self.gpu_environment(backend), window=True)
+        self.summary("Phase 5 isolated spikes: audio dummy/offline exact; 64-joint palette, four influences and mirrored draws exact")
+
+    def audio_latency(self):
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            raise RuntimeError("Real-device latency is a local explicit operation")
+        directory = self.build_content_spikes()
+        self.py("audio-latency", "tools/content_spikes/prove.py", "audio", "--build", directory,
+            "--output", self.run / "audio-latency", "--mode", "real")
 
     def iteration_profiling(self):
         self.doctor()
@@ -458,7 +498,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "content-spikes", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -478,7 +518,7 @@ def main():
                          minimum_free=MIN_FREE_BYTES if args.operation == "cleanup" else 0,
                          summary=runner.summary)
             (runner.run / "run.json").write_text(json.dumps({"owner": "somnium-ci", "status": "running", "operation": args.operation}), encoding="utf-8")
-            if args.operation in ["build", "sanitizers", "compiler-cache"]:
+            if args.operation in ["build", "sanitizers", "compiler-cache", "content-spikes", "audio-latency"]:
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)

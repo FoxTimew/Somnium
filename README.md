@@ -11,6 +11,14 @@ souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
 
 Les phases 0 à 4 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
+La phase 5 est au point de contrôle avant implémentation : deux
+[spikes isolés](docs/PHASE_5_SPIKES.md), propositions
+[animation](docs/adr/0012-animation-squelettale.md) et
+[audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
+Les commandes `tools/ci/windows.ps1 content-spikes` ou
+`bash tools/ci/linux.sh content-spikes` reproduisent les preuves CI après bootstrap.
+`audio-latency` mesure explicitement le périphérique réel en local ; la CI audio
+reste sur périphérique factice. Aucun code de contenu n'est encore intégré au moteur.
 [Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
 [World et codecs](docs/SCENE.md), [preuve analytique de scène](docs/SCENE_VALIDATION.md).
 Windows/Radeon et Linux/WSL2 sont requis ; macOS reste manuel best effort,
