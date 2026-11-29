@@ -9,6 +9,7 @@
 #include <somnium/core/assert.hpp>
 #include <somnium/core/conventions.hpp>
 #include <somnium/core/profile.hpp>
+#include <somnium/scene/animation.hpp>
 #include <somnium/scene/world.hpp>
 
 namespace somnium::scene {
@@ -301,6 +302,8 @@ void World::beginStep() {
     for (auto entity : traversal) {
         auto& transform = m_registry.get<Transform>(entity);
         transform.previous = transform.current;
+        if (auto* player = m_registry.try_get<AnimationPlayer>(entity))
+            beginAnimationStep(*player);
     }
 }
 Result<void> World::validate() const {
@@ -325,6 +328,17 @@ Result<void> World::validate() const {
         const auto parent = m_registry.get<Hierarchy>(entity).parent;
         if (parent != entt::null && !owns(parent))
             return tl::unexpected(invalid(name + ": missing parent"));
+        if (const auto* player = m_registry.try_get<AnimationPlayer>(entity)) {
+            const auto* mesh = m_registry.try_get<MeshRenderer>(entity);
+            if (!mesh)
+                return tl::unexpected(invalid(name + ": AnimationPlayer requires MeshRenderer"));
+            auto data = modelData(mesh->model);
+            if (!data)
+                return tl::unexpected(invalid(name + ": " + data.error().message));
+            auto checked = validateAnimation(*player, data->get());
+            if (!checked)
+                return tl::unexpected(invalid(name + ": " + checked.error().message));
+        }
         if (const auto* camera = m_registry.try_get<Camera>(entity))
             if (!std::isfinite(camera->verticalFov) || camera->verticalFov <= 0 ||
                 camera->verticalFov >= 3.14159265F || !std::isfinite(camera->nearPlane) ||
@@ -381,5 +395,11 @@ Result<std::string_view> World::modelPath(assets::AssetHandle<assets::Model> han
     if (!m_assets)
         return tl::unexpected(Error{ErrorCode::InvalidState, "World has no asset context"});
     return m_assets->models.path(handle);
+}
+Result<std::reference_wrapper<const assets::Model>>
+World::modelData(assets::AssetHandle<assets::Model> handle) const {
+    if (!m_assets)
+        return tl::unexpected(Error{ErrorCode::InvalidState, "World has no asset context"});
+    return m_assets->models.get(handle);
 }
 } // namespace somnium::scene

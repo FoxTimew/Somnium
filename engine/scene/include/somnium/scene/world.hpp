@@ -70,6 +70,8 @@ class World final {
     requestModel(std::string_view path);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string_view>
     modelPath(assets::AssetHandle<assets::Model> handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Model>>
+    modelData(assets::AssetHandle<assets::Model> handle) const;
     SceneSettings settings;
     entt::entity activeCamera = entt::null;
 

@@ -89,6 +89,12 @@ load(const core::ByteReader& reader, std::string_view path, const CodecRegistry&
                                                                 std::string_view field);
 [[nodiscard]] SOMNIUM_ENGINE_API Result<float> readNumber(const Json& object,
                                                           std::string_view field);
+[[nodiscard]] SOMNIUM_ENGINE_API Result<double> readDouble(const Json& object,
+                                                           std::string_view field);
+[[nodiscard]] SOMNIUM_ENGINE_API Result<std::uint32_t> readUnsigned(const Json& object,
+                                                                    std::string_view field);
+[[nodiscard]] SOMNIUM_ENGINE_API Result<bool> readBoolean(const Json& object,
+                                                          std::string_view field);
 [[nodiscard]] SOMNIUM_ENGINE_API Result<glm::vec3> readVector3(const Json& object,
                                                                std::string_view field);
 [[nodiscard]] SOMNIUM_ENGINE_API Result<glm::quat> readQuaternion(const Json& object,

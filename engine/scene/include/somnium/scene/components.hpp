@@ -29,6 +29,15 @@ struct Hierarchy {
 struct MeshRenderer {
     assets::AssetHandle<assets::Model> model;
 };
+struct AnimationPlayer {
+    std::uint32_t clip = 0;
+    std::uint32_t targetClip = core::kInvalidHandleIndex;
+    double previousTime = 0, time = 0;
+    double previousTargetTime = 0, targetTime = 0;
+    double previousFade = 0, fade = 0, fadeDuration = 0;
+    float speed = 1;
+    bool loop = true;
+};
 struct Camera {
     float verticalFov = 1.0471975512F;
     float nearPlane = .1F, farPlane = 100.F;
