@@ -92,4 +92,18 @@ Counters Adapter::counters() const {
 std::string Adapter::label() const {
     return m_device.info().driver + " / " + m_device.info().name;
 }
+Presentation Adapter::presentation() const {
+    const auto state = gpu::detail::Access::presentation(m_device);
+    if (!state)
+        return {"No presentation", 0};
+    switch (state->mode) {
+    case SDL_GPU_PRESENTMODE_VSYNC:
+        return {"VSYNC (SDL)", state->framesInFlight};
+    case SDL_GPU_PRESENTMODE_IMMEDIATE:
+        return {"IMMEDIATE / no VSYNC", state->framesInFlight};
+    case SDL_GPU_PRESENTMODE_MAILBOX:
+        return {"MAILBOX / unthrottled", state->framesInFlight};
+    }
+    return {"Unknown presentation mode", state->framesInFlight};
+}
 } // namespace somnium::gpu_imgui

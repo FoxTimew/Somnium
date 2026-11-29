@@ -5,12 +5,17 @@
 #include <memory>
 #include <somnium/core/result.hpp>
 #include <string>
+#include <string_view>
 namespace somnium::gpu {
 class Device;
 }
 namespace somnium::gpu_imgui {
 struct Counters {
     std::uint64_t drawCalls, submissions, uploads;
+};
+struct Presentation {
+    std::string_view mode;
+    std::uint32_t framesInFlight;
 };
 class Adapter final {
   public:
@@ -23,6 +28,7 @@ class Adapter final {
     [[nodiscard]] Result<void> render();
     [[nodiscard]] Counters counters() const;
     [[nodiscard]] std::string label() const;
+    [[nodiscard]] Presentation presentation() const;
 
   private:
     explicit Adapter(gpu::Device& device) : m_device(device) {}

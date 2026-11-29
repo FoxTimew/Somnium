@@ -91,7 +91,10 @@ input::Capture Overlay::update(double frameSeconds, const scene::World& world,
                                              counters.submissions - m_impl->previous.submissions));
         ImGui::Text("Uploads: %llu",
                     static_cast<unsigned long long>(counters.uploads - m_impl->previous.uploads));
-        ImGui::TextUnformatted("Previous frame, including UI / VSYNC / 2 frames in flight");
+        const auto presentation = m_impl->gpu->presentation();
+        ImGui::Text("Previous frame incl. UI / %.*s / %u frames in flight",
+                    static_cast<int>(presentation.mode.size()), presentation.mode.data(),
+                    presentation.framesInFlight);
     }
     ImGui::End();
     m_impl->previous = counters;
