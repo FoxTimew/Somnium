@@ -14,3 +14,7 @@ Quatre influences égales, indices 0/1/2/84, translations 0, t/4, t/2, 5t/4 :
 la translation du quad est exactement t/2. Le transform du nœud mesh est
 volontairement différent et doit être ignoré pour le skin. La preuve du personnage
 charge séparément le véritable `assets/models/courtyard-animated.glb`.
+L'échelle X de l'articulation 1 vaut 2 : la matrice mélangée vaut diag(1,25, 1, 1),
+ce qui vérifie l'inverse-transposée des normales. Le second clip STEP donne à cette
+articulation une échelle Z de −3 ; le mélange devient singulier et vérifie le repli
+sur la normale de liaison. Géométrie, échelles et poses proviennent du JSON de preuve.

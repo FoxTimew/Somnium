@@ -17,6 +17,7 @@
 #include <somnium/platform/file_reader.hpp>
 #include <somnium/platform/platform.hpp>
 #include <somnium/runtime/fixed_step.hpp>
+#include <somnium/scene/animation.hpp>
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
 #include <somnium/debug_ui/overlay.hpp>
 #endif
@@ -415,6 +416,9 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                 m_impl->world->beginStep();
                 auto updated = game.fixedUpdate(
                     *m_impl->world, {core::kFixedStepSeconds, stats.fixedSteps, *state});
+                if (!updated)
+                    return tl::unexpected(updated.error());
+                updated = scene::advanceAnimations(*m_impl->world, core::kFixedStepSeconds);
                 if (!updated)
                     return tl::unexpected(updated.error());
 #if defined(SOMNIUM_ENABLE_ITERATION)

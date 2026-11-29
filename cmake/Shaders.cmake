@@ -46,7 +46,7 @@ endif()
 set(SOMNIUM_MSL_VERSION "2.3.0")
 
 function(somnium_add_shaders)
-    cmake_parse_arguments(SHADER "" "TARGET;NAME;SOURCE;STAGE;ENTRYPOINT;INCLUDE_DIRECTORY" "DEFINES" ${ARGN})
+    cmake_parse_arguments(SHADER "" "TARGET;NAME;SOURCE;STAGE;ENTRYPOINT;INCLUDE_DIRECTORY" "DEFINES;DEPENDENCIES" ${ARGN})
     foreach(required TARGET NAME SOURCE STAGE ENTRYPOINT INCLUDE_DIRECTORY)
         if(NOT SHADER_${required})
             message(FATAL_ERROR "somnium_add_shaders requires ${required}")
@@ -95,7 +95,7 @@ function(somnium_add_shaders)
             --stage "${SHADER_STAGE}" --entrypoint "${SHADER_ENTRYPOINT}"
             --msl-version "${SOMNIUM_MSL_VERSION}" --deployment-target "${CMAKE_OSX_DEPLOYMENT_TARGET}"
             ${defines}
-        DEPENDS "${source}" "${script}" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/Shaders.cmake"
+        DEPENDS "${source}" "${script}" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/Shaders.cmake" ${SHADER_DEPENDENCIES}
             "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools/shaders/reflection.py"
             "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools/shader_toolchain/lock.json"
             "${SOMNIUM_SHADERCROSS_EXECUTABLE}" "${SOMNIUM_DXC_EXECUTABLE}" "${SOMNIUM_SPIRV_CROSS_EXECUTABLE}"
@@ -120,7 +120,7 @@ function(somnium_add_shaders)
     set_property(TARGET "${SHADER_TARGET}" APPEND PROPERTY SOMNIUM_SHADER_MANIFESTS "${base}.json")
     set_property(TARGET "${SHADER_TARGET}" PROPERTY "SOMNIUM_SHADER_${SHADER_NAME}_MANIFEST" "${base}.json")
     set_property(TARGET "${SHADER_TARGET}" PROPERTY "SOMNIUM_SHADER_${SHADER_NAME}_DEPFILE" "${base}.d")
-    set_property(TARGET "${SHADER_TARGET}" PROPERTY "SOMNIUM_SHADER_${SHADER_NAME}_SOURCE" "${source}")
+    set_property(TARGET "${SHADER_TARGET}" PROPERTY "SOMNIUM_SHADER_${SHADER_NAME}_SOURCE" "${source}" ${SHADER_DEPENDENCIES})
     set_property(TARGET "${SHADER_TARGET}" PROPERTY "SOMNIUM_SHADER_${SHADER_NAME}_INCLUDES" "${includes}")
     install(FILES ${outputs} DESTINATION bin/assets/shaders)
 endfunction()

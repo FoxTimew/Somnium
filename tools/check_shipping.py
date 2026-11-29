@@ -39,6 +39,18 @@ def validate(targets, commands, cache):
             raise ValueError(f"Shipping compiles an optional UI/iteration source: {source}")
 
 
+def validate_animation(commands, binary=None, installed=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/assets/src/animation_import.cpp", "engine/scene/src/animation.cpp",
+                   "engine/scene/src/animation_codec.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits required animation source: {source}")
+    if binary is not None and b"somnium.AnimationPlayer" not in binary:
+        raise ValueError("Shipping binary omits the AnimationPlayer codec")
+    if installed is not None and not any(path.endswith("modelSkinned.vsMain.vert.json") for path in installed):
+        raise ValueError("Shipping omits the skinning shader manifest")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
@@ -51,6 +63,7 @@ def main():
     cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
     try:
         validate(targets, commands, cache)
+        validate_animation(commands)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
@@ -74,6 +87,7 @@ def main():
             subprocess.run(["cmake", "--install", str(args.build), "--prefix", str(installation)], check=True)
             files = sorted(path.relative_to(installation).as_posix()
                            for path in installation.rglob("*") if path.is_file())
+            validate_animation(commands, binary.read_bytes(), files)
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

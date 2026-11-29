@@ -6,7 +6,7 @@
   "buffers": [
     {
       "uri": "skin.bin",
-      "byteLength": 5756
+      "byteLength": 5796
     }
   ],
   "bufferViews": [
@@ -64,6 +64,21 @@
       "buffer": 0,
       "byteOffset": 5732,
       "byteLength": 24
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5756,
+      "byteLength": 24
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5780,
+      "byteLength": 4
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5784,
+      "byteLength": 12
     }
   ],
   "accessors": [
@@ -141,6 +156,24 @@
       "bufferView": 10,
       "componentType": 5126,
       "count": 2,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 2,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 1,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 1,
       "type": "VEC3"
     }
   ],
@@ -607,6 +640,11 @@
           "input": 7,
           "output": 10,
           "interpolation": "LINEAR"
+        },
+        {
+          "input": 7,
+          "output": 11,
+          "interpolation": "LINEAR"
         }
       ],
       "channels": [
@@ -629,6 +667,32 @@
           "target": {
             "node": 84,
             "path": "translation"
+          }
+        },
+        {
+          "sampler": 3,
+          "target": {
+            "node": 1,
+            "path": "scale"
+          }
+        }
+      ]
+    },
+    {
+      "name": "singular",
+      "samplers": [
+        {
+          "input": 12,
+          "output": 13,
+          "interpolation": "STEP"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 1,
+            "path": "scale"
           }
         }
       ]

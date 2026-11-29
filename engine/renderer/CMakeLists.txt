@@ -5,6 +5,18 @@ add_library(somnium::renderer ALIAS somnium_renderer)
 target_include_directories(somnium_renderer PUBLIC include)
 target_link_libraries(somnium_renderer PUBLIC somnium::core somnium::gpu)
 somnium_configure_target(somnium_renderer)
+# C++ conventions remain the single source of numeric shader bounds.
+set(somnium_conventions "${PROJECT_SOURCE_DIR}/engine/core/include/somnium/core/conventions.hpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${somnium_conventions}")
+file(STRINGS "${somnium_conventions}" somnium_skin_joints REGEX "kMaxSkinJoints = ")
+file(STRINGS "${somnium_conventions}" somnium_skin_epsilon REGEX "kSkinNormalDeterminantTolerance = ")
+string(REGEX REPLACE ".*= ([0-9]+).*" "\\1" somnium_skin_joints "${somnium_skin_joints}")
+string(REGEX REPLACE ".*= ([0-9e.-]+)F.*" "\\1" somnium_skin_epsilon "${somnium_skin_epsilon}")
+somnium_add_shaders(TARGET somnium_renderer NAME modelSkinned
+    SOURCE "${PROJECT_SOURCE_DIR}/assets/shaders/model_skinned.vert.hlsl"
+    STAGE vertex ENTRYPOINT vsMain INCLUDE_DIRECTORY "${PROJECT_SOURCE_DIR}/assets/shaders"
+    DEFINES "SOMNIUM_SKIN_JOINTS=${somnium_skin_joints}" "SOMNIUM_SKIN_NORMAL_EPSILON=${somnium_skin_epsilon}"
+    DEPENDENCIES "${somnium_conventions}")
 somnium_add_shaders(TARGET somnium_renderer NAME modelVertex
     SOURCE "${PROJECT_SOURCE_DIR}/assets/shaders/model.vert.hlsl"
     STAGE vertex ENTRYPOINT vsMain INCLUDE_DIRECTORY "${PROJECT_SOURCE_DIR}/assets/shaders")
@@ -18,7 +30,7 @@ if(SOMNIUM_ENABLE_ITERATION)
     target_sources(somnium_renderer PRIVATE src/shader_reload.cpp)
     target_link_libraries(somnium_renderer PRIVATE nlohmann_json::nlohmann_json)
     somnium_add_shader_program(TARGET somnium_renderer NAME model
-        STAGES vertex=modelVertex lambert=modelFragment ambient=modelAmbient)
+        STAGES vertex=modelVertex lambert=modelFragment ambient=modelAmbient skinned=modelSkinned)
 endif()
 if(BUILD_TESTING)
     somnium_add_test(somnium_renderer_tests tests/camera_tests.cpp renderer)
@@ -26,6 +38,13 @@ if(BUILD_TESTING)
         target_sources(somnium_renderer_tests PRIVATE tests/shader_reload_tests.cpp)
         target_include_directories(somnium_renderer_tests PRIVATE src)
         target_link_libraries(somnium_renderer_tests PRIVATE nlohmann_json::nlohmann_json)
+        math(EXPR somnium_incompatible_skin_joints "${somnium_skin_joints} - 1")
+        somnium_add_shaders(TARGET somnium_renderer NAME reloadSkinLayout
+            SOURCE "${PROJECT_SOURCE_DIR}/assets/shaders/model_skinned.vert.hlsl"
+            STAGE vertex ENTRYPOINT vsMain INCLUDE_DIRECTORY "${PROJECT_SOURCE_DIR}/assets/shaders"
+            DEFINES "SOMNIUM_SKIN_JOINTS=${somnium_incompatible_skin_joints}"
+                "SOMNIUM_SKIN_NORMAL_EPSILON=${somnium_skin_epsilon}"
+            DEPENDENCIES "${somnium_conventions}")
         somnium_add_shaders(TARGET somnium_renderer NAME reloadRed
             SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/tests/shaders/reload_red.frag.hlsl"
             STAGE fragment ENTRYPOINT psMain INCLUDE_DIRECTORY "${PROJECT_SOURCE_DIR}/assets/shaders")

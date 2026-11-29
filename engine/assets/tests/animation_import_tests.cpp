@@ -172,7 +172,7 @@ TEST_CASE("unanimated ancestors are retained and unrelated channels do not exten
     const auto joint = model->skins[0].joints[84];
     REQUIRE(model->topology[joint].parent != core::kInvalidHandleIndex);
     CHECK(model->topology[model->topology[joint].parent].sourceNode == 86);
-    CHECK(model->clips[0].channels.size() == 2);
+    CHECK(model->clips[0].channels.size() == 3);
     CHECK(model->clips[0].duration == 1);
     CHECK(model->warning == "animation channels outside skeleton topology");
     for (auto& channel : doc["animations"][0]["channels"])
@@ -251,7 +251,7 @@ TEST_CASE("valid CUBICSPLINE data fails on topology but is ignored outside it") 
     reader.document["animations"][0]["channels"][0]["target"]["node"] = 85;
     result = ModelLoader{}.load(reader, "skin.gltf");
     REQUIRE(result);
-    CHECK(result->clips[0].channels.size() == 2);
+    CHECK(result->clips[0].channels.size() == 3);
     CHECK(result->warning == "animation channels outside skeleton topology");
 }
 

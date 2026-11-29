@@ -92,14 +92,15 @@ def stage_files(path):
 
 
 def publish(name, stages, destination):
-    if not re.fullmatch(r"[a-z][A-Za-z0-9_]*", name) or "vertex" not in stages or len(stages) < 2:
+    vertex_roles = {"vertex", "skinned"}
+    if not re.fullmatch(r"[a-z][A-Za-z0-9_]*", name) or "vertex" not in stages or not (stages.keys() - vertex_roles):
         raise ValueError("Program requires a name, vertex and fragment stages")
     files, records, layouts = {}, {}, {}
     for role, path in sorted(stages.items()):
         if not re.fullmatch(r"[a-z][A-Za-z0-9_]*", role):
             raise ValueError("Invalid program stage role")
         stage, products = stage_files(path)
-        if stage["stage"] != ("vertex" if role == "vertex" else "fragment"):
+        if stage["stage"] != ("vertex" if role in vertex_roles else "fragment"):
             raise ValueError("Program stage role differs from reflection")
         for filename, content in products.items():
             if filename in files and files[filename] != content:

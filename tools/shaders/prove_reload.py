@@ -29,7 +29,8 @@ def run(args, report):
     data.mkdir(parents=True, exist_ok=True)
     output = data / "model.program.json"
     initial = {"vertex": source / "modelVertex.vsMain.vert.json",
-               "lambert": source / "modelFragment.psMain.frag.json", "ambient": source / "modelAmbient.psMain.frag.json"}
+               "lambert": source / "modelFragment.psMain.frag.json", "ambient": source / "modelAmbient.psMain.frag.json",
+               "skinned": source / "modelSkinned.vsMain.vert.json"}
     red = dict(initial, lambert=source / "reloadRed.psMain.frag.json", ambient=source / "reloadRedAmbient.psMain.frag.json")
     incompatible = dict(red, lambert=source / "reloadLayout.psMain.frag.json")
     baseline = publish("model", initial, output)
@@ -70,11 +71,11 @@ def run(args, report):
 
         def render(name, color):
             value = command("render", name=name)
-            if value != {"event": "render", "name": name, "variants": 4}:
+            if value != {"event": "render", "name": name, "variants": 8}:
                 raise RuntimeError("Incomplete render response")
             reference = expected(scene, color)
             write_png(destination / (name + "-expected.png"), scene["width"], scene["height"], reference)
-            for variant in range(4):
+            for variant in range(8):
                 path = destination / f"{name}-{variant}.rgba"
                 actual = path.read_bytes()
                 write_png(path.with_suffix(".png"), scene["width"], scene["height"], actual)
@@ -128,6 +129,19 @@ def run(args, report):
                 raise RuntimeError("Restart requirement missing from runtime/UI diagnostic")
             command("watch")
             render("layout-preserved", scene["replacement_rgba"])
+            palette_layout = dict(red, skinned=source / "reloadSkinLayout.vsMain.vert.json")
+            palette = publish("model", palette_layout, output)
+            if palette["layout_sha256"] == baseline["layout_sha256"]:
+                raise RuntimeError("Palette length change was absent from the layout signature")
+            if json.loads(initial["skinned"].read_text())["counts"] != json.loads(palette_layout["skinned"].read_text())["counts"]:
+                raise RuntimeError("Palette proof must preserve uniform resource counts")
+            value = command("reload")
+            if value["ok"] or not value["restart_required"] or value["generation"] != replacement["generation"]:
+                raise RuntimeError("Palette layout change did not require restart")
+            if "redémarrage requis" not in command("watch")["diagnostic"]:
+                raise RuntimeError("Palette restart requirement missing from runtime/UI")
+            command("watch")
+            render("palette-preserved", scene["replacement_rgba"])
             publish("model", initial, output)
             value = command("watch")
             if value["diagnostic"] or value["generation"] != baseline["generation"]:
@@ -140,7 +154,7 @@ def run(args, report):
             process.stdin.close()
             if process.wait(timeout=30) != 0:
                 raise RuntimeError("Renderer reported a validation or cleanup error")
-            if sum("[warning]" in line for line in report.get("engine_log", [])) != 2:
+            if sum("[warning]" in line for line in report.get("engine_log", [])) != 3:
                 raise RuntimeError("Reload diagnostics were lost or repeated for the same publication")
         finally:
             if process.poll() is None:
@@ -150,7 +164,7 @@ def run(args, report):
     validation = (destination / "validation.log").read_text(encoding="utf-8")
     if native_validation_error(validation):
         raise RuntimeError("Native validation reported an error")
-    report.update(status="validé", images=20, pixel_differences=0,
+    report.update(status="validé", images=48, pixel_differences=0,
                   program_generations={"initial": baseline["generation"], "red": replacement["generation"]})
 
 
@@ -172,7 +186,7 @@ def main():
             result = {}
             report["formats"][format_name] = result
             run(options, result)
-        report.update(status="validé", images=40, pixel_differences=0)
+        report.update(status="validé", images=96, pixel_differences=0)
     except Exception as error:
         report["error"] = str(error)
         raise

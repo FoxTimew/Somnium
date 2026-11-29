@@ -12,11 +12,27 @@ using Mesh = Handle<struct MeshTag>;
 using Material = Handle<struct MaterialTag>;
 using Texture = Handle<struct RenderTextureTag>;
 struct MeshData {
-    // Fixed position/normal/UV0 float layout: 32 bytes, offsets 0/12/24.
+    // Static position/normal/UV0: 32 bytes; skinned uses the checked 56-byte layout below.
     std::span<const std::byte> vertices;
     std::span<const std::byte> indices;
     gpu::IndexFormat indexFormat;
+    bool skinned = false;
 };
+struct SkinnedVertex {
+    std::array<float, 3> position, normal;
+    std::array<float, 2> uv;
+    std::array<std::uint16_t, 4> joints;
+    std::array<float, 4> weights;
+};
+static_assert(sizeof(SkinnedVertex) == 56 && offsetof(SkinnedVertex, normal) == 12 &&
+              offsetof(SkinnedVertex, uv) == 24 && offsetof(SkinnedVertex, joints) == 32 &&
+              offsetof(SkinnedVertex, weights) == 40);
+struct alignas(16) SkinMatrix {
+    std::array<float, 4> row0, row1, row2;
+};
+static_assert(sizeof(SkinMatrix) == 48 && alignof(SkinMatrix) == 16 &&
+              offsetof(SkinMatrix, row1) == 16 && offsetof(SkinMatrix, row2) == 32);
+[[nodiscard]] SOMNIUM_ENGINE_API SkinMatrix packSkinMatrix(const glm::mat4& matrix);
 struct MaterialData {
     Texture texture;
     std::array<float, 4> baseColor{1, 1, 1, 1};
@@ -31,6 +47,7 @@ struct Draw {
     Mesh mesh;
     Material material;
     glm::mat4 world{1};
+    std::span<const SkinMatrix> palette{};
 };
 using DrawList = std::vector<Draw>;
 [[nodiscard]] SOMNIUM_ENGINE_API Result<FrameData> cameraFrame(const Camera& camera,

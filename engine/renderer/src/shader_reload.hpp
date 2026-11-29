@@ -10,7 +10,7 @@
 namespace somnium::renderer::detail {
 struct ShaderProgram final : core::ByteReader {
     std::string generation, layout;
-    std::array<std::string, 3> stages;
+    std::array<std::string, 4> stages;
     std::map<std::string, core::Bytes, std::less<>> files;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<core::Bytes> read(std::string_view path) const override;
 };

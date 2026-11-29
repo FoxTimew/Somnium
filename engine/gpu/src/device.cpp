@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <optional>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -70,8 +71,9 @@ SDL_GPUTextureFormat nativeColor(ColorFormat format) {
 }
 bool validUniforms(std::span<const UniformData> data, std::uint32_t count) {
     return data.size() == count && std::all_of(data.begin(), data.end(), [](auto bytes) {
-               // SDL 3.4.18 SDL_sysgpu.h: UNIFORM_BUFFER_SIZE is 32768 bytes.
-               return !bytes.empty() && bytes.size() <= 32768 && bytes.size() % 16 == 0;
+               // SDL 3.4.18 Vulkan binds MAX_UBO_SECTION_SIZE (4096), not the 32768 ring size.
+               return !bytes.empty() && bytes.size() <= core::kMaxUniformBytes &&
+                      bytes.size() % 16 == 0;
            });
 }
 bool sampled(TextureKind kind) {
@@ -196,7 +198,11 @@ struct Device::Impl {
         auto* command = std::exchange(recording, nullptr);
         const bool success =
             submit ? SDL_SubmitGPUCommandBuffer(command) : SDL_CancelGPUCommandBuffer(command);
-        const auto error = nativeError();
+        // Preserve a failure before retirement calls touch SDL's error slot; successful
+        // frames must not allocate a copy of an unrelated stale SDL error message.
+        std::optional<Error> error;
+        if (!success)
+            error = nativeError();
         if (submit)
             ++counters.submissions;
         swapchain = nullptr;
@@ -205,7 +211,7 @@ struct Device::Impl {
         extent = {};
         flushRetired();
         if (!success)
-            return tl::unexpected(error);
+            return tl::unexpected(std::move(*error));
         return {};
     }
     void checkThread() const {
@@ -518,6 +524,10 @@ Result<Pipeline> Device::createPipeline(const PipelineDescription& requested) {
         case VertexFormat::Float4:
             format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4;
             bytes = 16;
+            break;
+        case VertexFormat::Uint16x4:
+            format = SDL_GPU_VERTEXELEMENTFORMAT_USHORT4;
+            bytes = 8;
             break;
         default:
             return tl::unexpected(invalidArgument());

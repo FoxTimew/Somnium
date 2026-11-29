@@ -19,6 +19,9 @@ class ModelRendering final {
     [[nodiscard]] std::span<const assets::PrimitiveIdentity> identities() const {
         return m_identities;
     }
+    [[nodiscard]] std::span<const std::uint32_t> skins() const {
+        return m_skins;
+    }
 
   private:
     explicit ModelRendering(renderer::Renderer& renderer) : m_renderer(renderer) {}
@@ -28,5 +31,6 @@ class ModelRendering final {
     std::vector<renderer::Mesh> m_meshes;
     renderer::DrawList m_draws;
     std::vector<assets::PrimitiveIdentity> m_identities;
+    std::vector<std::uint32_t> m_skins;
 };
 } // namespace somnium::runtime

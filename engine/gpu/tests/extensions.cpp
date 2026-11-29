@@ -97,6 +97,16 @@ somnium::Result<void> checkExtensions(somnium::gpu::Device& device,
         if (device.renderOffscreen(pass, std::span(&draw, 1)))
             return failed(); // Not uploaded.
         SOMNIUM_TEST_TRY(uploadIndices, device.upload(*indices, bytes));
+        std::array<std::byte, core::kMaxUniformBytes + 16> uniformBoundary{};
+        std::array<UniformData, 1> boundaryUniforms{
+            std::span(uniformBoundary).first(core::kMaxUniformBytes)};
+        auto boundaryDraw = draw;
+        boundaryDraw.vertexUniforms = boundaryUniforms;
+        SOMNIUM_TEST_TRY(acceptedBoundary,
+                         device.renderOffscreen(pass, std::span(&boundaryDraw, 1)));
+        boundaryUniforms[0] = uniformBoundary;
+        if (device.renderOffscreen(pass, std::span(&boundaryDraw, 1)))
+            return failed(); // 4112 exceeds Vulkan's actual 4096-byte descriptor range.
         auto invalid = draw;
         invalid.indexCount = 9;
         if (device.renderOffscreen(pass, std::span(&invalid, 1)))

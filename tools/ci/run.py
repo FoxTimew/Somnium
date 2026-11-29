@@ -314,6 +314,15 @@ class Runner:
                         print("SOMNIUM_SCENE_IMAGE " + json.dumps({"name": path.name,
                               "sha256": hashlib.sha256(data).hexdigest(),
                               "base64": base64.b64encode(data).decode("ascii")}), flush=True)
+        if SYSTEM in ["Windows", "Linux"]:
+            output = self.run / ("skinning-" + backend)
+            self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_skinning_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=env)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
+                raise RuntimeError("Skinning proof did not use Radeon RX 6600M")
+            self.summary(f"skinning {backend}: **{report['status']}** — `{output}`")
         self.call("composition-" + backend, [self.build_dir(preset) / "bin" / ("somnium_gpu_capabilities" + self.suffix), backend,
                   self.run / ("composition-" + backend + ".json")], env=env, window=True)
         log = (self.logs / ("composition-" + backend + ".log")).read_text(encoding="utf-8")
@@ -369,7 +378,7 @@ class Runner:
         report = json.loads((output / "result.json").read_text(encoding="utf-8"))
         if SYSTEM == "Windows" and any("6600M" not in value.get("device", "") for value in report["formats"].values()):
             raise RuntimeError("Windows shader reload proof did not use Radeon RX 6600M")
-        self.summary(f"Shader reload {backend}: **validé** — 40 exact images, lighting/winding and UNORM/sRGB, invalid/layout rollback and recovery — `{output}`")
+        self.summary(f"Shader reload {backend}: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `{output}`")
 
     def pipeline(self):
         # One job per OS: cheap checks first, GPU smoke before four full build variants.

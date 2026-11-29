@@ -60,7 +60,7 @@ Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_vi
     if (!canonical || *canonical != manifest || !json.is_object() ||
         json.value("version", Json{}) != 1 || json.value("program", Json{}) != "model" ||
         !text(json, "generation") || !text(json, "layout_sha256") || !object(json, "stages") ||
-        !object(json, "files") || json["stages"].size() != 3 || json["files"].size() != 18)
+        !object(json, "files") || json["stages"].size() != 4 || json["files"].size() != 24)
         return tl::unexpected(invalid());
     ShaderProgram program;
     program.generation = json["generation"].get<std::string>();
@@ -97,7 +97,7 @@ Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_vi
     std::set<std::string> referenced;
     std::map<std::string, std::string> layouts;
     const auto fullPrefix = directory + prefix;
-    constexpr std::array roles = {"vertex", "lambert", "ambient"};
+    constexpr std::array roles = {"vertex", "lambert", "ambient", "skinned"};
     for (std::size_t index = 0; index < roles.size(); ++index) {
         const auto* role = roles[index];
         if (!text(json["stages"], role))
@@ -106,8 +106,8 @@ Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_vi
         if (!path.starts_with(prefix) || !json["files"].contains(path))
             return tl::unexpected(invalid());
         const auto stage = parse(program.files.at(directory + path));
-        const auto expectedStage = index == 0 ? "vertex" : "fragment";
-        const auto expectedEntry = index == 0 ? "vsMain" : "psMain";
+        const auto expectedStage = index == 0 || index == 3 ? "vertex" : "fragment";
+        const auto expectedEntry = index == 0 || index == 3 ? "vsMain" : "psMain";
         if (!stage.is_object() || stage.value("version", Json{}) != 1 ||
             stage.value("stage", Json{}) != expectedStage ||
             stage.value("entrypoint", Json{}) != expectedEntry || !object(stage, "counts") ||

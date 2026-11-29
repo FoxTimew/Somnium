@@ -10,9 +10,11 @@ namespace somnium::runtime {
 struct ModelDraws {
     assets::AssetHandle<assets::Model> handle;
     std::span<const renderer::Draw> draws;
+    std::span<const std::uint32_t> skins{};
 };
 struct SceneCapacity {
     std::size_t entities, draws;
+    std::size_t topology = 0;
 };
 struct SceneView {
     Trs pose;
@@ -23,6 +25,11 @@ struct SceneFrame {
     std::pmr::vector<renderer::Draw> draws;
     std::pmr::vector<glm::mat4> worlds;
     std::array<float, 4> clearColor{};
+    std::array<std::array<renderer::SkinMatrix, core::kMaxSkinJoints>, core::kMaxFramePalettes>
+        palettes;
+    std::uint32_t paletteCount = 0;
+    std::pmr::vector<assets::JointPose> pose, targetPose;
+    std::pmr::vector<glm::mat4> jointWorlds;
     SOMNIUM_ENGINE_API void reserve(SceneCapacity capacity);
 };
 [[nodiscard]] SOMNIUM_ENGINE_API Result<void> extractScene(const scene::World& world, float alpha,

@@ -1,11 +1,24 @@
 # Exercises shipping guards against injected targets, sources and enabled features.
 # The production check additionally reads the real generated CMake/Ninja graph in every CI run.
 import unittest
-from check_shipping import validate
+from check_shipping import validate, validate_animation
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
+
+    def test_animation_is_required_in_graph_binary_and_installation(self):
+        commands = [{"file": path} for path in ["C:\\repo\\engine\\assets\\src\\animation_import.cpp",
+                    "/repo/engine/scene/src/animation.cpp", "/repo/engine/scene/src/animation_codec.cpp"]]
+        installed = ["bin/assets/shaders/modelSkinned.vsMain.vert.json"]
+        validate_animation(commands, b"somnium.AnimationPlayer", installed)
+        for removed in range(len(commands)):
+            with self.assertRaisesRegex(ValueError, "source"):
+                validate_animation(commands[:removed] + commands[removed + 1:])
+        with self.assertRaisesRegex(ValueError, "codec"):
+            validate_animation(commands, b"other-component", installed)
+        with self.assertRaisesRegex(ValueError, "shader"):
+            validate_animation(commands, b"somnium.AnimationPlayer", [])
 
     def test_static_game_and_existing_build_tools_are_allowed(self):
         validate("somnium_game: phony\nsandbox_lambert_vert_shaders: phony",

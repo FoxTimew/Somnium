@@ -5,6 +5,18 @@
 #include <limits>
 #include <somnium/renderer/renderer.hpp>
 
+TEST_CASE("affine palette transfer stores three explicit rows without GLM padding") {
+    glm::mat4 matrix(1);
+    for (int column = 0; column < 4; ++column)
+        for (int row = 0; row < 3; ++row)
+            matrix[column][row] = static_cast<float>(10 * row + column);
+    const auto packed = somnium::renderer::packSkinMatrix(matrix);
+    CHECK(packed.row0 == std::array<float, 4>{0, 1, 2, 3});
+    CHECK(packed.row1 == std::array<float, 4>{10, 11, 12, 13});
+    CHECK(packed.row2 == std::array<float, 4>{20, 21, 22, 23});
+    CHECK(sizeof(packed) * somnium::core::kMaxSkinJoints == 4080);
+}
+
 TEST_CASE("Camera is RH ZO with vertical FOV and target aspect") {
     using namespace somnium;
     renderer::Camera camera{{0, 0, 5}, {0, 0, 0}, {0, 1, 0}, 1.0F, 0.1F, 100.0F};
