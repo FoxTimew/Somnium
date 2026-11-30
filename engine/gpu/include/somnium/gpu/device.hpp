@@ -159,6 +159,10 @@ struct RenderPass {
     // Keep the previous color attachment for composition; never cycle a loaded target.
     bool loadColor = false;
 };
+struct ColorResolve {
+    Texture linear;
+    Texture encoded{};
+};
 
 class Device final {
   public:
@@ -194,8 +198,7 @@ class Device final {
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> copyToSwapchain(Texture texture);
     // Resolve linear RGBA16F to sRGB at identical extent. An empty destination selects
     // the presentation target; debug UI and capture consume the encoded result.
-    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> resolveColor(Texture source,
-                                                               Texture destination = {});
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> resolveColor(ColorResolve description);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> recordPass(const RenderPass& pass,
                                                              std::span<const Draw> draws);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> submitFrame();

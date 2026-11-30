@@ -917,12 +917,12 @@ Result<void> Device::copyToSwapchain(Texture texture) {
     return {};
 }
 
-Result<void> Device::resolveColor(Texture source, Texture destination) {
+Result<void> Device::resolveColor(ColorResolve description) {
     m_impl->checkThread();
     if (!m_impl->recording)
         return tl::unexpected(invalidState());
-    const auto target = destination ? destination : m_impl->presentationTarget;
-    const auto* from = m_impl->textures.get(source);
+    const auto target = description.encoded ? description.encoded : m_impl->presentationTarget;
+    const auto* from = m_impl->textures.get(description.linear);
     const auto* to = m_impl->textures.get(target);
     if (!from || (target && !to))
         return tl::unexpected(invalidHandle());

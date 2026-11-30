@@ -26,6 +26,8 @@ somnium::Result<void> checkComposition(somnium::gpu::Device& device,
     description.culling = CullMode::None;
     description.blend = BlendMode::PremultipliedAlpha;
     SOMNIUM_TEST_TRY(pipeline, device.createPipeline(description));
+    // Deliberately malformed external description: the API must reject before recording.
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
     description.blend = static_cast<BlendMode>(255);
     if (device.createPipeline(description))
         return failed();
@@ -61,18 +63,19 @@ somnium::Result<void> checkComposition(somnium::gpu::Device& device,
                     .textures = bindings,
                     .vertexUniforms = vu,
                     .fragmentUniforms = fu};
-    if (device.resolveColor(*linear, *encoded) || device.readback(*linear))
+    if (device.resolveColor({.linear = *linear, .encoded = *encoded}) || device.readback(*linear))
         return failed();
     SOMNIUM_TEST_TRY(begin, device.beginFrame());
-    if (device.resolveColor(*linear, *wrong) || device.resolveColor(*linear, *small) ||
-        device.resolveColor(*encoded, *encoded))
+    if (device.resolveColor({.linear = *linear, .encoded = *wrong}) ||
+        device.resolveColor({.linear = *linear, .encoded = *small}) ||
+        device.resolveColor({.linear = *encoded, .encoded = *encoded}))
         return failed();
     SOMNIUM_TEST_TRY(first, device.recordPass({*linear, {}, clear}, std::span(&draw, 1)));
     color = {0, 1, 0, 0.5F};
     SOMNIUM_TEST_TRY(second, device.recordPass({*linear, {}, clear, 1, true}, std::span(&draw, 1)));
-    SOMNIUM_TEST_TRY(resolve, device.resolveColor(*linear, *encoded));
+    SOMNIUM_TEST_TRY(resolve, device.resolveColor({.linear = *linear, .encoded = *encoded}));
     SOMNIUM_TEST_TRY(retire, device.destroy(*linear));
-    const auto stale = device.resolveColor(*linear, *encoded);
+    const auto stale = device.resolveColor({.linear = *linear, .encoded = *encoded});
     if (stale || stale.error().code != ErrorCode::InvalidHandle ||
         device.statistics().pendingReleases != 1)
         return failed();
