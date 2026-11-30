@@ -26,4 +26,6 @@ assets/**/*.ktx2 filter=lfs diff=lfs merge=lfs -text
 assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
 assets/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
+# Keep the upstream OFL text byte-identical, including its original trailing space.
+assets/fonts/noto/OFL.txt -whitespace
 tools/ui_spike/fonts/*.ttf filter=lfs diff=lfs merge=lfs -text

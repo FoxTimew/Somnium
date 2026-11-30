@@ -22,6 +22,12 @@ class DeserializeContext final {
     [[nodiscard]] Result<assets::SoundHandle> requestSound(std::string_view path) {
         return m_world.requestSound(path);
     }
+    [[nodiscard]] Result<assets::FontHandle> requestFont(std::string_view path) {
+        return m_world.requestFont(path);
+    }
+    [[nodiscard]] Result<assets::AssetHandle<assets::Image>> requestImage(std::string_view path) {
+        return m_world.requestImage(path);
+    }
 
   private:
     struct Reference {

@@ -2,6 +2,7 @@
 // Structural operations are immediate and cannot invalidate a guarded traversal.
 #pragma once
 #include <entt/entity/registry.hpp>
+#include <somnium/assets/font.hpp>
 #include <somnium/core/export.hpp>
 #include <somnium/scene/components.hpp>
 #include <unordered_map>
@@ -10,6 +11,8 @@ namespace somnium::scene {
 struct AssetContext {
     assets::AssetManager<assets::Model>& models;
     assets::AssetManager<assets::Sound>* sounds = nullptr;
+    assets::AssetManager<assets::Font>* fonts = nullptr;
+    assets::AssetManager<assets::Image>* images = nullptr;
 };
 class World final {
   public:
@@ -79,6 +82,17 @@ class World final {
     soundPath(assets::SoundHandle handle) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Sound>>
     soundData(assets::SoundHandle handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<assets::FontHandle> requestFont(std::string_view path);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string_view>
+    fontPath(assets::FontHandle handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Font>>
+    fontData(assets::FontHandle handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<assets::AssetHandle<assets::Image>>
+    requestImage(std::string_view path);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string_view>
+    imagePath(assets::AssetHandle<assets::Image> handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Image>>
+    imageData(assets::AssetHandle<assets::Image> handle) const;
     SceneSettings settings;
     entt::entity activeCamera = entt::null;
 
@@ -99,6 +113,8 @@ class World final {
     AssetContext* m_assets;
     std::vector<assets::AssetHandle<assets::Model>> m_requests;
     std::vector<assets::SoundHandle> m_soundRequests;
+    std::vector<assets::FontHandle> m_fontRequests;
+    std::vector<assets::AssetHandle<assets::Image>> m_imageRequests;
     mutable std::vector<entt::entity> m_order, m_stack;
     mutable std::unordered_map<entt::entity, std::size_t> m_orderIndices;
     mutable std::size_t m_traversals = 0;

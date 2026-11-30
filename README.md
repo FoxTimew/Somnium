@@ -17,13 +17,15 @@ La phase 5 intègre animation et audio, après validation des deux
 [audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
 Les spikes de phase 5 sont retirés à la clôture ; leurs preuves sont archivées,
 et les tests intégrés les remplacent dans la CI.
-La phase 6 « Premier jouable » est au point de contrôle avant code :
+Le lot 1 de la phase 6 « Premier jouable » est en cours, après validation du
 [spike atlas/blend](docs/PHASE_6_SPIKE.md),
-[trois ADR proposés et plan de tests/extensions](docs/PHASE_6_TEST_PLAN.md).
+[trois ADR et plan de tests/extensions](docs/PHASE_6_TEST_PLAN.md).
 Le spike se vérifie avec `tools/ci/windows.ps1 ui-spike` ou
 `bash tools/ci/linux.sh ui-spike`, après le bootstrap shader habituel.
-Les menus de jeu et contextes d'input restent soumis à validation ; le sandbox
-actuel conserve les capacités de la phase 5.
+Le GPU fournit le mélange prémultiplié et la résolution RGBA16F→sRGB ; les
+[polices précalculées](docs/FONTS.md) sont chargées par assets et retenues par
+World. L'intégration de l'interface et du titre suit dans ce lot ; les contextes
+d'input et services de partie attendent le point de contrôle suivant.
 `tools/ci/windows.ps1 audio-latency` (ou `bash tools/ci/linux.sh audio-latency`)
 mesure explicitement le périphérique réel en local après bootstrap ; la CI audio
 reste sur périphérique factice. Le moteur fournit des voix et composants audio
@@ -74,6 +76,10 @@ et incidents historiques ; le CLI fonctionne sur le runner Windows actuel.
 CPM acquiert les bibliothèques aux versions exactes de `cmake/Dependencies.cmake`.
 `CPM_SOURCE_CACHE` vaut `.cache/cpm` par défaut ; le premier configure nécessite
 Internet. Les caches et le bootstrap CPM sont vérifiés, jamais versionnés.
+Le build génère aussi les quatre atlas natifs de Noto Sans depuis le TTF sous
+LFS : un outil C++ isolé utilise les en-têtes stb déjà épinglés par CPM. Aucun
+programme supplémentaire à installer ; le moteur charge uniquement les produits
+JSON/R8 sous `bin/assets/fonts/noto`, installés avec leur licence OFL.
 
 ## Compiler et exécuter
 

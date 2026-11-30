@@ -51,6 +51,14 @@ World::~World() {
         const auto released = m_assets->sounds->release(handle);
         SOMNIUM_VERIFY(released);
     }
+    for (auto handle : m_fontRequests) {
+        const auto released = m_assets->fonts->release(handle);
+        SOMNIUM_VERIFY(released);
+    }
+    for (auto handle : m_imageRequests) {
+        const auto released = m_assets->images->release(handle);
+        SOMNIUM_VERIFY(released);
+    }
 }
 World::Traversal::Traversal(const World& world) : m_world(world) {
     world.rebuildOrder();

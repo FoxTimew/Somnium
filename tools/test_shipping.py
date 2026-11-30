@@ -1,11 +1,25 @@
 # Exercises shipping guards against injected targets, sources and enabled features.
 # The production check additionally reads the real generated CMake/Ninja graph in every CI run.
 import unittest
-from check_shipping import validate, validate_animation, validate_audio
+from check_shipping import validate, validate_animation, validate_audio, validate_fonts
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
+
+    def test_fonts_ship_as_products_without_rasterizer_or_ttf(self):
+        commands = [{"file": "/repo/engine/assets/src/" + name} for name in ["font.cpp", "font_loader.cpp"]]
+        products = ["bin/assets/fonts/noto/" + name for name in
+                    ["font.json", "OFL.txt", "atlas-1.r8", "atlas-2.r8", "atlas-3.r8", "atlas-4.r8"]]
+        validate_fonts(commands, products)
+        for removed in range(len(products)):
+            with self.assertRaisesRegex(ValueError, "product"):
+                validate_fonts(commands, products[:removed] + products[removed + 1:])
+        with self.assertRaisesRegex(ValueError, "source"):
+            validate_fonts(commands[:1])
+        for forbidden in ["bin/assets/fonts/Noto.ttf", "bin/assets/other.OTF", "bin/somnium_font_bake.exe"]:
+            with self.assertRaisesRegex(ValueError, "rasterizer"):
+                validate_fonts(commands, products + [forbidden])
 
     def test_audio_is_required_without_its_diagnostics(self):
         commands = [{"file": "/repo/" + path} for path in [
@@ -49,7 +63,7 @@ class ShippingTests(unittest.TestCase):
                        "somnium_file_watch", "somnium_shader_reload", "somnium_game_module",
                        "somnium_module_loader", "somnium_engine_shared", "somnium_game_v2",
                        "somnium_game_bad_abi", "somnium_game_missing_symbol", "spike_v1",
-                       "spike_palette", "spike_audio", "spike_ui", "spike_font_bake", "spike_atlas"]:
+                       "spike_palette", "spike_audio", "spike_ui", "spike_font_bake", "spike_atlas", "somnium_font_bake"]:
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, "target"):
                 validate(target + ": phony", [], self.cache)
 
@@ -64,7 +78,7 @@ class ShippingTests(unittest.TestCase):
                        "engine/runtime/src/gameplay_reload.cpp",
                        "engine/debug_ui/src/editor_camera.cpp", "tools/hot_reload_spike/module.cpp",
                        "tools/content_spikes/audio.cpp", "tools/content_spikes/palette.cpp",
-                       "tools/ui_spike/render.cpp", "tools/ui_spike/font_bake.cpp"]:
+                       "tools/ui_spike/render.cpp", "tools/ui_spike/font_bake.cpp", "tools/fonts/bake.cpp"]:
             for path in ["/repo/" + source, "C:\\repo\\" + source.replace("/", "\\")]:
                 with self.subTest(path=path), self.assertRaisesRegex(ValueError, "source"):
                     validate("", [{"file": path}], self.cache)

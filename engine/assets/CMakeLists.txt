@@ -1,13 +1,16 @@
 # Imports immutable CPU data through injected readers, with private pinned decoders.
 # The module has no platform or GPU dependency.
-add_library(somnium_assets STATIC src/image_loader.cpp src/model.cpp src/model_loader.cpp src/animation_import.cpp src/sound_loader.cpp)
+add_library(somnium_assets STATIC src/image_loader.cpp src/model.cpp src/model_loader.cpp src/animation_import.cpp src/sound_loader.cpp
+    src/font.cpp src/font_loader.cpp)
 add_library(somnium::assets ALIAS somnium_assets)
 target_include_directories(somnium_assets PUBLIC include)
-target_link_libraries(somnium_assets PUBLIC somnium::core PRIVATE somnium_cgltf somnium_stb)
+target_link_libraries(somnium_assets PUBLIC somnium::core PRIVATE somnium_cgltf somnium_stb nlohmann_json::nlohmann_json)
 somnium_configure_target(somnium_assets)
 if(BUILD_TESTING)
     somnium_add_test(somnium_assets_tests tests/asset_tests.cpp assets)
-    target_sources(somnium_assets_tests PRIVATE tests/animation_import_tests.cpp tests/third_party_import_tests.cpp tests/sound_tests.cpp)
+    target_sources(somnium_assets_tests PRIVATE tests/animation_import_tests.cpp tests/third_party_import_tests.cpp tests/sound_tests.cpp tests/font_tests.cpp)
+    add_dependencies(somnium_assets_tests somnium_font_noto)
+    target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_FONT_PRODUCTS="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
     target_link_libraries(somnium_assets_tests PRIVATE nlohmann_json::nlohmann_json)
     target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_ASSET_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_CHARACTER="${PROJECT_SOURCE_DIR}/assets/models/courtyard-animated.glb")

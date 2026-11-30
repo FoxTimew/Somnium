@@ -10,11 +10,11 @@ import tempfile
 
 FORBIDDEN_TARGET = re.compile(
     r"\b(?:TracyClient|spike_\w+|somnium_(?:imgui|platform_imgui|gpu_imgui|debug_ui|iteration\w*|"
-    r"editor\w*|file_watch\w*|shader_reload\w*|game_module\w*|game_v2\w*|game_bad_\w*|game_missing_\w*|module_loader\w*|engine_shared))\b")
+    r"editor\w*|file_watch\w*|shader_reload\w*|game_module\w*|game_v2\w*|game_bad_\w*|game_missing_\w*|module_loader\w*|engine_shared|font_bake))\b")
 ITERATION_OPTIONS = ("SOMNIUM_ENABLE_ITERATION", "SOMNIUM_ENABLE_SHADER_RELOAD",
                      "SOMNIUM_ENABLE_GAMEPLAY_RELOAD")
 FORBIDDEN_SOURCE = re.compile(
-    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|/content_spikes/|/ui_spike/|"
+    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|/content_spikes/|/ui_spike/|/fonts/bake\.cpp|"
     r"/(?:file_watch|module_loader|module_entry|module_abi|module_reload|gameplay_reload|shader_reload|edit_session|iteration_session|iteration_benchmark|source_files|editor_camera|scene_editor)[^/]*\.)")
 
 
@@ -67,6 +67,20 @@ def validate_audio(commands, binary=None, installed=None):
         raise ValueError("Shipping installs an audio diagnostic executable")
 
 
+def validate_fonts(commands, installed=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/assets/src/font.cpp", "engine/assets/src/font_loader.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits required font source: {source}")
+    if installed is not None:
+        expected = ["font.json", "OFL.txt", *[f"atlas-{scale}.r8" for scale in range(1, 5)]]
+        for product in expected:
+            if f"bin/assets/fonts/noto/{product}" not in installed:
+                raise ValueError(f"Shipping omits a baked font product: {product}")
+        if any(path.lower().endswith((".ttf", ".otf")) or "somnium_font_bake" in path for path in installed):
+            raise ValueError("Shipping installs a font source or rasterizer")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
@@ -81,6 +95,7 @@ def main():
         validate(targets, commands, cache)
         validate_animation(commands)
         validate_audio(commands)
+        validate_fonts(commands)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
@@ -106,6 +121,7 @@ def main():
                            for path in installation.rglob("*") if path.is_file())
             validate_animation(commands, binary.read_bytes(), files)
             validate_audio(commands, binary.read_bytes(), files)
+            validate_fonts(commands, files)
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

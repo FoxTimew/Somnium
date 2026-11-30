@@ -1,6 +1,13 @@
 <!-- Provenance des assets source livrés avec le sandbox. -->
 # Licences des assets
 
+`fonts/noto/NotoSans-Regular.ttf` : Noto Sans 2.015, SIL Open Font License 1.1,
+texte intégral `fonts/noto/OFL.txt`. Source, archive et SHA-256 sont épinglés dans
+`fonts/noto/provenance.json` (mêmes octets que le spike UI approuvé). Les atlas
+natifs 1× à 4× et leurs métriques sont générés hors ligne par `tools/fonts/` avec
+stb_truetype épinglé ; produits et licence installés, aucune police TTF ouverte
+par le moteur.
+
 `models/orbit-cube.glb` : création originale du projet Somnium, 2026, dédiée
 au domaine public sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 Géométrie, atlas de six couleurs et matériaux produits analytiquement par

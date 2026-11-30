@@ -40,6 +40,8 @@ include(CTest)
 include(cmake/Warnings.cmake)
 include(cmake/Sanitizers.cmake)
 include(cmake/Dependencies.cmake)
+include(cmake/Fonts.cmake)
+somnium_add_font(NAME noto SOURCE "${PROJECT_SOURCE_DIR}/assets/fonts/noto")
 
 if(MSVC)
     # CMake enables /EHsc by default. Remove it in our directory scope before
