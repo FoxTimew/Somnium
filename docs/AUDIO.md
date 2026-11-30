@@ -136,18 +136,19 @@ Un échange/rollback Debug atteignait 2,27 s sous Windows et 0,55 s sous Linux,
 avec une file normale de 42,67 ms : un trou était effectivement observé.
 La [calibration de clôture](validation/phase-5/prefill/README.md) mesure vingt
 échanges du vrai module avec la scène du sandbox, seize instantanés d'historique
-et celui de Jouer : p95 final Debug Windows 2 422,5976 ms, Linux 488,684934 ms.
+et celui de Jouer : p95 Debug Windows 813,8517 ms, Linux 248,027583 ms après
+suppression des copies/appels auxiliaires des rounds SHA-256 en Debug.
 La valeur commune aux OS et presets prend le plus élevé de ces p95, arrondi
-vers le haut à la microseconde : `min(2 × p95, 3 000 ms)`, soit **144 000 frames
-(3 s)**. Le plafond limite le retard spatial ; chaque échange de la répétition
+vers le haut à la microseconde : `min(2 × p95, 2 000 ms)`, soit **78 130 frames
+(1,628 s)**. Le plafond limite le retard spatial ; chaque échange de la répétition
 et de la CI doit conserver zéro underrun et zéro frame silencieuse. Une évolution
 du module ou de la scène exige de recontrôler cette calibration.
 Les transactions de scène gardent 12 000 frames (250 ms). Seules les voix déjà
-actives sont préremplies ; ce point peut allouer et occuper au plus 35,15625 Mio
+actives sont préremplies ; ce point peut allouer et occuper au plus 23,4375 Mio
 de PCM supplémentaire pour 32 voix. Le remplissage normal garde sa
 cible de 2 048 frames. Après l’opération, l’excédent se vide normalement : les
 paramètres spatiaux déjà écrits dans cette file peuvent donc rester audibles
-jusqu’à trois secondes après leur calcul. Gain général et coupure agissent
+jusqu’à 1,628 seconde après leur calcul (plafond de 2 s). Gain général et coupure agissent
 sur le device, sans attendre cette vidange.
 
 La preuve `somnium_audio_lifecycle` compare aussi les frames silencieuses du

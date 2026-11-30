@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /home/foxti/somnium-ci/runs/local-phase5-prefill/build/iteration
+Test project /home/foxti/somnium-ci/runs/local-phase5-prefill/build/iteration
+    Start  2: somnium_core_tests
+1/2 Test  #2: somnium_core_tests ...............   Passed    0.03 sec
+    Start 20: somnium_audio_lifecycle
+2/2 Test #20: somnium_audio_lifecycle ..........   Passed   62.63 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  62.67 sec

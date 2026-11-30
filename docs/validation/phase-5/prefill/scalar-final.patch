@@ -1,0 +1,144 @@
+diff --git a/engine/audio/include/somnium/audio/device.hpp b/engine/audio/include/somnium/audio/device.hpp
+index 866c2c2..5439312 100644
+--- a/engine/audio/include/somnium/audio/device.hpp
++++ b/engine/audio/include/somnium/audio/device.hpp
+@@ -77,7 +77,7 @@ class Device final {
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stopAll();
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds);
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> refill(const Listener& listener);
+-    // Cold boundary only, at most three seconds; normal refill retains its two-block target.
++    // Cold boundary only, at most two seconds; normal refill retains its two-block target.
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prefill(const Listener& listener,
+                                                           std::uint32_t frames);
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setPaused(bool paused);
+diff --git a/engine/audio/src/device.cpp b/engine/audio/src/device.cpp
+index bf7bbe6..069e222 100644
+--- a/engine/audio/src/device.cpp
++++ b/engine/audio/src/device.cpp
+@@ -285,7 +285,7 @@ Result<void> Device::prefill(const Listener& listener, std::uint32_t frames) {
+     if (frames < core::kAudioBlockFrames * core::kAudioQueueBlocks ||
+         frames > core::kAudioPrefillLimitFrames)
+         return tl::unexpected(
+-            invalid("Audio prefill must be between the normal queue and three seconds"));
++            invalid("Audio prefill must be between the normal queue and two seconds"));
+     // Grow every active queue one block per round, so the last voice cannot starve
+     // while a transition queue is being built for the first voice.
+     auto target = core::kAudioBlockFrames * core::kAudioQueueBlocks;
+diff --git a/engine/core/include/somnium/core/conventions.hpp b/engine/core/include/somnium/core/conventions.hpp
+index 5c111d6..6b8d96a 100644
+--- a/engine/core/include/somnium/core/conventions.hpp
++++ b/engine/core/include/somnium/core/conventions.hpp
+@@ -29,9 +29,9 @@ inline constexpr std::uint32_t kAudioSampleRate = 48000;
+ inline constexpr std::uint32_t kAudioBlockFrames = 1024;
+ inline constexpr std::uint32_t kAudioQueueBlocks = 2;
+ // Common calibration: largest Windows/Linux Debug p95, rounded up to a microsecond.
+-// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at three seconds.
+-inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 2422598;
+-inline constexpr std::uint32_t kAudioPrefillLimitFrames = 3 * kAudioSampleRate;
++// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at two seconds.
++inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 813852;
++inline constexpr std::uint32_t kAudioPrefillLimitFrames = 2 * kAudioSampleRate;
+ inline constexpr std::uint32_t kAudioModulePrefillFrames = std::min(
+     kAudioPrefillLimitFrames,
+     static_cast<std::uint32_t>(
+diff --git a/engine/core/src/sha256.cpp b/engine/core/src/sha256.cpp
+index b5cd53c..22ff1df 100644
+--- a/engine/core/src/sha256.cpp
++++ b/engine/core/src/sha256.cpp
+@@ -1,7 +1,6 @@
+ // Implements the fixed SHA-256 compression function for artifact integrity checks.
+-// All working state is local; hashing neither depends on a platform SDK nor allocates scratch.
++// Scalar rounds avoid container copies and uninlined helpers during Debug module exchanges.
+ #include <array>
+-#include <bit>
+ #include <cstdint>
+ #include <somnium/core/sha256.hpp>
+ 
+@@ -17,24 +16,36 @@ constexpr std::array<std::uint32_t, 64> kRound = {
+     0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2};
+ void compress(std::array<std::uint32_t, 8>& state, std::span<const std::byte, 64> block) {
+-    std::array<std::uint32_t, 64> words{};
++    std::array<std::uint32_t, 64> storage{};
++    auto* words = storage.data();
++    const auto* input = block.data();
++    const auto* rounds = kRound.data();
+     for (std::size_t i = 0; i < 16; ++i)
+         for (std::size_t byte = 0; byte < 4; ++byte)
+-            words[i] = (words[i] << 8) | std::to_integer<std::uint32_t>(block[i * 4 + byte]);
+-    for (std::size_t i = 16; i < words.size(); ++i) {
++            words[i] = (words[i] << 8) | static_cast<std::uint32_t>(input[i * 4 + byte]);
++    for (std::size_t i = 16; i < storage.size(); ++i) {
+         const auto a = words[i - 15], b = words[i - 2];
+-        words[i] = words[i - 16] + (std::rotr(a, 7) ^ std::rotr(a, 18) ^ (a >> 3)) + words[i - 7] +
+-                   (std::rotr(b, 17) ^ std::rotr(b, 19) ^ (b >> 10));
++        words[i] = words[i - 16] + (((a >> 7) | (a << 25)) ^ ((a >> 18) | (a << 14)) ^ (a >> 3)) +
++                   words[i - 7] + (((b >> 17) | (b << 15)) ^ ((b >> 19) | (b << 13)) ^ (b >> 10));
+     }
+-    auto work = state;
+-    for (std::size_t i = 0; i < words.size(); ++i) {
+-        const auto [a, b, c, d, e, f, g, h] = work;
+-        const auto first = h + (std::rotr(e, 6) ^ std::rotr(e, 11) ^ std::rotr(e, 25)) +
+-                           ((e & f) ^ (~e & g)) + kRound[i] + words[i];
++    auto [a, b, c, d, e, f, g, h] = state;
++    for (std::size_t i = 0; i < storage.size(); ++i) {
++        const auto first =
++            h + (((e >> 6) | (e << 26)) ^ ((e >> 11) | (e << 21)) ^ ((e >> 25) | (e << 7))) +
++            ((e & f) ^ (~e & g)) + rounds[i] + words[i];
+         const auto second =
+-            (std::rotr(a, 2) ^ std::rotr(a, 13) ^ std::rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
+-        work = {first + second, a, b, c, d + first, e, f, g};
++            (((a >> 2) | (a << 30)) ^ ((a >> 13) | (a << 19)) ^ ((a >> 22) | (a << 10))) +
++            ((a & b) ^ (a & c) ^ (b & c));
++        h = g;
++        g = f;
++        f = e;
++        e = d + first;
++        d = c;
++        c = b;
++        b = a;
++        a = first + second;
+     }
++    const std::array work{a, b, c, d, e, f, g, h};
+     for (std::size_t i = 0; i < state.size(); ++i)
+         state[i] += work[i];
+ }
+diff --git a/engine/core/tests/sha256_tests.cpp b/engine/core/tests/sha256_tests.cpp
+index 45b7ea8..c77aceb 100644
+--- a/engine/core/tests/sha256_tests.cpp
++++ b/engine/core/tests/sha256_tests.cpp
+@@ -1,6 +1,8 @@
+ // Checks standard digest vectors and padding boundaries against independently known values.
+ // Publication integrity must be identical across all runner architectures.
++#include <array>
+ #include <doctest/doctest.h>
++#include <ostream>
+ #include <somnium/core/sha256.hpp>
+ #include <string_view>
+ TEST_CASE("SHA-256 standard vectors") {
+@@ -14,3 +16,25 @@ TEST_CASE("SHA-256 standard vectors") {
+     CHECK(hash(std::string(1000000, 'a')) ==
+           "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+ }
++
++TEST_CASE("SHA-256 binary blocks and padding boundaries") {
++    // Independent digests from Python hashlib, including all byte values and a partial block.
++    constexpr std::array<std::size_t, 9> sizes{55, 56, 63, 64, 65, 127, 128, 129, 4097};
++    constexpr std::array<std::string_view, 9> expected{
++        "463eb28e72f82e0a96c0a4cc53690c571281131f672aa229e0d45ae59b598b59",
++        "da2ae4d6b36748f2a318f23e7ab1dfdf45acdc9d049bd80e59de82a60895f562",
++        "29af2686fd53374a36b0846694cc342177e428d1647515f078784d69cdb9e488",
++        "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
++        "4bfd2c8b6f1eec7a2afeb48b934ee4b2694182027e6d0fc075074f2fabb31781",
++        "92ca0fa6651ee2f97b884b7246a562fa71250fedefe5ebf270d31c546bfea976",
++        "471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5",
++        "5099c6a56203f9687f7d33f4bfdf576d31dc91f6b695ecea38b2770c87631135",
++        "1e973d029df2b2c66cb42a942c5edb45966f02abaff29fe99410e44d271d0efc"};
++    std::array<std::byte, 4097> bytes{};
++    for (std::size_t i = 0; i < bytes.size(); ++i)
++        bytes[i] = static_cast<std::byte>(i % 256);
++    for (std::size_t i = 0; i < sizes.size(); ++i) {
++        CAPTURE(sizes[i]);
++        CHECK(somnium::core::sha256(std::span(bytes).first(sizes[i])) == expected[i]);
++    }
++}

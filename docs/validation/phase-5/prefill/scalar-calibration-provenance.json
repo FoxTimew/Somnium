@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "base_commit": "4bdb540348f7cdef7a9052f94598d13d6816050c",
+  "source_dirty": true,
+  "source_change": "scalar-calibration.patch",
+  "preset": "iteration (Debug)",
+  "prefill_frames": 144000,
+  "samples_per_os": 20,
+  "note": "Calibration measures unoptimized-build module replacement after scalar SHA rounds; test-only ostream header added afterward for MSVC, production bytes unchanged.",
+  "binary_sha256": {
+    "windows": {
+      "somnium_audio_lifecycle.exe": "7ace81c19db3f888d64094d53b748083af648dec5b1a1d701b0394f37b5ace2a",
+      "somnium_engine_shared.dll": "4b2531d08acce585d19afd2c9e51828ec38c12f7d8d4eba0e49b629cbb9bf2b8",
+      "somnium_game_module.dll": "f69bfa3a4a9c5b97432228378da97b728931ac35b98eddecf633bb65fa533f7d",
+      "somnium_game_module.pdb": "c5ebe45a4c34f2429728f9c52dc5125957660c501ef856b8f453c6d5329dc91e",
+      "somnium_game_v2.dll": "f57762504cc3615e22dc31c1e6f9a7c41c76105bb561fd33d0588e52f43863ae"
+    },
+    "linux": {
+      "somnium_audio_lifecycle": "20c0e4b2c22fee72bc04b663b2df7e7ffc64d2d29c7710bdc4b309225b035582",
+      "libsomnium_game_v2.so": "0bab990e5188d856e2490d7413fe4bd7e0598d8766ec77ea5b9c17fef3960424",
+      "libsomnium_game_module.so": "4dd040e684900f6b9700de2785ff07509339a90dbc07319835fcfe093b11e0f6",
+      "libsomnium_engine_shared.so": "ff78930b1f706778ff40f403cafb98b42ff1d5621fde4dc2c32bf7b2222dab94"
+    }
+  },
+  "files": {
+    "scalar-calibration.patch": "17d6a92271920574a55dbc4e9467488de5df1a9ca66c1cbfff75954c9b0ffdbf",
+    "windows-scalar-calibration.json": "706b3e191e621f080e1e269cb467f876a2e7c3612e49d0329be3860c97652738",
+    "windows-scalar-calibration.log": "22a8c305ab6144e01261761180fba768832ffcb2ddfa5fd187840b99a4e0056e",
+    "linux-scalar-calibration.json": "9d169964220b2e95703dcc0ed7290ac418f7aa863f708eaaec2c216e13515a27",
+    "linux-scalar-calibration.log": "c526c39153599df205afa0e137e8731354a715dd47a5f31dd6fbb2977560f0a0"
+  }
+}
