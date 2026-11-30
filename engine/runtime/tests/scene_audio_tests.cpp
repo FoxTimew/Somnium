@@ -112,6 +112,12 @@ TEST_CASE("One-shot decisions deduplicate exact tick emitter ordinals without re
     CHECK_FALSE(fixture.service->playOneShot(event));
     REQUIRE(fixture.service->stop());
     CHECK_FALSE(fixture.service->beginTick(6));
+    REQUIRE(fixture.service->start(*fixture.world));
+    REQUIRE(fixture.service->beginTick(0));
+    REQUIRE(fixture.service->playOneShot(event));
+    REQUIRE(fixture.service->completeStep(*fixture.world, core::kFixedStepSeconds));
+    CHECK(fixture.device->statistics().started == 3);
+    CHECK_FALSE(fixture.service->beginTick(0));
 }
 TEST_CASE("One-shot command overflow is explicit and all accepted requests survive catchup") {
     Fixture fixture(false);

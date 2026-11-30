@@ -159,7 +159,11 @@ int main(int argc, char** argv) {
     });
     measure("world-restore", core::kAudioScenePrefillFrames, [&] {
         auto saved = must(scene::snapshot(*world, game->codecs()));
-        world = must(scene::restore(saved, game->codecs(), &assets));
+        auto restored = must(scene::restore(saved, game->codecs(), &assets));
+        // Retire module-owned subscriptions before their registry, just as Stop does.
+        game->stop(*world);
+        world = std::move(restored);
+        must(game->start(*world, {mapping, 0, &service}));
     });
     measure(
         "stop-restore-before-cut", core::kAudioScenePrefillFrames, [&] { must(session.stop()); },

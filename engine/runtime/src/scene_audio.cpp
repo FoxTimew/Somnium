@@ -85,6 +85,7 @@ Result<void> SceneAudio::start(const scene::World& world) {
 }
 Result<void> SceneAudio::stop() {
     m_playing = m_collecting = false;
+    m_tick.reset();
     m_queued = 0;
     m_spatialShots.fill({});
     for (auto& source : m_sources) {

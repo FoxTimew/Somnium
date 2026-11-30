@@ -146,3 +146,10 @@ La preuve `somnium_audio_lifecycle` compare aussi les frames silencieuses du
 postmix, pas seulement le compteur de files vides. Elle ramène la file à sa
 borne normale avant chaque mesure indépendante, vérifie l’identité de la voix,
 et distingue le silence voulu de l’Édition/Arrêter d’un underrun.
+
+La reconstruction d'un World actif suit le cycle de vie du jeu : préparer le
+candidat, arrêter/détacher le jeu de l'ancien World, échanger, puis redémarrer
+sur le candidat. Le service audio reste vivant et réconcilie ses voix. Les
+abonnements EnTT appartenant au module sont ainsi retirés avant leur registry.
+Arrêter réinitialise également la séquence de déduplication ; une nouvelle
+session peut commencer au pas zéro, sans accepter de pas répété en cours de jeu.
