@@ -647,6 +647,8 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             case gpu::ColorFormat::Bgra8Srgb:
                 kind = gpu::TextureKind::ColorBgra8Srgb;
                 break;
+            case gpu::ColorFormat::Rgba16Float:
+                return tl::unexpected(Error{ErrorCode::Gpu, "Unexpected HDR swapchain"});
             }
             auto target = m_impl->gpu->createTexture(
                 {kind, size->width, size->height, sceneFrame.clearColor});

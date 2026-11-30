@@ -29,9 +29,10 @@ présentation ne doivent pas injecter d’entrées dans la session de travail.
   séparé. Input dépend uniquement de core : aucun SDL, seulement InputEvent neutre.
 - **Erreurs/conflits** : version/champ/source/nom inconnus, mauvais type, valeurs
   invalides, doublons ou condition absente donnent un diagnostic contextualisé.
-  Une source physique a une seule destination ; chevauchements `any`/slot détectés.
+  Une source physique a une seule destination par contexte (ADR-0015, mapping v2) ;
+  chevauchements `any`/slot détectés.
   Lire une action comme condition n’est pas une liaison supplémentaire. Aucun arbitrage
-  implicite ; contextes permettant le partage d’une source explicitement reportés.
+  implicite ; v1 reste un contexte unique, la migration v2 est explicite.
 - **Temps** : platform estampille le prochain pas. File ordonnée ; advance consécutif
   depuis zéro, futurs conservés, transitions consommées une fois. Journal logique
   ordonné et résumés pressed/released/held : double tap conservé. Impulsions effacées

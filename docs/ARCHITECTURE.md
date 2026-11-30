@@ -749,3 +749,15 @@ historique complet ; la CI recontrôle la continuité. La file normale reste à 
 se vide après l’opération. Ce coût et le retard spatial temporaire sont documentés
 dans [AUDIO.md](AUDIO.md), avec les preuves de mix exact, allocation nulle stabilisée,
 continuité du postmix et mesure logicielle de latence sur périphérique réel.
+
+## Phase 6 — décisions acceptées, lot 1 en cours
+
+Les ADR-0014/0015/0016 fixent UI, contextes et services de partie. Le lot 1
+introduit les primitives UI ; les lots suivants attendent le point de contrôle.
+Échelles entières 1–4 avec un atlas précalculé par échelle, glyphes pixel pour
+pixel, ancres sur l’extent réel et fenêtre minimale 960×540. Mise à l’échelle
+fractionnaire et prise en compte du DPI sont explicitement reportées.
+La composition scène+UI utilise RGBA16F linéaire puis un unique encodage sRGB ;
+un paramètre de passe choisit l’encodage dans chaque source de shader unique.
+D5/cube/scène/skinning conservent leur ancien chemin pour préserver leurs preuves :
+une future phase de rendu devra unifier ces deux chemins. Captures après encodage.

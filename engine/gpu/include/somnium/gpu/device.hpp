@@ -39,7 +39,9 @@ enum class TextureKind : std::uint8_t {
     Depth32,
     ColorBgra8,
     ColorRgba8Srgb,
-    ColorBgra8Srgb
+    ColorBgra8Srgb,
+    SampledR8,
+    ColorRgba16Float
 };
 enum class IndexFormat : std::uint8_t { Uint16, Uint32 };
 enum class Filter : std::uint8_t { Nearest, Linear };
@@ -51,7 +53,8 @@ struct SamplerDescription {
     AddressMode u = AddressMode::Repeat;
     AddressMode v = AddressMode::Repeat;
 };
-enum class ColorFormat : std::uint8_t { Rgba8, Bgra8, Rgba8Srgb, Bgra8Srgb };
+enum class ColorFormat : std::uint8_t { Rgba8, Bgra8, Rgba8Srgb, Bgra8Srgb, Rgba16Float };
+enum class BlendMode : std::uint8_t { Opaque, PremultipliedAlpha };
 enum class DepthFormat : std::uint8_t { None, Depth32 };
 enum class CullMode : std::uint8_t { None, Front, Back };
 enum class FrontFace : std::uint8_t { CounterClockwise, Clockwise };
@@ -112,6 +115,7 @@ struct PipelineDescription {
     DepthCompare depthCompare = DepthCompare::Less;
     bool depthTest = true;
     bool depthWrite = true;
+    BlendMode blend = BlendMode::Opaque;
 };
 struct FrameSize {
     std::uint32_t width = 0;
@@ -152,6 +156,8 @@ struct RenderPass {
     Texture depth;
     std::array<float, 4> clearColor;
     float clearDepth = 1.0F;
+    // Keep the previous color attachment for composition; never cycle a loaded target.
+    bool loadColor = false;
 };
 
 class Device final {
@@ -186,6 +192,10 @@ class Device final {
     // Selection lasts for this frame and also applies to private cooperation render passes.
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setPresentationTarget(Texture texture);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> copyToSwapchain(Texture texture);
+    // Resolve linear RGBA16F to sRGB at identical extent. An empty destination selects
+    // the presentation target; debug UI and capture consume the encoded result.
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> resolveColor(Texture source,
+                                                               Texture destination = {});
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> recordPass(const RenderPass& pass,
                                                              std::span<const Draw> draws);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> submitFrame();

@@ -4,15 +4,15 @@
 
 Les ADR [0014](adr/0014-interface-jeu-texte.md),
 [0015](adr/0015-contextes-input.md) et [0016](adr/0016-services-partie.md)
-sont **proposés**. Seul le [spike](PHASE_6_SPIKE.md) est implémenté à ce point
-de contrôle. Aucun code de phase 6 dans engine/ ou game/ avant validation.
+sont **acceptés**, avec les précisions du 30 novembre 2026. Le lot 1 est
+autorisé ; arrêt au point de contrôle intermédiaire avant le lot 2.
 
 ## Extensions nécessaires
 
 | Module | Extension proposée | Contrat / garde |
 | --- | --- | --- |
 | core | QuadList passive, UiImageId à génération, bornes UI ; événement pointeur absolu et extent logique | Aucun état de widget, aucune dépendance de module |
-| platform | Position absolue, présence/focus et dimensions logiques du pointeur ; rejeu de ces événements | SDL confiné ; pas d'injection OS |
+| platform | Fenêtre minimale 960×540 ; position absolue, présence/focus et extent ; rejeu | SDL confiné ; pas d'injection OS |
 | input | Mapping v2, ContextId, activation en frontière de pas, état physique indépendant, barrière de neutralité | Une source/destination par contexte, aucun nom résolu dans la boucle |
 | assets | FontAsset (atlas, charset, métriques, crénage), loader vérifié, références d'images | CPU immuable, ByteReader, handles/états, sources/cuits identiques |
 | ui (nouveau) | Labels/panneaux/images/boutons, layout, hit-test et navigation ; émission neutre préallouée | core/input/assets ; données logiques fournies par game, aucun SDL/renderer/GPU/debug_ui |
@@ -47,11 +47,14 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
    Générateur reproductible Windows/Linux ; comparer SHA atlas/métriques, pas
    seulement l'image. Source et licence versionnées, produits offline sous la
    racine d'assets compilés, aucun TTF ouvert à l'exécution. Atlas/métriques
-   générés sous le build par commande incrémentale dépendant du TTF, charset
+   générés séparément pour les échelles 1, 2, 3 et 4 (police 32×échelle, aucun
+   agrandissement), sous le build par commande incrémentale dépendant du TTF, charset
    et baker, puis installés sous assets/fonts avec la licence ; aucun cuiseur
    général introduit. Le loader vérifie les références relatives à cette racine.
-2. **Layout CPU** : ancres et piles, référence 960×540, formats carré/large,
-   centrage/letterbox, arrondi des deux bornes, caractères accentués et paire AV,
+2. **Layout CPU** : ancres sur extent réel et piles, référence 960×540,
+   échelle min(4,max(1,floor(min(w/960,h/540)))), glyphes pixel pour pixel ;
+   rectangles/marges multipliés, échelles 1–4 et borne 4, minimum de fenêtre ;
+   caractères accentués et paire AV,
    ordre de superposition stable, rectangles semi-ouverts, zones vides/clippées.
    Textes longs et limites (4 096 quads, 64 boutons, 32 images) : Result, aucune
    troncature silencieuse. Allocation mesurée après préchauffage sur le vrai
@@ -59,31 +62,38 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
 3. **Interaction CPU** : clavier/manette, ordre explicite, premier/dernier,
    répétition en pas, survol sous superposition, pression puis relâchement
    même bouton, sortie/rentrée, perte de focus annulant clic, changement
-   DPI/extent et coordonnées de rejeu. Sélection/armement/restauration détenus
+   extent et coordonnées de rejeu (DPI/fractionnaire reportés). Sélection/armement/restauration détenus
    par World, aucun état mutable caché dans ui.
 4. **GPU** : images de référence et manifeste texte sous
    `engine/renderer/tests/reference/`, PNG LFS, provenance du générateur/font/
    atlas/shaders. Une référence commune par extent/format, jamais par backend.
    Scène de fond analytique, glyphes, images couleur sRGB, alpha nul/unitaire/
-   fractionnaire, recouvrement, ordre, trois échelles. Témoins opaques exacts ;
+   fractionnaire, recouvrement, ordre, échelles 1 et 2 : 960×540, 1920×1080 ;
+   1280×720 reste à 1 et prouve les ancrages réels. Témoins opaques exacts ;
    chaque canal hors masque fractionnaire exact, dans le masque écart ≤1,
    zéro pixel hors contrat. Masque dérivé exclusivement de la composition CPU.
    Référence indépendante, composition en linéaire avec quantification half
    après chaque draw, puis encodage sRGB unique ;
    ne jamais prendre la relecture GPU comme référence. Mutation d'un témoin,
    alpha non prémultiplié, ordre inversé et double encodage doivent échouer.
-   Une variante dédiée de présentation borne la sortie scène linéaire à [0,1] avant UI,
+   Un paramètre de passe dans la source unique de chaque shader de scène
+   choisit l’encodage et borne la sortie scène linéaire à [0,1] avant UI,
    comme le faisait sa cible UNORM ; une intensité >1 ne devient pas une
    fonctionnalité HDR implicite. Tester ambient+Lambert >1, sans modifier les
-   sources de shader ni les références des anciennes preuves analytiques.
+   références et provenances des anciennes preuves analytiques ; défaut ancien
+   conservé. Vérifier au démarrage RGBA16F couleur+mélange avec erreur explicite.
+   Documenter la dette des deux chemins d’encodage à unifier ultérieurement.
    Reload des shaders UI : remplacement valide atomique, shader invalide
    conservant les anciennes ressources, layout incompatible diagnostiqué
    « redémarrage requis » ; vérification conjointe avec la composition RGBA16F.
 5. **Intégration** : écran Titre visible en sandbox statique/iteration/shipping,
-   capture moteur scène+UI(+debug en développement), resize/minimisation,
+   capture moteur après encodage scène+UI(+debug en développement), resize/minimisation,
    aucune fenêtre d'outil dans shipping. Au point de contrôle : preuves sur
    D3D12/Vulkan Radeon et Vulkan lavapipe, captures, durées des jobs, ASan et
-   iteration-profiling manuel. Aucun lot 2 avant validation.
+   iteration-profiling manuel. Captures shipping 960×540, 1280×720, 1920×1080 ;
+   coût en temps de frame de la composition et comparaison debug_ui avant/après.
+   Test CI de toutes les chaînes affichées de game contre le charset déclaré.
+   Toute révision de Gameplay incrémente la version ABI. Aucun lot 2 avant validation.
 
 ## Lot 2 — Contextes et services
 
@@ -163,11 +173,11 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
   ARCHITECTURE/ADR à jour, fiche de jeu humain (clavier/souris et manette,
   titre/pause/objectif/fin/rejouer/quitter, sons) ; attendre validation humaine.
 
-## Ordre et décisions soumises
+## Ordre validé
 
-Après acceptation seulement : blend GPU → assets/font → ui/layout/navigation
+Implémentation autorisée : blend GPU → assets/font → ui/layout/navigation
 et renderer → titre et preuve lot 1 → **arrêt intermédiaire** → contextes,
 services/pause/duplication → contenu/rejeu complet → documentation et fiche.
 Les bornes, nearest, une seule instance de contexte, neutralité après bascule,
-pause par streams et capture explicite du départ sont proposés dans les ADR ;
+pause par streams et capture explicite du départ sont acceptés dans les ADR ;
 ils ne constituent pas encore des capacités livrées du moteur.

@@ -1,8 +1,8 @@
-<!-- Proposition de phase 6 : orchestration générique, décisions de jeu dans World.
+<!-- Décision acceptée de phase 6 : orchestration générique, décisions de jeu dans World.
      Les transitions transactionnelles réemploient les instantanés de scene. -->
 # ADR-0016 — Pause, recommencement et services de partie
 
-Date : 30 novembre 2026. Statut : **proposé**.
+Date : 30 novembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -62,6 +62,7 @@ départ réellement joué. Aucun bus audio ni changement de scène ajouté.
 ## Conséquences
 
 Services et UI disponibles en shipping, duplication réservée à iteration.
-Contrat Gameplay/ABI révisé explicitement ; état logique intégralement dans World.
+Chaque révision du contrat Gameplay incrémente la version ABI du module ; état
+logique intégralement dans World.
 
 Preuves : files audio suspendues sans underrun, restauration atomique, duplication/codecs, continuité du module et rejeu complet à démontrer aux lots 2–3.

@@ -74,6 +74,7 @@ Result<void> execute(gpu::Device& device, const TestFiles& files) {
     SOMNIUM_TEST_TRY(scene, loadJson(*sceneReader, scenePath.filename().string()));
     SOMNIUM_TEST_TRY(shaderReader, platform::FileReader::create(shaderRoot.string()));
     SOMNIUM_TEST_TRY(extensions, checkExtensions(device, *shaderReader));
+    SOMNIUM_TEST_TRY(composition, checkComposition(device, *shaderReader));
     SOMNIUM_TEST_TRY(
         vertex,
         device.loadShader(*shaderReader, scene->at("shaders").at("vertex").get<std::string>()));

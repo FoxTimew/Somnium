@@ -1,8 +1,8 @@
-<!-- Proposition de phase 6 : élargissement explicite de l'ADR-0008.
+<!-- Décision acceptée de phase 6 : élargissement explicite de l'ADR-0008.
      Les transitions physiques restent ordonnées par le pas d'application. -->
 # ADR-0015 — Contextes d'input
 
-Date : 30 novembre 2026. Statut : **proposé**.
+Date : 30 novembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -17,7 +17,7 @@ actuel de l'ADR-0008 interdit ces destinations multiples dans toute la configura
   peut n'en lier qu'une partie. V1 migré explicitement vers un contexte unique.
   **Une source physique, une destination par contexte**, toutes familles
   comprises ; condition de delta seulement pendant une action maintenue.
-  L'ADR-0008 sera amendé à l'acceptation de cette décision.
+  Cette décision amende la règle globale de l'ADR-0008.
 - Un seul contexte actif, sans pile ni priorité. Game demande son ContextId
   depuis l'état de partie dans World ; runtime applique la demande après le
   pas courant, avant les événements du suivant. ID inconnu ou demandes

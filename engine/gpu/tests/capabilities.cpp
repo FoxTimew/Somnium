@@ -54,6 +54,8 @@ int main(int argc, char** argv) {
     case gpu::ColorFormat::Bgra8Srgb:
         kind = gpu::TextureKind::ColorBgra8Srgb;
         break;
+    case gpu::ColorFormat::Rgba16Float:
+        return 1; // Only SDR swapchains are requested by this probe.
     }
     const std::array clear{0.25F, 0.5F, 0.75F, 1.F};
     auto target = (*device)->createTexture({kind, extent->width, extent->height, clear});

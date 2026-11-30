@@ -66,6 +66,8 @@ SDL_GPUTextureFormat nativeColor(ColorFormat format) {
         return SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB;
     case ColorFormat::Bgra8Srgb:
         return SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM_SRGB;
+    case ColorFormat::Rgba16Float:
+        return SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
     }
     return SDL_GPU_TEXTUREFORMAT_INVALID;
 }
@@ -77,11 +79,13 @@ bool validUniforms(std::span<const UniformData> data, std::uint32_t count) {
            });
 }
 bool sampled(TextureKind kind) {
-    return kind == TextureKind::SampledRgba8 || kind == TextureKind::SampledRgba8Srgb;
+    return kind == TextureKind::SampledRgba8 || kind == TextureKind::SampledRgba8Srgb ||
+           kind == TextureKind::SampledR8;
 }
 bool colorTarget(TextureKind kind) {
     return kind == TextureKind::ColorRgba8 || kind == TextureKind::ColorBgra8 ||
-           kind == TextureKind::ColorRgba8Srgb || kind == TextureKind::ColorBgra8Srgb;
+           kind == TextureKind::ColorRgba8Srgb || kind == TextureKind::ColorBgra8Srgb ||
+           kind == TextureKind::ColorRgba16Float;
 }
 ColorFormat targetFormat(TextureKind kind) {
     switch (kind) {
@@ -91,6 +95,8 @@ ColorFormat targetFormat(TextureKind kind) {
         return ColorFormat::Rgba8Srgb;
     case TextureKind::ColorBgra8Srgb:
         return ColorFormat::Bgra8Srgb;
+    case TextureKind::ColorRgba16Float:
+        return ColorFormat::Rgba16Float;
     default:
         return ColorFormat::Rgba8;
     }
@@ -126,8 +132,8 @@ struct Command {
         return {};
     }
 };
-std::uint32_t rowPitch(std::uint32_t width) {
-    return (width * 4U + 255U) & ~255U;
+std::uint32_t rowPitch(std::uint32_t width, std::uint32_t bytes = 4) {
+    return (width * bytes + 255U) & ~255U;
 }
 SDL_GPUTextureRegion region(SDL_GPUTexture* texture, TextureDescription description) {
     SDL_GPUTextureRegion result{};
@@ -341,6 +347,12 @@ Result<std::unique_ptr<Device>> Device::create(DeviceConfig config) {
         selected, SDL_GetStringProperty(details, SDL_PROP_GPU_DEVICE_NAME_STRING, "unknown"),
         SDL_GetStringProperty(details, SDL_PROP_GPU_DEVICE_DRIVER_VERSION_STRING, "unknown"),
         format};
+    if (!SDL_GPUTextureSupportsFormat(
+            impl->device, SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT, SDL_GPU_TEXTURETYPE_2D,
+            SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER)) {
+        return tl::unexpected(
+            Error{ErrorCode::Gpu, "RGBA16F linear composition target unavailable on this device"});
+    }
     return std::unique_ptr<Device>(new Device(std::move(impl)));
 }
 
@@ -369,6 +381,10 @@ Result<Texture> Device::createTexture(TextureDescription description) {
     case TextureKind::SampledRgba8:
         nativeDescription.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
         break;
+    case TextureKind::SampledR8:
+        nativeDescription.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        nativeDescription.format = SDL_GPU_TEXTUREFORMAT_R8_UNORM;
+        break;
     case TextureKind::SampledRgba8Srgb:
         nativeDescription.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
         nativeDescription.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB;
@@ -377,6 +393,7 @@ Result<Texture> Device::createTexture(TextureDescription description) {
     case TextureKind::ColorBgra8:
     case TextureKind::ColorRgba8Srgb:
     case TextureKind::ColorBgra8Srgb:
+    case TextureKind::ColorRgba16Float:
         nativeDescription.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
         nativeDescription.format = nativeColor(targetFormat(description.kind));
         break;
@@ -549,6 +566,20 @@ Result<Pipeline> Device::createPipeline(const PipelineDescription& requested) {
     color.format = nativeColor(requested.color);
     if (color.format == SDL_GPU_TEXTUREFORMAT_INVALID)
         return tl::unexpected(invalidArgument());
+    switch (requested.blend) {
+    case BlendMode::Opaque:
+        break;
+    case BlendMode::PremultipliedAlpha:
+        color.blend_state.enable_blend = true;
+        color.blend_state.src_color_blendfactor = color.blend_state.src_alpha_blendfactor =
+            SDL_GPU_BLENDFACTOR_ONE;
+        color.blend_state.dst_color_blendfactor = color.blend_state.dst_alpha_blendfactor =
+            SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+        color.blend_state.color_blend_op = color.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+        break;
+    default:
+        return tl::unexpected(invalidArgument());
+    }
     SDL_GPUGraphicsPipelineCreateInfo description{};
     description.vertex_shader = vs->native;
     description.fragment_shader = ps->native;
@@ -603,6 +634,11 @@ Result<Pipeline> Device::createPipeline(const PipelineDescription& requested) {
                                                        : SDL_GPU_TEXTUREFORMAT_INVALID;
     description.target_info.has_depth_stencil_target = requested.depth != DepthFormat::None;
     auto* native = SDL_CreateGPUGraphicsPipeline(m_impl->device, &description);
+    if (!native && requested.color == ColorFormat::Rgba16Float &&
+        requested.blend == BlendMode::PremultipliedAlpha)
+        return tl::unexpected(
+            Error{ErrorCode::Gpu,
+                  std::string("RGBA16F premultiplied blending unavailable: ") + SDL_GetError()});
     if (!native)
         return tl::unexpected(nativeError());
     auto handle = m_impl->pipelines.insert(native, {requested.color, requested.depth,
@@ -768,14 +804,16 @@ Result<void> Device::upload(Texture texture, std::span<const std::byte> rgba) {
         return tl::unexpected(invalidHandle());
     }
     const auto description = entry->metadata;
+    const auto texelBytes = description.kind == TextureKind::SampledR8 ? 1U : 4U;
     if (!sampled(description.kind) ||
-        rgba.size() != std::size_t(description.width) * description.height * 4) {
+        rgba.size() != std::size_t(description.width) * description.height * texelBytes) {
         return tl::unexpected(invalidArgument());
     }
     // SDL 3.4.18 Metal uploads derive their stride from the destination width,
     // ignoring pixels_per_row. Other backends retain D3D12's 256-byte alignment.
-    const auto pitch = m_impl->information.driver == "metal" ? description.width * 4U
-                                                             : rowPitch(description.width);
+    const auto pitch = m_impl->information.driver == "metal"
+                           ? description.width * texelBytes
+                           : rowPitch(description.width, texelBytes);
     const SDL_GPUTransferBufferCreateInfo transferDescription{SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD,
                                                               pitch * description.height, 0};
     Transfer transfer{m_impl->device,
@@ -790,8 +828,8 @@ Result<void> Device::upload(Texture texture, std::span<const std::byte> rgba) {
     }
     for (std::uint32_t y = 0; y < description.height; ++y) {
         std::memcpy(mapped + std::size_t(y) * pitch,
-                    rgba.data() + std::size_t(y) * description.width * 4,
-                    std::size_t(description.width) * 4);
+                    rgba.data() + std::size_t(y) * description.width * texelBytes,
+                    std::size_t(description.width) * texelBytes);
     }
     SDL_UnmapGPUTransferBuffer(m_impl->device, transfer.native);
     Command command{SDL_AcquireGPUCommandBuffer(m_impl->device)};
@@ -802,7 +840,8 @@ Result<void> Device::upload(Texture texture, std::span<const std::byte> rgba) {
     if (!pass) {
         return tl::unexpected(nativeError());
     }
-    const SDL_GPUTextureTransferInfo source{transfer.native, 0, pitch / 4, description.height};
+    const SDL_GPUTextureTransferInfo source{transfer.native, 0, pitch / texelBytes,
+                                            description.height};
     const auto destination = region(entry->native, description);
     SDL_UploadToGPUTexture(pass, &source, &destination, true);
     SDL_EndGPUCopyPass(pass);
@@ -878,6 +917,40 @@ Result<void> Device::copyToSwapchain(Texture texture) {
     return {};
 }
 
+Result<void> Device::resolveColor(Texture source, Texture destination) {
+    m_impl->checkThread();
+    if (!m_impl->recording)
+        return tl::unexpected(invalidState());
+    const auto target = destination ? destination : m_impl->presentationTarget;
+    const auto* from = m_impl->textures.get(source);
+    const auto* to = m_impl->textures.get(target);
+    if (!from || (target && !to))
+        return tl::unexpected(invalidHandle());
+    if (!to && !m_impl->swapchain)
+        return tl::unexpected(invalidState());
+    const auto format = to ? targetFormat(to->metadata.kind) : m_impl->swapchainFormat;
+    const auto width = to ? to->metadata.width : m_impl->extent.width;
+    const auto height = to ? to->metadata.height : m_impl->extent.height;
+    if (from->metadata.kind != TextureKind::ColorRgba16Float ||
+        (to && !colorTarget(to->metadata.kind)) ||
+        (format != ColorFormat::Rgba8Srgb && format != ColorFormat::Bgra8Srgb) ||
+        from->metadata.width != width || from->metadata.height != height)
+        return tl::unexpected(invalidArgument());
+    SDL_GPUBlitInfo info{};
+    info.source.texture = from->native;
+    info.source.w = info.destination.w = width;
+    info.source.h = info.destination.h = height;
+    info.destination.texture = to ? to->native : m_impl->swapchain;
+    info.load_op = SDL_GPU_LOADOP_DONT_CARE;
+    info.filter = SDL_GPU_FILTER_NEAREST;
+    info.cycle = to != nullptr;
+    SDL_PushGPUDebugGroup(m_impl->recording, "Somnium linear composition resolve");
+    SDL_BlitGPUTexture(m_impl->recording, &info);
+    SDL_PopGPUDebugGroup(m_impl->recording);
+    ++m_impl->counters.drawCalls;
+    return {};
+}
+
 Result<void> Device::recordPass(const RenderPass& description, std::span<const Draw> draws) {
     m_impl->checkThread();
     SOMNIUM_PROFILE_SCOPE("gpu.pass");
@@ -949,9 +1022,9 @@ Result<void> Device::recordPass(const RenderPass& description, std::span<const D
     colorTarget.texture = color ? color->native : m_impl->swapchain;
     colorTarget.clear_color = {description.clearColor[0], description.clearColor[1],
                                description.clearColor[2], description.clearColor[3]};
-    colorTarget.load_op = SDL_GPU_LOADOP_CLEAR;
+    colorTarget.load_op = description.loadColor ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_CLEAR;
     colorTarget.store_op = SDL_GPU_STOREOP_STORE;
-    colorTarget.cycle = color != nullptr;
+    colorTarget.cycle = color != nullptr && !description.loadColor;
     SDL_GPUDepthStencilTargetInfo depthTarget{};
     depthTarget.texture = depth ? depth->native : nullptr;
     depthTarget.clear_depth = description.clearDepth;
@@ -1017,7 +1090,7 @@ Result<std::vector<std::byte>> Device::readback(Texture texture) {
         return tl::unexpected(invalidHandle());
     }
     const auto description = entry->metadata;
-    if (!colorTarget(description.kind)) {
+    if (!colorTarget(description.kind) || description.kind == TextureKind::ColorRgba16Float) {
         return tl::unexpected(invalidArgument());
     }
     const auto pitch = rowPitch(description.width);
