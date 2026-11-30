@@ -17,6 +17,13 @@ La phase 5 intègre animation et audio, après validation des deux
 [audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
 Les spikes de phase 5 sont retirés à la clôture ; leurs preuves sont archivées,
 et les tests intégrés les remplacent dans la CI.
+La phase 6 « Premier jouable » est au point de contrôle avant code :
+[spike atlas/blend](docs/PHASE_6_SPIKE.md),
+[trois ADR proposés et plan de tests/extensions](docs/PHASE_6_TEST_PLAN.md).
+Le spike se vérifie avec `tools/ci/windows.ps1 ui-spike` ou
+`bash tools/ci/linux.sh ui-spike`, après le bootstrap shader habituel.
+Les menus de jeu et contextes d'input restent soumis à validation ; le sandbox
+actuel conserve les capacités de la phase 5.
 `tools/ci/windows.ps1 audio-latency` (ou `bash tools/ci/linux.sh audio-latency`)
 mesure explicitement le périphérique réel en local après bootstrap ; la CI audio
 reste sur périphérique factice. Le moteur fournit des voix et composants audio
