@@ -283,6 +283,13 @@ manuel non bloquant. Voir [INPUT.md](INPUT.md).
 
 ### Audio (phase 5)
 
+Le preset ASan/UBSan garde les assertions et symboles Debug, avec `-O1`,
+`-fno-omit-frame-pointer` et `-fno-optimize-sibling-calls`, conformément aux
+[recommandations Clang](https://clang.llvm.org/docs/AddressSanitizer.html#usage).
+L'instrumentation mémoire/UB et tous les tests restent actifs. Cela évite de
+faire dépendre la preuve audio temps réel du surcoût des helpers non optimisés
+de `-O0` ; aucun seuil, préremplissage ni contrôle d'underrun n'est augmenté.
+
 Le pipeline requis utilise `SDL_AUDIO_DRIVER=dummy`, y compris pour les fenêtres
 et captures ; il ne joue aucun son sur le périphérique de la session Windows.
 CTest couvre le mixage, les voix, les décisions CPU du jeu et la continuité au
