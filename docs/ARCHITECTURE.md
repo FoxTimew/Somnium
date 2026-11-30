@@ -743,7 +743,7 @@ Arrêter les coupe. Les événements ponctuels sont bornés et dédupliqués par
 World et historique, modifiables par options et UI ; seul le gain source est sérialisé.
 
 Les opérations bloquantes prévues préremplissent ponctuellement les voix actives :
-`min(2 × p95 de référence Windows/Linux, 3 s)` avant échange de module,
+`min(2 × p95 de référence Windows/Linux, 2 s)` = 1,628 s avant échange de module,
 250 ms avant transaction de scène. La calibration utilise le vrai jeu et son
 historique complet ; la CI recontrôle la continuité. La file normale reste à 42,67 ms et l’excédent
 se vide après l’opération. Ce coût et le retard spatial temporaire sont documentés

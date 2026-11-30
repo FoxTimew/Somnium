@@ -34,7 +34,7 @@ Rapports `*-baseline.json`, journaux et `baseline-provenance.json` : base
 Ces exécutions locales utilisent les outils épinglés des runners ; elles ne
 sont pas présentées comme des exécutions GitHub Actions.
 
-## Borne retenue et essai refusé
+## Premières bornes, avant correction du SHA-256
 
 La valeur commune aux OS et presets utilise le p95 le plus élevé, arrondi vers
 le haut à la microseconde : `min(2 × 2 422,598 ms, 3 000 ms)` = **3 s**, soit
@@ -63,6 +63,46 @@ Le p95 de référence est relevé à 2 422 598 microsecondes après cette répé
 la formule reste plafonnée à 144 000 frames, sans changement de la réserve
 effectivement testée. Le patch archivé distingue cette calibration finale des
 octets exacts ayant produit la mesure.
+
+## Correction du coût et calibration retenue
+
+La vérification supplémentaire sur `main`, commit `4bdb540`, a invalidé la
+borne de 3 s : le rollback Windows a pris **3 224,9748 ms**, avec **1 underrun
+et 10 624 frames silencieuses**. La CI [46412059959](https://github.com/FoxTimew/Somnium/actions/runs/46412059959)
+et `windows-cap-3s-failed.*` conservent ce cas ; le job Linux restant a été
+annulé car la correction exigeait une nouvelle qualification complète.
+
+Le benchmark isolé sur les mêmes DLL/PDB montre le coût de SHA-256 en Debug :
+le PDB de 13 832 192 octets passe d'environ **1 170 ms à 204 ms**. Les rounds
+utilisent désormais des scalaires et des accès bornés sans copie de tableau ni
+helpers non inlinés. Algorithme, vérification de tous les octets et digests sont
+inchangés, contrôlés par les vecteurs standards et neuf frontières de padding
+binaires indépendantes. `hash-*.log`, le petit programme de mesure et
+`hash-diagnostic.json` rendent cette comparaison reproductible.
+
+| Nouvelle calibration Debug, 20 échanges | Windows | Linux/WSL2 |
+| --- | ---: | ---: |
+| P95 | 813,8517 ms | 248,027583 ms |
+| Maximum | 873,3121 ms | 250,210041 ms |
+| Underruns / frames silencieuses, 23 opérations | 0 / 0 | 0 / 0 |
+
+Rapports `*-scalar-calibration.*`, patch `scalar-calibration.patch` depuis
+`4bdb540`, provenance et hashes : les mêmes transactions, historique plein,
+aucun échantillon écarté. La réserve retenue devient
+`min(2 × 813,852 ms, 2 000 ms)` = **78 130 frames, soit 1,627708 s** à 48 kHz.
+Le plafond est **2 s** ; la réserve effective diminue de **59,3 %** par rapport
+aux quatre secondes initiales. File normale et réserve de scène inchangées.
+
+La répétition avec cette réserve (`*-scalar-final.*`, `scalar-final.patch` et
+`scalar-final-provenance.json`) conserve zéro underrun et zéro frame silencieuse
+sur les **23 opérations par OS**, sans modifier le p95 de calibration à chaque
+répétition. Les suites `iteration` locales passent **43/43** sur chaque OS.
+
+| Répétition à 78 130 frames, Debug | Windows | Linux/WSL2 |
+| --- | ---: | ---: |
+| P95 des 20 échanges | 883,8234 ms | 209,884934 ms |
+| Maximum | 892,4853 ms | 211,658484 ms |
+| Rollback | 1 117,2773 ms | 303,29 ms |
 
 Les résultats de la CI de clôture sont consignés dans la
 [PR #9](https://github.com/FoxTimew/Somnium/pull/9).

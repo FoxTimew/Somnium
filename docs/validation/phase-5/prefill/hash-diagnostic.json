@@ -1,0 +1,12 @@
+{
+  "source_base": "4bdb540348f7cdef7a9052f94598d13d6816050c",
+  "failed_ci": "https://github.com/FoxTimew/Somnium/actions/runs/46412059959",
+  "benchmark": "local MSVC 14.51.36231 /std:c++20 /Od /MDd /Zi; data loaded before timing; three samples per file; identical actual game DLL and PDB",
+  "sha256": {
+    "windows-cap-3s-failed.json": "fdac12e80d9223e3e5ecd017b9a9b18ec502b8b6927312627ecf855dcda5ad23",
+    "windows-cap-3s-failed.log": "d716d5b1dba4550dd87aaba571345ca5072a0ec828a1b948e6763278f21a073b",
+    "hash-baseline.log": "e6b59f55326beb9b4e81d2638c7c67eda2775bbc877a07e0a59d153d711a39dd",
+    "hash-scalar.log": "93b98af08326257b6f8fb807dd8daf29cef8e60fa4af5cfa65845db2573cf2eb",
+    "hash-benchmark.cpp.txt": "b35a3e8f4f4e4fe45e5b2d5e504a72c5d6ae2b65d478e647dcf438e63e4bc56f"
+  }
+}

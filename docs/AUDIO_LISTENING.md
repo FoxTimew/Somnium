@@ -40,11 +40,11 @@ python tools/gameplay/publish.py --binary build/iteration/bin/somnium_game_modul
 
 Le module de preuve double la vitesse de déplacement ; rester immobile pour cet
 essai. Le préremplissage borné peut conserver les anciens paramètres spatiaux
-jusqu'à trois secondes après son calcul ; tester panoramique et distance après
+jusqu'à 1,628 seconde après son calcul (plafond de 2 s) ; tester panoramique et distance après
 ce délai. Il ne retarde pas la coupure ni le gain général.
 
 La borne remplace les quatre secondes initiales : `min(2 × p95 de référence,
-3 000 ms)`, avec le plus élevé des p95 mesurés sur Windows et Linux (module
+2 000 ms)`, avec le plus élevé des p95 mesurés sur Windows et Linux (module
 réel du jeu, Debug, historique complet). La [calibration et les répétitions](validation/phase-5/prefill/README.md)
 conservent les mesures et le contrôle d'absence de trou audio.
 

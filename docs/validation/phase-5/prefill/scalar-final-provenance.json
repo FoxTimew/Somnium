@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "base_commit": "4bdb540348f7cdef7a9052f94598d13d6816050c",
+  "source_dirty": true,
+  "source_change": "scalar-final.patch",
+  "preset": "iteration (Debug)",
+  "prefill_frames": 78130,
+  "samples_per_os": 20,
+  "binary_sha256": {
+    "windows": {
+      "somnium_audio_lifecycle.exe": "ec05fa8c8c24971a1c21e4afb159055439dba8b16f482b92a8abc51602cb5568",
+      "somnium_engine_shared.dll": "59249c561c3648313e44a110b8796baa4e5e52605246262b82b1733e9235fda2",
+      "somnium_game_module.dll": "9e5eb0be329e7d9334f7bd10de45112af1d55286607d3a84027c36fb6d5060b4",
+      "somnium_game_module.pdb": "a3f4d65f8c52d2065256b891a80eea9c8cf44e868415a37d2adbaffa9701656c",
+      "somnium_game_v2.dll": "5e270c39e3f21161379fc68473de643e61d73dc2fda39b8f5e1b1e85bb93fbfc"
+    },
+    "linux": {
+      "libsomnium_game_v2.so": "11a0005bddd4dd662d4921ccaf843ba2ad0c4736becc70c36ed876ca35d4baa9",
+      "libsomnium_engine_shared.so": "bc02f1d6aeba429a188bb8925d461adc4e1f7d20918256b11bfbdfe675ec5404",
+      "libsomnium_game_module.so": "0af4fd5ccc3fd19b1a9f223b7c56ac50cae95bf98ffedd5787a2a783a3833bdb",
+      "somnium_audio_lifecycle": "82341a7514948bd81a6e7f094682be2984dcbd5a057fffcfd66e4818b12f4d51"
+    }
+  },
+  "files": {
+    "scalar-final.patch": "d98ea906e0a2350b40791fad76aea34bc7b097693d4bb3bb7043ce16a16b0950",
+    "windows-scalar-final.json": "4953349205a1b803d0733f8ae4a370920cdadd72c2f358e9761c9378aa22735c",
+    "windows-scalar-final.log": "3c59dc94650ec4081e189fd13bbbae42a801f3c0f677d847f84c84eaa6ea5910",
+    "linux-scalar-final.json": "2ad345fba7113d3aee8d2232f3a826f28bce8939d3740c8ce7786e3f4180a2c5",
+    "linux-scalar-final.log": "8340bac35240f9c6974ee62337ef0adc784e023e2479ead739ceb78c5ca3e922"
+  }
+}

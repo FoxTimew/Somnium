@@ -77,7 +77,7 @@ class Device final {
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stopAll();
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> refill(const Listener& listener);
-    // Cold boundary only, at most three seconds; normal refill retains its two-block target.
+    // Cold boundary only, at most two seconds; normal refill retains its two-block target.
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prefill(const Listener& listener,
                                                           std::uint32_t frames);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setPaused(bool paused);

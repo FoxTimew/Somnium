@@ -1,7 +1,6 @@
 // Implements the fixed SHA-256 compression function for artifact integrity checks.
-// All working state is local; hashing neither depends on a platform SDK nor allocates scratch.
+// Scalar rounds avoid container copies and uninlined helpers during Debug module exchanges.
 #include <array>
-#include <bit>
 #include <cstdint>
 #include <somnium/core/sha256.hpp>
 
@@ -17,24 +16,36 @@ constexpr std::array<std::uint32_t, 64> kRound = {
     0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2};
 void compress(std::array<std::uint32_t, 8>& state, std::span<const std::byte, 64> block) {
-    std::array<std::uint32_t, 64> words{};
+    std::array<std::uint32_t, 64> storage{};
+    auto* words = storage.data();
+    const auto* input = block.data();
+    const auto* rounds = kRound.data();
     for (std::size_t i = 0; i < 16; ++i)
         for (std::size_t byte = 0; byte < 4; ++byte)
-            words[i] = (words[i] << 8) | std::to_integer<std::uint32_t>(block[i * 4 + byte]);
-    for (std::size_t i = 16; i < words.size(); ++i) {
+            words[i] = (words[i] << 8) | static_cast<std::uint32_t>(input[i * 4 + byte]);
+    for (std::size_t i = 16; i < storage.size(); ++i) {
         const auto a = words[i - 15], b = words[i - 2];
-        words[i] = words[i - 16] + (std::rotr(a, 7) ^ std::rotr(a, 18) ^ (a >> 3)) + words[i - 7] +
-                   (std::rotr(b, 17) ^ std::rotr(b, 19) ^ (b >> 10));
+        words[i] = words[i - 16] + (((a >> 7) | (a << 25)) ^ ((a >> 18) | (a << 14)) ^ (a >> 3)) +
+                   words[i - 7] + (((b >> 17) | (b << 15)) ^ ((b >> 19) | (b << 13)) ^ (b >> 10));
     }
-    auto work = state;
-    for (std::size_t i = 0; i < words.size(); ++i) {
-        const auto [a, b, c, d, e, f, g, h] = work;
-        const auto first = h + (std::rotr(e, 6) ^ std::rotr(e, 11) ^ std::rotr(e, 25)) +
-                           ((e & f) ^ (~e & g)) + kRound[i] + words[i];
+    auto [a, b, c, d, e, f, g, h] = state;
+    for (std::size_t i = 0; i < storage.size(); ++i) {
+        const auto first =
+            h + (((e >> 6) | (e << 26)) ^ ((e >> 11) | (e << 21)) ^ ((e >> 25) | (e << 7))) +
+            ((e & f) ^ (~e & g)) + rounds[i] + words[i];
         const auto second =
-            (std::rotr(a, 2) ^ std::rotr(a, 13) ^ std::rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
-        work = {first + second, a, b, c, d + first, e, f, g};
+            (((a >> 2) | (a << 30)) ^ ((a >> 13) | (a << 19)) ^ ((a >> 22) | (a << 10))) +
+            ((a & b) ^ (a & c) ^ (b & c));
+        h = g;
+        g = f;
+        f = e;
+        e = d + first;
+        d = c;
+        c = b;
+        b = a;
+        a = first + second;
     }
+    const std::array work{a, b, c, d, e, f, g, h};
     for (std::size_t i = 0; i < state.size(); ++i)
         state[i] += work[i];
 }

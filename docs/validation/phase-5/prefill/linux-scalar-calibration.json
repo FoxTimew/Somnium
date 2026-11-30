@@ -1,0 +1,273 @@
+{
+  "buffer_frames": 1024,
+  "build": "Debug",
+  "driver": "dummy",
+  "mode": "bounded-prefill",
+  "module_exchange": {
+    "max_milliseconds": 250.210041,
+    "p95_milliseconds": 248.027583,
+    "percentile": "nearest rank, no discarded warmup, includes native load and audio reconciliation",
+    "prefill_frames": 144000,
+    "preserved_snapshots": 17,
+    "samples": [
+      222.052387,
+      224.931908,
+      207.102398,
+      191.909928,
+      197.936662,
+      216.198526,
+      238.630361,
+      231.386699,
+      214.699669,
+      212.292963,
+      236.854701,
+      202.077904,
+      250.210041,
+      210.074661,
+      231.037418,
+      248.027583,
+      212.353567,
+      210.539864,
+      226.336645,
+      199.680715
+    ],
+    "twice_p95_frames": 23811.0
+  },
+  "normal_queue_frames": 2048,
+  "operations": [
+    {
+      "callbacks": 12,
+      "milliseconds": 222.052387,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.49133,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 12,
+      "milliseconds": 224.931908,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 6.705983,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 207.102398,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.598867,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 10,
+      "milliseconds": 191.909928,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.171816,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 197.936662,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.627017,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 216.198526,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.077761,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 13,
+      "milliseconds": 238.630361,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.409516,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 12,
+      "milliseconds": 231.386699,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.532205,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 214.699669,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.587113,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 212.292963,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.972632,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 12,
+      "milliseconds": 236.854701,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.664149,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 202.077904,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.012655,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 13,
+      "milliseconds": 250.210041,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.57702,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 210.074661,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.744901,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 12,
+      "milliseconds": 231.037418,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.415407,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 13,
+      "milliseconds": 248.027583,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.321547,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 212.353567,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.228475,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 210.539864,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 4.677969,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 12,
+      "milliseconds": 226.336645,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 5.097225,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 11,
+      "milliseconds": 199.680715,
+      "name": "module-exchange",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 4.980306,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 16,
+      "milliseconds": 312.238103,
+      "name": "module-rollback",
+      "prefill_frames": 144000,
+      "prefill_milliseconds": 4.974921,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 1,
+      "milliseconds": 9.125258,
+      "name": "world-restore",
+      "prefill_frames": 12000,
+      "prefill_milliseconds": 0.413997,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 1,
+      "milliseconds": 9.286827,
+      "name": "stop-restore-before-cut",
+      "prefill_frames": 12000,
+      "prefill_milliseconds": 0.571043,
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": false
+    }
+  ],
+  "play_milliseconds": 10.018762,
+  "play_silence": "intentional: editing device paused; initial queue filled before resume",
+  "status": "validated",
+  "version": 2
+}

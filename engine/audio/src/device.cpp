@@ -285,7 +285,7 @@ Result<void> Device::prefill(const Listener& listener, std::uint32_t frames) {
     if (frames < core::kAudioBlockFrames * core::kAudioQueueBlocks ||
         frames > core::kAudioPrefillLimitFrames)
         return tl::unexpected(
-            invalid("Audio prefill must be between the normal queue and three seconds"));
+            invalid("Audio prefill must be between the normal queue and two seconds"));
     // Grow every active queue one block per round, so the last voice cannot starve
     // while a transition queue is being built for the first voice.
     auto target = core::kAudioBlockFrames * core::kAudioQueueBlocks;

@@ -29,9 +29,9 @@ inline constexpr std::uint32_t kAudioSampleRate = 48000;
 inline constexpr std::uint32_t kAudioBlockFrames = 1024;
 inline constexpr std::uint32_t kAudioQueueBlocks = 2;
 // Common calibration: largest Windows/Linux Debug p95, rounded up to a microsecond.
-// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at three seconds.
-inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 2422598;
-inline constexpr std::uint32_t kAudioPrefillLimitFrames = 3 * kAudioSampleRate;
+// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at two seconds.
+inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 813852;
+inline constexpr std::uint32_t kAudioPrefillLimitFrames = 2 * kAudioSampleRate;
 inline constexpr std::uint32_t kAudioModulePrefillFrames = std::min(
     kAudioPrefillLimitFrames,
     static_cast<std::uint32_t>(

@@ -65,7 +65,7 @@ préparés peuvent rester audibles jusqu'à quatre secondes après l'échange ;
 gain général et coupure agissent immédiatement au device. Les mesures initiales
 et la justification sont dans les [preuves audio](../audio/README.md).
 La [calibration de clôture](../prefill/README.md) remplace la borne du module
-par deux fois le p95 de référence, plafonné à **3 s**, avec vingt échanges réels
+par deux fois le p95 de référence, plafonné à **2 s**, avec vingt échanges réels
 et les contrôles de continuité sur chaque OS.
 
 ## Captures produites par le moteur

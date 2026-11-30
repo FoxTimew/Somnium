@@ -26,8 +26,9 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
   Blocs de 1 024 frames, deux blocs/voix (42,67 ms), streams/tableaux préchauffés,
   aucun agrandissement stabilisé. Retard : silence et compteur d'underrun,
   rattrapage borné. Calibration de 20 échanges réels avec historique complet :
-  p95 Debug Windows **2 422,60 ms**, Linux **488,68 ms**. Préremplissage commun =
-  `min(2 × max(p95 Windows, p95 Linux), 3 000 ms)` = **3 s** ; plafond explicite
+  p95 Debug Windows **813,85 ms**, Linux **248,03 ms**, après accélération du SHA-256.
+  Préremplissage commun = `min(2 × max(p95 Windows, p95 Linux), 2 000 ms)` =
+  **1,628 s** (78 130 frames) ; plafond explicite
   du retard spatial, **250 ms avant transaction de scène**. File normale inchangée. Les tests
   mesurent échange/rollback, restauration et Jouer/Arrêter, puis le retour à la file normale.
   Le device peut utiliser une autre fréquence.
