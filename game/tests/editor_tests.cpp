@@ -88,7 +88,15 @@ struct Editing {
     EmptyReader reader;
     ModelLoader loader;
     assets::AssetManager<assets::Model> models{reader, loader};
-    AssetContext assets{models};
+    struct SoundLoader final : assets::Loader<assets::Sound> {
+        Result<assets::Sound> load(const core::ByteReader&, std::string_view path) const override {
+            if (path != "audio/valid.wav")
+                return tl::unexpected(Error{ErrorCode::NotFound, "Missing editor sound"});
+            return assets::Sound{48000, 1, std::vector<float>(4800, .25F)};
+        }
+    } soundLoader;
+    assets::AssetManager<assets::Sound> sounds{reader, soundLoader};
+    AssetContext assets{models, &sounds};
     CodecRegistry codecs;
     std::unique_ptr<World> world = std::make_unique<World>(&assets);
     Editing() {
@@ -150,6 +158,40 @@ template <typename Check> void withEditor(Editing& f, Check check) {
     check(editor);
 }
 } // namespace
+TEST_CASE("Sound source edits save reload undo and redo without leaking failed requests") {
+    Editing f;
+    REQUIRE(f.apply(set("root", "somnium.AudioListener", {{"enabled", true}}, "add")));
+    withEditor(f, [&](runtime::EditSession& editor) {
+        auto source = f.codecs.find("somnium.AudioSource")->editor.initial;
+        source["sound"] = "audio/valid.wav";
+        source["gain"] = .4;
+        source["loop"] = true;
+        REQUIRE(editor.execute(set("child", "somnium.AudioSource", source, "add"), 0));
+        const auto handle = f.get<AudioSource>("child").sound;
+        source["gain"] = .7;
+        REQUIRE(editor.execute(set("child", "somnium.AudioSource", source), 0));
+        REQUIRE(editor.execute({{"op", "undo"}}, 0));
+        CHECK(f.get<AudioSource>("child").gain == .4F);
+        REQUIRE(editor.execute({{"op", "redo"}}, 0));
+        CHECK(f.get<AudioSource>("child").gain == .7F);
+        CHECK(f.get<AudioSource>("child").sound == handle);
+        REQUIRE(editor.execute({{"op", "save"}}, 0));
+        CHECK_FALSE(editor.dirty());
+        const auto saved = canonical(*f.world, f.codecs);
+        source["sound"] = "audio/missing.wav";
+        CHECK_FALSE(editor.execute(set("child", "somnium.AudioSource", source), 0));
+        CHECK(canonical(*f.world, f.codecs) == saved);
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(f.sounds.get(handle));
+        REQUIRE(editor.execute(
+            {{"op", "remove"}, {"id", "child"}, {"component", "somnium.AudioSource"}}, 0));
+        CHECK_FALSE(f.sounds.state(handle));
+        REQUIRE(editor.execute({{"op", "reload"}, {"discard", true}}, 0));
+        CHECK(f.get<AudioSource>("child").gain == .7F);
+        CHECK(canonical(*f.world, f.codecs) == saved);
+        CHECK_FALSE(editor.dirty());
+    });
+}
 TEST_CASE("Animation codec edits save reload undo and redo through the generic editor") {
     Editing f;
     REQUIRE(
@@ -369,8 +411,9 @@ TEST_CASE("Generic editor creates, assigns, reparents and deletes through ordina
 TEST_CASE("Invalid edits preserve the active World, history and all model requests") {
     Editing f;
     REQUIRE(f.apply(set("child", "somnium.MeshRenderer", {{"model", "models/valid.glb"}}, "add")));
-    REQUIRE(f.apply(set("other", "game.Character",
-                        {{"speed", 3}, {"walkReferenceSpeed", 3}, {"visual", "child"}}, "add")));
+    auto character = f.codecs.find("game.Character")->editor.initial;
+    character["visual"] = "child";
+    REQUIRE(f.apply(set("other", "game.Character", character, "add")));
     REQUIRE(f.apply(set("child", "consumer.Widget", {{"value", 2}, {"label", "ok"}}, "add")));
     const auto original = snapshot(*f.world, f.codecs);
     REQUIRE(original);
@@ -460,10 +503,10 @@ TEST_CASE("Save, Play Stop and explicit reload preserve the editor baseline tran
     runtime::IterationSession modes(f.world, game, f.codecs, *mapping, &f.assets);
     runtime::EditSession editor(f.world, modes, f.codecs, *files, "scene.json", &f.assets);
     REQUIRE(editor.initialize());
-    REQUIRE(editor.execute(
-        set("character", "game.Character",
-            {{"speed", 4}, {"walkReferenceSpeed", 3}, {"visual", "character-visual"}}),
-        0));
+    auto character = f.codecs.find("game.Character")->editor.initial;
+    character["speed"] = 4;
+    character["visual"] = "character-visual";
+    REQUIRE(editor.execute(set("character", "game.Character", character), 0));
     CHECK(editor.dirty());
     const auto editing = canonical(*f.world, f.codecs);
     REQUIRE(editor.execute({{"op", "play"}}, 20));

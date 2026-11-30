@@ -16,6 +16,51 @@ Json vector(glm::vec3 value) {
 auto invalid(std::string message) {
     return tl::unexpected(Error{ErrorCode::InvalidArgument, std::move(message)});
 }
+Json cueData(const SoundCue& cue, std::string_view path = {}) {
+    return {{"sound", path},
+            {"gain", cue.gain},
+            {"minDistance", cue.minDistance},
+            {"maxDistance", cue.maxDistance}};
+}
+Result<Json> writeCue(const World& world, const SoundCue& cue) {
+    if (!cue.sound)
+        return cueData(cue);
+    auto path = world.soundPath(cue.sound);
+    if (!path)
+        return tl::unexpected(path.error());
+    return cueData(cue, *path);
+}
+Result<SoundCue> readCue(const World& world, const Json& data, DeserializeContext& context) {
+    auto fields = requireFields(data, {"sound", "gain", "minDistance", "maxDistance"});
+    if (!fields)
+        return tl::unexpected(fields.error());
+    auto path = readString(data, "sound");
+    auto gain = readNumber(data, "gain"), minimum = readNumber(data, "minDistance"),
+         maximum = readNumber(data, "maxDistance");
+    if (!path)
+        return tl::unexpected(path.error());
+    if (!gain)
+        return tl::unexpected(gain.error());
+    if (!minimum)
+        return tl::unexpected(minimum.error());
+    if (!maximum)
+        return tl::unexpected(maximum.error());
+    if (*gain < 0 || *gain > 4 || *minimum < 0 || *maximum <= *minimum)
+        return invalid("Sound cue requires gain [0,4] and 0 <= minDistance < maxDistance");
+    SoundCue cue{{}, *gain, *minimum, *maximum};
+    if (!path->empty()) {
+        auto sound = context.requestSound(*path);
+        if (!sound)
+            return tl::unexpected(sound.error());
+        auto pcm = world.soundData(*sound);
+        if (!pcm)
+            return tl::unexpected(pcm.error());
+        if (pcm->get().channels != 1)
+            return invalid("Spatial gameplay sound cue requires mono PCM");
+        cue.sound = *sound;
+    }
+    return cue;
+}
 Result<Json> writeCollider(const World& world, entt::entity entity) {
     const auto& value = world.registry().get<AabbCollider>(entity);
     return Json{{"center", vector(value.center)}, {"halfExtent", vector(value.halfExtent)}};
@@ -40,13 +85,22 @@ Result<Json> writeCharacter(const World& world, entt::entity entity) {
     auto visual = world.id(value.visual);
     if (!visual)
         return tl::unexpected(visual.error());
+    auto footstep = writeCue(world, value.footstep);
+    if (!footstep)
+        return tl::unexpected(footstep.error());
     return Json{{"speed", value.speed},
                 {"walkReferenceSpeed", value.walkReferenceSpeed},
-                {"visual", std::string(*visual)}};
+                {"visual", std::string(*visual)},
+                {"turnRadiansPerSecond", value.turnRadiansPerSecond},
+                {"animationFadeSeconds", value.animationFadeSeconds},
+                {"firstFootstepPhase", value.firstFootstepPhase},
+                {"footstep", std::move(*footstep)}};
 }
 Result<void> readCharacter(World& world, entt::entity entity, const Json& data,
                            DeserializeContext& context) {
-    auto fields = requireFields(data, {"speed", "walkReferenceSpeed", "visual"});
+    auto fields =
+        requireFields(data, {"speed", "walkReferenceSpeed", "visual", "turnRadiansPerSecond",
+                             "animationFadeSeconds", "firstFootstepPhase", "footstep"});
     if (!fields)
         return fields;
     auto speed = readNumber(data, "speed");
@@ -62,10 +116,29 @@ Result<void> readCharacter(World& world, entt::entity entity, const Json& data,
         return invalid("speed must be positive");
     if (*referenceSpeed <= 0)
         return invalid("walkReferenceSpeed must be positive");
+    auto turn = readNumber(data, "turnRadiansPerSecond"),
+         fade = readNumber(data, "animationFadeSeconds"),
+         phase = readNumber(data, "firstFootstepPhase");
+    if (!turn)
+        return tl::unexpected(turn.error());
+    if (!fade)
+        return tl::unexpected(fade.error());
+    if (!phase)
+        return tl::unexpected(phase.error());
+    if (*turn <= 0 || *fade < 0 || *phase < 0 || *phase >= .5F)
+        return invalid("Character requires turnRadiansPerSecond > 0, animationFadeSeconds >= 0, "
+                       "firstFootstepPhase [0,0.5)");
+    auto footstep = readCue(world, data["footstep"], context);
+    if (!footstep)
+        return tl::unexpected(footstep.error());
     auto& character = world.registry().emplace<Character>(entity);
     character.speed = *speed;
     character.walkReferenceSpeed = *referenceSpeed;
     character.visual = entt::null;
+    character.turnRadiansPerSecond = *turn;
+    character.animationFadeSeconds = *fade;
+    character.firstFootstepPhase = *phase;
+    character.footstep = *footstep;
     context.deferEntity(
         entity, "game.Character/visual", std::move(*visual),
         [](World& target, entt::entity owner, entt::entity resolved) -> Result<void> {
@@ -75,13 +148,20 @@ Result<void> readCharacter(World& world, entt::entity entity, const Json& data,
     return {};
 }
 Result<Json> migrateCharacter(std::uint32_t version, const Json& data) {
-    if (version != 1)
+    if (version != 1 && version != 2)
         return invalid("Unsupported Character version");
-    auto fields = requireFields(data, {"speed", "visual"});
+    auto fields = version == 1 ? requireFields(data, {"speed", "visual"})
+                               : requireFields(data, {"speed", "walkReferenceSpeed", "visual"});
     if (!fields)
         return tl::unexpected(fields.error());
     auto migrated = data;
-    migrated["walkReferenceSpeed"] = Character{}.walkReferenceSpeed;
+    const Character defaults;
+    if (version == 1)
+        migrated["walkReferenceSpeed"] = defaults.walkReferenceSpeed;
+    migrated["turnRadiansPerSecond"] = defaults.turnRadiansPerSecond;
+    migrated["animationFadeSeconds"] = defaults.animationFadeSeconds;
+    migrated["firstFootstepPhase"] = defaults.firstFootstepPhase;
+    migrated["footstep"] = cueData(defaults.footstep);
     return migrated;
 }
 Result<Json> writeDoor(const World& world, entt::entity entity) {
@@ -89,6 +169,9 @@ Result<Json> writeDoor(const World& world, entt::entity entity) {
     auto pivot = world.id(value.pivot);
     if (!pivot)
         return tl::unexpected(pivot.error());
+    auto sound = writeCue(world, value.openingSound);
+    if (!sound)
+        return tl::unexpected(sound.error());
     const auto state = value.state == DoorState::Closed    ? "closed"
                        : value.state == DoorState::Opening ? "opening"
                                                            : "open";
@@ -99,12 +182,13 @@ Result<Json> writeDoor(const World& world, entt::entity entity) {
                 {"state", state},
                 {"closedRotation", Json::array({value.closedRotation.x, value.closedRotation.y,
                                                 value.closedRotation.z, value.closedRotation.w})},
-                {"posed", value.posed}};
+                {"posed", value.posed},
+                {"openingSound", std::move(*sound)}};
 }
 Result<void> readDoor(World& world, entt::entity entity, const Json& data,
                       DeserializeContext& context) {
-    auto fields = requireFields(
-        data, {"pivot", "reach", "duration", "progress", "state", "closedRotation", "posed"});
+    auto fields = requireFields(data, {"pivot", "reach", "duration", "progress", "state",
+                                       "closedRotation", "posed", "openingSound"});
     if (!fields)
         return fields;
     auto pivot = readString(data, "pivot"), state = readString(data, "state");
@@ -136,8 +220,11 @@ Result<void> readDoor(World& world, entt::entity entity, const Json& data,
         return tl::unexpected(closed.error());
     if (!data["posed"].is_boolean())
         return invalid("posed must be boolean");
+    auto sound = readCue(world, data["openingSound"], context);
+    if (!sound)
+        return tl::unexpected(sound.error());
     world.registry().emplace<Door>(entity, entt::null, *reach, *duration, *progress, motion,
-                                   *closed, data["posed"].get<bool>());
+                                   *closed, data["posed"].get<bool>(), *sound);
     context.deferEntity(
         entity, "game.Door/pivot", std::move(*pivot),
         [](World& target, entt::entity owner, entt::entity resolved) -> Result<void> {
@@ -147,14 +234,20 @@ Result<void> readDoor(World& world, entt::entity entity, const Json& data,
     return {};
 }
 Result<Json> migrateDoor(std::uint32_t version, const Json& data) {
-    if (version != 1)
+    if (version != 1 && version != 2)
         return invalid("Unsupported Door version");
-    auto fields = requireFields(data, {"pivot", "reach", "duration", "progress", "state"});
+    auto fields = version == 1
+                      ? requireFields(data, {"pivot", "reach", "duration", "progress", "state"})
+                      : requireFields(data, {"pivot", "reach", "duration", "progress", "state",
+                                             "closedRotation", "posed"});
     if (!fields)
         return tl::unexpected(fields.error());
     auto migrated = data;
-    migrated["closedRotation"] = {0, 0, 0, 1};
-    migrated["posed"] = false;
+    if (version == 1) {
+        migrated["closedRotation"] = {0, 0, 0, 1};
+        migrated["posed"] = false;
+    }
+    migrated["openingSound"] = cueData({});
     return migrated;
 }
 Json writeOrbit(const OrbitState& value) {
@@ -245,26 +338,33 @@ Result<void> registerCodecs(scene::CodecRegistry& table) {
     for (auto codec :
          {scene::ComponentCodec{"game.AabbCollider", 1, contains<AabbCollider>, writeCollider,
                                 readCollider},
-          scene::ComponentCodec{"game.Character", 2, contains<Character>, writeCharacter,
+          scene::ComponentCodec{"game.Character", 3, contains<Character>, writeCharacter,
                                 readCharacter, migrateCharacter},
-          scene::ComponentCodec{"game.Door", 2, contains<Door>, writeDoor, readDoor, migrateDoor},
+          scene::ComponentCodec{"game.Door", 3, contains<Door>, writeDoor, readDoor, migrateDoor},
           scene::ComponentCodec{"game.FollowCamera", 2, contains<FollowCamera>, writeCamera,
                                 readCamera, migrateCamera}}) {
 #if defined(SOMNIUM_ENABLE_ITERATION)
         if (codec.name == "game.AabbCollider")
             codec.editor.initial = {{"center", {0, 0, 0}}, {"halfExtent", {.5, .5, .5}}};
-        else if (codec.name == "game.Character")
+        else if (codec.name == "game.Character") {
             codec.editor.initial = {{"speed", 3},
                                     {"walkReferenceSpeed", Character{}.walkReferenceSpeed},
-                                    {"visual", ""}};
-        else if (codec.name == "game.Door") {
+                                    {"visual", ""},
+                                    {"turnRadiansPerSecond", Character{}.turnRadiansPerSecond},
+                                    {"animationFadeSeconds", Character{}.animationFadeSeconds},
+                                    {"firstFootstepPhase", Character{}.firstFootstepPhase},
+                                    {"footstep", cueData({})}};
+            codec.editor.fields.emplace("/turnRadiansPerSecond",
+                                        scene::FieldPresentation::RadiansDegrees);
+        } else if (codec.name == "game.Door") {
             codec.editor.initial = {{"pivot", ""},
                                     {"reach", 2},
                                     {"duration", 1},
                                     {"progress", 0},
                                     {"state", "closed"},
                                     {"posed", false},
-                                    {"closedRotation", {0, 0, 0, 1}}};
+                                    {"closedRotation", {0, 0, 0, 1}},
+                                    {"openingSound", cueData({})}};
             codec.editor.fields.emplace("/closedRotation",
                                         scene::FieldPresentation::QuaternionEuler);
         } else if (codec.name == "game.FollowCamera") {

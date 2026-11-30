@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "author": "Somnium",
+  "license": "CC0-1.0",
+  "generator": "tools/assets/generate_audio.py",
+  "method": "integer triangle oscillators, seeded LCG noise, bounded envelopes; no recordings",
+  "sounds": [
+    {
+      "name": "courtyard-step.wav",
+      "frames": 5760,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 17012,
+      "sha256": "6f0677146e6e551c0d34af4c1a855ca838977dd1463fbcdd0f1f89a21b496af7"
+    },
+    {
+      "name": "courtyard-door.wav",
+      "frames": 28800,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 22324,
+      "sha256": "620cd10dc0f126c9edd5fe43a92d36b0a2182dbd638914126ba1454031c6ca5e"
+    },
+    {
+      "name": "courtyard-ambience.wav",
+      "frames": 192000,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 7346,
+      "sha256": "8790180bab0493ed69e9bfd5bf64de9baa3d07b9c466600d3a0910556be2210a"
+    }
+  ]
+}

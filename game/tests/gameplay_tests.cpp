@@ -1,5 +1,6 @@
 // Exercises the actual scene codecs and game through synthetic fixed-step states.
 // No window, renderer, device, model loading or operating-system input is involved.
+#include "gameplay_fixture.hpp"
 #include <doctest/doctest.h>
 #include <fstream>
 #include <glm/gtc/quaternion.hpp>
@@ -12,116 +13,8 @@
 
 namespace somnium::game {
 namespace {
-std::string read(const char* path) {
-    std::ifstream stream(path);
-    REQUIRE(stream.good());
-    return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
-}
-struct Fixture {
-    struct Reader final : core::ByteReader {
-        Result<core::Bytes> read(std::string_view) const override {
-            return tl::unexpected(Error{ErrorCode::Io, "No files in synthetic animation test"});
-        }
-    } reader;
-    struct Loader final : assets::Loader<assets::Model> {
-        std::vector<assets::AnimationClip> clips;
-        Result<assets::Model> load(const core::ByteReader&, std::string_view) const override {
-            assets::Model model;
-            model.topology.resize(1);
-            model.skins.push_back({{0}, {glm::mat4(1)}});
-            model.clips = clips;
-            return model;
-        }
-    } loader;
-    assets::AssetManager<assets::Model> models{reader, loader};
-    scene::AssetContext assets{models};
-    scene::CodecRegistry codecs;
-    std::unique_ptr<scene::World> world;
-    input::Configuration mapping;
-    SandboxGame game;
-    std::vector<input::ButtonState> actions;
-    std::vector<float> axes;
-    std::uint64_t tick = 0;
-    Result<void> started;
-    explicit Fixture(bool animated = false,
-                     std::vector<assets::AnimationClip> clips = {{"idle", 2, {}}, {"walk", .8, {}}},
-                     bool mustStart = true) {
-        loader.clips = std::move(clips);
-        REQUIRE(scene::registerBuiltinCodecs(codecs));
-        REQUIRE(registerCodecs(codecs));
-        auto loaded = scene::deserialize(read(SOMNIUM_GAME_FIXTURE), codecs, &assets);
-        REQUIRE(loaded);
-        world = std::move(*loaded);
-        if (animated) {
-            const auto visual = entity("character-visual");
-            const auto handle = world->requestModel("synthetic.gltf");
-            REQUIRE(handle);
-            world->registry().emplace<MeshRenderer>(visual, *handle);
-            auto& player = world->registry().emplace<AnimationPlayer>(visual);
-            if (const auto idle = assets::findClip(world->modelData(*handle)->get(), "idle"))
-                player.clip = *idle;
-        }
-        auto configured = input::Configuration::parse(read(SOMNIUM_GAME_MAPPING));
-        REQUIRE(configured);
-        mapping = std::move(*configured);
-        actions.resize(mapping.actions().size());
-        axes.resize(mapping.axes().size());
-        started = game.start(*world, {mapping, 0});
-        if (mustStart) {
-            INFO((started ? "ok" : started.error().message));
-            REQUIRE(started);
-        }
-    }
-    ~Fixture() {
-        game.stop(*world);
-    }
-    entt::entity entity(std::string_view id) {
-        auto found = world->find(id);
-        REQUIRE(found);
-        return *found;
-    }
-    template <typename T> T& get(std::string_view id) {
-        return world->registry().get<T>(entity(id));
-    }
-    void axis(std::string_view name, float value) {
-        auto id = mapping.axis(name);
-        REQUIRE(id);
-        axes[id->value] = value;
-    }
-    void press(std::string_view name) {
-        auto id = mapping.action(name);
-        REQUIRE(id);
-        actions[id->value].pressed = true;
-    }
-    void step(int count = 1) {
-        for (int i = 0; i < count; ++i) {
-            const input::State state{tick, actions, axes, {}};
-            world->beginStep();
-            auto result = game.fixedUpdate(*world, {1. / 60., tick, state});
-            INFO((result ? "ok" : result.error().message));
-            REQUIRE(result);
-            REQUIRE(scene::advanceAnimations(*world, 1. / 60.));
-            REQUIRE(world->propagate());
-            ++tick;
-            std::fill(actions.begin(), actions.end(), input::ButtonState{});
-        }
-    }
-    void place(glm::vec3 position) {
-        auto pose = get<Transform>("character").current;
-        pose.position = position;
-        REQUIRE(world->teleport(entity("character"), pose));
-    }
-    glm::vec3 position() {
-        return get<Transform>("character").current.position;
-    }
-    std::uint32_t clip(std::string_view name) {
-        const auto model = world->modelData(get<MeshRenderer>("character-visual").model);
-        REQUIRE(model);
-        const auto found = assets::findClip(model->get(), name);
-        REQUIRE(found);
-        return *found;
-    }
-};
+using testing::Fixture;
+using testing::read;
 } // namespace
 
 TEST_CASE("Animation uses resolved speed, reverses fades and idles against a wall") {
@@ -244,7 +137,7 @@ TEST_CASE("Authored walk reference speed changes cadence without changing travel
     for (const auto& entity : canonical["entities"])
         if (entity["id"] == "character") {
             const auto& component = entity["components"]["game.Character"];
-            CHECK(component["version"] == 2);
+            CHECK(component["version"] == 3);
             CHECK(component["data"]["walkReferenceSpeed"] == 1.5);
         }
 }

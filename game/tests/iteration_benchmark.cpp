@@ -24,7 +24,9 @@ int main(int argc, char** argv) {
         return fail(reader.error());
     assets::ModelLoader loader;
     assets::AssetManager<assets::Model> models(*reader, loader);
-    scene::AssetContext assets{models};
+    assets::SoundLoader soundLoader;
+    assets::AssetManager<assets::Sound> sounds(*reader, soundLoader);
+    scene::AssetContext assets{models, &sounds};
     scene::CodecRegistry codecs;
     auto registered = scene::registerBuiltinCodecs(codecs);
     if (!registered)

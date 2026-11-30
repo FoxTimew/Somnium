@@ -23,6 +23,32 @@ entt::entity resolve(const scene::World& world, const std::string& id) {
     SOMNIUM_VERIFY(found);
     return *found;
 }
+Result<void> prepareCue(const scene::World& world, const SoundCue& cue,
+                        runtime::AudioCommands* audio) {
+    if (!std::isfinite(cue.gain) || cue.gain < 0 || cue.gain > 4 ||
+        !std::isfinite(cue.minDistance) || !std::isfinite(cue.maxDistance) || cue.minDistance < 0 ||
+        cue.maxDistance <= cue.minDistance)
+        return invalid("Sound cue requires finite gain [0,4] and 0 <= minDistance < maxDistance");
+    if (!cue.sound)
+        return {};
+    if (!audio)
+        return invalid("Configured sound cue requires AudioCommands");
+    auto sound = world.soundData(cue.sound);
+    if (!sound)
+        return tl::unexpected(sound.error());
+    if (sound->get().channels != 1)
+        return invalid("Spatial gameplay sound cue requires mono PCM");
+    return audio->prepareSound(cue.sound);
+}
+Result<void> emit(const SoundCue& cue, std::string_view emitter, std::uint32_t ordinal,
+                  runtime::AudioCommands* audio) {
+    if (!cue.sound)
+        return {};
+    if (!audio)
+        return invalid("Configured sound cue requires AudioCommands during fixedUpdate");
+    return audio->playOneShot(
+        {cue.sound, emitter, ordinal, cue.gain, cue.minDistance, cue.maxDistance, true});
+}
 } // namespace
 Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext& context) {
     const auto& mapping = context.mapping;
@@ -52,7 +78,12 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
     m_doors.reserve(world.size());
     m_blocks.reserve(world.size());
     auto& registry = world.registry();
+    std::uint32_t listeners = 0;
+    bool hasCues = false;
     for (auto entity : world.traverse()) {
+        if (const auto* listener = registry.try_get<AudioListener>(entity);
+            listener && listener->enabled)
+            ++listeners;
         if (registry.all_of<Character>(entity)) {
             if (!m_character.empty())
                 return invalid("Exactly one Character is supported");
@@ -65,6 +96,10 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
             m_colliders.emplace_back(*world.id(entity));
         }
         if (auto* door = registry.try_get<Door>(entity)) {
+            auto prepared = prepareCue(world, door->openingSound, context.audio);
+            if (!prepared)
+                return prepared;
+            hasCues = hasCues || bool(door->openingSound.sound);
             if (!registry.all_of<AabbCollider>(entity) || !registry.valid(door->pivot) ||
                 registry.get<Hierarchy>(door->pivot).parent != entity)
                 return invalid(std::string(*world.id(entity)) +
@@ -81,13 +116,29 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
     if (m_character.empty() || !registry.all_of<AabbCollider>(resolve(world, m_character)))
         return invalid("Character requires a root AabbCollider");
     const auto& character = registry.get<Character>(resolve(world, m_character));
+    if (!std::isfinite(character.speed) || character.speed <= 0)
+        return invalid("Character speed must be positive and finite");
     if (!std::isfinite(character.walkReferenceSpeed) || character.walkReferenceSpeed <= 0)
         return invalid("Character walkReferenceSpeed must be positive and finite");
+    if (!std::isfinite(character.turnRadiansPerSecond) || character.turnRadiansPerSecond <= 0 ||
+        !std::isfinite(character.animationFadeSeconds) || character.animationFadeSeconds < 0 ||
+        !std::isfinite(character.firstFootstepPhase) || character.firstFootstepPhase < 0 ||
+        character.firstFootstepPhase >= .5F)
+        return invalid("Invalid Character turning, fade or footstep phase");
+    auto prepared = prepareCue(world, character.footstep, context.audio);
+    if (!prepared)
+        return prepared;
+    hasCues = hasCues || bool(character.footstep.sound);
+    if (hasCues && listeners != 1)
+        return invalid("Gameplay sound cues require one enabled AudioListener");
     const auto visual = character.visual;
     if (!registry.valid(visual) ||
         registry.get<Hierarchy>(visual).parent != resolve(world, m_character))
         return invalid("Character visual must be its direct child");
     m_idleClip = m_walkClip = core::kInvalidHandleIndex;
+    m_walkDuration = 0;
+    if (character.footstep.sound && !registry.all_of<AnimationPlayer>(visual))
+        return invalid("Footsteps require an animated Character visual");
     if (registry.all_of<AnimationPlayer>(visual)) {
         const auto* mesh = registry.try_get<MeshRenderer>(visual);
         if (!mesh)
@@ -102,6 +153,10 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
                            "': " + (!idle ? idle.error().message : walk.error().message));
         m_idleClip = *idle;
         m_walkClip = *walk;
+        m_walkDuration = model->get().clips[m_walkClip].duration;
+        if (character.footstep.sound && (!registry.get<AnimationPlayer>(visual).loop ||
+                                         !std::isfinite(m_walkDuration) || m_walkDuration <= 0))
+            return invalid("Footsteps require a looping walk clip with positive duration");
         // Keep serialized clocks and fades intact, including during module exchange.
     }
     if (world.activeCamera == entt::null)
@@ -153,8 +208,13 @@ Result<void> SandboxGame::updateDoors(scene::World& world, const runtime::FixedU
                 nearestDistance = distance;
             }
         }
-        if (nearest != entt::null)
+        if (nearest != entt::null) {
+            auto sounded =
+                emit(registry.get<Door>(nearest).openingSound, *world.id(nearest), 0, update.audio);
+            if (!sounded)
+                return sounded;
             registry.get<Door>(nearest).state = DoorState::Opening;
+        }
     }
     for (const auto& id : m_doors) {
         const auto found = world.find(id);
@@ -228,24 +288,59 @@ Result<void> SandboxGame::moveCharacter(scene::World& world, const runtime::Fixe
     auto changed = world.setLocal(resolve(world, m_character), pose);
     if (!changed)
         return changed;
+    const auto velocity = glm::length(*movement) / static_cast<float>(update.seconds);
+    const bool walking = velocity > .001F;
     if (auto* animation = registry.try_get<AnimationPlayer>(character.visual)) {
         // The resolved displacement, including collision, decides the clip and its clock rate.
-        const auto velocity = glm::length(*movement) / static_cast<float>(update.seconds);
-        const bool walking = velocity > .001F;
-        auto transitioned =
-            scene::transitionAnimation(*animation, walking ? m_walkClip : m_idleClip, .2);
+        auto transitioned = scene::transitionAnimation(
+            *animation, walking ? m_walkClip : m_idleClip, character.animationFadeSeconds);
         if (!transitioned)
             return transitioned;
         animation->speed = walking ? velocity / character.walkReferenceSpeed : 1.F;
+        if (walking) {
+            auto sounded = footsteps(character, *animation, update);
+            if (!sounded)
+                return sounded;
+        }
     }
-    if (length > 0) {
+    if (walking) {
         if (!registry.valid(character.visual))
             return invalid("Character visual was destroyed during gameplay");
         auto visual = registry.get<Transform>(character.visual).current;
-        const auto facing = std::atan2(-direction.x, -direction.z);
-        visual.rotation = glm::normalize(glm::conjugate(pose.rotation) *
-                                         glm::angleAxis(facing, glm::vec3(0, 1, 0)));
+        const auto facing = std::atan2(-movement->x, -movement->z);
+        auto target = glm::normalize(glm::conjugate(pose.rotation) *
+                                     glm::angleAxis(facing, glm::vec3(0, 1, 0)));
+        auto cosine = glm::dot(visual.rotation, target);
+        if (cosine < 0) {
+            target = -target;
+            cosine = -cosine;
+        }
+        const auto angle = 2.F * std::acos(std::clamp(cosine, 0.F, 1.F));
+        const auto fraction =
+            angle == 0 ? 1.F
+                       : static_cast<float>(
+                             std::min(1., character.turnRadiansPerSecond * update.seconds / angle));
+        visual.rotation = glm::normalize(glm::slerp(visual.rotation, target, fraction));
         return world.setLocal(character.visual, visual);
+    }
+    return {};
+}
+Result<void> SandboxGame::footsteps(const Character& character, const AnimationPlayer& animation,
+                                    const runtime::FixedUpdate& update) {
+    if (!character.footstep.sound)
+        return {};
+    const auto begin = animation.targetClip == m_walkClip ? animation.targetTime : animation.time;
+    const auto end = begin + update.seconds * animation.speed;
+    // Two contacts per authored cycle. The open-left interval prevents replay at exact boundaries.
+    const auto first = std::floor(2 * (begin / m_walkDuration - character.firstFootstepPhase));
+    const auto last = std::floor(2 * (end / m_walkDuration - character.firstFootstepPhase));
+    const auto count = last - first;
+    if (!std::isfinite(count) || count < 0 || count > core::kMaxAudioVoices)
+        return invalid("Footstep crossings exceed the bounded audio step capacity");
+    for (std::uint32_t ordinal = 0; ordinal < static_cast<std::uint32_t>(count); ++ordinal) {
+        auto sounded = emit(character.footstep, m_character, ordinal, update.audio);
+        if (!sounded)
+            return sounded;
     }
     return {};
 }

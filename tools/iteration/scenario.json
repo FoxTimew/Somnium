@@ -229,11 +229,15 @@
     },
     {
       "step": 17,
-      "command": { "op": "undo" }
+      "command": {
+        "op": "undo"
+      }
     },
     {
       "step": 17,
-      "command": { "op": "redo" }
+      "command": {
+        "op": "redo"
+      }
     },
     {
       "step": 17,
@@ -241,6 +245,71 @@
         "op": "select",
         "id": "iteration-pivot",
         "component": "game.AabbCollider"
+      }
+    },
+    {
+      "step": 17,
+      "command": {
+        "op": "create",
+        "id": "iteration-ambience",
+        "name": "Authored ambience",
+        "parent": ""
+      }
+    },
+    {
+      "step": 17,
+      "command": {
+        "op": "add",
+        "id": "iteration-ambience",
+        "component": "somnium.AudioSource",
+        "data": {
+          "sound": "audio/courtyard-ambience.wav",
+          "gain": 0.1,
+          "minDistance": 2,
+          "maxDistance": 24,
+          "time": 0,
+          "spatial": true,
+          "loop": true,
+          "playing": true
+        }
+      }
+    },
+    {
+      "step": 17,
+      "command": {
+        "op": "set",
+        "id": "iteration-ambience",
+        "component": "somnium.AudioSource",
+        "data": {
+          "sound": "audio/courtyard-ambience.wav",
+          "gain": 0.35,
+          "minDistance": 2,
+          "maxDistance": 24,
+          "time": 0,
+          "spatial": true,
+          "loop": true,
+          "playing": true
+        }
+      }
+    },
+    {
+      "step": 17,
+      "command": {
+        "op": "undo"
+      }
+    },
+    {
+      "step": 17,
+      "command": {
+        "op": "redo"
+      }
+    },
+    {
+      "step": 17,
+      "command": {
+        "op": "select",
+        "id": "iteration-ambience",
+        "component": "somnium.AudioSource"
       }
     },
     {
@@ -278,8 +347,8 @@
       "step": 91,
       "command": {
         "op": "select",
-        "id": "iteration-pivot",
-        "component": "game.AabbCollider"
+        "id": "iteration-ambience",
+        "component": "somnium.AudioSource"
       }
     }
   ],

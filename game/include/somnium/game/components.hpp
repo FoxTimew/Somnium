@@ -1,6 +1,7 @@
 // Defines game-owned collision, door and third-person camera state.
 // References use scene entities in memory and persistent IDs in the game codecs.
 #pragma once
+#include <somnium/assets/sound.hpp>
 #include <somnium/game/generation.hpp>
 #include <somnium/game/orbit_camera.hpp>
 namespace somnium::game::SOMNIUM_GAME_GENERATION {
@@ -11,6 +12,10 @@ struct AabbCollider {
     glm::vec3 center{0};
     glm::vec3 halfExtent{.5F};
 };
+struct SoundCue {
+    assets::SoundHandle sound{}; // Empty means disabled, including migrated silent scenes.
+    float gain = 1, minDistance = 2, maxDistance = 24;
+};
 struct Character {
 #if defined(SOMNIUM_GAME_LAYOUT_V2)
     std::array<std::uint64_t, 3> generationPadding{};
@@ -18,6 +23,10 @@ struct Character {
     float speed = 3.F;
     float walkReferenceSpeed = 3.F; // Metres per second represented by the authored walk cycle.
     entt::entity visual = entt::null;
+    float turnRadiansPerSecond = glm::radians(540.F);
+    float animationFadeSeconds = .2F;
+    float firstFootstepPhase = .25F;
+    SoundCue footstep;
 };
 enum class DoorState : std::uint8_t { Closed, Opening, Open };
 struct Door {
@@ -26,6 +35,7 @@ struct Door {
     DoorState state = DoorState::Closed;
     glm::quat closedRotation{1, 0, 0, 0};
     bool posed = false;
+    SoundCue openingSound;
 };
 struct FollowCamera {
     entt::entity target = entt::null;

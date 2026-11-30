@@ -1,5 +1,6 @@
 // Exercises actual game generations, assets and neutral replay without a window or GPU.
 // The host imports only runtime; layout and behavior assertions use codecs and descriptors.
+#include "audio_recorder.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -11,6 +12,7 @@
 #include <somnium/platform/input_replay.hpp>
 #include <somnium/runtime/reloadable_game.hpp>
 #include <somnium/scene/animation.hpp>
+#include <somnium/scene/audio.hpp>
 #include <thread>
 
 namespace {
@@ -95,11 +97,14 @@ int main(int argc, char** argv) {
     auto reader = must(platform::FileReader::create(argv[2]));
     CountingLoader loader;
     assets::AssetManager<assets::Model> models(reader, loader);
-    scene::AssetContext assets{models};
+    assets::SoundLoader soundLoader;
+    assets::AssetManager<assets::Sound> sounds(reader, soundLoader);
+    testing::AudioRecorder audio(sounds);
+    scene::AssetContext assets{models, &sounds};
     auto world = must(scene::load(reader, "scenes/courtyard.json", game->codecs(), &assets));
     input::Input inputs(must(input::Configuration::load(reader, "input/courtyard.json")));
     auto replay = must(platform::InputReplay::load(reader, "replays/courtyard.json"));
-    must(game->start(*world, {inputs.configuration(), 0}));
+    must(game->start(*world, {inputs.configuration(), 0, &audio}));
     const auto initial = must(scene::snapshot(*world, game->codecs()));
     std::vector<assets::AssetHandle<assets::Model>> handles;
     for (auto entity : world->traverse())
@@ -112,8 +117,12 @@ int main(int argc, char** argv) {
         must(inputs.enqueue(must(replay.next(tick))));
         auto state = must(inputs.advance(tick));
         world->beginStep();
-        must(game->fixedUpdate(*world, {1. / 60., tick, state}));
+        audio.tick = tick;
+        audio.collecting = true;
+        must(game->fixedUpdate(*world, {1. / 60., tick, state, &audio}));
+        audio.collecting = false;
         must(scene::advanceAnimations(*world, 1. / 60.));
+        must(scene::advanceAudio(*world, 1. / 60.));
         must(world->propagate());
         ++tick;
         SOMNIUM_PROFILE_FRAME();
@@ -137,7 +146,8 @@ int main(int argc, char** argv) {
     const auto progress = doorProgress(*world, *game);
     check(progress > 0 && progress < 1, "replay must exchange a partially open door");
     const scene::WorldSnapshot* preserved[] = {&initial, &before};
-    must(game->replace(world, {inputs.configuration(), tick}, true, &assets, preserved, "v2.json"));
+    must(game->replace(world, {inputs.configuration(), tick, &audio}, true, &assets, preserved,
+                       "v2.json"));
     equal(before, *world, *game);
     const auto v2 = character(*game);
     std::printf("GAME_TYPES v1=%u/%zu v2=%u/%zu\n", v1.id, v1.size, v2.id, v2.size);
@@ -157,8 +167,8 @@ int main(int argc, char** argv) {
         const auto state = must(scene::snapshot(*world, game->codecs()));
         const auto inputBefore = inputs.state();
         const auto axes = std::vector<float>(inputBefore.axes.begin(), inputBefore.axes.end());
-        auto result = game->replace(world, {inputs.configuration(), tick}, true, &assets, preserved,
-                                    manifest);
+        auto result = game->replace(world, {inputs.configuration(), tick, &audio}, true, &assets,
+                                    preserved, manifest);
         check(!result && result.error().code == code, "candidate failure category was unexpected");
         check(game->usable(), "old gameplay was not resumed");
         equal(state, *world, *game);
@@ -174,8 +184,8 @@ int main(int argc, char** argv) {
     reject("bad_codec.json", ErrorCode::InvalidArgument);
     // Missing source assets are reported by the platform loader as Io.
     const auto badAssetState = must(scene::snapshot(*world, game->codecs()));
-    auto badAsset = game->replace(world, {inputs.configuration(), tick}, true, &assets, preserved,
-                                  "bad_asset.json");
+    auto badAsset = game->replace(world, {inputs.configuration(), tick, &audio}, true, &assets,
+                                  preserved, "bad_asset.json");
     check(!badAsset && game->usable(), "missing candidate asset did not roll back");
     equal(badAssetState, *world, *game);
     failures.push_back(
@@ -198,7 +208,7 @@ int main(int argc, char** argv) {
     const auto loadsAfterFailure = loader.loads;
     for (unsigned cycle = 0; cycle < 8; ++cycle) {
         const auto state = must(scene::snapshot(*world, game->codecs()));
-        must(game->replace(world, {inputs.configuration(), tick}, true, &assets, preserved,
+        must(game->replace(world, {inputs.configuration(), tick, &audio}, true, &assets, preserved,
                            "v2.json"));
         equal(state, *world, *game);
         step();
@@ -210,10 +220,10 @@ int main(int argc, char** argv) {
           "the replay release was lost or replayed");
     game->stop(*world);
     auto editing = must(scene::snapshot(*world, game->codecs()));
-    must(
-        game->replace(world, {inputs.configuration(), tick}, false, &assets, preserved, "v2.json"));
+    must(game->replace(world, {inputs.configuration(), tick, &audio}, false, &assets, preserved,
+                       "v2.json"));
     equal(editing, *world, *game);
-    must(game->start(*world, {inputs.configuration(), tick}));
+    must(game->start(*world, {inputs.configuration(), tick, &audio}));
     while (game->imageCount() < 64)
         reject("missing_symbol.json", ErrorCode::Io);
     reject("v2.json", ErrorCode::RestartRequired);

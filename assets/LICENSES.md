@@ -10,7 +10,7 @@ Le GLB contient les buffers et le PNG ; aucun téléchargement n'est requis.
 
 Le modèle source est versionné sous LFS et lu directement depuis cette racine
 en développement. Il n'est pas copié dans le build par CMake. Le conditionnement
-automatique et les formats cuits relèvent de la phase 4.
+automatique et les formats cuits restent reportés au futur cuiseur d’assets.
 
 `models/courtyard-{ground,wall,door,character}.glb` : créations originales Somnium,
 2026, dédiées au domaine public sous CC0 1.0. Boîtes, personnage non animé et
@@ -42,3 +42,10 @@ originales Somnium, 2026, CC0 1.0. Cinq frames d'extrema entiers connus,
 sans enregistrement ni source tierce, produites par
 `tools/assets/generate_wav_fixtures.py`. Le fichier `provenance.json` adjacent
 consigne les échantillons attendus et les SHA-256 ; régénération explicite.
+
+`audio/courtyard-{step,door,ambience}.wav` : créations originales Somnium, 2026,
+CC0 1.0. Impacts courts, grincement et ambiance bouclée synthétisés par
+`tools/assets/generate_audio.py` (oscillateurs triangulaires, bruit déterministe
+et enveloppes entières), sans enregistrement ni matériau tiers. PCM mono 16 bits,
+48 kHz ; durées 0,12 s, 0,6 s et 4 s. `audio/provenance.json` identifie chaque
+fichier par SHA-256 ; `--verify` ne modifie rien, régénération explicite seulement.
