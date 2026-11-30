@@ -155,12 +155,17 @@ Racines par défaut : `C:\SomniumCI` et `$HOME/somnium-ci` sous Linux ; override
 `--root`/`SOMNIUM_CI_ROOT`. `tools/` contient les installations ; `cache/cpm/<hash>`,
 `cache/shaders/<hash>` et `cache/sccache/<hash>` sont persistants. Le hash shader
 inclut le lock, son bootstrap et les versions hôtes. Le CLI installé est revalidé
-à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB/OS.
+à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB
+par espace de cache (OS/outils, et checkout sous Windows).
 Les ports des serveurs sccache diffèrent entre Windows et WSL.
 Le serveur est relancé sous verrou avant un build pour prendre le répertoire
 du hash courant. Un probe compile un en-tête modifié deux fois pour vérifier
 que Ninja recompile effectivement à travers sccache, y compris après retour au cache.
-Le hash sccache Windows inclut VSLANG=1033 : les sorties françaises de l'ancien
+Le hash sccache Windows inclut le chemin résolu du checkout et VSLANG=1033 :
+les sorties `/showIncludes` cachées contiennent des chemins absolus, qui ne
+doivent pas être réutilisés par un autre arbre de travail. Après chaque build,
+le contrôle Ninja refuse un en-tête Somnium extérieur au checkout courant,
+même si le nombre de dépendances est non nul. Les sorties françaises de l'ancien
 cache ne sont pas réutilisées. Après chaque build Windows, la CI refuse tout
 objet du projet dont Ninja n'a enregistré aucune dépendance d'en-tête.
 

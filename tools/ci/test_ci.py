@@ -23,6 +23,24 @@ sys.path.insert(0, str(run.ROOT / "tools/gameplay"))
 import tracy_proof
 
 
+class CompilerDependencyTests(unittest.TestCase):
+    def test_cached_header_must_belong_to_current_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "checkout"
+            build = root / "build"
+            source.mkdir()
+            build.mkdir()
+            report = "engine/scene/test.obj: #deps 1, deps mtime 42 (VALID)\n"
+            local = report + "    ../checkout/engine/scene/include/somnium/scene/world.hpp\n"
+            self.assertEqual(run.msvc_dependencies(local, build, source), 1)
+            foreign = report + "    ../other/engine/scene/include/somnium/scene/world.hpp\n"
+            with self.assertRaisesRegex(RuntimeError, "another checkout"):
+                run.msvc_dependencies(foreign, build, source)
+            with self.assertRaisesRegex(RuntimeError, "lost project header"):
+                run.msvc_dependencies(report.replace("#deps 1", "#deps 0"), build, source)
+
+
 class StorageTests(unittest.TestCase):
     @staticmethod
     def build(root, name, age=0, owner="somnium-ci"):
