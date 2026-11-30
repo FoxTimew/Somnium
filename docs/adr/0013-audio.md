@@ -61,4 +61,4 @@ Audio livré en shipping, panneaux de diagnostic exclus. La latence rapportée
 est envoi → postmix SDL ; durée du tampon séparée, aucune mesure acoustique.
 Le remplissage anticipé ajoute sa propre latence ; l'écoute finale reste humaine.
 
-Preuves : CI de l'intégration courante, rejeu des décisions sonores de la cible et écoute finale ; Metal/audio macOS non requis.
+Preuves : écoute physique finale par l'utilisateur ; Metal/audio macOS non requis.

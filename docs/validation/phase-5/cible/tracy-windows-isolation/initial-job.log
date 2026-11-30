@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\ActionsRunner\_work\Somnium\Somnium\tools\gameplay\tracy_proof.py", line 53, in <module>
+    prove(**vars(args))
+  File "C:\ActionsRunner\_work\Somnium\Somnium\tools\gameplay\tracy_proof.py", line 20, in prove
+    subprocess.run([str(host), str(modules), str(assets), str(output / "module.json"), "--tracy"],
+  File "C:\SomniumCI\tools\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\SomniumCI\\runs\\46339929805-1\\build\\iteration-profiling\\bin\\somnium_game_module_tests.exe', 'C:\\SomniumCI\\runs\\46339929805-1\\build\\iteration-profiling\\bin\\modules', 'C:\\ActionsRunner\\_work\\Somnium\\Somnium\\assets', 'C:\\SomniumCI\\runs\\46339929805-1\\gameplay-tracy\\module.json', '--tracy']' returned non-zero exit status 1.

@@ -6,16 +6,21 @@ import json
 import hashlib
 import os
 import shutil
+import socket
+import sys
 from pathlib import Path
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import urllib.error
 
 import run
 import provision
 import storage
+sys.path.insert(0, str(run.ROOT / "tools/gameplay"))
+import tracy_proof
 
 
 class StorageTests(unittest.TestCase):
@@ -255,7 +260,7 @@ class InfrastructureTests(unittest.TestCase):
 
     def test_windows_pipeline_requires_both_engine_captures(self):
         runner = object.__new__(run.Runner)
-        for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain", "content_spikes",
+        for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain",
                      "configure", "build", "test", "gpu", "call", "summary"]:
             setattr(runner, name, lambda *args, **kwargs: None)
         captures = []
@@ -268,8 +273,6 @@ class InfrastructureTests(unittest.TestCase):
         runner.gameplay_proof = gameplay.append
         presets = []
         runner.configure = presets.append
-        spikes = []
-        runner.content_spikes = lambda: spikes.append("content-spikes")
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
@@ -279,9 +282,103 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(gameplay, ["direct3d12", "vulkan"])
         self.assertIn("iteration", presets)
         self.assertNotIn("iteration-profiling", presets)
-        self.assertEqual(spikes, ["content-spikes"])
+        self.assertFalse(hasattr(run.Runner, "content_spikes"))
         workflow = (run.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertNotIn("windows-presentation:", workflow)
+
+
+class AudioLatencyTests(unittest.TestCase):
+    def test_real_device_is_rejected_in_github_actions(self):
+        runner = object.__new__(run.Runner)
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            with self.assertRaisesRegex(RuntimeError, "local explicit"):
+                runner.audio_latency()
+
+    def test_integrated_target_uses_real_child_environment_and_hashes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runner = object.__new__(run.Runner)
+            runner.args = SimpleNamespace(preset="debug", jobs=2)
+            runner.run, runner.suffix, runner.cmake = root, ".exe", "cmake"
+            runner.env = {"SDL_AUDIO_DRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "KEEP": "yes"}
+            runner.doctor, runner.configure, runner.check_space, runner.summary = Mock(), Mock(), Mock(), Mock()
+            runner.build_dir = lambda _: root / "build"
+            binary = root / "build/bin/somnium_audio_output.exe"
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"integrated audio program")
+            calls = []
+
+            def execute(label, command, **arguments):
+                calls.append(label)
+                if label.endswith("build"):
+                    self.assertEqual(command[-2:], ["--target", "somnium_audio_output"])
+                else:
+                    self.assertEqual(command[:2], [binary, "real"])
+                    self.assertEqual(arguments["env"], {"KEEP": "yes"})
+                    command[2].write_text(json.dumps({"status": "validated", "mode": "real"}), encoding="utf-8")
+
+            runner.call = execute
+            with patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}):
+                runner.audio_latency()
+            self.assertEqual(calls, ["audio-latency-build", "audio-latency"])
+            runner.doctor.assert_called_once()
+            runner.check_space.assert_called_once_with(root / "build")
+            self.assertEqual(runner.env["SDL_AUDIO_DRIVER"], "dummy")
+            provenance = json.loads((root / "audio-latency/provenance.json").read_text())
+            self.assertEqual(provenance["binary_sha256"], hashlib.sha256(binary.read_bytes()).hexdigest())
+            self.assertEqual(provenance["report_sha256"], hashlib.sha256((root / "audio-latency/result.json").read_bytes()).hexdigest())
+
+
+class TracyProofTests(unittest.TestCase):
+    def test_windows_and_wsl_have_distinct_explicit_ports(self):
+        with patch.object(tracy_proof.platform, "system", return_value="Windows"):
+            windows = tracy_proof.default_port()
+        with patch.object(tracy_proof.platform, "system", return_value="Linux"):
+            linux = tracy_proof.default_port()
+        self.assertNotEqual(windows, linux)
+        self.assertNotIn(8086, [windows, linux])
+
+    def test_occupied_port_fails_before_starting_processes(self):
+        with tempfile.TemporaryDirectory() as temporary, socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            port = listener.getsockname()[1]
+            root = Path(temporary)
+            with patch.object(tracy_proof.subprocess, "Popen") as launch:
+                with self.assertRaisesRegex(RuntimeError, "occupied"):
+                    tracy_proof.prove(root, root, root, root, root, root, port)
+                launch.assert_not_called()
+
+    def test_collector_and_host_use_same_port_without_mutating_parent(self):
+        with tempfile.TemporaryDirectory() as temporary, socket.socket() as reservation:
+            reservation.bind(("127.0.0.1", 0))
+            port = reservation.getsockname()[1]
+            reservation.close()
+            root = Path(temporary)
+            collector = Mock(returncode=0)
+            collector.poll.return_value = 0
+            calls = []
+
+            def execute(command, **arguments):
+                calls.append((command, arguments))
+                if command[0] == str(root / "host"):
+                    self.assertEqual(arguments["env"]["TRACY_PORT"], str(port))
+                    (root / "module.json").write_text(json.dumps(
+                        {"tracy_connected": True, "retained_images": 64}), encoding="utf-8")
+                    (root / "gameplay.tracy").write_bytes(b"trace")
+                else:
+                    arguments["stdout"].write("game.fixed_update\ngame.v2.fixed_update\n")
+
+            with patch.dict(os.environ, {"TRACY_PORT": "8086"}), \
+                    patch.object(tracy_proof.subprocess, "Popen", return_value=collector) as launch, \
+                    patch.object(tracy_proof.subprocess, "run", side_effect=execute):
+                tracy_proof.prove(root / "capture", root / "export", root / "host", root,
+                                  root, root, port)
+                command = launch.call_args.args[0]
+                self.assertEqual(command[command.index("-p") + 1], str(port))
+                self.assertEqual(os.environ["TRACY_PORT"], "8086")
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(json.loads((root / "result.json").read_text())["port"], port)
 
 
 if __name__ == "__main__":

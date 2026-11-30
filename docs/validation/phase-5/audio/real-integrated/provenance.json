@@ -1,0 +1,9 @@
+{
+  "source_commit": "1e418b511528ae8eef34f03043d2ed4d6cf977d6",
+  "environment": "SDL_AUDIO_DRIVER and SDL_AUDIODRIVER unset only in the child process",
+  "report_sha256": "cf56d4c0e6f0cf4877a72c8c6ad83e8cc7cc912d97fd660a723cd142befbb625",
+  "command": "somnium_audio_output.exe real result.json",
+  "executable_sha256": "fd7b8127201337fae32b2f8f84597ac06e27abdb7ecb5182c3fd135f3632103d",
+  "scope": "Integrated Device, software enqueue to SDL postmix, not acoustic",
+  "executable": "C:/SomniumCI/runs/local-phase5-lot1/build/debug/bin/somnium_audio_output.exe"
+}

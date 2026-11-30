@@ -60,4 +60,4 @@ CUBICSPLINE et graphe : aucun besoin de la cible, reports explicites.
 Animation présente en shipping, diagnostics exclus. Cette décision étend le
 périmètre d'import de l'ADR-0005 ; les références statiques restent inchangées.
 
-Preuves : orientation progressive et calage des pas au lot 3 ; Metal hors couverture requise.
+Preuves : Metal hors couverture requise ; écoute physique des pas traitée dans l'ADR-0013.

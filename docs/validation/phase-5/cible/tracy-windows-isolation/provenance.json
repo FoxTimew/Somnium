@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "binary_source_commit": "7b784ce8ee896ee9e81d4c3b6361805f4cc1de7a",
+  "failed_ci_run": 46339929805,
+  "corrected_proof": "local execution of the CI binary with modified proof script; not a CI result",
+  "binary_sha256": "c66fa606584ec35a189c5f07841e8f7aa7af5d2948971b23d4e25737e8bfbcdd",
+  "script_sha256": "37fe393e84b770f469f2886a12b6affa250150e5757ad04af883b4e6eb02a032",
+  "files": {
+    "initial-capture.log": {
+      "original_sha256": "aacc27300413e1940b361a65e06871b02038172907166b786dbbd0a25671c3ea",
+      "archived_sha256": "cba0d69baaef5d3613ff7ed0bc81ebdfa0847725e41659505ca0088a1629e696"
+    },
+    "initial-host.log": {
+      "original_sha256": "b75465088364242b8bb7acd0f471a0e0712ebd143bce253a858a7af25301fc06",
+      "archived_sha256": "0e48e8a0555cc5da9a64a44ef1099cf9a6b236d648db9657e70ed74f326a5292"
+    },
+    "initial-job.log": {
+      "original_sha256": "c274b6b51d8366457fdea63fff1f5e7b0a7541ce71afb3682ad88b8468189ada",
+      "archived_sha256": "3fbbb98b0b663ed672b56e5380169f46c7bb7989783747c45d0e7411f4778c85"
+    },
+    "fixed/capture.log": {
+      "original_sha256": "0664c2b2e2538ad09889dcc6ce98b46ba9799f477e8a2ca555edf9f399e80eff",
+      "archived_sha256": "4dbf363cc717f0349ad342cd8b6ac1acc7a79c70fad827cb2ba63a2c4b9e84b7"
+    },
+    "fixed/host.log": {
+      "original_sha256": "6964191af544ddea79b3cf12445da6c5819758436c3acda7faf6694fd54a0865",
+      "archived_sha256": "1040acfde39b4d755fb36c2fc2627c1fdcef498b255a443974e06202b95d72b5"
+    },
+    "fixed/module.json": {
+      "original_sha256": "ccd16fbf0934baef7e382137249a238a80624517a09b359fcc254239e149d900",
+      "archived_sha256": "ccd16fbf0934baef7e382137249a238a80624517a09b359fcc254239e149d900"
+    },
+    "fixed/result.json": {
+      "original_sha256": "3ab2394430e4d98eac7042c6fc179162c711f8515d6e12b93b2dea46b30bc0a6",
+      "archived_sha256": "9891cae8f2ed9b109aeb324dad86aa6c88184129d269b25790c44a6cf3c29689"
+    },
+    "fixed/zones.csv": {
+      "original_sha256": "7a18169a202cc2e2586d74b9a1eedebb3fc2bbc69485d0858e8f00735779d871",
+      "archived_sha256": "2d248ebe0e29dfb143e34aa2bb10bda21b6a3b68e0d87baaa0c71cc98f138768"
+    },
+    "fixed/gameplay.tracy": {
+      "original_sha256": "e3b69ba8ca6e3e3cb6abb7e1ce79e70ec44a22fc65277502a6fc298af3fe90b2",
+      "archived_sha256": "e3b69ba8ca6e3e3cb6abb7e1ce79e70ec44a22fc65277502a6fc298af3fe90b2"
+    }
+  }
+}

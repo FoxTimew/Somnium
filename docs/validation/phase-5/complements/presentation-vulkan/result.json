@@ -1,0 +1,97 @@
+{
+  "origin": "CI Windows",
+  "backend": "vulkan",
+  "source_commit": "e49c10c676ce2691a7657ed338149097dd7e73b7",
+  "source_dirty": false,
+  "binary_sha256": "f8b384257fe36d67237dced1af958af57bd9c8be12019979161679daaa8bfd49",
+  "replay_sha256": "4f11ada29e2d56dc322a1f03ada6f786f298ee3583c9643f56a81172f3141566",
+  "scenario_sha256": "3ce4d662118a0a88d69260fa9ba61fa0b51f7288945b1f1efb756be67bf15cba",
+  "input_source": "platform fixed-step replay (no OS input)",
+  "capture_source": "engine-composed-frame (scene + UI, swapchain extent)",
+  "status": "validé",
+  "captures": [
+    {
+      "name": "idle.png",
+      "steps": 30,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 30,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2680
+        }
+      ],
+      "sha256": "9acef398bfec0c803aca9220d3f997f10e63d4bad7d46296d20bb596e3211a58"
+    },
+    {
+      "name": "walk.png",
+      "steps": 92,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 92,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2669
+        }
+      ],
+      "sha256": "e4018793e5e9e30d4c65c3393f5437ebeafb8e5c6e1824942acebbca871086f4"
+    },
+    {
+      "name": "returned-idle.png",
+      "steps": 145,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 145,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2688
+        }
+      ],
+      "sha256": "2df4fa71a781931633d3be3a49130534fa7c548640f4d3651107e10d78664bc2"
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "idle",
+      "b": "walk",
+      "minimum": 100,
+      "different_pixels": 109596
+    },
+    {
+      "a": "walk",
+      "b": "returned-idle",
+      "minimum": 100,
+      "different_pixels": 139334
+    }
+  ]
+}

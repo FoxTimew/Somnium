@@ -280,3 +280,25 @@ requises sous Windows ; des fenêtres apparaissent toujours, mais les recouvreme
 et décorations ne contaminent plus les preuves. La session doit rester ouverte
 avec une swapchain utilisable. Metal emploie le même chemin dans son workflow
 manuel non bloquant. Voir [INPUT.md](INPUT.md).
+
+### Audio (phase 5)
+
+Le pipeline requis utilise `SDL_AUDIO_DRIVER=dummy`, y compris pour les fenêtres
+et captures ; il ne joue aucun son sur le périphérique de la session Windows.
+CTest couvre le mixage, les voix, les décisions CPU du jeu et la continuité au
+postmix pendant les transactions. Les preuves GPU et les captures restent requises.
+
+Après bootstrap, `tools/ci/windows.ps1 audio-latency --preset debug` ou
+`bash tools/ci/linux.sh audio-latency --preset debug` construit le programme
+intégré et mesure le périphérique réel. C'est une commande locale explicite :
+elle refuse GitHub Actions et retire les sélections de pilote factice de son
+environnement enfant. Rapports, empreintes et journaux restent dans le run local ;
+la mesure envoi → postmix SDL ne remplace pas la [fiche d'écoute](AUDIO_LISTENING.md).
+
+La preuve Tracy utilise des ports dédiés : Windows **43270**, Linux **43271**,
+macOS **43272**. Le collecteur reçoit `-p` et son hôte seul reçoit `TRACY_PORT` ;
+les clients de profilage ordinaires conservent leur configuration. Cette séparation
+évite qu'un collecteur Windows joigne un test WSL exposé sur localhost pendant
+un job parallèle. Un port occupé échoue avant lancement ; `tracy_proof.py --port`
+permet un choix local explicite. Le contrôle de connexion et des deux générations
+reste obligatoire, sans répétition silencieuse.

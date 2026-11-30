@@ -1,5 +1,5 @@
 <!--
-Décrit la cible jouable de phase 3 et ses commandes de vérification reproductibles.
+Décrit la cible jouable et ses commandes de vérification reproductibles.
 Les résultats de rendu et les limites de l'environnement restent explicitement identifiés.
 -->
 # Somnium
@@ -11,15 +11,20 @@ souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
 
 Les phases 0 à 4 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
-La phase 5 intègre le lot animation, après validation des deux
+La phase 5 intègre animation et audio, après validation des deux
 [spikes isolés](docs/PHASE_5_SPIKES.md) et des décisions
 [animation](docs/adr/0012-animation-squelettale.md) et
 [audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
-Les commandes `tools/ci/windows.ps1 content-spikes` ou
-`bash tools/ci/linux.sh content-spikes` reproduisent les preuves CI après bootstrap.
-`audio-latency` mesure explicitement le périphérique réel en local ; la CI audio
-reste sur périphérique factice. L'audio moteur attend la validation du lot animation.
+Les spikes de phase 5 sont retirés à la clôture ; leurs preuves sont archivées,
+et les tests intégrés les remplacent dans la CI.
+`tools/ci/windows.ps1 audio-latency` (ou `bash tools/ci/linux.sh audio-latency`)
+mesure explicitement le périphérique réel en local après bootstrap ; la CI audio
+reste sur périphérique factice. Le moteur fournit des voix et composants audio
+dans tous les presets ; le [contrat audio](docs/AUDIO.md) distingue décisions
+déterministes, sortie SDL et mesure logicielle sur périphérique réel.
 Le [contrat d'animation](docs/ANIMATION.md) décrit l'import, les palettes et les preuves.
+[Preuves de la cible animée et sonore](docs/validation/phase-5/cible/README.md),
+[compatibilité du rig tiers et compléments](docs/validation/phase-5/complements/README.md).
 [Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
 [World et codecs](docs/SCENE.md), [preuve analytique de scène](docs/SCENE_VALIDATION.md).
 Windows/Radeon et Linux/WSL2 sont requis ; macOS reste manuel best effort,
@@ -82,15 +87,23 @@ Le backend par défaut est D3D12 sous Windows, Vulkan sous Linux, Metal sous
 macOS. `sandbox --backend vulkan` permet une sélection explicite ; aucune
 substitution silencieuse. Sans `--frames`, la croix ferme la fenêtre.
 Le mode borné ferme après acquisition d'une frame et vérifie sa soumission.
+`--gain 0.5` règle le gain général, `--mute` coupe le son. Le panneau
+« Application audio » expose les mêmes réglages, hors scène et historique.
+Les portes sonnent à l'ouverture, les pas suivent le déplacement après collision
+et l'ambiance est une source spatiale de scène. La [fiche d'écoute](docs/AUDIO_LISTENING.md)
+décrit le contrôle humain, distinct des tests déterministes et du mixage factice.
 Redimensionnement et minimisation utilisent la taille réelle de la swapchain ;
 sans texture, le moteur attend les événements. La présentation VSYNC cadence
-la boucle, avec deux frames en vol et aucun délai artificiel.
+la boucle, avec deux frames en vol et aucun délai artificiel. Le pied de l’overlay
+affiche le mode SDL réellement configuré ; il ne déduit pas la cadence physique
+de l’écran du temps CPU affiché.
 
 Le sandbox charge `assets/scenes/courtyard.json`, ses modèles originaux CC0
 ([licences](assets/LICENSES.md)) et `assets/input/courtyard.json`.
 Le personnage `courtyard-animated.glb` a sept articulations et deux clips LINEAR.
-Le jeu choisit repos/marche selon le déplacement après collision, avec fondu de
-0,2 s et vitesse de lecture proportionnelle à la vitesse obtenue.
+Le jeu résout les clips glTF `idle`/`walk` par nom au démarrage, puis choisit
+repos/marche selon le déplacement après collision. Fondu (0,2 s par défaut),
+vitesse de référence du cycle et vitesse de rotation sont éditables dans Character.
 
 | Commande | Clavier/souris physiques | Manette |
 | --- | --- | --- |
@@ -159,20 +172,22 @@ source n’est copié dans le build. Shipping utilise COOKED : **une seule racin
 provoque un diagnostic, jamais un modèle factice.
 
 `cmake --install build/debug --prefix <dossier>` installe binaire et shaders ;
-il ne conditionne pas les modèles. Avant le futur cuiseur, constituer
+il ne conditionne pas les modèles ni les sons. Avant le futur cuiseur, constituer
 explicitement un package de démonstration hors du build : les
-`models/courtyard-*.glb`, `scenes/courtyard.json` et `input/courtyard.json` sous
+`models/courtyard-*.glb`, `audio/courtyard-*.wav`, `scenes/courtyard.json` et `input/courtyard.json` sous
 `bin/assets/` ; ajouter `replays/courtyard.json` pour le rejeu.
 `replays/animation.json` reproduit repos, marche et retour au repos ;
 `tools/presentation/capture.py --scenario tools/presentation/animation.json`
 emploie les mêmes options `--executable`, `--backend` et `--output` que les autres captures.
-Le test shipping vérifie l’échec sans scène puis sans modèle, et enfin le paquet
+Le test shipping vérifie l’échec sans scène, modèle, mapping ou WAV, et enfin le paquet
 complet depuis un répertoire courant sans rapport.
 Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shipping macOS.
 
 La chaîne actuelle est glTF/GLB + PNG/JPEG → loaders CPU cgltf/stb_image →
 AssetManager typé (Unloaded/Loading/Ready/Failed) → préparation renderer par runtime
-→ World JSON → DrawList indexée interpolée. Les sources restent l’autorité ; KTX2/BC, mipmaps, formats cuits,
+→ World JSON → DrawList indexée interpolée. Les WAV PCM entiers mono/stéréo passent
+par le loader CPU dédié puis la préparation audio ; leurs chemins suivent les
+mêmes racines et demandes comptées. Les sources restent l’autorité ; KTX2/BC, mipmaps, formats cuits,
 jobs et rechargement des modèles/textures sont reportés. La lecture boucle sur les retours partiels,
 limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des racines.
 

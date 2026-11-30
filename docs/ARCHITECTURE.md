@@ -6,7 +6,7 @@ Document validé ; distingue les contrats du MVP des capacités déjà implémen
 
 Statut : **accepté**, 20 octobre 2026, avec les arbitrages D1 à D5 ci-dessous.
 
-Les phases 0 à 3 sont validées, fusionnées `--no-ff` et taguées sur `main`.
+Les phases 0 à 4 sont validées, fusionnées `--no-ff` et taguées sur `main`.
 La phase 2 se termine au tag `phase-2` (`bf0976a`, PR #4) ; `main` est la branche
 par défaut. Infrastructure auto-hébergée intégrée ; [bilan et preuves](validation/phase-2/FIN_DE_PHASE.md).
 Le tag `phase-3` implémente les contrats acceptés des
@@ -82,12 +82,13 @@ l'ADR-0001.
 | `gpu` | Enveloppe SDL GPU, ressources, commandes, frame et présentation | `core`, `platform` | aucune |
 | `renderer` | Meshes et matériaux GPU, caméra de rendu, DrawList, passe forward | `core`, `gpu` | aucune |
 | `assets` | Ressources CPU immuables, loaders, handles et états | `core` | aucune |
+| `audio` | Voix bornées, spatialisation, conversion et sortie SDL | `core`, `assets` | aucune |
 | `scene` | World/EnTT, composants, transforms, hiérarchie et JSON | `core`, `assets` | aucune |
 | `input` | Mapping CPU des événements neutres en actions et axes à pas fixe | `core` | aucune |
 | `debug_ui` | Contexte ImGui, statistiques, inspecteur et édition | `core` | `platform_imgui`, `gpu_imgui`, `scene`, `input` |
 | `platform_imgui` | Backend officiel SDL3 et coopération privée | aucune | `platform` |
 | `gpu_imgui` | Backend officiel SDL GPU et coopération privée | aucune | `gpu` |
-| `runtime` | Engine, orchestration, simulation, extraction et correspondance assets/rendu | `core`, `scene`, `input` | `platform`, `gpu`, `assets`, `renderer`, `debug_ui` si activé |
+| `runtime` | Engine, orchestration, simulation, extraction et correspondance assets/rendu/audio | `core`, `scene`, `input` | `platform`, `gpu`, `assets`, `audio`, `renderer`, `debug_ui` si activé |
 
 `game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`, et
 dans iteration le module `somnium_game_module` à partir des mêmes sources.
@@ -111,8 +112,10 @@ le pas fixe. Le personnage se déplace à 3 unités/s, diagonale normalisée :
 `MoveX/MoveZ` sont tournés par le yaw de FollowCamera, dans le plan horizontal.
 L’orbite et le reset actualisent ce yaw avant le déplacement du même pas ; pitch
 et zoom ne changent ni vitesse ni hauteur. Après résolution des collisions, la
-caméra suit la nouvelle position. Le mesh enfant s’oriente dans la direction
-demandée sans faire tourner son volume de collision.
+caméra suit la nouvelle position. Le mesh enfant s’oriente progressivement dans
+la direction du déplacement résolu, par l’arc quaternion court et à vitesse
+angulaire bornée, sans faire tourner son volume de collision. Aucun déplacement
+contre un mur signifie aussi aucune rotation ni nouveau son de pas.
 
 Les AABB appartiennent uniquement à `game/`, sur des entités racines. La résolution
 balaie X puis Z jusqu’au premier plan d’entrée, même pour un grand déplacement ;
@@ -142,6 +145,8 @@ flowchart TD
     renderer --> gpu
     renderer --> core
     assets --> core
+    audio --> assets
+    audio --> core
     scene --> assets
     scene --> core
     input --> core
@@ -156,6 +161,7 @@ flowchart TD
     runtime --> gpu
     runtime --> renderer
     runtime --> assets
+    runtime --> audio
     runtime --> scene
     runtime --> input
     runtime --> debug_ui
@@ -190,11 +196,13 @@ le réalise. L'appel passe par ce contrat, jamais par un include de `game`.
 Les références de scène et d'inputs sont empruntées pour l'appel. L'état moteur,
 la registry et les ressources restent possédés par `Engine`.
 
-`Engine` possède plateforme/fenêtre, lecteur, device, renderer, loader,
-AssetManager, contexte d’assets, World, SceneRendering et sa préparation par
-handle de Model, profondeur, overlay et boucle. Le jeu conserve les paramètres
-d’orbite et modifie le Transform de la caméra racine. SceneRendering est détruit
-avant World, World libère ses demandes avant AssetManager.
+`Engine` possède plateforme/fenêtre, lecteur, device GPU, renderer, loaders et
+gestionnaires de modèles/sons, device audio et SceneAudio, contexte d’assets,
+World, SceneRendering, profondeur, overlay et boucle. Le jeu conserve les paramètres
+d’orbite dans World et modifie le Transform de la caméra racine. SceneRendering est détruit
+avant World ; World libère ses demandes avant les gestionnaires d’assets. SceneAudio
+et le device audio sont détruits avant SoundManager et platform ; les voix possèdent
+leurs propres demandes pendant leur consommation.
 L'overlay et les ressources renderer sont détruits avant le device. Tous les modules ont
 leurs répertoires et CMakeLists ; aucune cible sans sources réelles ni fonction
 factice n’est créée.
@@ -225,6 +233,8 @@ Ces contrats décrivent les structures et possessions actuellement implémentée
 | Asset CPU | Mesh, matériau ou image immuable après `Ready` ; références internes par handles | `AssetManager` ; emprunts bornés au traitement |
 | `Transform` | Position, quaternion et échelle locaux ; matrice monde dérivée ; historique nécessaire à l'interpolation | composant plat dans le namespace `somnium`, stocké dans World |
 | `AnimationPlayer` | Clips source/destination, horloges doubles non rebouclées et historique de fondu ; indices dans le modèle de MeshRenderer | World ; décisions game, avance scene, extraction runtime |
+| `AudioSource` / `AudioListener` | Handle de son, gain source, distances, boucle/lecture/temps ; auditeur unique orienté par son Transform | World ; horloges scene, réconciliation runtime par PersistentId |
+| `AudioCommands` | Préparation à froid et événements ponctuels (son, émetteur, ordinal, gain/distances), sans type SDL | Runtime possède ; Gameplay emprunte pendant start/fixedUpdate |
 | Hiérarchie | Parent et liens enfants utilisant les identités EnTT ; arbre acyclique, ordre de propagation défini | `scene` |
 | Caméra | Entité Camera + Transform interpolé ; vue inverse, projection RH_ZO, aspect de l’extent | World possède ; game pilote la pose ; runtime extrait |
 | Draw packet | Matrice monde interpolée, handle renderer de mesh, handle renderer de matériau, clé de tri | stockage réutilisable détenu par `runtime` |
@@ -269,7 +279,7 @@ Le `FileReader` résout dans l’ordre `<exécutable>/assets` (shaders compilés
 `<dépôt>/assets` en mode DEVELOPMENT. Le preset shipping choisit COOKED : seule
 la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
 CMake ne copie aucun asset source dans le build. Un package shipping doit apporter
-la scène, le mapping et les modèles dans cette racine ; le test de conditionnement le prépare explicitement
+la scène, le mapping, les modèles et les WAV dans cette racine ; le test de conditionnement le prépare explicitement
 dans un dossier temporaire extérieur au build, avant le futur cuiseur. Son implémentation boucle sur les lectures partielles
 jusqu'à complétion ; erreur, zéro progression prématuré ou taille supérieure à
 256 MiB échouent explicitement. Les tests injectent un flux SDL fragmenté privé.
@@ -356,8 +366,9 @@ L'horloge monotone de `core` exprime les durées en secondes.
 Au démarrage, sandbox fournit le chemin de scène et la table de codecs (moteur
 puis ajouts game). Runtime charge le World transactionnel via le lecteur et le
 contexte d’assets, compile le mapping, appelle
-`Gameplay::start(World&, const StartContext&)` (mapping et tick courant), propage et
-prépare les ressources. En iteration, le démarrage Édition omet start. `requestModel`, `camera()` et les réglages de rendu ont quitté le
+`Gameplay::start(World&, const StartContext&)` (mapping, tick courant et AudioCommands),
+propage et prépare les ressources GPU et PCM avant de reprendre le device audio.
+En iteration, le démarrage Édition omet start et reste muet. `requestModel`, `camera()` et les réglages de rendu ont quitté le
 contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
 
 1. Platform collecte les événements natifs, transmet les événements à son adaptateur
@@ -367,13 +378,17 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    événements différés du poll précédent et ceux du poll courant, dans cet ordre.
 3. Pour chaque pas fixe : demander le rejeu éventuel à platform, `input.advance(tick)`,
    appliquer les commandes d’iteration sur un World candidat.
-   En Jeu, appeler `World::beginStep`, `game.fixedUpdate(world,{seconds,tick,inputs})`,
-   puis `scene::advanceAnimations(world, seconds)` ; en Édition,
-   mettre à jour seulement la caméra d’outil. Terminer par `World::propagate`.
+   En Jeu, appeler `World::beginStep`, ouvrir la collecte audio du tick,
+   `game.fixedUpdate(world,{seconds,tick,inputs,audio})`, puis avancer les horloges
+   d’animation et des sources audio ; en Édition, mettre à jour seulement la caméra
+   d’outil. Après `World::propagate`, avancer les voix logiques, réconcilier les
+   sources par ID et émettre les sons ponctuels avec les positions monde finales.
    Seul game exécute déplacement, collisions, portes et caméra. Chaque transition
    et impulsion n’est consommée qu’une fois.
 4. SceneRendering prépare les nouveaux handles de Model et retire les ressources
    inutilisées avant enregistrement ; matrices, draws et scratch renderer sont réservés.
+   SceneAudio remplit les files de sortie même lorsqu’aucun pas fixe n’a eu lieu.
+   Le device est suspendu avec la simulation pendant la minimisation et le gel de capture.
 5. Acquérir command buffer puis swapchain par `SDL_WaitAndAcquireGPUSwapchainTexture`,
    VSYNC, deux frames en vol. Le second poll met les entrées en attente jusqu’à la
    prochaine décision de capture UI. Une fermeture après acquisition soumet toujours.
@@ -545,13 +560,13 @@ précèdent le gameplay. Les phases suivantes attendent une nouvelle validation.
 | Éditeur complet : gizmos, prefabs, navigateur | Édition de base par codecs et inspecteur séparé dans iteration |
 | Rechargement des modèles/textures et modules moteur | Identité d'asset stable ; shaders et module game seulement au périmètre de la phase 4 |
 | Contextes d'input et modes partageant une source | IDs résolus à la configuration ; une source physique, une destination au MVP, condition limitée aux deltas pendant une action maintenue (ADR-0008) |
-| Audio | Emplacement futur `engine/audio`, sous-système possédé par Engine |
+| Bus audio, effets, formats compressés, musique en flux, HRTF | Voix et sortie SDL confinées dans audio ; décisions du jeu séparées du device |
 | Tilemaps 2D | Emplacement futur `engine/tilemap`, données sans dépendance GPU |
 | Réseau | Emplacement futur `engine/network`, câblage dans runtime |
 | Consoles | Adaptateurs plateforme et GPU confinés, aucune supposition de fichiers desktop dans les loaders |
 
-Les trois derniers emplacements sont réservés dans ce plan uniquement. Aucun
-module vide audio/tilemap/network, système physique ni scripting n'est ajouté.
+Les emplacements tilemap/network sont réservés dans ce plan uniquement. Aucun
+module vide, système physique ni scripting n'est ajouté.
 
 ## 10. Phase 4 — contrats acceptés, intégration par lots
 
@@ -676,7 +691,7 @@ Les [preuves intégrées](validation/phase-4/rechargement/README.md) rassemblent
 résultats Windows/Linux, les captures moteur et les mesures de coût ; les références
 analytiques D5/cube/scène des phases précédentes restent inchangées.
 
-## 11. Phase 5 — animation intégrée
+## 11. Phase 5 — animation et audio
 
 Le lot 1 conserve les frontières : skins, topologie et clips sont des données CPU
 immuables dans assets ; scene expose échantillonnage, mélange, palette et horloges.
@@ -694,11 +709,42 @@ HLSL ; gpu refuse les uniforms dépassant 4 096 octets.
 
 Le personnage original possède sept articulations. Game choisit repos/marche
 selon la vitesse après collision, règle la vitesse de lecture et demande un fondu
-de 0,2 s. Une collision bloquante conduit au repos ; un retour pendant fondu
-échange ses deux clips et horloges sans rupture. L'orientation progressive et
-les décisions sonores restent dans le lot 3. Le lot 2 audio n'est pas implémenté.
+(0,2 s par défaut). Une collision bloquante conduit au repos ; un retour pendant fondu
+échange ses deux clips et horloges sans rupture. Les rôles repos/marche sont résolus
+par les noms glTF `idle`/`walk` dans start ; un nom absent ou ambigu échoue.
+La vitesse de référence du cycle, la durée de fondu et la vitesse angulaire sont
+des champs sérialisés/éditables de Character. Les deux contacts du cycle sont
+calculés par franchissement de phase sur l’intervalle ouvert à gauche ; un grand
+pas conserve leurs ordinaux, un dépassement des 32 événements échoue explicitement.
+Le chemin, le gain et la portée des sons de pas et de porte sont dans Character
+et Door ; les versions précédentes migrent avec sons désactivés. Un Interact
+valide émet une fois avant le passage Closed → Opening. La boucle d’ambiance est
+une AudioSource indépendante ; la caméra de suivi porte l’AudioListener.
 
 La preuve analytique intégrée passe par les vrais loaders et vérifie le joint 84,
 les influences multiples, le miroir, les normales et leur repli singulier. Les
 références D5/cube/scène antérieures restent inchangées. Les détails du format,
 des bornes et des commandes figurent dans [ANIMATION.md](ANIMATION.md).
+
+Audio possède 32 voix à génération et leurs SDL_AudioStream précréés. Le moteur
+reste sur le fil principal ; SDL mixe et sort le son sur son propre fil. Aucun
+callback applicatif n’est installé en production. Les WAV PCM sont préparés à froid
+en stéréo float 48 kHz ; deux blocs de 1 024 frames par voix suffisent en régime
+normal. Les décisions et durées logiques restent déterministes au pas fixe,
+indépendamment du retard du périphérique. Les sources spatiales sont mono ;
+atténuation linéaire et panoramique simple utilisent la position et la droite de
+l’auditeur, sans dépendance du renderer vers audio ou scene.
+
+AudioSource/Listener passent par les codecs, les lecteurs vérifiés et les demandes
+transactionnelles de World. SceneAudio conserve ses voix lors d’un World reconstruit
+si ID, son, boucle et temps sont identiques. Un seek explicite les remplace ;
+Arrêter les coupe. Les événements ponctuels sont bornés et dédupliqués par
+(tick, ID, ordinal). Gain général/coupure sont des réglages d’application, hors
+World et historique, modifiables par options et UI ; seul le gain source est sérialisé.
+
+Les opérations bloquantes prévues préremplissent ponctuellement les voix actives :
+4 s au maximum avant échange de module, 250 ms avant transaction de scène, selon
+les mesures de starvation Debug. La file normale reste à 42,67 ms et l’excédent
+se vide après l’opération. Ce coût et le retard spatial temporaire sont documentés
+dans [AUDIO.md](AUDIO.md), avec les preuves de mix exact, allocation nulle stabilisée,
+continuité du postmix et mesure logicielle de latence sur périphérique réel.

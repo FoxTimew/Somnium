@@ -103,9 +103,9 @@ entre `play/refill` et le callback postmix de test, avec durée du tampon sépar
 Le callback utilise des atomiques lock-free ; son retrait est synchronisé avant
 la destruction du contexte. Il est compilé uniquement dans les tests.
 
-La [mesure Windows intégrée](validation/phase-5/audio/local-windows/real.json)
+La [mesure par la commande Windows intégrée](validation/phase-5/audio/command-final/result.json)
 utilise WASAPI/Realtek, stéréo 48 kHz, tampon de 512 frames (10,67 ms) : médiane
-1,038 ms, p95 6,972 ms. Elle ne mesure pas la sortie acoustique. L'écoute humaine
+0,843 ms, p95 2,253 ms. Elle ne mesure pas la sortie acoustique. L'écoute humaine
 de la cible est un contrôle distinct à la clôture.
 
 ## Scène, runtime et transactions
@@ -153,3 +153,22 @@ sur le candidat. Le service audio reste vivant et réconcilie ses voix. Les
 abonnements EnTT appartenant au module sont ainsi retirés avant leur registry.
 Arrêter réinitialise également la séquence de déduplication ; une nouvelle
 session peut commencer au pas zéro, sans accepter de pas répété en cours de jeu.
+
+## Sons de la cible
+
+Les trois WAV mono originaux CC0 sont produits de façon déterministe par
+`python tools/assets/generate_audio.py --verify` : impact de pas de 120 ms,
+ouverture de porte de 600 ms et ambiance bouclée de quatre secondes. Leur
+provenance et leurs empreintes sont versionnées sous `assets/audio/`.
+
+Character v3 et Door v3 portent leurs sons ponctuels, gain et distances ; un
+chemin vide les désactive pour les anciennes scènes migrées. Start prépare ces
+sons sans les jouer. Les pas franchissent deux contacts par cycle sur `(début,
+fin]`, à cadence déterminée par la vitesse après collision. La porte émet au
+premier Interact à portée seulement. L’ambiance est une AudioSource de scène,
+l’auditeur est la caméra de suivi. Les codecs permettent édition, annulation,
+enregistrement et restauration sans code d’inspecteur propre au jeu.
+
+La [fiche d’écoute](AUDIO_LISTENING.md) donne la commande et les résultats à
+contrôler sur le périphérique réel. Les décisions CPU, le mix exact et les
+compteurs automatiques restent distincts de cette validation humaine.

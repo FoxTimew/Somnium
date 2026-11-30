@@ -1,0 +1,13 @@
+{
+  "tests": 6,
+  "linux": "local-phase5-audio/asan-ubsan",
+  "commit": "1e418b511528ae8eef34f03043d2ed4d6cf977d6",
+  "windows": "local-phase5-lot1/iteration",
+  "files": {
+    "engine/runtime/src/scene_audio.cpp": "15e42d3e80d6216a865007c36fea70781ddf26ff28c7b130c742c2122d3c1ab3",
+    "engine/runtime/tests/audio_lifecycle.cpp": "6e08a374c96edc346d445b8f48d7bd6980bf76c1a4f9261cda121ada0ed9a857",
+    "engine/runtime/tests/scene_audio_tests.cpp": "6d84bade63cc2c333b857709e7495ca9ecb874b1a38c6c653d651c39aa26f775"
+  },
+  "asan_options": "detect_leaks=1:halt_on_error=1",
+  "ubsan_options": "halt_on_error=1:print_stacktrace=1"
+}

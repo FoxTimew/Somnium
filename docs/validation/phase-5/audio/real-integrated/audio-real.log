@@ -1,0 +1,53 @@
+App name: somnium_audio_output.exe
+App version: <unspecified>
+App ID: <unspecified>
+SDL revision: SDL-3.4.18-HEAD-HASH-NOTFOUND
+SDL chose audio backend 'wasapi'
+{
+  "buffer_frames": 512,
+  "buffer_ms": 10.666666666666666,
+  "channels": 2,
+  "device": "Haut-parleurs (Realtek(R) Audio)",
+  "driver": "wasapi",
+  "enqueue_to_postmix_ms": [
+    0.6318,
+    0.954,
+    1.5141,
+    0.2288,
+    0.4467,
+    0.7659,
+    1.026,
+    1.1746,
+    1.696,
+    0.4786,
+    0.1222,
+    0.4119,
+    0.474,
+    0.7366,
+    1.0786,
+    1.4498,
+    1.804,
+    0.4578,
+    0.7527,
+    0.8643
+  ],
+  "frequency": 48000,
+  "injected_delay_ms": 120,
+  "injected_underruns": 32,
+  "latency_max_ms": 1.804,
+  "latency_median_ms": 0.7593000000000001,
+  "latency_min_ms": 0.1222,
+  "latency_p95_ms": 1.696,
+  "latency_scope": "play/refill to SDL postmix; not acoustic output",
+  "max_voices": 32,
+  "mode": "real",
+  "mute_exact": true,
+  "normal_queue_frames": 2048,
+  "pause_preserves_voice": true,
+  "status": "validated",
+  "steady_cpp_allocations": 0,
+  "steady_sdl_allocations": 0,
+  "transition_prefill_32_ms": 194.8626,
+  "transition_prefill_frames": 192000,
+  "version": 1
+}

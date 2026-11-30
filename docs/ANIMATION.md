@@ -96,3 +96,29 @@ la frame composée scène/UI, commandées par le rejeu neutre, sans pixels du bu
 
 Les [preuves du lot 1](validation/phase-5/lot-1/README.md) conservent résultats,
 captures, journaux de validation et durées des jobs requis et manuels.
+
+## Compatibilité avec un rig tiers
+
+La fixture CC0 `engine/assets/tests/fixtures/third_party/UAL1_Standard.glb`
+reste byte à byte celle fournie : 65 articulations, 66 nœuds de topologie,
+43 clips LINEAR et deux primitives. Le test énumère skins/clips et échantillonne
+`Walk_Loop` sur toute sa durée, avec contrôle de finitude de la palette.
+Une capture hors écran non vide sur D3D12, Vulkan/Radeon et lavapipe complète
+ce contrôle ; elle n'est pas une référence analytique. Aucune règle d'import
+n'a été assouplie et le sandbox conserve le personnage original à sept joints.
+Les [résultats de compatibilité](validation/phase-5/complements/README.md)
+consignent empreinte, provenance, captures et CI.
+
+## Décisions du personnage
+
+`game::Character` sérialise la vitesse de référence du cycle de marche, la durée
+de fondu et la vitesse angulaire. Le jeu résout `idle` et `walk` par leur nom glTF
+dans start, avec erreur sur nom absent ou ambigu. Après collision, la vitesse
+réelle divisée par la vitesse de référence règle la cadence. Le mesh enfant se
+tourne par l’arc court vers ce déplacement résolu ; le volume AABB ne tourne pas.
+Un personnage bloqué ne tourne pas et revient au repos.
+
+Les sons de pas sont une décision de game, aux deux contacts du cycle et avec
+une phase de départ éditable. Ils utilisent le temps de destination pendant un
+fondu vers la marche. Aucun événement d’animation ni son n’est ajouté aux clips
+du moteur ; les preuves CPU isolent la décision de la sortie sonore.

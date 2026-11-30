@@ -5,7 +5,9 @@
 Les [ADR-0012](adr/0012-animation-squelettale.md) et
 [ADR-0013](adr/0013-audio.md) sont acceptés.
 Le [rapport des spikes](PHASE_5_SPIKES.md) distingue acquis et preuves restantes.
-Lot 1 autorisé ; arrêt au point de contrôle intermédiaire avant le lot 2.
+Lot 1 validé, quatre compléments vérifiés en CI ; lots 2 et 3 implémentés.
+Les [preuves de la cible](validation/phase-5/cible/README.md) détaillent les
+tests de gameplay, la continuité et les captures ; l'écoute physique reste humaine.
 
 ## Extensions par module
 
@@ -65,8 +67,9 @@ posséder le système vidéo. Les codecs du jeu restent sur les lecteurs vérifi
    Arrêt pour validation du lot 1, avec iteration-profiling manuel et durées CI.
 
 Les [résultats du lot 1](validation/phase-5/lot-1/README.md) rassemblent les preuves
-intégrées, les captures du personnage et les durées CI. Les lots suivants restent
-soumis à la validation de ce point de contrôle.
+intégrées, les captures du personnage et les durées CI. Les
+[compléments](validation/phase-5/complements/README.md) couvrent le rig tiers inchangé,
+la résolution des clips par nom, la vitesse de référence éditable et la présentation.
 
 ## Lots 2/3 — Audio et cible
 
@@ -107,23 +110,49 @@ soumis à la validation de ce point de contrôle.
    générique édite les composants puis enregistre/recharge ; captures moteur des
    poses et réglages sur D3D12/Vulkan. Écoute réelle par l'utilisateur à la clôture.
 
+### Détail des tests CPU du jeu sonore
+
+La sortie est remplacée par un enregistreur de commandes `AudioCommands` dans les
+tests de game : aucun device, SDL, GPU ou horloge murale. Une fixture synthétique
+à cycle de marche d'une seconde permet des pas de 1/8 s représentables exactement.
+Le rejeu ordinaire à 60 Hz vérifie séparément la répétabilité des décisions.
+
+| Cas | Attendu |
+| --- | --- |
+| Repos, marche, vitesse réelle divisée par la vitesse de référence | Horloges/fondu cohérents, impacts aux franchissements de phase `(début, fin]` ; aucun front dupliqué. |
+| Mur bloquant et glissement | Zéro nouveau pas sans déplacement ; cadence liée au déplacement résolu le long du mur. |
+| Grand pas franchissant plusieurs impacts | Tous les impacts dans l'ordre avec ordinaux distincts, dépassement de capacité explicite. |
+| Interact près/loin, porte déjà en mouvement ou ouverte | Un son au passage fermé → ouverture, aucun dans les autres cas. |
+| Orientation | Arc quaternion court, vitesse angulaire bornée, direction du déplacement résolu, aucune rotation contre un mur sans mouvement. |
+| Instantané et redémarrage en plein fondu | Même suite d'impacts et mêmes paramètres après restauration ; aucune décision émise par start. |
+| Codec courant et migrations | Chemins de WAV logiques, paramètres éditables conservés, ancien contenu sans son encore lisible ; erreur explicite sur son invalide. |
+| Édition/enregistrement/Arrêter | Réglages de source et du jeu sauvegardés/restaurés ; gain général/coupure hors instantané. |
+| Régime stabilisé | Zéro allocation C++ dans les pas de jeu après préchauffage, commandes et buffers de preuve réservés. |
+
+La [fiche d'écoute](AUDIO_LISTENING.md) distingue ce protocole déterministe du
+contrôle humain de la sortie physique. Le package shipping doit contenir les WAV
+référencés ; son test vérifie aussi l'échec sans repli vers le dépôt si un son manque.
+
 ## CI et shipping
 
-Les spikes sont des projets autonomes sous tools, exécutés avant les builds moteur
-sur Windows/Linux ; aucun include ni objet du moteur. Cache CPM/sccache existant,
-preuves et journaux par run, aucun service d'artefacts GitHub. Délai maximal 60 s
-par expérience, doctor/espace libre avant build, rétention inchangée. Les workflows
-restent de simples appels aux scripts ; macOS reste manuel et non requis.
+Les spikes autonomes ont été retirés après leur remplacement par les tests
+intégrés ; leurs résultats restent archivés. Cache CPM/sccache existant, preuves
+et journaux par run, aucun service d'artefacts GitHub. Doctor/espace libre avant
+build et rétention inchangés. Les workflows restent de simples appels aux
+scripts ; macOS reste manuel et non requis.
 
 Tous les presets existants et ASan/UBSan Linux restent requis. Les PNG/provenances
 D5, cube, scène et rechargement sont inchangés. L'extension de check_shipping
 rejette les cibles/sources des deux spikes et teste ces rejets. Au lot 1,
 elle vérifie positivement import, échantillonnage et codec dans le graphe,
 AnimationPlayer dans le binaire et le manifeste skinné installé ; ses tests
-négatifs retirent chaque capacité. Le lot 2 ajoutera la présence de l'audio et
-l'absence de ses diagnostics. Tests CPU de codecs/snapshot
+négatifs retirent chaque capacité. Elle vérifie également la présence de l'audio
+et l'absence de ses diagnostics. Tests CPU de codecs/snapshot
 et animation/audio également en shipping ; pas de nouvelle option cachant ces capacités.
 
-À la fin de phase : retrait des deux spikes et de leur commande CI, archive
-des résultats dans docs/validation, documentation/ADR alignés, CI verte et résumé.
-Pas de fusion ni tag de phase 5 avant validation explicite.
+Les [preuves audio intégrées](validation/phase-5/audio/README.md) conservent
+mixage, mesures de latence et continuité pendant les transactions. La commande
+locale `audio-latency` utilise désormais le programme de test intégré ; elle
+refuse GitHub Actions et enlève le pilote factice de son environnement enfant.
+Pas de fusion ni tag de phase 5 avant validation explicite ; l'écoute finale
+reste un contrôle humain.

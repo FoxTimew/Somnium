@@ -1,5 +1,5 @@
 <!-- Résultats historiques des expériences isolées avant acceptation des ADR.
-     Les mesures de transport et de sortie ne remplacent pas les futurs tests intégrés. -->
+     Les mesures de transport et de sortie ne remplacent pas les tests intégrés. -->
 # Phase 5 — Palette de skinning et audio
 
 Ce rapport conserve les mesures et la proposition initiale du spike (64 mat4).
@@ -7,11 +7,12 @@ L'[ADR-0012 accepté](adr/0012-animation-squelettale.md) retient ensuite 85 matr
 affines ; le [contrat intégré du lot 1](ANIMATION.md) décrit cette implémentation
 et la correction de la borne GPU à 4 096 octets.
 
-Point de contrôle avant tout code dans engine/ ou game/. SDL **3.4.18**, cgltf
+Point de contrôle initial, avant tout code dans engine/ ou game/. SDL **3.4.18**, cgltf
 **1.15** pour l'étude d'import, nlohmann/json **3.12.0** ; compilateurs et chaîne
 HLSL déjà épinglés. Les deux exécutables autonomes sous
-[tools/content_spikes](../tools/content_spikes/README.md) ne lient aucun objet du moteur.
-Ils seront retirés à la clôture, avec conservation de ces preuves.
+[tools/content_spikes à 7b784ce](https://github.com/FoxTimew/Somnium/tree/7b784ce8ee896ee9e81d4c3b6361805f4cc1de7a/tools/content_spikes)
+ne liaient aucun objet du moteur. Ils sont retirés à la clôture ; leurs sources
+restent dans l'historique, leurs preuves dans ce rapport et son archive.
 
 ## Palette : résultat et limite retenue
 
@@ -70,9 +71,9 @@ file de deux blocs ajoute sa latence propre. L'oracle d'allocation actuel ne cou
 pas le driver, le resampling ni le chemin de voix complet ; ceux-ci restent au lot 2.
 L'écoute de la cible complète reste un contrôle humain de fin de phase.
 
-## Reproduction et CI
+## Reproduction et CI historiques
 
-Après provisionnement et `shader-toolchain`, lancer `content-spikes` avec le wrapper
+Sur le commit historique ci-dessus, après provisionnement et `shader-toolchain`, lancer `content-spikes` avec le wrapper
 Windows ou Linux ; mêmes arguments qu'en CI. `audio-latency` est une opération
 locale explicite et refuse `GITHUB_ACTIONS=true`. Aucun accès au vrai périphérique
 audio en CI. Les processus sont bornés à 60 s ; un device requis absent, un
@@ -94,5 +95,8 @@ Coût des nouvelles étapes, caches chauds (secondes) :
 Les durées complètes des jobs et la couverture sont conservées dans
 l'[archive du point de contrôle](validation/phase-5/checkpoint/README.md).
 
-Propositions à valider : [ADR-0012](adr/0012-animation-squelettale.md),
+Décisions acceptées depuis ce point de contrôle : [ADR-0012](adr/0012-animation-squelettale.md),
 [ADR-0013](adr/0013-audio.md), [extensions par module et plan de tests](PHASE_5_TEST_PLAN.md).
+La CI actuelle exécute les preuves intégrées de skinning, de mixage, de continuité
+et de gameplay. `audio-latency` conserve son rôle local explicite, avec le
+programme intégré `somnium_audio_output` décrit dans [AUDIO.md](AUDIO.md).

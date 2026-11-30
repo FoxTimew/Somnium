@@ -42,9 +42,10 @@ Le document contient `version`, `nextId`, `settings`, `activeCamera`, `entities`
 Chaque entité contient `id` et un objet `components`. Chaque composant est un
 enregistrement `version/data`, identifié par un nom stable qualifié :
 `somnium.Name`, `somnium.Transform`, `somnium.Hierarchy`, `somnium.MeshRenderer`,
-`somnium.Camera`, `somnium.DirectionalLight`, ou un nom du jeu comme `game.Door`.
+`somnium.Camera`, `somnium.DirectionalLight`, `somnium.AnimationPlayer`,
+`somnium.AudioSource`, `somnium.AudioListener`, ou un nom du jeu comme `game.Door`.
 
-Les parents et les références du jeu sont des PersistentId ; les modèles sont
+Les parents et les références du jeu sont des PersistentId ; modèles et sons sont
 des chemins logiques. Ni identifiants EnTT, ni handles, ni matrices monde, ni
 historique temporel ne sont enregistrés. Transform v2 écrit `rotation: [x,y,z,w]`
 sans renormalisation ni changement de signe ; la longueur au carré, calculée en
@@ -70,10 +71,10 @@ porte enregistre une référence à son pivot sans résoudre les IDs lui-même n
 capturer une adresse de composant qui pourrait être déplacée pendant le chargement.
 La scène active n'est remplacée qu'après succès complet.
 
-Le contexte d'assets demande les modèles par chemin logique et contrôle leur état.
+Le contexte d'assets demande modèles et sons par chemin logique et contrôle leur état.
 Failed invalide la transaction avec le diagnostic du loader. World conserve les
 demandes comptées ; destruction et échec les relâchent. Deux Worlds peuvent demander
-le même modèle sans qu'abandonner l'un invalide l'autre. Le manager refuse un unload
+le même asset sans qu'abandonner l'un invalide l'autre. Le manager refuse un unload
 forcé tant qu'une demande comptée existe et fournit le chemin inverse du handle
 pour la sérialisation. Le manager et son lecteur vivent plus longtemps que World.
 
@@ -98,17 +99,23 @@ Le sandbox charge `scenes/courtyard.json` avec les codecs `game.AabbCollider`,
 expose délibérément `nlohmann::json` ; game utilise `requireFields`, `readString`,
 `readNumber`, `readVector3` et le résolveur commun. Un futur format binaire peut
 partir de la même valeur. Le round-trip d’une porte en mouvement conserve sa
-progression, référence au pivot et rotation fermée. Door v2 et FollowCamera v2
-conservent l’état d’initialisation ; FollowCamera écrit les radians, l’orbite de
-réinitialisation et l’orbite courante. Les versions 1 migrent explicitement.
+progression, référence au pivot et rotation fermée. Character v3 expose vitesse,
+vitesse de référence du cycle, vitesse angulaire, durée de fondu, phase du premier
+pas et son de pas ; Door v3 ajoute son son d'ouverture. Chaque son ponctuel porte
+un chemin logique (vide pour désactiver), un gain et deux distances. Les WAV
+spatiaux sont mono ; un fichier absent, stéréo ou invalide fait échouer la
+transaction. Les versions 1/2 migrent explicitement vers ces champs, sons désactivés.
+Door conserve son état d’initialisation ; FollowCamera v2 écrit les radians,
+l’orbite de réinitialisation et l’orbite courante. Sa version 1 migre explicitement.
 
 `snapshot` capture la chaîne canonique et les données temporelles des codecs.
-`restore` reconstruit transactionnellement World, redemande les modèles et restaure
+`restore` reconstruit transactionnellement World, redemande modèles/sons et restaure
 l’historique sans l’écraser avec `beginStep`. Les callbacks temporels sont appariés ;
 Transform les utilise pour son TRS précédent. Ces capacités sont testées dans
 tous les presets, shipping compris. Les modes runtime et la caméra debug_ui sont
 compilés seulement avec `SOMNIUM_ENABLE_ITERATION`. Le jeu conserve ses références
-durables par PersistentId et reçoit `{mapping, tick}` au démarrage.
+durables par PersistentId et reçoit `{mapping, tick, audio}` au démarrage ; ce dernier
+est un service neutre emprunté, sans SDL ni renderer.
 
 L’inspecteur parcourt World en lecture seule et sélectionne par ID persistant.
 Dans iteration, chaque codec fournit facultativement des défauts JSON et des
