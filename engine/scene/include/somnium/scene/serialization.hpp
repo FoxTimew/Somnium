@@ -19,6 +19,9 @@ class DeserializeContext final {
     [[nodiscard]] Result<assets::AssetHandle<assets::Model>> requestModel(std::string_view path) {
         return m_world.requestModel(path);
     }
+    [[nodiscard]] Result<assets::SoundHandle> requestSound(std::string_view path) {
+        return m_world.requestSound(path);
+    }
 
   private:
     struct Reference {

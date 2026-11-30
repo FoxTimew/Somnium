@@ -109,6 +109,8 @@ Result<void> VoicePool::update(Voice voice, const Source& source) {
 Result<void> VoicePool::advance(double seconds) {
     if (!std::isfinite(seconds) || seconds < 0)
         return tl::unexpected(invalid("Invalid audio fixed-step delta"));
+    if (seconds == 0)
+        return {};
     for (const auto& slot : m_slots)
         if (slot.active && !std::isfinite(slot.state.playback.time + seconds))
             return tl::unexpected(invalid("Audio clock overflow"));
@@ -116,7 +118,8 @@ Result<void> VoicePool::advance(double seconds) {
         if (!slot.active)
             continue;
         slot.state.playback.time += seconds;
-        if (!slot.state.playback.loop && slot.state.playback.time >= slot.state.duration)
+        if (!slot.state.playback.loop &&
+            slot.state.duration - slot.state.playback.time <= core::kAudioClockToleranceSeconds)
             retire(slot);
     }
     return {};

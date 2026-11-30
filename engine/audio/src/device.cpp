@@ -1,5 +1,6 @@
 // Feeds precreated SDL streams from bounded main-thread voice state and prepared PCM.
 // SDL alone owns conversion to the hardware format, mixing and its output thread.
+#include <SDL3/SDL_audio.h>
 #include <SDL3/SDL_init.h>
 #include <algorithm>
 #include <array>
@@ -153,6 +154,9 @@ Result<void> Device::prepare(assets::SoundHandle handle) {
     auto borrowed = m_impl->sounds.get(handle);
     if (!borrowed)
         return tl::unexpected(borrowed.error());
+    for (const auto& prepared : m_impl->prepared)
+        if (prepared.sound == handle)
+            return {}; // Immutable data was already checked and converted at a cold boundary.
     const auto& sound = borrowed->get();
     if ((sound.channels != 1 && sound.channels != 2) || sound.sampleRate == 0 ||
         sound.sampleRate > static_cast<std::uint32_t>(std::numeric_limits<int>::max()) ||
@@ -164,8 +168,6 @@ Result<void> Device::prepare(assets::SoundHandle handle) {
     Prepared* available = nullptr;
     std::uint64_t used = 0;
     for (auto& entry : m_impl->prepared) {
-        if (entry.sound == handle)
-            return {};
         if (entry.sound && !m_impl->sounds.state(entry.sound))
             entry = {};
         if (!entry.sound && !available)
@@ -277,13 +279,30 @@ Result<void> Device::advance(double seconds) {
     return m_impl->voices.advance(seconds);
 }
 Result<void> Device::refill(const Listener& listener) {
+    return fill(listener, core::kAudioBlockFrames * core::kAudioQueueBlocks, false);
+}
+Result<void> Device::prefill(const Listener& listener, std::uint32_t frames) {
+    if (frames < core::kAudioBlockFrames * core::kAudioQueueBlocks ||
+        frames > core::kAudioModulePrefillFrames)
+        return tl::unexpected(
+            invalid("Audio prefill must be between the normal queue and four seconds"));
+    // Grow every active queue one block per round, so the last voice cannot starve
+    // while a four-second queue is being built for the first voice.
+    auto target = core::kAudioBlockFrames * core::kAudioQueueBlocks;
+    for (;;) {
+        auto filled = fill(listener, target, true);
+        if (!filled || target == frames)
+            return filled;
+        target = std::min(frames, target + core::kAudioBlockFrames);
+    }
+}
+Result<void> Device::fill(const Listener& listener, std::uint32_t target, bool activeOnly) {
     auto valid = detail::validateListener(listener);
     if (!valid)
         return valid;
-    constexpr std::uint32_t target = core::kAudioBlockFrames * core::kAudioQueueBlocks;
     for (std::size_t index = 0; index < m_impl->outputs.size(); ++index) {
         auto& output = m_impl->outputs[index];
-        if (!output.voice)
+        if (!output.voice || (activeOnly && !contains(output.voice)))
             continue;
         auto* stream = m_impl->streams[index];
         const int queuedBytes = SDL_GetAudioStreamQueued(stream);
@@ -378,7 +397,7 @@ Statistics Device::statistics() const {
 const DeviceInfo& Device::info() const {
     return m_impl->info;
 }
-SDL_AudioDeviceID detail::Access::native(const Device& device) {
+std::uint32_t detail::Access::native(const Device& device) {
     return device.m_impl->native;
 }
 Result<std::size_t> detail::Access::readVoice(Device& device, Voice voice,

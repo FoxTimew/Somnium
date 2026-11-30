@@ -30,6 +30,16 @@ struct State;
 struct Capture;
 } // namespace somnium::input
 namespace somnium::debug_ui {
+struct AudioSettings {
+    float gain = 1;
+    bool muted = false;
+};
+struct AudioState {
+    float gain = 1;
+    bool muted = false;
+    std::uint32_t active = 0;
+    std::uint64_t underruns = 0;
+};
 #if defined(SOMNIUM_ENABLE_ITERATION)
 struct HistoryStats {
     std::size_t undoCount, redoCount, bytes;
@@ -67,6 +77,8 @@ class Overlay final {
     SOMNIUM_ENGINE_API void selectComponent(std::string_view component);
 #endif
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prepare();
+    SOMNIUM_ENGINE_API void audioState(AudioState state);
+    [[nodiscard]] SOMNIUM_ENGINE_API std::optional<AudioSettings> takeAudioSettings();
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> render();
 
   private:

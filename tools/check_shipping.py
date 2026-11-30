@@ -51,6 +51,22 @@ def validate_animation(commands, binary=None, installed=None):
         raise ValueError("Shipping omits the skinning shader manifest")
 
 
+def validate_audio(commands, binary=None, installed=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/assets/src/sound_loader.cpp", "engine/audio/src/device.cpp",
+                   "engine/scene/src/audio_codec.cpp", "engine/runtime/src/scene_audio.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits required audio source: {source}")
+    if binary is not None:
+        for codec in [b"somnium.AudioSource", b"somnium.AudioListener"]:
+            if codec not in binary:
+                raise ValueError(f"Shipping binary omits the audio codec: {codec!r}")
+        if b"Application settings / not saved in scene" in binary:
+            raise ValueError("Shipping binary contains the audio diagnostic panel")
+    if installed is not None and any(re.search(r"somnium_audio_(?:output|lifecycle)", path) for path in installed):
+        raise ValueError("Shipping installs an audio diagnostic executable")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
@@ -64,6 +80,7 @@ def main():
     try:
         validate(targets, commands, cache)
         validate_animation(commands)
+        validate_audio(commands)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
@@ -88,6 +105,7 @@ def main():
             files = sorted(path.relative_to(installation).as_posix()
                            for path in installation.rglob("*") if path.is_file())
             validate_animation(commands, binary.read_bytes(), files)
+            validate_audio(commands, binary.read_bytes(), files)
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

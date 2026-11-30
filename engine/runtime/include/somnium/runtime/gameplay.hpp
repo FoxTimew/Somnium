@@ -3,17 +3,20 @@
 #pragma once
 #include <cstdint>
 #include <somnium/input/input.hpp>
+#include <somnium/runtime/audio_commands.hpp>
 #include <somnium/scene/world.hpp>
 
 namespace somnium::runtime {
 struct StartContext {
     const input::Configuration& mapping;
     std::uint64_t tick = 0;
+    AudioCommands* audio = nullptr;
 };
 struct FixedUpdate {
     double seconds;
     std::uint64_t tick;
     const input::State& inputs;
+    AudioCommands* audio = nullptr;
 };
 class Gameplay {
   public:

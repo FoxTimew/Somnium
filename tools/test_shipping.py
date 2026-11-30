@@ -1,11 +1,29 @@
 # Exercises shipping guards against injected targets, sources and enabled features.
 # The production check additionally reads the real generated CMake/Ninja graph in every CI run.
 import unittest
-from check_shipping import validate, validate_animation
+from check_shipping import validate, validate_animation, validate_audio
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
+
+    def test_audio_is_required_without_its_diagnostics(self):
+        commands = [{"file": "/repo/" + path} for path in [
+            "engine/assets/src/sound_loader.cpp", "engine/audio/src/device.cpp",
+            "engine/scene/src/audio_codec.cpp", "engine/runtime/src/scene_audio.cpp"]]
+        binary = b"somnium.AudioSource somnium.AudioListener"
+        validate_audio(commands, binary, ["bin/sandbox.exe"])
+        for removed in range(len(commands)):
+            with self.assertRaisesRegex(ValueError, "source"):
+                validate_audio(commands[:removed] + commands[removed + 1:])
+        for codec in [b"somnium.AudioSource", b"somnium.AudioListener"]:
+            with self.assertRaisesRegex(ValueError, "codec"):
+                validate_audio(commands, binary.replace(codec, b""))
+        with self.assertRaisesRegex(ValueError, "panel"):
+            validate_audio(commands, binary + b"Application settings / not saved in scene")
+        for executable in ["bin/somnium_audio_output.exe", "bin/somnium_audio_lifecycle"]:
+            with self.assertRaisesRegex(ValueError, "diagnostic executable"):
+                validate_audio(commands, binary, [executable])
 
     def test_animation_is_required_in_graph_binary_and_installation(self):
         commands = [{"file": path} for path in ["C:\\repo\\engine\\assets\\src\\animation_import.cpp",

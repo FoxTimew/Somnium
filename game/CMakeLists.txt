@@ -86,6 +86,8 @@ if(SOMNIUM_ENABLE_ITERATION)
             somnium_game_v2_publication somnium_game_bad_start_publication
             somnium_game_bad_codec_publication somnium_game_bad_asset_publication
             somnium_game_bad_abi_publication somnium_game_missing_symbol_publication)
+        add_dependencies(somnium_audio_lifecycle somnium_game_module_publication
+            somnium_game_v2_publication somnium_game_bad_start_publication)
         add_test(NAME somnium_game_module_tests COMMAND somnium_game_module_tests
             "${CMAKE_BINARY_DIR}/bin/modules" "${PROJECT_SOURCE_DIR}/assets"
             "${CMAKE_BINARY_DIR}/game-module-proof.json")

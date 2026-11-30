@@ -25,9 +25,10 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
 - **Tampons** : WAV convertis hors chemin chaud au format stéréo float 48 kHz.
   Blocs de 1 024 frames, deux blocs/voix (42,67 ms), streams/tableaux préchauffés,
   aucun agrandissement stabilisé. Retard : silence et compteur d'underrun,
-  rattrapage borné. Mesurer les underruns pendant échange de module, restauration
-  et Jouer/Arrêter ; si nécessaire, préremplir les voix actives avant ces opérations
-  bloquantes, pour une durée bornée mesurée/documentée, sans agrandir la file normale.
+  rattrapage borné. Les échanges Debug mesurés dépassent deux secondes sous Windows :
+  préremplissage des voix actives plafonné à **4 s avant échange de module**, **250 ms
+  avant transaction de scène** ; aucune modification de la file normale. Les tests
+  mesurent échange/rollback, restauration et Jouer/Arrêter, puis le retour à la file normale.
   Le device peut utiliser une autre fréquence.
 - **Position** : source spatiale mono, stéréo réservée aux sons non spatiaux.
   Atténuation linéaire entre min/max ; pan = projection de la direction vers
@@ -45,7 +46,7 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
   réconciliation par PersistentId/source, voix conservées, boucle non redémarrée.
   Minimisation : device suspendu avec la simulation, mêmes voix à la restauration.
 - **Synchronisation** : aucun callback applicatif en production ; les APIs SDL
-  verrouillent leurs streams. Callback postmix du spike uniquement : scan borné,
+  verrouillent leurs streams. Callback postmix des tests uniquement : scan borné,
   atomiques lock-free, aucune allocation/attente, retrait synchronisé avant
   destruction du contexte ; aucun état global mutable dans le moteur.
 
@@ -60,4 +61,4 @@ Audio livré en shipping, panneaux de diagnostic exclus. La latence rapportée
 est envoi → postmix SDL ; durée du tampon séparée, aucune mesure acoustique.
 Le remplissage anticipé ajoute sa propre latence ; l'écoute finale reste humaine.
 
-Preuves : loader WAV, décisions/rejeu, spatialisation, saturation, continuité des boucles à l'échange, allocations sur device actif et écoute finale restent à démontrer aux lots 2/3 ; Metal/audio macOS non requis.
+Preuves : CI de l'intégration courante, rejeu des décisions sonores de la cible et écoute finale ; Metal/audio macOS non requis.

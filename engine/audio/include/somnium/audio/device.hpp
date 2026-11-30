@@ -77,6 +77,9 @@ class Device final {
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stopAll();
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> refill(const Listener& listener);
+    // Cold boundary only, at most four seconds; normal refill retains its two-block target.
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prefill(const Listener& listener,
+                                                          std::uint32_t frames);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setPaused(bool paused);
     [[nodiscard]] SOMNIUM_ENGINE_API bool paused() const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setSettings(Settings settings);
@@ -87,6 +90,8 @@ class Device final {
   private:
     struct Impl;
     explicit Device(std::unique_ptr<Impl> implementation);
+    [[nodiscard]] Result<void> fill(const Listener& listener, std::uint32_t frames,
+                                    bool activeOnly);
     std::unique_ptr<Impl> m_impl;
     friend struct detail::Access;
 };

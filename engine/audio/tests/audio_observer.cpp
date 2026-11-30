@@ -1,6 +1,7 @@
 // Counts bounded postmix observations with lock-free atomics and no audio-thread allocation.
 // SDL's callback removal synchronizes before reset or destruction of the test context.
 #include "audio_observer.hpp"
+#include <SDL3/SDL_audio.h>
 #include <SDL3/SDL_timer.h>
 #include <atomic>
 #include <cmath>

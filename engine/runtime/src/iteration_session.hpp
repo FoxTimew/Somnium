@@ -10,8 +10,9 @@ class IterationSession final {
   public:
     IterationSession(std::unique_ptr<scene::World>& world, Gameplay& game,
                      const scene::CodecRegistry& codecs, const input::Configuration& mapping,
-                     scene::AssetContext* assets = nullptr)
-        : m_world(world), m_game(game), m_codecs(codecs), m_mapping(mapping), m_assets(assets) {}
+                     scene::AssetContext* assets = nullptr, AudioCommands* audio = nullptr)
+        : m_world(world), m_game(game), m_codecs(codecs), m_mapping(mapping), m_assets(assets),
+          m_audio(audio) {}
     SOMNIUM_ENGINE_API ~IterationSession();
     IterationSession(const IterationSession&) = delete;
     IterationSession& operator=(const IterationSession&) = delete;
@@ -33,6 +34,7 @@ class IterationSession final {
     const scene::CodecRegistry& m_codecs;
     const input::Configuration& m_mapping;
     scene::AssetContext* m_assets;
+    AudioCommands* m_audio;
     scene::WorldSnapshot m_editing;
     bool m_playing = false;
 };

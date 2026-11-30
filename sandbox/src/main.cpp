@@ -9,8 +9,11 @@
 #endif
 #include <somnium/runtime/engine.hpp>
 
+#include <cerrno>
 #include <charconv>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <string>
 #include <string_view>
@@ -25,16 +28,34 @@ int main(int argc, char** argv) {
     somnium::runtime::EngineConfig config;
     config.scenePath = "scenes/courtyard.json";
     config.inputPath = "input/courtyard.json";
-    for (int index = 1; index < argc; index += 2) {
-        if (index + 1 >= argc) {
-            std::fputs("Usage: sandbox [--frames N] [--backend vulkan|direct3d12|metal] [--replay "
-                       "path] [--capture-step N] [--capture-output prefix]\n",
-                       stderr);
+    for (int index = 1; index < argc;) {
+        const std::string_view key(argv[index++]);
+        if (key == "--mute") {
+            config.muted = true;
+            continue;
+        }
+        if (index >= argc) {
+            std::fputs(
+                "Usage: sandbox [--frames N] [--backend vulkan|direct3d12|metal] [--replay "
+                "path] [--capture-step N] [--capture-output prefix] [--gain 0..4] [--mute]\n",
+                stderr);
             return 2;
         }
-        const std::string_view key(argv[index]), value(argv[index + 1]);
+        const char* argument = argv[index++];
+        const std::string_view value(argument);
         if (key == "--backend")
             config.backend = value;
+        else if (key == "--gain") {
+            char* end = nullptr;
+            errno = 0;
+            const float gain = std::strtof(argument, &end);
+            if (errno != 0 || end == argument || end != argument + value.size() ||
+                !std::isfinite(gain) || gain < 0 || gain > somnium::core::kMaxAudioGain) {
+                std::fputs("--gain requires a finite number in [0,4]\n", stderr);
+                return 2;
+            }
+            config.gain = gain;
+        }
 #if defined(SOMNIUM_ENABLE_ITERATION)
         else if (key == "--mode") {
             if (value != "edit" && value != "play")

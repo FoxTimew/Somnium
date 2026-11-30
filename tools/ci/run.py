@@ -91,6 +91,7 @@ class Runner:
         # Stable /showIncludes language is required by Ninja and sccache on French Windows.
         self.env["VSLANG"] = "1033"
         self.env["SDL_ASSERT"] = "abort"
+        self.env["SDL_AUDIO_DRIVER"] = "dummy"
         self.env["SDL_LOGGING"] = "*=verbose"
         if SYSTEM == "Linux":
             self.env.update(CC="clang-18", CXX="clang++-18")
@@ -261,6 +262,14 @@ class Runner:
                      f"{audio['steady_cpp_allocations']}/{audio['steady_sdl_allocations']}, "
                      f"injected underruns {audio['injected_underruns']}; `{audio_path}`")
         if preset in ["iteration", "iteration-profiling"]:
+            lifecycle_path = self.build_dir(preset) / "audio-lifecycle.json"
+            lifecycle = json.loads(lifecycle_path.read_text(encoding="utf-8"))
+            if lifecycle["status"] != "validated":
+                raise RuntimeError("Audio lifecycle proof did not validate")
+            for operation in lifecycle["operations"]:
+                self.summary(f"Audio {preset} {operation['name']}: {operation['milliseconds']:.3f} ms, "
+                             f"prefill {operation['prefill_frames']} frames, "
+                             f"underruns {operation['underruns']}, silent frames {operation['silent_frames']}; `{lifecycle_path}`")
             measurement = json.loads((self.build_dir(preset) / "iteration-benchmark.json").read_text(encoding="utf-8"))
             self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "
                          f"restore p95 {measurement['restore_p95_ms']:.3f} ms, "

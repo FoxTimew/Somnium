@@ -15,7 +15,7 @@ Result<void> IterationSession::play(std::uint64_t tick) {
     auto candidate = scene::restore(*saved, m_codecs, m_assets);
     if (!candidate)
         return tl::unexpected(candidate.error());
-    auto started = m_game.start(**candidate, {m_mapping, tick});
+    auto started = m_game.start(**candidate, {m_mapping, tick, m_audio});
     if (!started) {
         m_game.stop(**candidate);
         return started;

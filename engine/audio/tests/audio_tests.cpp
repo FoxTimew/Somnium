@@ -1,6 +1,7 @@
 // Checks deterministic clocks and handles, then compares real unbound SDL stream output.
 // No window, GPU or output device is needed by these tests.
 #include "fixtures.hpp"
+#include <SDL3/SDL_audio.h>
 #include <array>
 #include <doctest/doctest.h>
 #include <limits>
@@ -57,6 +58,72 @@ TEST_CASE("Voice capacity refuses the thirty-third voice without stealing") {
     CHECK(reused->generation != voices[7].generation);
     for (std::size_t index = 0; index < voices.size(); ++index)
         CHECK(pool.contains(voices[index]) == (index != 7));
+}
+TEST_CASE("Transition prefill is bounded and never changes normal queue or logical time") {
+    testing::Sounds sounds;
+    auto handle = sounds.manager.acquire("mono.wav");
+    REQUIRE(handle);
+    auto output = Access::create(sounds.manager, true);
+    REQUIRE(output);
+    auto& device = **output;
+    REQUIRE(device.prepare(*handle));
+    auto voice = device.play({*handle, {}, 0, true});
+    REQUIRE(voice);
+    REQUIRE(device.refill({}));
+    const auto normal = core::kAudioBlockFrames * core::kAudioQueueBlocks;
+    CHECK(*Access::queuedFrames(device, *voice) == normal);
+    CHECK_FALSE(device.prefill({}, 0));
+    CHECK_FALSE(device.prefill({}, core::kAudioModulePrefillFrames + 1));
+    REQUIRE(device.prefill({}, core::kAudioModulePrefillFrames));
+    CHECK(*Access::queuedFrames(device, *voice) == core::kAudioModulePrefillFrames);
+    REQUIRE(device.prefill({}, core::kAudioModulePrefillFrames));
+    CHECK(*Access::queuedFrames(device, *voice) == core::kAudioModulePrefillFrames);
+    REQUIRE(device.refill({}));
+    CHECK(*Access::queuedFrames(device, *voice) == core::kAudioModulePrefillFrames);
+    CHECK(device.state(*voice)->playback.time == 0);
+    std::array<float, static_cast<std::size_t>(core::kAudioBlockFrames) * 2> block{};
+    while (*Access::queuedFrames(device, *voice) > normal) {
+        auto consumed = Access::readVoice(device, *voice, block);
+        REQUIRE(consumed);
+        REQUIRE(*consumed > 0);
+        REQUIRE(device.refill({}));
+    }
+    for (int round = 0; round < 20; ++round) {
+        REQUIRE(Access::readVoice(device, *voice, block));
+        REQUIRE(device.refill({}));
+        CHECK(*Access::queuedFrames(device, *voice) == normal);
+    }
+    CHECK(device.statistics().started == 1);
+    CHECK(device.state(*voice)->playback.time == 0);
+}
+TEST_CASE("Voice completion occurs on the exact fixed-step boundary despite roundoff") {
+    detail::VoicePool tinyPool;
+    auto tiny = sample();
+    tiny.duration = core::kAudioClockToleranceSeconds / 2;
+    auto tinyVoice = tinyPool.play(tiny);
+    REQUIRE(tinyVoice);
+    REQUIRE(tinyPool.advance(0));
+    CHECK(tinyPool.contains(*tinyVoice));
+    for (const auto ticks : {6, 12, 30, 120}) {
+        detail::VoicePool pool;
+        auto source = sample();
+        source.duration = static_cast<double>(ticks) / 60.0;
+        auto voice = pool.play(source);
+        REQUIRE(voice);
+        for (int tick = 1; tick < ticks; ++tick) {
+            REQUIRE(pool.advance(core::kFixedStepSeconds));
+            CHECK(pool.contains(*voice));
+        }
+        REQUIRE(pool.advance(core::kFixedStepSeconds));
+        CHECK_FALSE(pool.contains(*voice));
+    }
+    detail::VoicePool pool;
+    auto voice = pool.play(sample());
+    REQUIRE(voice);
+    REQUIRE(pool.advance(1.0 - 2 * core::kAudioClockToleranceSeconds));
+    CHECK(pool.contains(*voice));
+    REQUIRE(pool.advance(2 * core::kAudioClockToleranceSeconds));
+    CHECK_FALSE(pool.contains(*voice));
 }
 TEST_CASE("Invalid voice requests and application gains leave existing playback unchanged") {
     detail::VoicePool pool;

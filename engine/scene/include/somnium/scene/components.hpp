@@ -4,6 +4,7 @@
 #include <entt/entity/entity.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <somnium/assets/model.hpp>
+#include <somnium/assets/sound.hpp>
 
 namespace somnium {
 struct PersistentId {
@@ -41,6 +42,16 @@ struct AnimationPlayer {
 struct Camera {
     float verticalFov = 1.0471975512F;
     float nearPlane = .1F, farPlane = 100.F;
+};
+struct AudioSource {
+    assets::SoundHandle sound{};
+    float gain = 1;
+    float minDistance = 1, maxDistance = 20;
+    double time = 0;
+    bool spatial = true, loop = false, playing = true;
+};
+struct AudioListener {
+    bool enabled = true;
 };
 struct DirectionalLight {
     glm::vec3 direction{0, 0, 1};

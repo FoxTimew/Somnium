@@ -1,5 +1,6 @@
 // Drives bounded simulation and VSYNC presentation on the window thread.
 // An initialized game's stop hook runs on both successful and failed exits.
+#include "scene_audio.hpp"
 #include "scene_rendering.hpp"
 #if defined(SOMNIUM_ENABLE_ITERATION)
 #include "edit_session.hpp"
@@ -18,6 +19,7 @@
 #include <somnium/platform/platform.hpp>
 #include <somnium/runtime/fixed_step.hpp>
 #include <somnium/scene/animation.hpp>
+#include <somnium/scene/audio.hpp>
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
 #include <somnium/debug_ui/overlay.hpp>
 #endif
@@ -33,7 +35,11 @@ struct Engine::Impl {
     std::unique_ptr<renderer::Renderer> renderer;
     assets::ModelLoader loader;
     assets::AssetManager<assets::Model> models;
-    scene::AssetContext assets{models};
+    assets::SoundLoader soundLoader;
+    audio::SoundManager sounds;
+    std::unique_ptr<audio::Device> audio;
+    std::unique_ptr<SceneAudio> sceneAudio;
+    scene::AssetContext assets{models, &sounds};
     std::unique_ptr<scene::World> world;
     std::unique_ptr<SceneRendering> scene;
     std::string scenePath, inputPath;
@@ -43,7 +49,8 @@ struct Engine::Impl {
     Impl(std::unique_ptr<platform::Platform> window, platform::FileReader reader,
          std::unique_ptr<gpu::Device> device, std::unique_ptr<renderer::Renderer> rendering)
         : platform(std::move(window)), resources(std::move(reader)), gpu(std::move(device)),
-          renderer(std::move(rendering)), models(resources, loader) {}
+          renderer(std::move(rendering)), models(resources, loader),
+          sounds(resources, soundLoader) {}
     ~Impl() {
         if (captureTarget)
             (void)gpu->destroy(captureTarget);
@@ -120,6 +127,14 @@ Result<std::unique_ptr<Engine>> Engine::create(const EngineConfig& config) {
     Log::write("gpu", Log::Level::Info, (*device)->info().driver + ": " + (*device)->info().name);
     auto impl = std::make_unique<Impl>(std::move(*platform), std::move(*resources),
                                        std::move(*device), std::move(*renderer));
+    auto audio = audio::Device::create(impl->sounds, {config.gain, config.muted});
+    if (!audio)
+        return tl::unexpected(audio.error());
+    impl->audio = std::move(*audio);
+    impl->sceneAudio = std::make_unique<SceneAudio>(*impl->audio, impl->sounds);
+    Log::write("audio", Log::Level::Info, "{}: {} ({} Hz, {} channels, {} frames)",
+               impl->audio->info().driver, impl->audio->info().name, impl->audio->info().sampleRate,
+               impl->audio->info().channels, impl->audio->info().bufferFrames);
     impl->scenePath = config.scenePath;
     impl->presentationFormat = *format;
     impl->inputPath = config.inputPath;
@@ -169,6 +184,13 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     if (!loaded)
         return tl::unexpected(loaded.error());
     m_impl->world = std::move(*loaded);
+    struct StopAudio {
+        SceneAudio& audio;
+        ~StopAudio() {
+            const auto stopped = audio.stop();
+            SOMNIUM_VERIFY(stopped);
+        }
+    } stopAudio{*m_impl->sceneAudio};
     auto mapping = input::Configuration::load(m_impl->resources, m_impl->inputPath);
     if (!mapping)
         return tl::unexpected(mapping.error());
@@ -177,7 +199,8 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
         return tl::unexpected(
             Error{ErrorCode::InvalidArgument, "Capture requires an input replay"});
 #if defined(SOMNIUM_ENABLE_ITERATION)
-    IterationSession session(m_impl->world, game, codecs, input.configuration(), &m_impl->assets);
+    IterationSession session(m_impl->world, game, codecs, input.configuration(), &m_impl->assets,
+                             m_impl->sceneAudio.get());
     EditSession editor(m_impl->world, session, codecs, *m_impl->sourceFiles, m_impl->scenePath,
                        &m_impl->assets);
     std::unique_ptr<ShaderReload> shaderReload;
@@ -227,7 +250,7 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     if (!initialized)
         return tl::unexpected(initialized.error());
 #else
-    auto started = game.start(*m_impl->world, {input.configuration(), 0});
+    auto started = game.start(*m_impl->world, {input.configuration(), 0, m_impl->sceneAudio.get()});
     if (!started)
         return tl::unexpected(started.error());
     struct StopGame {
@@ -255,6 +278,15 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     auto resources = m_impl->scene->prepare(*m_impl->world);
     if (!resources)
         return tl::unexpected(resources.error());
+    bool playing = true;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    playing = session.playing();
+#endif
+    if (playing) {
+        auto audioStarted = m_impl->sceneAudio->start(*m_impl->world);
+        if (!audioStarted)
+            return tl::unexpected(audioStarted.error());
+    }
     core::Clock clock;
     FixedStep accumulator;
     RunStats stats;
@@ -282,6 +314,10 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             watchSeconds += frameSeconds;
 #endif
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
+        const auto settings = m_impl->audio->settings();
+        const auto audioStats = m_impl->audio->statistics();
+        m_impl->overlay->audioState(
+            {settings.gain, settings.muted, audioStats.active, audioStats.underruns});
 #if defined(SOMNIUM_ENABLE_ITERATION)
         m_impl->overlay->iterationState(session.playing(), editor.dirty(), editor.revision(),
                                         editor.error());
@@ -292,6 +328,11 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             m_impl->overlay->update(frameSeconds, *m_impl->world, input.configuration(),
                                     input.state(), m_impl->platform->replaying());
         input.setCapture(captureInput);
+        if (auto requested = m_impl->overlay->takeAudioSettings()) {
+            auto applied = m_impl->audio->setSettings({requested->gain, requested->muted});
+            if (!applied)
+                return tl::unexpected(applied.error());
+        }
 #if defined(SOMNIUM_ENABLE_ITERATION)
         if (toolInput)
             toolInput->setCapture(captureInput);
@@ -324,20 +365,31 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                     moduleDiagnostic = changed.error().message;
                     Log::write("iteration", Log::Level::Warning, moduleDiagnostic);
                 } else if (*changed) {
+                    auto prefilling = m_impl->sceneAudio->prefill(*m_impl->world,
+                                                                  core::kAudioModulePrefillFrames);
+                    if (!prefilling)
+                        return tl::unexpected(prefilling.error());
                     std::vector<const scene::WorldSnapshot*> preserved;
                     preserved.reserve(editor.history().size() + 1);
                     for (const auto& snapshot : editor.history())
                         preserved.push_back(&snapshot);
                     if (session.playing())
                         preserved.push_back(&session.editingSnapshot());
-                    auto replaced =
-                        module.replace(m_impl->world, {input.configuration(), stats.fixedSteps},
-                                       session.playing(), &m_impl->assets, preserved);
+                    auto replaced = module.replace(
+                        m_impl->world,
+                        {input.configuration(), stats.fixedSteps, m_impl->sceneAudio.get()},
+                        session.playing(), &m_impl->assets, preserved);
                     if (!module.usable()) {
                         session.abandon();
                         return tl::unexpected(replaced.error());
                     }
                     editor.exchangedWorld();
+                    auto preparedAudio = m_impl->sceneAudio->prepare(*m_impl->world);
+                    if (!preparedAudio)
+                        return tl::unexpected(preparedAudio.error());
+                    auto syncedAudio = m_impl->sceneAudio->synchronize(*m_impl->world);
+                    if (!syncedAudio)
+                        return tl::unexpected(syncedAudio.error());
                     moduleDiagnostic = replaced ? std::string{} : replaced.error().message;
                     if (!replaced)
                         Log::write("iteration", Log::Level::Warning, moduleDiagnostic);
@@ -361,6 +413,14 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
 #if defined(SOMNIUM_ENABLE_ITERATION)
             const auto command = [&](const scene::Json& value) -> Result<EditEffect> {
                 const bool wasPlaying = session.playing();
+                const auto operation = scene::readString(value, "op");
+                if (wasPlaying && operation && *operation == "stop" &&
+                    scene::requireFields(value, {"op"})) {
+                    auto prefilling =
+                        m_impl->sceneAudio->prefill(*m_impl->world, core::kAudioScenePrefillFrames);
+                    if (!prefilling)
+                        return tl::unexpected(prefilling.error());
+                }
                 auto effect = editor.execute(value, stats.fixedSteps);
                 if (!effect)
                     Log::write("iteration", Log::Level::Warning, effect.error().message);
@@ -370,11 +430,22 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                         m_impl->overlay->selectComponent(effect->component);
                     }
                     if (wasPlaying != session.playing()) {
-                        if (session.playing())
+                        playing = session.playing();
+                        if (playing) {
                             toolInput.reset();
-                        else
+                            auto prepared = m_impl->scene->prepare(*m_impl->world);
+                            if (!prepared)
+                                return tl::unexpected(prepared.error());
+                            auto started = m_impl->sceneAudio->start(*m_impl->world);
+                            if (!started)
+                                return tl::unexpected(started.error());
+                        } else {
+                            auto stopped = m_impl->sceneAudio->stop();
+                            if (!stopped)
+                                return tl::unexpected(stopped.error());
                             toolInput = std::make_unique<input::Input>(
                                 *toolMapping, std::pmr::get_default_resource(), stats.fixedSteps);
+                        }
                     }
                 }
                 return effect;
@@ -414,11 +485,18 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             if (session.playing()) {
 #endif
                 m_impl->world->beginStep();
-                auto updated = game.fixedUpdate(
-                    *m_impl->world, {core::kFixedStepSeconds, stats.fixedSteps, *state});
+                auto collecting = m_impl->sceneAudio->beginTick(stats.fixedSteps);
+                if (!collecting)
+                    return tl::unexpected(collecting.error());
+                auto updated =
+                    game.fixedUpdate(*m_impl->world, {core::kFixedStepSeconds, stats.fixedSteps,
+                                                      *state, m_impl->sceneAudio.get()});
                 if (!updated)
                     return tl::unexpected(updated.error());
                 updated = scene::advanceAnimations(*m_impl->world, core::kFixedStepSeconds);
+                if (!updated)
+                    return tl::unexpected(updated.error());
+                updated = scene::advanceAudio(*m_impl->world, core::kFixedStepSeconds);
                 if (!updated)
                     return tl::unexpected(updated.error());
 #if defined(SOMNIUM_ENABLE_ITERATION)
@@ -432,9 +510,23 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             propagated = m_impl->world->propagate();
             if (!propagated)
                 return tl::unexpected(propagated.error());
+            if (playing) {
+                auto completed =
+                    m_impl->sceneAudio->completeStep(*m_impl->world, core::kFixedStepSeconds);
+                if (!completed)
+                    return tl::unexpected(completed.error());
+            }
             ++stats.fixedSteps;
         }
         const bool frozen = options.captureSteps != 0 && stats.fixedSteps >= options.captureSteps;
+        if (frozen) {
+            auto paused = m_impl->audio->setPaused(true);
+            if (!paused)
+                return tl::unexpected(paused.error());
+        }
+        auto filledAudio = m_impl->sceneAudio->refill(*m_impl->world);
+        if (!filledAudio)
+            return tl::unexpected(filledAudio.error());
         if (captureReady)
             captureSeconds += frameSeconds;
         resources = m_impl->scene->prepare(*m_impl->world);
@@ -483,6 +575,9 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             accumulator.reset();
         }
         if (!size->drawable()) {
+            auto paused = m_impl->audio->setPaused(true);
+            if (!paused)
+                return tl::unexpected(paused.error());
             frame.active = false;
             auto submitted = m_impl->gpu->submitFrame();
             if (!submitted)
@@ -497,6 +592,11 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             clock.reset();
             accumulator.reset();
             continue;
+        }
+        if (playing && !frozen && m_impl->audio->paused()) {
+            auto resumed = m_impl->audio->setPaused(false);
+            if (!resumed)
+                return tl::unexpected(resumed.error());
         }
         if (size->width != previousSize.width || size->height != previousSize.height) {
             Log::write("runtime", Log::Level::Info,

@@ -27,7 +27,12 @@ inline constexpr std::uint32_t kMaxPreparedSounds = 64;
 inline constexpr std::uint32_t kAudioSampleRate = 48000;
 inline constexpr std::uint32_t kAudioBlockFrames = 1024;
 inline constexpr std::uint32_t kAudioQueueBlocks = 2;
+// Planned blocking boundaries only: measured Debug module exchange reached 2.27 seconds.
+inline constexpr std::uint32_t kAudioModulePrefillFrames = 4 * kAudioSampleRate;
+inline constexpr std::uint32_t kAudioScenePrefillFrames = kAudioSampleRate / 4;
 inline constexpr float kMaxAudioGain = 4.0F;
+// Only completion comparisons tolerate one nanosecond of accumulated fixed-step roundoff.
+inline constexpr double kAudioClockToleranceSeconds = 1e-9;
 inline constexpr float kSkinNormalDeterminantTolerance = 1e-8F;
 inline constexpr double kSkinWeightUnitTolerance = 1e-5;
 inline constexpr float kClipNearDepth = 0.0F;

@@ -1,0 +1,44 @@
+{
+  "buffer_frames": 1024,
+  "driver": "dummy",
+  "mode": "baseline",
+  "normal_queue_frames": 2048,
+  "operations": [
+    {
+      "callbacks": 107,
+      "milliseconds": 2261.1374,
+      "name": "module-exchange",
+      "silent_frames": 106496,
+      "underruns": 1,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 105,
+      "milliseconds": 2240.3599,
+      "name": "module-rollback",
+      "silent_frames": 104448,
+      "underruns": 1,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 3,
+      "milliseconds": 21.6212,
+      "name": "world-restore",
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": true
+    },
+    {
+      "callbacks": 3,
+      "milliseconds": 15.3829,
+      "name": "stop-restore-before-cut",
+      "silent_frames": 0,
+      "underruns": 0,
+      "voice_preserved": false
+    }
+  ],
+  "play_milliseconds": 19.8893,
+  "play_silence": "intentional: editing device paused; initial queue filled before resume",
+  "status": "measured",
+  "version": 1
+}

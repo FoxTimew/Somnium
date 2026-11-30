@@ -90,7 +90,8 @@ int main(int argc, char** argv) {
     ::operator delete(cppWitness);
     require(witnessed > 0, "C++ allocation observation is inactive");
     if (mode == "dummy")
-        require(SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy"), "Select dummy audio driver");
+        require(SDL_SetHintWithPriority(SDL_HINT_AUDIO_DRIVER, "dummy", SDL_HINT_OVERRIDE),
+                "Select dummy audio driver");
     audio::testing::Sounds sounds;
     auto mono = take(sounds.manager.acquire("mono.wav"));
     auto quiet = take(sounds.manager.acquire("quiet.wav"));
@@ -171,6 +172,27 @@ int main(int argc, char** argv) {
         voice = take(device->play({quiet, low, 0, true}));
     require(!device->play({quiet}), "Saturated device stole a voice");
     pump(*device, 600);
+    const auto prefillBefore = device->statistics().underruns;
+    const auto prefillBegin = SDL_GetTicksNS();
+    check(device->prefill({}, core::kAudioModulePrefillFrames));
+    report["transition_prefill_32_ms"] =
+        static_cast<double>(SDL_GetTicksNS() - prefillBegin) / 1000000.0;
+    require(device->statistics().underruns == prefillBefore,
+            "Prefilling early voices starved later voices");
+    report["transition_prefill_frames"] = core::kAudioModulePrefillFrames;
+    const auto drainDeadline = SDL_GetTicksNS() + 6000000000ULL;
+    const auto normal = core::kAudioBlockFrames * core::kAudioQueueBlocks;
+    const auto aboveNormal = [&] {
+        return std::any_of(voices.begin(), voices.end(), [&](Voice voice) {
+            return take(detail::Access::queuedFrames(*device, voice)) > normal;
+        });
+    };
+    while (aboveNormal() && SDL_GetTicksNS() < drainDeadline)
+        pump(*device, 2);
+    for (const auto voice : voices)
+        require(take(detail::Access::queuedFrames(*device, voice)) <= normal,
+                "Transition queue did not return to its normal bound");
+    pump(*device, 100);
     allocations.store(0);
     observing.store(true);
     somnium::testing::beginAllocationProbe();

@@ -1,6 +1,7 @@
 // Defines lossless v2 codecs and explicit migration from the v1 Euler file boundary.
 // Hierarchy references use exactly the deferred resolver exposed to game codecs.
 #include "animation_codec.hpp"
+#include "audio_codec.hpp"
 #include <algorithm>
 #include <somnium/scene/rotation.hpp>
 #include <somnium/scene/serialization.hpp>
@@ -216,6 +217,9 @@ Result<void> registerBuiltinCodecs(CodecRegistry& codecs) {
         if (!added)
             return added;
     }
-    return registerAnimationCodec(codecs);
+    auto animation = registerAnimationCodec(codecs);
+    if (!animation)
+        return animation;
+    return registerAudioCodecs(codecs);
 }
 } // namespace somnium::scene
