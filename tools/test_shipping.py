@@ -1,11 +1,42 @@
 # Exercises shipping guards against injected targets, sources and enabled features.
 # The production check additionally reads the real generated CMake/Ninja graph in every CI run.
 import unittest
-from check_shipping import validate
+from check_shipping import validate, validate_animation, validate_audio
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
+
+    def test_audio_is_required_without_its_diagnostics(self):
+        commands = [{"file": "/repo/" + path} for path in [
+            "engine/assets/src/sound_loader.cpp", "engine/audio/src/device.cpp",
+            "engine/scene/src/audio_codec.cpp", "engine/runtime/src/scene_audio.cpp"]]
+        binary = b"somnium.AudioSource somnium.AudioListener"
+        validate_audio(commands, binary, ["bin/sandbox.exe"])
+        for removed in range(len(commands)):
+            with self.assertRaisesRegex(ValueError, "source"):
+                validate_audio(commands[:removed] + commands[removed + 1:])
+        for codec in [b"somnium.AudioSource", b"somnium.AudioListener"]:
+            with self.assertRaisesRegex(ValueError, "codec"):
+                validate_audio(commands, binary.replace(codec, b""))
+        with self.assertRaisesRegex(ValueError, "panel"):
+            validate_audio(commands, binary + b"Application settings / not saved in scene")
+        for executable in ["bin/somnium_audio_output.exe", "bin/somnium_audio_lifecycle"]:
+            with self.assertRaisesRegex(ValueError, "diagnostic executable"):
+                validate_audio(commands, binary, [executable])
+
+    def test_animation_is_required_in_graph_binary_and_installation(self):
+        commands = [{"file": path} for path in ["C:\\repo\\engine\\assets\\src\\animation_import.cpp",
+                    "/repo/engine/scene/src/animation.cpp", "/repo/engine/scene/src/animation_codec.cpp"]]
+        installed = ["bin/assets/shaders/modelSkinned.vsMain.vert.json"]
+        validate_animation(commands, b"somnium.AnimationPlayer", installed)
+        for removed in range(len(commands)):
+            with self.assertRaisesRegex(ValueError, "source"):
+                validate_animation(commands[:removed] + commands[removed + 1:])
+        with self.assertRaisesRegex(ValueError, "codec"):
+            validate_animation(commands, b"other-component", installed)
+        with self.assertRaisesRegex(ValueError, "shader"):
+            validate_animation(commands, b"somnium.AnimationPlayer", [])
 
     def test_static_game_and_existing_build_tools_are_allowed(self):
         validate("somnium_game: phony\nsandbox_lambert_vert_shaders: phony",
@@ -17,7 +48,8 @@ class ShippingTests(unittest.TestCase):
                        "somnium_debug_ui", "somnium_iteration", "somnium_editor_camera",
                        "somnium_file_watch", "somnium_shader_reload", "somnium_game_module",
                        "somnium_module_loader", "somnium_engine_shared", "somnium_game_v2",
-                       "somnium_game_bad_abi", "somnium_game_missing_symbol", "spike_v1"]:
+                       "somnium_game_bad_abi", "somnium_game_missing_symbol", "spike_v1",
+                       "spike_palette", "spike_audio"]:
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, "target"):
                 validate(target + ": phony", [], self.cache)
 
@@ -30,7 +62,8 @@ class ShippingTests(unittest.TestCase):
                        "game/tests/iteration_benchmark.cpp", "game/src/module_entry.cpp",
                        "game/tests/module_reload.cpp", "engine/runtime/src/module_abi.cpp",
                        "engine/runtime/src/gameplay_reload.cpp",
-                       "engine/debug_ui/src/editor_camera.cpp", "tools/hot_reload_spike/module.cpp"]:
+                       "engine/debug_ui/src/editor_camera.cpp", "tools/hot_reload_spike/module.cpp",
+                       "tools/content_spikes/audio.cpp", "tools/content_spikes/palette.cpp"]:
             for path in ["/repo/" + source, "C:\\repo\\" + source.replace("/", "\\")]:
                 with self.subTest(path=path), self.assertRaisesRegex(ValueError, "source"):
                     validate("", [{"file": path}], self.cache)

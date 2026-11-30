@@ -38,9 +38,9 @@ struct Publication {
             descriptor["file"] = name;
             return descriptor;
         };
-        for (const std::string role : {"ambient", "lambert", "vertex"}) {
-            const auto stage = role == "vertex" ? "vertex" : "fragment";
-            const auto entry = role == "vertex" ? "vsMain" : "psMain";
+        for (const std::string role : {"ambient", "lambert", "skinned", "vertex"}) {
+            const auto stage = role == "vertex" || role == "skinned" ? "vertex" : "fragment";
+            const auto entry = role == "vertex" || role == "skinned" ? "vsMain" : "psMain";
             const Json counts = {{"samplers", 1},
                                  {"uniform_buffers", 2},
                                  {"storage_buffers", 0},
@@ -90,7 +90,7 @@ TEST_CASE("Shader program snapshots all verified bytes") {
     Publication publication;
     auto program = publication.load();
     REQUIRE(program);
-    CHECK(program->files.size() == 18);
+    CHECK(program->files.size() == 24);
     const auto stage = program->read(program->stages[0]);
     REQUIRE(stage);
     publication.reader.files.clear();

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "source_commit": "c9ce86e5d3a71287da7f9ee655b262db81192932",
+  "tracked_worktree_dirty": false,
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "executable_sha256": "3aa039d46f9201e6a2beb432b5a3b24e35110a3ecd14526e9a066113d8e5c070",
+  "sources": {
+    "CMakeLists.txt": "63da607fbc415c298e4bafd2aae02accf4052d09edc88e9d630583f235180e47",
+    "README.md": "0523fad0c740218af42972e4e2ba79a51bcda9033365008f82ce9a7cec58c1ce",
+    "audio.cpp": "2b1387e7d09b0c4b3a9631525fdc300fac36095683f6a610389ba36843c7a9fc",
+    "palette.cpp": "84a498c2266ce232f94388f8918be2e41ce7d562ab4bb1ddf0a73b2bc20d9230",
+    "palette.hlsl": "740504f484b14b87ad6562ef4e1f137038a8677ace375d415e384f3f7f7d58b4",
+    "prove.py": "1aaa4c646bc78a84168dd1027ce8c4b4342086eac737e6d5921eafc552244f1c"
+  },
+  "files": {
+    "execution.log": "c74bb19f8076bdec921a051844759b469c7cc7d6a0d200165687056dd4386ec5",
+    "result.json": "51919a10d22a25057ff5bad41ca0ec7353e33e3feafc9351ad44b319bdccded3"
+  },
+  "capture_files": {
+    "execution.log": "c74bb19f8076bdec921a051844759b469c7cc7d6a0d200165687056dd4386ec5",
+    "result.json": "51919a10d22a25057ff5bad41ca0ec7353e33e3feafc9351ad44b319bdccded3"
+  },
+  "archive_transform": "Text CRLF normalized to LF; binary PNG unchanged; capture_files retains original hashes"
+}

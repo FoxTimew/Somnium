@@ -6,11 +6,17 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <somnium/core/profile.hpp>
+#include <somnium/scene/animation.hpp>
 
 namespace somnium::runtime {
 void SceneFrame::reserve(SceneCapacity capacity) {
     worlds.reserve(capacity.entities);
     draws.reserve(capacity.draws);
+    if (pose.size() < capacity.topology) {
+        pose.resize(capacity.topology);
+        targetPose.resize(capacity.topology);
+        jointWorlds.resize(capacity.topology);
+    }
 }
 Result<void> extractScene(const scene::World& world, float alpha, gpu::FrameSize extent,
                           std::span<const ModelDraws> models, SceneFrame& frame,
@@ -27,6 +33,7 @@ Result<void> extractScene(const scene::World& world, float alpha, gpu::FrameSize
         return tl::unexpected(Error{ErrorCode::InvalidState, "Scene entity scratch not reserved"});
     frame.worlds.clear();
     frame.draws.clear();
+    frame.paletteCount = 0;
     frame.uniforms = {};
     frame.uniforms.ambient = world.settings.ambient;
     frame.clearColor = world.settings.clearColor;
@@ -64,8 +71,70 @@ Result<void> extractScene(const scene::World& world, float alpha, gpu::FrameSize
             if (found->draws.size() > frame.draws.capacity() - frame.draws.size())
                 return tl::unexpected(
                     Error{ErrorCode::InvalidState, "Scene draw scratch not reserved"});
-            for (const auto& draw : found->draws)
-                frame.draws.push_back({draw.mesh, draw.material, pose * draw.world});
+            if (!found->skins.empty() && found->skins.size() != found->draws.size())
+                return tl::unexpected(
+                    Error{ErrorCode::InvalidState, "Model skin bindings differ from draws"});
+            const auto firstPalette = frame.paletteCount;
+            std::array<std::uint32_t, core::kMaxFramePalettes> paletteSkins{};
+            std::size_t paletteSkinsCount = 0;
+            for (std::size_t drawIndex = 0; drawIndex < found->draws.size(); ++drawIndex) {
+                const auto& draw = found->draws[drawIndex];
+                std::span<const renderer::SkinMatrix> palette;
+                const auto skinIndex =
+                    found->skins.empty() ? core::kInvalidHandleIndex : found->skins[drawIndex];
+                if (skinIndex != core::kInvalidHandleIndex) {
+                    // Borrow only for extraction; World retains the model by its typed handle.
+                    auto cpu = world.modelData(mesh->model);
+                    if (!cpu)
+                        return tl::unexpected(cpu.error());
+                    const auto& model = cpu->get();
+                    if (skinIndex >= model.skins.size() ||
+                        model.topology.size() > frame.pose.size())
+                        return tl::unexpected(
+                            Error{ErrorCode::InvalidState, "Skin topology scratch not prepared"});
+                    const auto jointCount = model.skins[skinIndex].joints.size();
+                    if (!jointCount || jointCount > core::kMaxSkinJoints)
+                        return tl::unexpected(
+                            Error{ErrorCode::InvalidState, "Invalid prepared skin joint count"});
+                    // At most 64 unique skins per frame; reuse a palette across material draws.
+                    const auto known = std::span(paletteSkins).first(paletteSkinsCount);
+                    const auto existing = std::find(known.begin(), known.end(), skinIndex);
+                    if (existing != known.end()) {
+                        palette =
+                            std::span(frame.palettes[firstPalette + static_cast<std::size_t>(
+                                                                        existing - known.begin())])
+                                .first(jointCount);
+                    } else {
+                        if (frame.paletteCount >= core::kMaxFramePalettes)
+                            return tl::unexpected(Error{ErrorCode::CapacityExceeded,
+                                                        "Frame exceeds 64 skin palettes"});
+                        const auto count = model.topology.size();
+                        auto sampledPose = std::span(frame.pose).first(count);
+                        Result<void> sampled;
+                        if (const auto* player = registry.try_get<AnimationPlayer>(entity))
+                            sampled =
+                                scene::sampleAnimation(model, *player, alpha, sampledPose,
+                                                       std::span(frame.targetPose).first(count));
+                        else
+                            sampled = scene::sampleClip(model, core::kInvalidHandleIndex, 0, false,
+                                                        sampledPose);
+                        if (!sampled)
+                            return sampled;
+                        std::array<glm::mat4, core::kMaxSkinJoints> matrices;
+                        auto built = scene::buildPalette(model, skinIndex, sampledPose,
+                                                         std::span(frame.jointWorlds).first(count),
+                                                         std::span(matrices).first(jointCount));
+                        if (!built)
+                            return built;
+                        auto& packed = frame.palettes[frame.paletteCount++];
+                        paletteSkins[paletteSkinsCount++] = skinIndex;
+                        for (std::size_t joint = 0; joint < jointCount; ++joint)
+                            packed[joint] = renderer::packSkinMatrix(matrices[joint]);
+                        palette = std::span(packed).first(jointCount);
+                    }
+                }
+                frame.draws.push_back({draw.mesh, draw.material, pose * draw.world, palette});
+            }
         }
     }
     if (view) {
@@ -81,7 +150,7 @@ Result<void> SceneRendering::prepare(const scene::World& world) {
     SOMNIUM_PROFILE_SCOPE("runtime.prepare_scene");
     for (auto& entry : m_cache)
         entry.used = false;
-    std::size_t count = 0;
+    std::size_t count = 0, topology = 0;
     const auto traversal = world.traverse();
     for (auto entity : traversal) {
         const auto* mesh = world.registry().try_get<MeshRenderer>(entity);
@@ -100,12 +169,16 @@ Result<void> SceneRendering::prepare(const scene::World& world) {
         }
         found->used = true;
         count += found->model->draws().size();
+        auto cpu = m_models.get(mesh->model);
+        if (!cpu)
+            return tl::unexpected(cpu.error());
+        topology = std::max(topology, cpu->get().topology.size());
     }
     std::erase_if(m_cache, [](const Entry& entry) { return !entry.used; });
     m_bindings.clear();
     for (const auto& entry : m_cache)
-        m_bindings.push_back({entry.handle, entry.model->draws()});
-    m_frame.reserve({.entities = world.size(), .draws = count});
+        m_bindings.push_back({entry.handle, entry.model->draws(), entry.model->skins()});
+    m_frame.reserve({.entities = world.size(), .draws = count, .topology = topology});
     m_renderer.reserveDraws(count);
     return {};
 }

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "local": true,
+  "note": "Integrated local CLI, tool/documentation changes not yet committed; binary and report hashes in provenance.json",
+  "files": {
+    "result.json": {
+      "original_sha256": "998bbd2daed5fe3dc379d7a5120fa53aa2ba756011e396c0425c2d343efd32f2",
+      "archived_sha256": "ad5e5bca45a2989198fc912a34c601966955cf4cb4cd8e638eb8fad5a7a5ea6b"
+    },
+    "provenance.json": {
+      "original_sha256": "7dc17affab2a3b78e84067f215c448db061c3c20f7e2a24b66b399b8928fce43",
+      "archived_sha256": "a3567710d02e878a3409d51ba9f143b9863e1884bd00be4464a5241c88854796"
+    },
+    "run.json": {
+      "original_sha256": "f5e295d4b1483a0412af79b7265d9b0f7b2a1a4e11ef75fe3c6bc22c41cec8fa",
+      "archived_sha256": "c85819d9ce34d994d0b7fde3cf0d1551a318741c46217bab78b50f2c4dafce3f"
+    },
+    "SUMMARY.md": {
+      "original_sha256": "d7130a0c8f5c93791d7ebf7dc24749f99392324e3f49b02eac51e88a7998fe7a",
+      "archived_sha256": "dd3b0114aa49fea888b5d0976707ef170c651888d6d8994394946bc3a0c25901"
+    },
+    "audio-latency.log": {
+      "original_sha256": "8075890905a47c2f17e9bc5199f54d02970f7d64e71ee7d5380c798fdcf28447",
+      "archived_sha256": "28f1d63a764b47681e61b226d1f3e0daf9e3e86ff9a92520f4e80916c07e61c2"
+    }
+  }
+}

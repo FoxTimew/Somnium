@@ -1,7 +1,7 @@
 # Keeps logical module compilation/visibility while linking one iteration engine image.
 # Consumer usage interfaces mirror only the original public edges, never private headers.
 set(somnium_engine_targets somnium_core somnium_platform somnium_gpu somnium_renderer
-    somnium_assets somnium_scene somnium_input somnium_debug_ui somnium_platform_imgui
+    somnium_assets somnium_audio somnium_scene somnium_input somnium_debug_ui somnium_platform_imgui
     somnium_gpu_imgui somnium_runtime)
 cmake_file_api(QUERY API_VERSION 1 CODEMODEL 2)
 if(BUILD_TESTING)

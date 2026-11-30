@@ -29,13 +29,14 @@ def main():
         (source / "common.hlsli").write_text('#include "nested.hlsli"\n')
         (source / "probe.hlsl").write_text('#include "common.hlsli"\nfloat4 vsMain(uint id : SV_VertexID) : SV_Position { return float4(float(id) * SCALE, 0, TEST_DEPTH, 1); }\n')
         (source / "fragment.hlsl").write_text('float4 psMain() : SV_Target0 { return float4(1, 1, 1, 1); }\n')
+        (source / "layout.txt").write_text("transfer layout version 1\n")
         script = f'''cmake_minimum_required(VERSION 3.28)
 project(ShaderContract NONE)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 13.3)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${{CMAKE_BINARY_DIR}}/bin")
 include("{(args.root / 'cmake/Shaders.cmake').as_posix()}")
 add_custom_target(consumer ALL)
-somnium_add_shaders(TARGET consumer NAME probe SOURCE probe.hlsl STAGE vertex ENTRYPOINT ${{ENTRY}} INCLUDE_DIRECTORY "${{CMAKE_CURRENT_SOURCE_DIR}}" DEFINES SCALE=${{SCALE}})
+somnium_add_shaders(TARGET consumer NAME probe SOURCE probe.hlsl STAGE vertex ENTRYPOINT ${{ENTRY}} INCLUDE_DIRECTORY "${{CMAKE_CURRENT_SOURCE_DIR}}" DEFINES SCALE=${{SCALE}} DEPENDENCIES "${{CMAKE_CURRENT_SOURCE_DIR}}/layout.txt")
 somnium_add_shaders(TARGET consumer NAME fragment SOURCE fragment.hlsl STAGE fragment ENTRYPOINT psMain INCLUDE_DIRECTORY "${{CMAKE_CURRENT_SOURCE_DIR}}")
 somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragment=fragment)
 '''
@@ -69,6 +70,11 @@ somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragme
         (source / "nested.hlsli").write_text("#define TEST_DEPTH 0.25\n")
         compile_all()
         assert manifest.stat().st_mtime_ns > initial, "Transitive include did not rebuild"
+        initial = manifest.stat().st_mtime_ns
+        time.sleep(1.05)
+        (source / "layout.txt").write_text("transfer layout version 2\n")
+        compile_all()
+        assert manifest.stat().st_mtime_ns > initial, "Explicit transfer layout dependency did not rebuild"
         previous = manifest.read_bytes()
         configure(scale="2")
         compile_all()
@@ -99,6 +105,7 @@ somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragme
         program = build / "bin/assets/shaders/probe.program.json"
         from watch import build as watch_build
         config = json.loads((build / "shader-watch/Debug/probe.json").read_text())
+        assert (source / "layout.txt").as_posix() in config["sources"], "Watcher omitted explicit layout dependency"
         assert watch_build(config, build, "Debug")
         previous_program = program.read_bytes()
         probe = source / "probe.hlsl"

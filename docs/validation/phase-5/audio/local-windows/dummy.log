@@ -1,0 +1,10 @@
+Internal ctest changing into directory: C:/SomniumCI/runs/local-phase5-lot1/build/debug
+Test project C:/SomniumCI/runs/local-phase5-lot1/build/debug
+    Start 10: somnium_audio_tests
+1/2 Test #10: somnium_audio_tests ..............   Passed    0.39 sec
+    Start 11: somnium_audio_output
+2/2 Test #11: somnium_audio_output .............   Passed    4.37 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   4.78 sec

@@ -1,0 +1,21 @@
+{
+  "buffer_frames": 1024,
+  "build": "Debug",
+  "driver": "dummy",
+  "mode": "bounded-prefill",
+  "normal_queue_frames": 2048,
+  "operations": [
+    {
+      "callbacks": 117,
+      "milliseconds": 2486.9223,
+      "name": "module-exchange",
+      "prefill_frames": 96000,
+      "prefill_milliseconds": 2.9278,
+      "silent_frames": 22784,
+      "underruns": 1,
+      "voice_preserved": true
+    }
+  ],
+  "status": "measuring",
+  "version": 2
+}

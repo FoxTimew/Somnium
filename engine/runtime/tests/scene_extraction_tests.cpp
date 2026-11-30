@@ -5,6 +5,7 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <limits>
 #include <numbers>
+#include <somnium/scene/animation.hpp>
 
 namespace {
 using namespace somnium;
@@ -19,6 +20,62 @@ void near(const glm::mat4& actual, const glm::mat4& expected) {
             CHECK(actual[c][r] == doctest::Approx(expected[c][r]).epsilon(.0001));
 }
 } // namespace
+TEST_CASE("animation extraction shares per-entity palettes and rejects a 65th palette") {
+    struct Reader final : core::ByteReader {
+        Result<core::Bytes> read(std::string_view) const override {
+            return core::Bytes{};
+        }
+    } reader;
+    struct Loader final : assets::Loader<assets::Model> {
+        Result<assets::Model> load(const core::ByteReader&, std::string_view) const override {
+            assets::Model model;
+            model.topology.resize(1);
+            model.skins.push_back({{0}, {glm::mat4(1)}});
+            assets::AnimationChannel channel;
+            channel.times = {0, 1};
+            channel.values = {{0, 0, 0, 0}, {2, 0, 0, 0}};
+            model.clips.push_back({"move", 1, {channel}});
+            return model;
+        }
+    } loader;
+    assets::AssetManager<assets::Model> assets(reader, loader);
+    scene::AssetContext context{assets};
+    scene::World world(&context);
+    auto handle = world.requestModel("rig.gltf");
+    REQUIRE(handle);
+    const auto camera = create(world, "camera");
+    world.registry().emplace<Camera>(camera);
+    world.activeCamera = camera;
+    for (unsigned i = 0; i < core::kMaxFramePalettes; ++i) {
+        auto entity = create(world, "animated-" + std::to_string(i));
+        world.registry().emplace<MeshRenderer>(entity, *handle);
+        auto& player = world.registry().emplace<AnimationPlayer>(entity);
+        player.previousTime = .875;
+        player.time = 1.125;
+    }
+    const std::array draws{renderer::Draw{{1, 1}, {2, 1}}, renderer::Draw{{3, 1}, {4, 1}}};
+    const std::array<std::uint32_t, 2> skins{0, 0};
+    const std::array bindings{runtime::ModelDraws{*handle, draws, skins}};
+    runtime::SceneFrame frame;
+    frame.reserve({.entities = world.size() + 1, .draws = 130, .topology = 1});
+    for (auto [alpha, translation] : {std::pair{0.F, 1.75F}, {.5F, 0.F}, {1.F, .25F}}) {
+        REQUIRE(runtime::extractScene(world, alpha, {64, 64}, bindings, frame));
+        CHECK(frame.paletteCount == 64);
+        REQUIRE(frame.draws.size() == 128);
+        for (std::size_t i = 0; i < frame.draws.size(); i += 2) {
+            CHECK(frame.draws[i].palette.data() == frame.draws[i + 1].palette.data());
+            REQUIRE(frame.draws[i].palette.size() == 1);
+            CHECK(frame.draws[i].palette[0].row0[3] == translation);
+            if (i)
+                CHECK(frame.draws[i].palette.data() != frame.draws[i - 1].palette.data());
+        }
+    }
+    const auto extra = create(world, "overflow");
+    world.registry().emplace<MeshRenderer>(extra, *handle);
+    auto overflow = runtime::extractScene(world, 0, {64, 64}, bindings, frame);
+    REQUIRE_FALSE(overflow);
+    CHECK(overflow.error().code == ErrorCode::CapacityExceeded);
+}
 TEST_CASE("Local interpolation follows a pivot arc and recomposes glTF instances") {
     scene::World world;
     const auto pivot = create(world, "pivot"), child = create(world, "child"),

@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <optional>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -70,8 +71,9 @@ SDL_GPUTextureFormat nativeColor(ColorFormat format) {
 }
 bool validUniforms(std::span<const UniformData> data, std::uint32_t count) {
     return data.size() == count && std::all_of(data.begin(), data.end(), [](auto bytes) {
-               // SDL 3.4.18 SDL_sysgpu.h: UNIFORM_BUFFER_SIZE is 32768 bytes.
-               return !bytes.empty() && bytes.size() <= 32768 && bytes.size() % 16 == 0;
+               // SDL 3.4.18 Vulkan binds MAX_UBO_SECTION_SIZE (4096), not the 32768 ring size.
+               return !bytes.empty() && bytes.size() <= core::kMaxUniformBytes &&
+                      bytes.size() % 16 == 0;
            });
 }
 bool sampled(TextureKind kind) {
@@ -163,6 +165,7 @@ struct Device::Impl {
     Texture presentationTarget{};
     FrameSize extent;
     ColorFormat swapchainFormat{};
+    std::optional<detail::NativePresentation> presentation;
     bool acquisitionAttempted = false;
     Statistics counters;
     Result<Buffer> createBuffer(std::uint32_t bytes, bool index, IndexFormat format) {
@@ -196,7 +199,11 @@ struct Device::Impl {
         auto* command = std::exchange(recording, nullptr);
         const bool success =
             submit ? SDL_SubmitGPUCommandBuffer(command) : SDL_CancelGPUCommandBuffer(command);
-        const auto error = nativeError();
+        // Preserve a failure before retirement calls touch SDL's error slot; successful
+        // frames must not allocate a copy of an unrelated stale SDL error message.
+        std::optional<Error> error;
+        if (!success)
+            error = nativeError();
         if (submit)
             ++counters.submissions;
         swapchain = nullptr;
@@ -205,7 +212,7 @@ struct Device::Impl {
         extent = {};
         flushRetired();
         if (!success)
-            return tl::unexpected(error);
+            return tl::unexpected(std::move(*error));
         return {};
     }
     void checkThread() const {
@@ -245,6 +252,10 @@ SDL_GPUTextureFormat detail::Access::presentationFormat(Device& owner) {
     owner.m_impl->checkThread();
     return owner.m_impl->window ? nativeColor(owner.m_impl->swapchainFormat)
                                 : SDL_GPU_TEXTUREFORMAT_INVALID;
+}
+std::optional<detail::NativePresentation> detail::Access::presentation(Device& owner) {
+    owner.m_impl->checkThread();
+    return owner.m_impl->presentation;
 }
 Result<detail::NativeFrame> detail::Access::frame(Device& owner) {
     owner.m_impl->checkThread();
@@ -519,6 +530,10 @@ Result<Pipeline> Device::createPipeline(const PipelineDescription& requested) {
             format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4;
             bytes = 16;
             break;
+        case VertexFormat::Uint16x4:
+            format = SDL_GPU_VERTEXELEMENTFORMAT_USHORT4;
+            bytes = 8;
+            break;
         default:
             return tl::unexpected(invalidArgument());
         }
@@ -615,9 +630,9 @@ Result<ColorFormat> Device::attachWindow(platform::Platform& platform, Compositi
                                        : SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
     if (!SDL_WindowSupportsGPUSwapchainComposition(m_impl->device, window, nativeComposition))
         return tl::unexpected(Error{ErrorCode::Gpu, "Requested swapchain composition unsupported"});
-    if (!SDL_SetGPUSwapchainParameters(m_impl->device, window, nativeComposition,
-                                       SDL_GPU_PRESENTMODE_VSYNC) ||
-        !SDL_SetGPUAllowedFramesInFlight(m_impl->device, 2))
+    const detail::NativePresentation requested{SDL_GPU_PRESENTMODE_VSYNC, 2};
+    if (!SDL_SetGPUSwapchainParameters(m_impl->device, window, nativeComposition, requested.mode) ||
+        !SDL_SetGPUAllowedFramesInFlight(m_impl->device, requested.framesInFlight))
         return tl::unexpected(nativeError());
     switch (SDL_GetGPUSwapchainTextureFormat(m_impl->device, window)) {
     case SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM:
@@ -635,6 +650,7 @@ Result<ColorFormat> Device::attachWindow(platform::Platform& platform, Compositi
     default:
         return tl::unexpected(Error{ErrorCode::Gpu, "Unsupported SDR swapchain format"});
     }
+    m_impl->presentation = requested;
     return m_impl->swapchainFormat;
 }
 Result<bool> Device::supportsComposition(Composition composition) const {

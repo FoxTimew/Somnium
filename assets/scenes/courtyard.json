@@ -3,6 +3,57 @@
   "entities": [
     {
       "components": {
+        "somnium.AudioSource": {
+          "data": {
+            "gain": 0.8,
+            "loop": true,
+            "maxDistance": 24,
+            "minDistance": 2,
+            "playing": true,
+            "sound": "audio/courtyard-ambience.wav",
+            "spatial": true,
+            "time": 0
+          },
+          "version": 1
+        },
+        "somnium.Hierarchy": {
+          "data": {
+            "parent": null
+          },
+          "version": 1
+        },
+        "somnium.Name": {
+          "data": {
+            "value": "Courtyard ambience"
+          },
+          "version": 1
+        },
+        "somnium.Transform": {
+          "data": {
+            "position": [
+              -4,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "version": 2
+        }
+      },
+      "id": "ambience"
+    },
+    {
+      "components": {
         "game.AabbCollider": {
           "data": {
             "center": [
@@ -122,6 +173,12 @@
           },
           "version": 2
         },
+        "somnium.AudioListener": {
+          "data": {
+            "enabled": true
+          },
+          "version": 1
+        },
         "somnium.Camera": {
           "data": {
             "far": 100.0,
@@ -185,10 +242,20 @@
         },
         "game.Character": {
           "data": {
+            "animationFadeSeconds": 0.2,
+            "firstFootstepPhase": 0.25,
+            "footstep": {
+              "gain": 1,
+              "maxDistance": 24,
+              "minDistance": 2,
+              "sound": "audio/courtyard-step.wav"
+            },
             "speed": 3.0,
-            "visual": "character-visual"
+            "turnRadiansPerSecond": 9.42477798461914,
+            "visual": "character-visual",
+            "walkReferenceSpeed": 3.0
           },
-          "version": 1
+          "version": 3
         },
         "somnium.Hierarchy": {
           "data": {
@@ -228,6 +295,19 @@
     },
     {
       "components": {
+        "somnium.AnimationPlayer": {
+          "data": {
+            "clip": 0,
+            "fade": 0.0,
+            "fadeDuration": 0.0,
+            "loop": true,
+            "speed": 1.0,
+            "targetClip": 4294967295,
+            "targetTime": 0.0,
+            "time": 0.0
+          },
+          "version": 1
+        },
         "somnium.Hierarchy": {
           "data": {
             "parent": "character"
@@ -236,7 +316,7 @@
         },
         "somnium.MeshRenderer": {
           "data": {
-            "model": "models/courtyard-character.glb"
+            "model": "models/courtyard-animated.glb"
           },
           "version": 1
         },
@@ -296,13 +376,19 @@
               1.0
             ],
             "duration": 1.0,
+            "openingSound": {
+              "gain": 0.8,
+              "maxDistance": 24,
+              "minDistance": 2,
+              "sound": "audio/courtyard-door.wav"
+            },
             "pivot": "door-east-pivot",
             "posed": false,
             "progress": 0.0,
             "reach": 2.200000047683716,
             "state": "closed"
           },
-          "version": 2
+          "version": 3
         },
         "somnium.Hierarchy": {
           "data": {
@@ -492,13 +578,19 @@
               1.0
             ],
             "duration": 1.0,
+            "openingSound": {
+              "gain": 0.8,
+              "maxDistance": 24,
+              "minDistance": 2,
+              "sound": "audio/courtyard-door.wav"
+            },
             "pivot": "door-west-pivot",
             "posed": false,
             "progress": 0.0,
             "reach": 2.200000047683716,
             "state": "closed"
           },
-          "version": 2
+          "version": 3
         },
         "somnium.Hierarchy": {
           "data": {

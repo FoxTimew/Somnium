@@ -5,7 +5,9 @@
 #if defined(SOMNIUM_ENABLE_ITERATION)
 #include "editor_camera.hpp"
 #endif
+#include <algorithm>
 #include <imgui.h>
+#include <somnium/core/conventions.hpp>
 #include <somnium/core/profile.hpp>
 #include <somnium/debug_ui/overlay.hpp>
 #include <somnium/gpu_imgui/adapter.hpp>
@@ -21,6 +23,8 @@ struct Overlay::Impl {
     detail::Inspector inspector;
     gpu_imgui::Counters previous{};
     std::string label;
+    AudioState audio;
+    std::optional<AudioSettings> audioRequest;
 #if defined(SOMNIUM_ENABLE_ITERATION)
     detail::EditorCamera camera;
     bool playing = true;
@@ -91,10 +95,29 @@ input::Capture Overlay::update(double frameSeconds, const scene::World& world,
                                              counters.submissions - m_impl->previous.submissions));
         ImGui::Text("Uploads: %llu",
                     static_cast<unsigned long long>(counters.uploads - m_impl->previous.uploads));
-        ImGui::TextUnformatted("Previous frame, including UI / VSYNC / 2 frames in flight");
+        const auto presentation = m_impl->gpu->presentation();
+        ImGui::Text("Previous frame incl. UI / %.*s / %u frames in flight",
+                    static_cast<int>(presentation.mode.size()), presentation.mode.data(),
+                    presentation.framesInFlight);
     }
     ImGui::End();
     m_impl->previous = counters;
+    ImGui::SetNextWindowPos(ImVec2(16, std::max(16.F, ImGui::GetIO().DisplaySize.y - 150.F)),
+                            ImGuiCond_Always);
+    if (ImGui::Begin("Application audio", nullptr,
+                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
+                         ImGuiWindowFlags_NoSavedSettings |
+                         (replay ? ImGuiWindowFlags_NoInputs : 0))) {
+        bool changed =
+            ImGui::SliderFloat("Master gain", &m_impl->audio.gain, 0, core::kMaxAudioGain, "%.2f");
+        changed = ImGui::Checkbox("Mute", &m_impl->audio.muted) || changed;
+        if (changed)
+            m_impl->audioRequest = AudioSettings{m_impl->audio.gain, m_impl->audio.muted};
+        ImGui::Text("Voices: %u / %u  Underruns: %llu", m_impl->audio.active, core::kMaxAudioVoices,
+                    static_cast<unsigned long long>(m_impl->audio.underruns));
+        ImGui::TextUnformatted("Application settings / not saved in scene");
+    }
+    ImGui::End();
 #if defined(SOMNIUM_ENABLE_ITERATION)
     ImGui::SetNextWindowPos(ImVec2(16, 190), ImGuiCond_Always);
     if (ImGui::Begin("Iteration", nullptr,
@@ -209,6 +232,12 @@ Result<void> Overlay::prepare() {
     SOMNIUM_PROFILE_SCOPE("debug_ui.prepare");
     ImGui::SetCurrentContext(m_impl->context);
     return m_impl->gpu->prepare();
+}
+void Overlay::audioState(AudioState state) {
+    m_impl->audio = state;
+}
+std::optional<AudioSettings> Overlay::takeAudioSettings() {
+    return std::exchange(m_impl->audioRequest, std::nullopt);
 }
 Result<void> Overlay::render() {
     ImGui::SetCurrentContext(m_impl->context);

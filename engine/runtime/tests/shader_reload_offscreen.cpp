@@ -60,6 +60,17 @@ Result<void> run(gpu::Device& device, const char* root, const std::filesystem::p
     SOMNIUM_TEST_TRY(
         mesh, renderer.createMesh({std::as_bytes(std::span(vertices)),
                                    std::as_bytes(std::span(indices)), gpu::IndexFormat::Uint16}));
+    std::vector<renderer::SkinnedVertex> skinVertices;
+    for (const auto& vertex : vertices)
+        skinVertices.push_back({{vertex[0], vertex[1], vertex[2]},
+                                {vertex[3], vertex[4], vertex[5]},
+                                {vertex[6], vertex[7]},
+                                {0, 0, 0, 0},
+                                {1, 0, 0, 0}});
+    SOMNIUM_TEST_TRY(skinMesh, renderer.createMesh({std::as_bytes(std::span(skinVertices)),
+                                                    std::as_bytes(std::span(indices)),
+                                                    gpu::IndexFormat::Uint16, true}));
+    const std::array palette{renderer::packSkinMatrix(glm::mat4(1))};
     constexpr std::array white = {std::byte{255}, std::byte{255}, std::byte{255}, std::byte{255}};
     SOMNIUM_TEST_TRY(texture, renderer.createTexture({1, 1}, white));
     SOMNIUM_TEST_TRY(material, renderer.createMaterial({.texture = *texture}));
@@ -122,10 +133,12 @@ Result<void> run(gpu::Device& device, const char* root, const std::filesystem::p
                                     std::string::npos)
                 return tl::unexpected(
                     Error{ErrorCode::InvalidArgument, "Unsafe proof output name"});
-            for (std::size_t variant = 0; variant < 4; ++variant) {
-                renderer::Draw draw{*mesh, *material};
+            for (std::size_t variant = 0; variant < 8; ++variant) {
+                renderer::Draw draw{variant < 4 ? *mesh : *skinMesh, *material};
+                if (variant >= 4)
+                    draw.palette = palette;
                 draw.world[0][0] = variant % 2 == 0 ? 1.0F : -1.0F;
-                frame.ambient = ambient[variant / 2];
+                frame.ambient = ambient[(variant % 4) / 2];
                 SOMNIUM_TEST_TRY(begun, device.beginFrame());
                 SOMNIUM_TEST_TRY(recorded, renderer.record(pass, frame, std::span(&draw, 1)));
                 SOMNIUM_TEST_TRY(submitted, device.submitFrame());
@@ -138,7 +151,7 @@ Result<void> run(gpu::Device& device, const char* root, const std::filesystem::p
                 if (!image)
                     return tl::unexpected(Error{ErrorCode::Io, "Cannot save reload proof image"});
             }
-            std::cout << Json({{"event", "render"}, {"name", name}, {"variants", 4}}).dump() << '\n'
+            std::cout << Json({{"event", "render"}, {"name", name}, {"variants", 8}}).dump() << '\n'
                       << std::flush;
         } else
             return tl::unexpected(Error{ErrorCode::InvalidArgument, "Unknown proof operation"});

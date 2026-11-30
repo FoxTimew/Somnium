@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "status": "validated",
+  "trace_bytes": 33039,
+  "zones": [
+    "game.fixed_update",
+    "game.v2.fixed_update"
+  ],
+  "retained_images": 64
+}

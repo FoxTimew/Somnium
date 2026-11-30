@@ -1,0 +1,8 @@
+[2026-11-30 11:40:52.619] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-11-30 11:40:52.728] [game] [info] GAMEPLAY_PLAYER position=(0.00000,0.00000,4.00000) steps=0
+[2026-11-30 11:40:52.728] [game] [info] GAMEPLAY_ANIMATION clip=0 time=0.00000 target=4294967295 fade=0.00000 speed=1.00000
+[2026-11-30 11:40:52.728] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-11-30 11:40:52.728] [game] [info] GAMEPLAY_DOOR id=door-west degrees=0.00000 open=false
+[2026-11-30 11:40:52.728] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+[2026-11-30 11:40:55.214] [game] [info] Third-person scene started: 7 colliders, 2 doors
+Audio lifecycle proof: queue starved during planned transition

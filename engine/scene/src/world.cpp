@@ -9,6 +9,8 @@
 #include <somnium/core/assert.hpp>
 #include <somnium/core/conventions.hpp>
 #include <somnium/core/profile.hpp>
+#include <somnium/scene/animation.hpp>
+#include <somnium/scene/audio.hpp>
 #include <somnium/scene/world.hpp>
 
 namespace somnium::scene {
@@ -45,6 +47,10 @@ World::~World() {
         const auto released = m_assets->models.release(handle);
         SOMNIUM_VERIFY(released);
     }
+    for (auto handle : m_soundRequests) {
+        const auto released = m_assets->sounds->release(handle);
+        SOMNIUM_VERIFY(released);
+    }
 }
 World::Traversal::Traversal(const World& world) : m_world(world) {
     world.rebuildOrder();
@@ -60,6 +66,7 @@ void World::reserve(std::size_t count) {
     m_stack.reserve(count);
     m_orderIndices.reserve(count);
     m_requests.reserve(count);
+    m_soundRequests.reserve(count);
 }
 Result<void> World::mutableStructure() const {
     SOMNIUM_ASSERT(m_traversals == 0);
@@ -301,6 +308,8 @@ void World::beginStep() {
     for (auto entity : traversal) {
         auto& transform = m_registry.get<Transform>(entity);
         transform.previous = transform.current;
+        if (auto* player = m_registry.try_get<AnimationPlayer>(entity))
+            beginAnimationStep(*player);
     }
 }
 Result<void> World::validate() const {
@@ -325,6 +334,17 @@ Result<void> World::validate() const {
         const auto parent = m_registry.get<Hierarchy>(entity).parent;
         if (parent != entt::null && !owns(parent))
             return tl::unexpected(invalid(name + ": missing parent"));
+        if (const auto* player = m_registry.try_get<AnimationPlayer>(entity)) {
+            const auto* mesh = m_registry.try_get<MeshRenderer>(entity);
+            if (!mesh)
+                return tl::unexpected(invalid(name + ": AnimationPlayer requires MeshRenderer"));
+            auto data = modelData(mesh->model);
+            if (!data)
+                return tl::unexpected(invalid(name + ": " + data.error().message));
+            auto checked = validateAnimation(*player, data->get());
+            if (!checked)
+                return tl::unexpected(invalid(name + ": " + checked.error().message));
+        }
         if (const auto* camera = m_registry.try_get<Camera>(entity))
             if (!std::isfinite(camera->verticalFov) || camera->verticalFov <= 0 ||
                 camera->verticalFov >= 3.14159265F || !std::isfinite(camera->nearPlane) ||
@@ -339,6 +359,9 @@ Result<void> World::validate() const {
     }
     if (lights > 1)
         return tl::unexpected(invalid("Only one directional light is supported"));
+    auto audio = validateAudio(*this);
+    if (!audio)
+        return audio;
     return unitScales();
 }
 Result<void> World::propagate() {
@@ -381,5 +404,41 @@ Result<std::string_view> World::modelPath(assets::AssetHandle<assets::Model> han
     if (!m_assets)
         return tl::unexpected(Error{ErrorCode::InvalidState, "World has no asset context"});
     return m_assets->models.path(handle);
+}
+Result<std::reference_wrapper<const assets::Model>>
+World::modelData(assets::AssetHandle<assets::Model> handle) const {
+    if (!m_assets)
+        return tl::unexpected(Error{ErrorCode::InvalidState, "World has no asset context"});
+    return m_assets->models.get(handle);
+}
+Result<assets::SoundHandle> World::requestSound(std::string_view path) {
+    if (!m_assets || !m_assets->sounds)
+        return tl::unexpected(Error{ErrorCode::InvalidState, "World has no sound asset context"});
+    auto handle = m_assets->sounds->acquire(path);
+    if (!handle)
+        return handle;
+    auto data = m_assets->sounds->get(*handle);
+    if (!data) {
+        Error error{ErrorCode::InvalidState, "Scene sound is not Ready: " + std::string(path)};
+        const auto failure = m_assets->sounds->error(*handle);
+        if (failure)
+            error = {failure->code, std::string(path) + ": " + failure->message};
+        const auto released = m_assets->sounds->release(*handle);
+        SOMNIUM_VERIFY(released);
+        return tl::unexpected(std::move(error));
+    }
+    m_soundRequests.push_back(*handle);
+    return *handle;
+}
+Result<std::string_view> World::soundPath(assets::SoundHandle handle) const {
+    if (!m_assets || !m_assets->sounds)
+        return tl::unexpected(Error{ErrorCode::InvalidState, "World has no sound asset context"});
+    return m_assets->sounds->path(handle);
+}
+Result<std::reference_wrapper<const assets::Sound>>
+World::soundData(assets::SoundHandle handle) const {
+    if (!m_assets || !m_assets->sounds)
+        return tl::unexpected(Error{ErrorCode::InvalidState, "World has no sound asset context"});
+    return m_assets->sounds->get(handle);
 }
 } // namespace somnium::scene

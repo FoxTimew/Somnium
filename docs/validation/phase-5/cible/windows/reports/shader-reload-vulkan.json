@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "status": "valid\u00e9",
+  "formats": {
+    "unorm": {
+      "binary_sha256": "18fc41cff38aae5b3f092c49cd65e96144eb68da9eabd912bdb85d0202420a5c",
+      "scene_sha256": "ab8d9f72423ae012f749929003bc690903cb5b2d54fdcfd7657045605517ca1b",
+      "backend": "vulkan",
+      "validation_enabled": true,
+      "source_commit": "5fb519c7caa9175962a8ed97b811926ab4123b76",
+      "events": [
+        {
+          "device": "AMD Radeon RX 6600M",
+          "event": "ready",
+          "generation": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7"
+        },
+        {
+          "event": "render",
+          "name": "initial",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "red",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+          "message": "Invalid shader manifest or artifact",
+          "ok": false,
+          "restart_required": false
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "invalid-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+          "message": "Shader layout changed: red\u00e9marrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "layout-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+          "message": "Shader layout changed: red\u00e9marrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "palette-preserved",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7"
+        },
+        {
+          "event": "render",
+          "name": "recovered",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7",
+          "message": "",
+          "ok": true,
+          "restart_required": false
+        }
+      ],
+      "device": "AMD Radeon RX 6600M",
+      "engine_log": [
+        "[2026-11-30 03:21:11.654] [shader_reload] [info] Activated program f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+        "[2026-11-30 03:21:11.776] [shader_reload] [warning] Publication 28901b6f2bd82c14951bade06798d880209c2a9059ef19d380cebe2c02f7ee05 rejected: Invalid shader manifest or artifact",
+        "[2026-11-30 03:21:11.897] [shader_reload] [warning] Publication e8d876eecc43914946b6ae6c17e3cc02f3a054bad5d55ca9683461e7ee46f2d5 rejected: Shader layout changed: red\u00e9marrage requis",
+        "[2026-11-30 03:21:12.021] [shader_reload] [warning] Publication 32138385530a6f0582afc0d4f91c7d37a4a36a88626eabf6dcb9823ae23fde14 rejected: Shader layout changed: red\u00e9marrage requis",
+        "[2026-11-30 03:21:12.097] [shader_reload] [info] Activated program f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7"
+      ],
+      "status": "valid\u00e9",
+      "images": 48,
+      "pixel_differences": 0,
+      "program_generations": {
+        "initial": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7",
+        "red": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+      }
+    },
+    "srgb": {
+      "binary_sha256": "18fc41cff38aae5b3f092c49cd65e96144eb68da9eabd912bdb85d0202420a5c",
+      "scene_sha256": "ab8d9f72423ae012f749929003bc690903cb5b2d54fdcfd7657045605517ca1b",
+      "backend": "vulkan",
+      "validation_enabled": true,
+      "source_commit": "5fb519c7caa9175962a8ed97b811926ab4123b76",
+      "events": [
+        {
+          "device": "AMD Radeon RX 6600M",
+          "event": "ready",
+          "generation": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7"
+        },
+        {
+          "event": "render",
+          "name": "initial",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "red",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+          "message": "Invalid shader manifest or artifact",
+          "ok": false,
+          "restart_required": false
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "invalid-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+          "message": "Shader layout changed: red\u00e9marrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "layout-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+          "message": "Shader layout changed: red\u00e9marrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "diagnostic": "Shader layout changed: red\u00e9marrage requis",
+          "event": "watch",
+          "generation": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+        },
+        {
+          "event": "render",
+          "name": "palette-preserved",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7"
+        },
+        {
+          "event": "render",
+          "name": "recovered",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7",
+          "message": "",
+          "ok": true,
+          "restart_required": false
+        }
+      ],
+      "device": "AMD Radeon RX 6600M",
+      "engine_log": [
+        "[2026-11-30 03:21:12.748] [shader_reload] [info] Activated program f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350",
+        "[2026-11-30 03:21:12.872] [shader_reload] [warning] Publication 28901b6f2bd82c14951bade06798d880209c2a9059ef19d380cebe2c02f7ee05 rejected: Invalid shader manifest or artifact",
+        "[2026-11-30 03:21:12.987] [shader_reload] [warning] Publication e8d876eecc43914946b6ae6c17e3cc02f3a054bad5d55ca9683461e7ee46f2d5 rejected: Shader layout changed: red\u00e9marrage requis",
+        "[2026-11-30 03:21:13.103] [shader_reload] [warning] Publication 32138385530a6f0582afc0d4f91c7d37a4a36a88626eabf6dcb9823ae23fde14 rejected: Shader layout changed: red\u00e9marrage requis",
+        "[2026-11-30 03:21:13.177] [shader_reload] [info] Activated program f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7"
+      ],
+      "status": "valid\u00e9",
+      "images": 48,
+      "pixel_differences": 0,
+      "program_generations": {
+        "initial": "f1dddde276a370d3fbf3fe10eea2c565ca76c796aac7856c9a504e3be7f238c7",
+        "red": "f1b685c941cf2a89f930ac518738f08c49a765270334e140fa38f4410616b350"
+      }
+    }
+  },
+  "images": 96,
+  "pixel_differences": 0
+}

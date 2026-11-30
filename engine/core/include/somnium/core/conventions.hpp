@@ -2,6 +2,7 @@
 // SDL viewport/front-face validation belongs to phase 1 and ADR-0002.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <limits>
 
@@ -19,6 +20,28 @@ inline constexpr std::uint32_t kInvalidHandleIndex = std::numeric_limits<std::ui
 inline constexpr std::uint32_t kInvalidGeneration = 0;
 inline constexpr std::uint32_t kFirstGeneration = 1;
 inline constexpr std::uint64_t kMaxResourceBytes = 256ULL * 1024ULL * 1024ULL;
+inline constexpr std::uint32_t kMaxSkinJoints = 85;
+inline constexpr std::uint32_t kMaxFramePalettes = 64;
+inline constexpr std::uint32_t kMaxUniformBytes = 4096;
+inline constexpr std::uint32_t kMaxAudioVoices = 32;
+inline constexpr std::uint32_t kMaxPreparedSounds = 64;
+inline constexpr std::uint32_t kAudioSampleRate = 48000;
+inline constexpr std::uint32_t kAudioBlockFrames = 1024;
+inline constexpr std::uint32_t kAudioQueueBlocks = 2;
+// Common calibration: largest Windows/Linux Debug p95, rounded up to a microsecond.
+// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at three seconds.
+inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 2422598;
+inline constexpr std::uint32_t kAudioPrefillLimitFrames = 3 * kAudioSampleRate;
+inline constexpr std::uint32_t kAudioModulePrefillFrames = std::min(
+    kAudioPrefillLimitFrames,
+    static_cast<std::uint32_t>(
+        (2ULL * kAudioModuleMeasuredP95Microseconds * kAudioSampleRate + 999999ULL) / 1000000ULL));
+inline constexpr std::uint32_t kAudioScenePrefillFrames = kAudioSampleRate / 4;
+inline constexpr float kMaxAudioGain = 4.0F;
+// Only completion comparisons tolerate one nanosecond of accumulated fixed-step roundoff.
+inline constexpr double kAudioClockToleranceSeconds = 1e-9;
+inline constexpr float kSkinNormalDeterminantTolerance = 1e-8F;
+inline constexpr double kSkinWeightUnitTolerance = 1e-5;
 inline constexpr float kClipNearDepth = 0.0F;
 inline constexpr float kClipFarDepth = 1.0F;
 } // namespace somnium::core

@@ -28,6 +28,8 @@ struct EngineConfig {
     std::string_view replayPath;
     // Empty selects D3D12 on Windows, Metal on macOS and Vulkan on Linux.
     std::string_view backend;
+    float gain = 1;
+    bool muted = false;
 #if defined(SOMNIUM_ENABLE_ITERATION)
     std::string_view sourceRoot;
     std::string_view editorReplayPath;

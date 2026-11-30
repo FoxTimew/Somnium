@@ -53,6 +53,34 @@ Result<float> readNumber(const Json& object, std::string_view field) {
         return tl::unexpected(invalid("Missing field: " + std::string(field)));
     return number(*found, field);
 }
+Result<double> readDouble(const Json& object, std::string_view field) {
+    if (!object.is_object())
+        return tl::unexpected(invalid("Object required"));
+    const auto found = object.find(std::string(field));
+    if (found == object.end() || !found->is_number())
+        return tl::unexpected(invalid(std::string(field) + ": number required"));
+    const auto value = found->get<double>();
+    if (!std::isfinite(value))
+        return tl::unexpected(invalid(std::string(field) + ": finite double required"));
+    return value;
+}
+Result<std::uint32_t> readUnsigned(const Json& object, std::string_view field) {
+    auto value = readDouble(object, field);
+    if (!value)
+        return tl::unexpected(value.error());
+    if (*value < 0 || *value > std::numeric_limits<std::uint32_t>::max() ||
+        std::floor(*value) != *value)
+        return tl::unexpected(invalid(std::string(field) + ": uint32 required"));
+    return static_cast<std::uint32_t>(*value);
+}
+Result<bool> readBoolean(const Json& object, std::string_view field) {
+    if (!object.is_object())
+        return tl::unexpected(invalid("Object required"));
+    const auto found = object.find(std::string(field));
+    if (found == object.end() || !found->is_boolean())
+        return tl::unexpected(invalid(std::string(field) + ": boolean required"));
+    return found->get<bool>();
+}
 Result<glm::vec3> readVector3(const Json& object, std::string_view field) {
     if (!object.is_object())
         return tl::unexpected(invalid("Object required"));

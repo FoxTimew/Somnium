@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "source_commit": "5fb519c7caa9175962a8ed97b811926ab4123b76",
+  "source_dirty": false,
+  "run_id": "46339152242-1",
+  "transform": "Text CRLF normalized to LF; PNG bytes unchanged",
+  "files": {
+    "run.json": {
+      "source": "run.json",
+      "original_sha256": "5aefcb059637d325b4d5cc60eb48a4f96dafcccfa1b6897e702deb979606d17b",
+      "archived_sha256": "5aefcb059637d325b4d5cc60eb48a4f96dafcccfa1b6897e702deb979606d17b"
+    },
+    "SUMMARY.md": {
+      "source": "SUMMARY.md",
+      "original_sha256": "b71990dd49d62f40a02473e7ae3150d053ff642a213c73c3fc9e0932b115d2ff",
+      "archived_sha256": "b71990dd49d62f40a02473e7ae3150d053ff642a213c73c3fc9e0932b115d2ff"
+    },
+    "audio/debug-output.json": {
+      "source": "build/debug/audio-output.json",
+      "original_sha256": "1170d5f2502532d44acc58a53177a5c1d871e9f6e8c850f1310b5ffcc3f7d04c",
+      "archived_sha256": "1170d5f2502532d44acc58a53177a5c1d871e9f6e8c850f1310b5ffcc3f7d04c"
+    },
+    "audio/iteration-output.json": {
+      "source": "build/iteration/audio-output.json",
+      "original_sha256": "2c0e830f9dc657f68862f2783ed9ac3b468215007f18c26b1728cfd2010fa903",
+      "archived_sha256": "2c0e830f9dc657f68862f2783ed9ac3b468215007f18c26b1728cfd2010fa903"
+    },
+    "audio/release-output.json": {
+      "source": "build/release/audio-output.json",
+      "original_sha256": "035286e131fcb2b35c3bc08dfe1da1ed806c3310ba71666182b48c11d53ddc31",
+      "archived_sha256": "035286e131fcb2b35c3bc08dfe1da1ed806c3310ba71666182b48c11d53ddc31"
+    },
+    "audio/shipping-output.json": {
+      "source": "build/shipping/audio-output.json",
+      "original_sha256": "d0a045633a1acb3ff2c9c7a1bc3b256efed77133f839c3725b050fd38c083b1a",
+      "archived_sha256": "d0a045633a1acb3ff2c9c7a1bc3b256efed77133f839c3725b050fd38c083b1a"
+    },
+    "audio/profiling-output.json": {
+      "source": "build/profiling/audio-output.json",
+      "original_sha256": "1280c8099216a7fd5a5a077c754836553e652ea591d1c0bc4d51dd24182dbc06",
+      "archived_sha256": "1280c8099216a7fd5a5a077c754836553e652ea591d1c0bc4d51dd24182dbc06"
+    },
+    "audio/asan-ubsan-output.json": {
+      "source": "build/asan-ubsan/audio-output.json",
+      "original_sha256": "e731fd9cac492782e0652814572c3c63bed13a3a9747baa0f6cf8321356ae343",
+      "archived_sha256": "e731fd9cac492782e0652814572c3c63bed13a3a9747baa0f6cf8321356ae343"
+    },
+    "audio/iteration-lifecycle.json": {
+      "source": "build/iteration/audio-lifecycle.json",
+      "original_sha256": "0bc76b6f8d5a07bbd631f526655972bf61786c34a996103cb433083debfa6a3b",
+      "archived_sha256": "0bc76b6f8d5a07bbd631f526655972bf61786c34a996103cb433083debfa6a3b"
+    },
+    "game-module-proof.json": {
+      "source": "build/iteration/game-module-proof.json",
+      "original_sha256": "c5c23b0fc47d7b84ce8ff3e2b81bddb2de525ecd5ae5d8f144767e2ebffe9d6a",
+      "archived_sha256": "c5c23b0fc47d7b84ce8ff3e2b81bddb2de525ecd5ae5d8f144767e2ebffe9d6a"
+    },
+    "reports/d5-vulkan.json": {
+      "source": "d5-vulkan/result.json",
+      "original_sha256": "defc7bf92c7a95ca25b62d0c450434d2ed69409dd56c1160b739866798e3369b",
+      "archived_sha256": "defc7bf92c7a95ca25b62d0c450434d2ed69409dd56c1160b739866798e3369b"
+    },
+    "reports/cube-vulkan.json": {
+      "source": "cube-vulkan/result.json",
+      "original_sha256": "7596f92f2f3f3256fee8ca0ae035020102ec376b910431a180a833dfceffecd3",
+      "archived_sha256": "7596f92f2f3f3256fee8ca0ae035020102ec376b910431a180a833dfceffecd3"
+    },
+    "reports/scene-vulkan.json": {
+      "source": "scene-vulkan/result.json",
+      "original_sha256": "ffec47c6de1b612f1203d48512ae3b16ca55c1ba12b648dd8a13555f3b7d53fa",
+      "archived_sha256": "ffec47c6de1b612f1203d48512ae3b16ca55c1ba12b648dd8a13555f3b7d53fa"
+    },
+    "reports/skinning-vulkan.json": {
+      "source": "skinning-vulkan/result.json",
+      "original_sha256": "dc0931af43ec8654d6641795d0dbb4076f3e27499b32434bed965debe1199e4b",
+      "archived_sha256": "dc0931af43ec8654d6641795d0dbb4076f3e27499b32434bed965debe1199e4b"
+    },
+    "reports/third-party-vulkan.json": {
+      "source": "third-party-vulkan/result.json",
+      "original_sha256": "cebbdc707f8c741612e14acbddfc4eeeba52330ef3037c82f0221d9a2455a47d",
+      "archived_sha256": "cebbdc707f8c741612e14acbddfc4eeeba52330ef3037c82f0221d9a2455a47d"
+    },
+    "reports/shader-reload-vulkan.json": {
+      "source": "shader-reload-vulkan/result.json",
+      "original_sha256": "d408f7cc40c34144f39f252b88bfd7814b9d87705da84360da70e6c8b40bbe24",
+      "archived_sha256": "d408f7cc40c34144f39f252b88bfd7814b9d87705da84360da70e6c8b40bbe24"
+    },
+    "animation-vulkan/idle.log": {
+      "source": "animation-vulkan/idle.log",
+      "original_sha256": "d3926e8bbe74dfce7c498603dd958197c87e67de1cbfa84a1257a0f84967a839",
+      "archived_sha256": "d3926e8bbe74dfce7c498603dd958197c87e67de1cbfa84a1257a0f84967a839"
+    },
+    "animation-vulkan/returned-idle.png": {
+      "source": "animation-vulkan/returned-idle.png",
+      "original_sha256": "434e4db2ca11780712a2e211666c6f62146f36ba15403ea77755e2e298d5ff33",
+      "archived_sha256": "434e4db2ca11780712a2e211666c6f62146f36ba15403ea77755e2e298d5ff33"
+    },
+    "animation-vulkan/walk.json": {
+      "source": "animation-vulkan/walk.json",
+      "original_sha256": "c416cd49e23df71f083dd0f38282553d1bbeb7c7a465fb4cd6f03b17411c938e",
+      "archived_sha256": "c416cd49e23df71f083dd0f38282553d1bbeb7c7a465fb4cd6f03b17411c938e"
+    },
+    "animation-vulkan/walk.png": {
+      "source": "animation-vulkan/walk.png",
+      "original_sha256": "e01f88f14a287c64e158115ebda65227b8d32f703c945ed88efb10e90e2c9d43",
+      "archived_sha256": "e01f88f14a287c64e158115ebda65227b8d32f703c945ed88efb10e90e2c9d43"
+    },
+    "animation-vulkan/walk.log": {
+      "source": "animation-vulkan/walk.log",
+      "original_sha256": "982bf8bbd9a602a4d46838dc8f11ea062de200727ca4de68a66bb6389464d0a4",
+      "archived_sha256": "982bf8bbd9a602a4d46838dc8f11ea062de200727ca4de68a66bb6389464d0a4"
+    },
+    "animation-vulkan/idle.json": {
+      "source": "animation-vulkan/idle.json",
+      "original_sha256": "539c9ad8c34088df6b61a330e96cce3cc8842acd0578ac3ed2fb685867f0ca72",
+      "archived_sha256": "539c9ad8c34088df6b61a330e96cce3cc8842acd0578ac3ed2fb685867f0ca72"
+    },
+    "animation-vulkan/validation.log": {
+      "source": "animation-vulkan/validation.log",
+      "original_sha256": "1077a421f6c3a1944a114ef2119318755e79eee09b4d68827841cead57e24599",
+      "archived_sha256": "1077a421f6c3a1944a114ef2119318755e79eee09b4d68827841cead57e24599"
+    },
+    "animation-vulkan/returned-idle.json": {
+      "source": "animation-vulkan/returned-idle.json",
+      "original_sha256": "2c9018c432ebc7297869270caa62b36768fbb83e7425c2fe89e0869250e4d111",
+      "archived_sha256": "2c9018c432ebc7297869270caa62b36768fbb83e7425c2fe89e0869250e4d111"
+    },
+    "animation-vulkan/returned-idle.log": {
+      "source": "animation-vulkan/returned-idle.log",
+      "original_sha256": "83625111aa02550ad6977b7dd532d7aa4c1f483f3a8c1f08de2f84d63a03162f",
+      "archived_sha256": "83625111aa02550ad6977b7dd532d7aa4c1f483f3a8c1f08de2f84d63a03162f"
+    },
+    "animation-vulkan/result.json": {
+      "source": "animation-vulkan/result.json",
+      "original_sha256": "fe8dff6ae6c0352c1b3af686e63f79996a2e07e0ac4daa759193efc3deb9950f",
+      "archived_sha256": "fe8dff6ae6c0352c1b3af686e63f79996a2e07e0ac4daa759193efc3deb9950f"
+    },
+    "animation-vulkan/idle.png": {
+      "source": "animation-vulkan/idle.png",
+      "original_sha256": "783d9a042bfa732316a8c6fae88c7961aebcd382b7fcc5b98bc89ec19ccc06eb",
+      "archived_sha256": "783d9a042bfa732316a8c6fae88c7961aebcd382b7fcc5b98bc89ec19ccc06eb"
+    },
+    "presentation-vulkan/wall.json": {
+      "source": "presentation-vulkan/wall.json",
+      "original_sha256": "185f509aaac042dacb700d7ea5606691c49ebca8f0d0889f5a5ec115fc8506f0",
+      "archived_sha256": "185f509aaac042dacb700d7ea5606691c49ebca8f0d0889f5a5ec115fc8506f0"
+    },
+    "presentation-vulkan/movement.log": {
+      "source": "presentation-vulkan/movement.log",
+      "original_sha256": "94913ed8ff208685c833d8fae2d9b59d375906880dab6264aefbdb67b2bc37de",
+      "archived_sha256": "94913ed8ff208685c833d8fae2d9b59d375906880dab6264aefbdb67b2bc37de"
+    },
+    "presentation-vulkan/door-open.log": {
+      "source": "presentation-vulkan/door-open.log",
+      "original_sha256": "30da432ff75dfef8091f23305c0ec3f18fab86a2d4c06e1a5b979158ea851a0d",
+      "archived_sha256": "30da432ff75dfef8091f23305c0ec3f18fab86a2d4c06e1a5b979158ea851a0d"
+    },
+    "presentation-vulkan/initial.log": {
+      "source": "presentation-vulkan/initial.log",
+      "original_sha256": "e497949aae50a8f42df600d7d890011773499d58d3fbdb33b5b45287bb3d080e",
+      "archived_sha256": "e497949aae50a8f42df600d7d890011773499d58d3fbdb33b5b45287bb3d080e"
+    },
+    "presentation-vulkan/inspector.png": {
+      "source": "presentation-vulkan/inspector.png",
+      "original_sha256": "2b3c8f855b443a61a4ce67b876516a86a1000b6b11c29343ec4158ad59667d34",
+      "archived_sha256": "2b3c8f855b443a61a4ce67b876516a86a1000b6b11c29343ec4158ad59667d34"
+    },
+    "presentation-vulkan/initial.json": {
+      "source": "presentation-vulkan/initial.json",
+      "original_sha256": "d526b49ec5fa070d6069a01d54cc4184655cd6d8cee48a7898cae52ea5bd4bdf",
+      "archived_sha256": "d526b49ec5fa070d6069a01d54cc4184655cd6d8cee48a7898cae52ea5bd4bdf"
+    },
+    "presentation-vulkan/wall.log": {
+      "source": "presentation-vulkan/wall.log",
+      "original_sha256": "f95d5e58cb96c95c22f05a5449d4703212166331c5810fd3afc3a3cab660992f",
+      "archived_sha256": "f95d5e58cb96c95c22f05a5449d4703212166331c5810fd3afc3a3cab660992f"
+    },
+    "presentation-vulkan/door-open.json": {
+      "source": "presentation-vulkan/door-open.json",
+      "original_sha256": "3c815a4d421e24db0b1fcc98425f2d7e6fb0760b5423f3b238fdeb4ddd7030f0",
+      "archived_sha256": "3c815a4d421e24db0b1fcc98425f2d7e6fb0760b5423f3b238fdeb4ddd7030f0"
+    },
+    "presentation-vulkan/movement.json": {
+      "source": "presentation-vulkan/movement.json",
+      "original_sha256": "f065ac92a7088cec48d2ddacc653e64d93690c6a18ecd480b2fa6ff187318426",
+      "archived_sha256": "f065ac92a7088cec48d2ddacc653e64d93690c6a18ecd480b2fa6ff187318426"
+    },
+    "presentation-vulkan/movement.png": {
+      "source": "presentation-vulkan/movement.png",
+      "original_sha256": "e077bb30e4df66e41bbc372f0eb76a529b0fba253f74f7bbd77c1fad588ed8cc",
+      "archived_sha256": "e077bb30e4df66e41bbc372f0eb76a529b0fba253f74f7bbd77c1fad588ed8cc"
+    },
+    "presentation-vulkan/validation.log": {
+      "source": "presentation-vulkan/validation.log",
+      "original_sha256": "b33f276dc978567f3738dd169c7861942a13fac8521266831f515304e635f5f6",
+      "archived_sha256": "b33f276dc978567f3738dd169c7861942a13fac8521266831f515304e635f5f6"
+    },
+    "presentation-vulkan/inspector.json": {
+      "source": "presentation-vulkan/inspector.json",
+      "original_sha256": "147d412ea6451b0e247c13cd349bff55a534b5e579a7d4ca59cb4933fa1a79ff",
+      "archived_sha256": "147d412ea6451b0e247c13cd349bff55a534b5e579a7d4ca59cb4933fa1a79ff"
+    },
+    "presentation-vulkan/door-open.png": {
+      "source": "presentation-vulkan/door-open.png",
+      "original_sha256": "dc584b41cef31c4969e853fc9203938fd7697edf3892dd2971199e22d8bdbf77",
+      "archived_sha256": "dc584b41cef31c4969e853fc9203938fd7697edf3892dd2971199e22d8bdbf77"
+    },
+    "presentation-vulkan/result.json": {
+      "source": "presentation-vulkan/result.json",
+      "original_sha256": "b618c40c6b8617dc134325537b39e0c9100df916bb63c9e9186aa82fbcf90127",
+      "archived_sha256": "b618c40c6b8617dc134325537b39e0c9100df916bb63c9e9186aa82fbcf90127"
+    },
+    "presentation-vulkan/inspector.log": {
+      "source": "presentation-vulkan/inspector.log",
+      "original_sha256": "ff091351e3a2a493eaeff1c5275e4ca79e12a87d32ee0d3129e10fda30cc0f36",
+      "archived_sha256": "ff091351e3a2a493eaeff1c5275e4ca79e12a87d32ee0d3129e10fda30cc0f36"
+    },
+    "presentation-vulkan/initial.png": {
+      "source": "presentation-vulkan/initial.png",
+      "original_sha256": "dd5b21128a0b81bb7b3e4077ac1d1babd9618cef03b309dca948c267dad657a7",
+      "archived_sha256": "dd5b21128a0b81bb7b3e4077ac1d1babd9618cef03b309dca948c267dad657a7"
+    },
+    "presentation-vulkan/wall.png": {
+      "source": "presentation-vulkan/wall.png",
+      "original_sha256": "279e84a2aeb55ba08a374d98f7712234f4c6d50eae7d8e137dd825a576388728",
+      "archived_sha256": "279e84a2aeb55ba08a374d98f7712234f4c6d50eae7d8e137dd825a576388728"
+    },
+    "iteration-vulkan/stopped-restored.png": {
+      "source": "iteration-vulkan/stopped-restored.png",
+      "original_sha256": "a0a4afd81c294e63149ef7e5c5e30108a32e01df4a30083d1538456056bd487e",
+      "archived_sha256": "a0a4afd81c294e63149ef7e5c5e30108a32e01df4a30083d1538456056bd487e"
+    },
+    "iteration-vulkan/edited-saved.png": {
+      "source": "iteration-vulkan/edited-saved.png",
+      "original_sha256": "4b78875d6b38bfa996957263978370ca0305cc9d50fdf002980819b55c0b93e8",
+      "archived_sha256": "4b78875d6b38bfa996957263978370ca0305cc9d50fdf002980819b55c0b93e8"
+    },
+    "iteration-vulkan/edited-saved.json": {
+      "source": "iteration-vulkan/edited-saved.json",
+      "original_sha256": "99ac2e1412b8704c69cb1c9a9b242c1ad4ae5d11a32053c6a3b05ad4effdd36b",
+      "archived_sha256": "99ac2e1412b8704c69cb1c9a9b242c1ad4ae5d11a32053c6a3b05ad4effdd36b"
+    },
+    "iteration-vulkan/edited-saved.log": {
+      "source": "iteration-vulkan/edited-saved.log",
+      "original_sha256": "468e90e2fb8adff414f4e8c2453ed8af5040eca674b58806ac3009642261c3bd",
+      "archived_sha256": "468e90e2fb8adff414f4e8c2453ed8af5040eca674b58806ac3009642261c3bd"
+    },
+    "iteration-vulkan/reloaded.json": {
+      "source": "iteration-vulkan/reloaded.json",
+      "original_sha256": "62c215e7d40dbb1bc9cfcbc6f91862348bd1a32f198120add38a3d3f101b1a96",
+      "archived_sha256": "62c215e7d40dbb1bc9cfcbc6f91862348bd1a32f198120add38a3d3f101b1a96"
+    },
+    "iteration-vulkan/stopped-restored.json": {
+      "source": "iteration-vulkan/stopped-restored.json",
+      "original_sha256": "c416cd49e23df71f083dd0f38282553d1bbeb7c7a465fb4cd6f03b17411c938e",
+      "archived_sha256": "c416cd49e23df71f083dd0f38282553d1bbeb7c7a465fb4cd6f03b17411c938e"
+    },
+    "iteration-vulkan/edited-saved.editor.json": {
+      "source": "iteration-vulkan/edited-saved.editor.json",
+      "original_sha256": "5a540a1b3663f5484acd2d7348374598e83c1e7c262f3a7a5de3a294560b68c3",
+      "archived_sha256": "5a540a1b3663f5484acd2d7348374598e83c1e7c262f3a7a5de3a294560b68c3"
+    },
+    "iteration-vulkan/initial.log": {
+      "source": "iteration-vulkan/initial.log",
+      "original_sha256": "efe9ffea35c5e944b66fec7701e2df82d97726008c231eeeb0a652d0080a048f",
+      "archived_sha256": "efe9ffea35c5e944b66fec7701e2df82d97726008c231eeeb0a652d0080a048f"
+    },
+    "iteration-vulkan/initial.json": {
+      "source": "iteration-vulkan/initial.json",
+      "original_sha256": "d526b49ec5fa070d6069a01d54cc4184655cd6d8cee48a7898cae52ea5bd4bdf",
+      "archived_sha256": "d526b49ec5fa070d6069a01d54cc4184655cd6d8cee48a7898cae52ea5bd4bdf"
+    },
+    "iteration-vulkan/reloaded.log": {
+      "source": "iteration-vulkan/reloaded.log",
+      "original_sha256": "cd7880a7fcedd8a8f90e7e2efdb07f10709e6451295c140f13b02da1d975a8f6",
+      "archived_sha256": "cd7880a7fcedd8a8f90e7e2efdb07f10709e6451295c140f13b02da1d975a8f6"
+    },
+    "iteration-vulkan/stopped-restored.log": {
+      "source": "iteration-vulkan/stopped-restored.log",
+      "original_sha256": "91aaab1561281854a78cc341eefa45690a98e0b45572fbe77f34ba5c943ef123",
+      "archived_sha256": "91aaab1561281854a78cc341eefa45690a98e0b45572fbe77f34ba5c943ef123"
+    },
+    "iteration-vulkan/reloaded.editor.json": {
+      "source": "iteration-vulkan/reloaded.editor.json",
+      "original_sha256": "135bca6bda9d8edb4fddfd96c95d64c9b1ea43ee8cf0bd31215ad7805704f8b2",
+      "archived_sha256": "135bca6bda9d8edb4fddfd96c95d64c9b1ea43ee8cf0bd31215ad7805704f8b2"
+    },
+    "iteration-vulkan/reloaded.png": {
+      "source": "iteration-vulkan/reloaded.png",
+      "original_sha256": "1b047e1e4461e703605f1bf0fdfc041de89c06a882e136e2914b059395d4bba4",
+      "archived_sha256": "1b047e1e4461e703605f1bf0fdfc041de89c06a882e136e2914b059395d4bba4"
+    },
+    "iteration-vulkan/stopped-restored.editor.json": {
+      "source": "iteration-vulkan/stopped-restored.editor.json",
+      "original_sha256": "bbe776774e9922fff7199a5c18ceb667f675451d8645ef48c189b50a0b0b8642",
+      "archived_sha256": "bbe776774e9922fff7199a5c18ceb667f675451d8645ef48c189b50a0b0b8642"
+    },
+    "iteration-vulkan/result.json": {
+      "source": "iteration-vulkan/result.json",
+      "original_sha256": "e239f82e0fc4314eabba20d78685da245603f82d91725e84ea3b3c1ed3692f9c",
+      "archived_sha256": "e239f82e0fc4314eabba20d78685da245603f82d91725e84ea3b3c1ed3692f9c"
+    },
+    "iteration-vulkan/initial.editor.json": {
+      "source": "iteration-vulkan/initial.editor.json",
+      "original_sha256": "7ba3dd5669b1d1e16a58708339c7bd2d8c979f9a2cd4833e97a144628b8d2e52",
+      "archived_sha256": "7ba3dd5669b1d1e16a58708339c7bd2d8c979f9a2cd4833e97a144628b8d2e52"
+    },
+    "iteration-vulkan/initial.png": {
+      "source": "iteration-vulkan/initial.png",
+      "original_sha256": "8ea7a639c2bee3abcd76ff72aea72a7389b0b63ef6e1bfee9c4caa8a3c69e568",
+      "archived_sha256": "8ea7a639c2bee3abcd76ff72aea72a7389b0b63ef6e1bfee9c4caa8a3c69e568"
+    },
+    "gameplay-vulkan/reloaded.json": {
+      "source": "gameplay-vulkan/reloaded.json",
+      "original_sha256": "f05b9be2a5a111efbfdc53acdaca3ff6c7183224903bf21332b7023daaf53129",
+      "archived_sha256": "f05b9be2a5a111efbfdc53acdaca3ff6c7183224903bf21332b7023daaf53129"
+    },
+    "gameplay-vulkan/reloaded.png": {
+      "source": "gameplay-vulkan/reloaded.png",
+      "original_sha256": "9cd033dc9f9d665391cc7b29f84d7332f59c77466b3ff7c14829a8efb5fd0629",
+      "archived_sha256": "9cd033dc9f9d665391cc7b29f84d7332f59c77466b3ff7c14829a8efb5fd0629"
+    },
+    "gameplay-vulkan/sandbox.log": {
+      "source": "gameplay-vulkan/sandbox.log",
+      "original_sha256": "5163e8943a74ace563b966fb5a623e189827b9e566b023b6fcdbaedb2ad197f4",
+      "archived_sha256": "5163e8943a74ace563b966fb5a623e189827b9e566b023b6fcdbaedb2ad197f4"
+    },
+    "gameplay-vulkan/result.json": {
+      "source": "gameplay-vulkan/result.json",
+      "original_sha256": "ee89e415279a186b24605ebf0964c300ef904fd5c203e60f0298ef8aef725e1d",
+      "archived_sha256": "ee89e415279a186b24605ebf0964c300ef904fd5c203e60f0298ef8aef725e1d"
+    },
+    "logs/test-debug.log": {
+      "source": "logs/test-debug.log",
+      "original_sha256": "be2ca26180115a2ca867422b4807fbbe15193e0575e4b2728553d3d816b50f64",
+      "archived_sha256": "be2ca26180115a2ca867422b4807fbbe15193e0575e4b2728553d3d816b50f64"
+    },
+    "logs/test-iteration.log": {
+      "source": "logs/test-iteration.log",
+      "original_sha256": "5802ce7e5b1b9a1a39a02da0d0a45a76c271b06ce1b2173d4f9775a0bc47c775",
+      "archived_sha256": "5802ce7e5b1b9a1a39a02da0d0a45a76c271b06ce1b2173d4f9775a0bc47c775"
+    },
+    "logs/test-release.log": {
+      "source": "logs/test-release.log",
+      "original_sha256": "47d25ae2ad6d58274bb16e845286605255c94198baa522db9b0231ba99326e31",
+      "archived_sha256": "47d25ae2ad6d58274bb16e845286605255c94198baa522db9b0231ba99326e31"
+    },
+    "logs/test-shipping.log": {
+      "source": "logs/test-shipping.log",
+      "original_sha256": "abce452b390b3cd2abe247a726999320324277db1f356a46a8fda431bcb1f03e",
+      "archived_sha256": "abce452b390b3cd2abe247a726999320324277db1f356a46a8fda431bcb1f03e"
+    },
+    "logs/test-profiling.log": {
+      "source": "logs/test-profiling.log",
+      "original_sha256": "5a26a0af34a90d129a82e9dc12e08850a3c47b9f04cd25e9a7b726c52b6428fa",
+      "archived_sha256": "5a26a0af34a90d129a82e9dc12e08850a3c47b9f04cd25e9a7b726c52b6428fa"
+    },
+    "logs/sanitizers.log": {
+      "source": "logs/sanitizers.log",
+      "original_sha256": "1eda66736014dd9336cece09d62291fa17868519e70a8ffce963029e6bdb7213",
+      "archived_sha256": "1eda66736014dd9336cece09d62291fa17868519e70a8ffce963029e6bdb7213"
+    },
+    "logs/tidy.log": {
+      "source": "logs/tidy.log",
+      "original_sha256": "4d6059f72e59c1ed08ea5e2c3eff76ebdf13831ddb67bf38f9cf11a1e4b8ae79",
+      "archived_sha256": "4d6059f72e59c1ed08ea5e2c3eff76ebdf13831ddb67bf38f9cf11a1e4b8ae79"
+    }
+  }
+}

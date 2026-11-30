@@ -1,86 +1,89 @@
 // Exercises the actual scene codecs and game through synthetic fixed-step states.
 // No window, renderer, device, model loading or operating-system input is involved.
+#include "gameplay_fixture.hpp"
 #include <doctest/doctest.h>
 #include <fstream>
 #include <glm/gtc/quaternion.hpp>
 #include <somnium/game/codecs.hpp>
 #include <somnium/game/sandbox_game.hpp>
+#include <somnium/scene/animation.hpp>
 #if defined(SOMNIUM_ENABLE_ITERATION)
 #include "iteration_session.hpp"
 #endif
 
 namespace somnium::game {
 namespace {
-std::string read(const char* path) {
-    std::ifstream stream(path);
-    REQUIRE(stream.good());
-    return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
-}
-struct Fixture {
-    scene::CodecRegistry codecs;
-    std::unique_ptr<scene::World> world;
-    input::Configuration mapping;
-    SandboxGame game;
-    std::vector<input::ButtonState> actions;
-    std::vector<float> axes;
-    std::uint64_t tick = 0;
-    Fixture() {
-        REQUIRE(scene::registerBuiltinCodecs(codecs));
-        REQUIRE(registerCodecs(codecs));
-        auto loaded = scene::deserialize(read(SOMNIUM_GAME_FIXTURE), codecs);
-        REQUIRE(loaded);
-        world = std::move(*loaded);
-        auto configured = input::Configuration::parse(read(SOMNIUM_GAME_MAPPING));
-        REQUIRE(configured);
-        mapping = std::move(*configured);
-        actions.resize(mapping.actions().size());
-        axes.resize(mapping.axes().size());
-        REQUIRE(game.start(*world, {mapping, 0}));
-    }
-    ~Fixture() {
-        game.stop(*world);
-    }
-    entt::entity entity(std::string_view id) {
-        auto found = world->find(id);
-        REQUIRE(found);
-        return *found;
-    }
-    template <typename T> T& get(std::string_view id) {
-        return world->registry().get<T>(entity(id));
-    }
-    void axis(std::string_view name, float value) {
-        auto id = mapping.axis(name);
-        REQUIRE(id);
-        axes[id->value] = value;
-    }
-    void press(std::string_view name) {
-        auto id = mapping.action(name);
-        REQUIRE(id);
-        actions[id->value].pressed = true;
-    }
-    void step(int count = 1) {
-        for (int i = 0; i < count; ++i) {
-            const input::State state{tick, actions, axes, {}};
-            world->beginStep();
-            auto result = game.fixedUpdate(*world, {1. / 60., tick, state});
-            INFO((result ? "ok" : result.error().message));
-            REQUIRE(result);
-            REQUIRE(world->propagate());
-            ++tick;
-            std::fill(actions.begin(), actions.end(), input::ButtonState{});
-        }
-    }
-    void place(glm::vec3 position) {
-        auto pose = get<Transform>("character").current;
-        pose.position = position;
-        REQUIRE(world->teleport(entity("character"), pose));
-    }
-    glm::vec3 position() {
-        return get<Transform>("character").current.position;
-    }
-};
+using testing::Fixture;
+using testing::read;
 } // namespace
 
+TEST_CASE("Animation uses resolved speed, reverses fades and idles against a wall") {
+    Fixture f(true);
+    f.get<FollowCamera>("camera").orbit.yaw = 0;
+    auto& player = f.get<AnimationPlayer>("character-visual");
+    f.step(2);
+    CHECK(player.clip == f.clip("idle"));
+    CHECK(player.time == doctest::Approx(2. / 60.));
+    f.axis("MoveX", .5F);
+    f.step(15);
+    CHECK(player.clip == f.clip("walk"));
+    CHECK(player.targetClip == core::kInvalidHandleIndex);
+    CHECK(player.speed == doctest::Approx(.5));
+    f.axis("MoveX", 0);
+    f.step(6);
+    CHECK(player.targetClip == f.clip("idle"));
+    CHECK(player.fade == doctest::Approx(.1));
+    f.axis("MoveX", 1);
+    f.step();
+    CHECK(player.targetClip == f.clip("walk"));
+    f.step(15);
+    CHECK(player.clip == f.clip("walk"));
+    f.place({2, 0, -1.45F});
+    f.axis("MoveX", 0);
+    f.axis("MoveZ", -1);
+    f.step(20);
+    CHECK(f.position().z == doctest::Approx(-1.45F));
+    CHECK(player.clip == f.clip("idle"));
+    CHECK(player.targetClip == core::kInvalidHandleIndex);
+    CHECK(player.speed == 1);
+    const auto saved = scene::snapshot(*f.world, f.codecs);
+    REQUIRE(saved);
+    auto restored = scene::restore(*saved, f.codecs, &f.assets);
+    REQUIRE(restored);
+    CHECK(scene::snapshot(**restored, f.codecs)->canonical == saved->canonical);
+    CHECK(scene::snapshot(**restored, f.codecs)->temporal == saved->temporal);
+}
+
+TEST_CASE("Game resolves reordered named clips without resetting a loaded fade") {
+    Fixture f(true, {{"walk", .8, {}}, {"unrelated", 1, {}}, {"idle", 2, {}}});
+    auto& player = f.get<AnimationPlayer>("character-visual");
+    CHECK(player.clip == f.clip("idle"));
+    f.get<FollowCamera>("camera").orbit.yaw = 0;
+    f.axis("MoveX", 1);
+    f.step(6);
+    CHECK(player.targetClip == f.clip("walk"));
+    const auto before = scene::snapshot(*f.world, f.codecs);
+    REQUIRE(before);
+    f.game.stop(*f.world);
+    REQUIRE(f.game.start(*f.world, {f.mapping, f.tick}));
+    const auto after = scene::snapshot(*f.world, f.codecs);
+    REQUIRE(after);
+    CHECK(after->canonical == before->canonical);
+    CHECK(after->temporal == before->temporal);
+    f.step(15);
+    CHECK(player.clip == f.clip("walk"));
+}
+TEST_CASE("Game rejects each missing required clip by name") {
+    for (const auto missing : {"idle", "walk"}) {
+        std::vector<assets::AnimationClip> clips{{"idle", 2, {}}, {"walk", .8, {}}};
+        std::erase_if(clips, [missing](const auto& clip) { return clip.name == missing; });
+        Fixture f(true, std::move(clips), false);
+        REQUIRE_FALSE(f.started);
+        CHECK(f.started.error().message.find("character-visual") != std::string::npos);
+        CHECK(f.started.error().message.find("Missing animation clip: " + std::string(missing)) !=
+              std::string::npos);
+    }
+}
 TEST_CASE("Character travels at authored speed with normalized diagonal input") {
     for (float yaw : {0.F, .25F, glm::radians(90.F), glm::radians(-90.F), glm::radians(180.F)}) {
         Fixture f;
@@ -110,6 +113,53 @@ TEST_CASE("Character travels at authored speed with normalized diagonal input") 
         f.step(60);
         CHECK(glm::length(f.position() - glm::vec3(0, 0, 4)) == doctest::Approx(3).epsilon(.00001));
     }
+}
+TEST_CASE("Authored walk reference speed changes cadence without changing travel speed") {
+    Fixture f(true);
+    auto& character = f.get<Character>("character");
+    // The fixture is Character v1: migration supplies the original 3 m/s cycle speed.
+    CHECK(character.walkReferenceSpeed == 3);
+    character.walkReferenceSpeed = 1.5F;
+    f.get<FollowCamera>("camera").orbit.yaw = 0;
+    f.axis("MoveX", 1);
+    f.step(20);
+    CHECK(f.position().x == doctest::Approx(1));
+    CHECK(f.get<AnimationPlayer>("character-visual").speed == doctest::Approx(2));
+    const auto saved = scene::snapshot(*f.world, f.codecs);
+    REQUIRE(saved);
+    const auto restored = scene::restore(*saved, f.codecs, &f.assets);
+    REQUIRE(restored);
+    CHECK((*restored)
+              ->registry()
+              .get<Character>(*(*restored)->find("character"))
+              .walkReferenceSpeed == 1.5F);
+    const auto canonical = scene::Json::parse(saved->canonical);
+    for (const auto& entity : canonical["entities"])
+        if (entity["id"] == "character") {
+            const auto& component = entity["components"]["game.Character"];
+            CHECK(component["version"] == 3);
+            CHECK(component["data"]["walkReferenceSpeed"] == 1.5);
+        }
+}
+TEST_CASE("Walk reference speed rejects invalid authored and direct game state") {
+    Fixture f;
+    const auto saved = scene::serialize(*f.world, f.codecs);
+    REQUIRE(saved);
+    for (const auto& invalid : std::array<scene::Json, 4>{0, -1, "fast", nullptr}) {
+        auto data = scene::Json::parse(*saved);
+        for (auto& entity : data["entities"])
+            if (entity["id"] == "character")
+                entity["components"]["game.Character"]["data"]["walkReferenceSpeed"] = invalid;
+        const auto rejected = scene::deserialize(data.dump(), f.codecs);
+        REQUIRE_FALSE(rejected);
+        CHECK(rejected.error().message.find("game.Character") != std::string::npos);
+        CHECK(rejected.error().message.find("walkReferenceSpeed") != std::string::npos);
+    }
+    f.game.stop(*f.world);
+    f.get<Character>("character").walkReferenceSpeed = 0;
+    const auto rejected = f.game.start(*f.world, {f.mapping, f.tick});
+    REQUIRE_FALSE(rejected);
+    CHECK(rejected.error().message.find("walkReferenceSpeed") != std::string::npos);
 }
 TEST_CASE("Orbit and reset affect camera-relative movement in the same fixed step") {
     Fixture f;

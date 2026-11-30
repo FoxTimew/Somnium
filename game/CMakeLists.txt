@@ -86,6 +86,8 @@ if(SOMNIUM_ENABLE_ITERATION)
             somnium_game_v2_publication somnium_game_bad_start_publication
             somnium_game_bad_codec_publication somnium_game_bad_asset_publication
             somnium_game_bad_abi_publication somnium_game_missing_symbol_publication)
+        add_dependencies(somnium_audio_lifecycle somnium_game_module_publication
+            somnium_game_v2_publication somnium_game_bad_start_publication)
         add_test(NAME somnium_game_module_tests COMMAND somnium_game_module_tests
             "${CMAKE_BINARY_DIR}/bin/modules" "${PROJECT_SOURCE_DIR}/assets"
             "${CMAKE_BINARY_DIR}/game-module-proof.json")
@@ -96,6 +98,14 @@ if(BUILD_TESTING)
     somnium_add_test(somnium_game_tests tests/orbit_camera_tests.cpp game)
     somnium_add_test(somnium_game_scene_tests tests/scene_codec_tests.cpp scene)
     somnium_add_test(somnium_gameplay_tests tests/gameplay_tests.cpp game)
+    target_sources(somnium_gameplay_tests PRIVATE tests/audio_gameplay_tests.cpp
+        "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
+    target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/testing")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        set(game_allocation_map "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.map")
+        target_link_options(somnium_gameplay_tests PRIVATE "LINKER:--version-script=${game_allocation_map}")
+        set_property(TARGET somnium_gameplay_tests APPEND PROPERTY LINK_DEPENDS "${game_allocation_map}")
+    endif()
     target_compile_definitions(somnium_gameplay_tests PRIVATE
         SOMNIUM_GAME_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/courtyard.json"
         SOMNIUM_GAME_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/courtyard.json")
@@ -116,4 +126,6 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME somnium_sandbox_asset_sources COMMAND "${Python3_EXECUTABLE}"
         "${PROJECT_SOURCE_DIR}/tools/assets/generate_sandbox.py" --verify)
+    add_test(NAME somnium_sandbox_audio_sources COMMAND "${Python3_EXECUTABLE}"
+        "${PROJECT_SOURCE_DIR}/tools/assets/generate_audio.py" --verify)
 endif()

@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-29",
+  "runs": [
+    {
+      "kind": "required",
+      "head": "7c5c8d9e5761c705762d268d83d51c1f412a2585",
+      "url": "https://github.com/FoxTimew/Somnium/actions/runs/46271661182",
+      "jobs": [
+        {
+          "name": "linux",
+          "conclusion": "success",
+          "started_at": "2026-11-29T14:18:17Z",
+          "completed_at": "2026-11-29T14:38:42Z",
+          "seconds": 1225
+        },
+        {
+          "name": "windows",
+          "conclusion": "success",
+          "started_at": "2026-11-29T14:13:51Z",
+          "completed_at": "2026-11-29T14:28:34Z",
+          "seconds": 883
+        }
+      ]
+    },
+    {
+      "kind": "iteration-profiling",
+      "head": "5785b93a9932bf64e5a98f1285d6d9ed6ebc2716",
+      "url": "https://github.com/FoxTimew/Somnium/actions/runs/46270328606",
+      "jobs": [
+        {
+          "name": "iteration-profiling-linux",
+          "conclusion": "success",
+          "started_at": "2026-11-29T14:13:04Z",
+          "completed_at": "2026-11-29T14:17:10Z",
+          "seconds": 246
+        },
+        {
+          "name": "iteration-profiling-windows",
+          "conclusion": "success",
+          "started_at": "2026-11-29T14:01:34Z",
+          "completed_at": "2026-11-29T14:06:39Z",
+          "seconds": 305
+        }
+      ]
+    }
+  ]
+}

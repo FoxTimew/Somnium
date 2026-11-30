@@ -13,10 +13,11 @@ allowed = {
     "gpu_imgui": {"core", "gpu"},
     "renderer": {"core", "gpu"},
     "assets": {"core"},
+    "audio": {"core", "assets"},
     "scene": {"core", "assets"},
     "input": {"core"},
     "debug_ui": {"core", "scene", "input", "platform_imgui", "gpu_imgui"},
-    "runtime": {"core", "platform", "gpu", "renderer", "assets", "scene", "input", "debug_ui"},
+    "runtime": {"core", "platform", "gpu", "renderer", "assets", "audio", "scene", "input", "debug_ui"},
 }
 errors = []
 for module, dependencies in allowed.items():
@@ -50,8 +51,12 @@ for module, dependencies in allowed.items():
             errors.append(f"{path}: renderer leaked into gameplay contract")
         if public and re.search(r"\bSDL_\w+|#include\s*[<\"](?:SDL3|spdlog)/", text):
             errors.append(f"{path}: third-party type in public interface")
-        if module not in {"gpu", "gpu_imgui"} and re.search(r"#include\s*[<\"]SDL3/(?:SDL|SDL_gpu)\.h", text):
-            errors.append(f"{path}: GPU/umbrella SDL header outside gpu")
+        if re.search(r"#include\s*[<\"]SDL3/SDL\.h", text):
+            errors.append(f"{path}: umbrella SDL header crosses native subsystem boundaries")
+        if module not in {"gpu", "gpu_imgui"} and re.search(r"#include\s*[<\"]SDL3/SDL_gpu\.h", text):
+            errors.append(f"{path}: GPU header outside gpu")
+        if module != "audio" and re.search(r"#include\s*[<\"]SDL3/SDL_audio\.h", text):
+            errors.append(f"{path}: audio header outside audio")
         if module in {"platform", "gpu"} and re.search(r"#include.*imgui|#if.*(?:DEBUG_UI|IMGUI)", text, re.I):
             errors.append(f"{path}: optional UI leaked into base implementation")
         if module != "core" and "#include <spdlog/" in text:
@@ -67,6 +72,8 @@ for path in (root / "game").rglob("*"):
         text = path.read_text(encoding="utf-8")
         if re.search(r"#include.*somnium/(?:renderer|gpu)/|\b(?:renderer|gpu)::", text):
             errors.append(f"{path}: game depends on rendering implementation")
+        if re.search(r"#include\s*[<\"]SDL|\bSDL_\w+|#include.*somnium/audio/", text):
+            errors.append(f"{path}: game depends on native/audio output implementation")
 if errors:
     sys.exit("\n".join(errors))
 print("Architecture include boundaries: OK")

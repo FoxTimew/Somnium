@@ -8,6 +8,7 @@
 #include <fstream>
 #include <somnium/game/codecs.hpp>
 #include <somnium/game/sandbox_game.hpp>
+#include <somnium/scene/animation.hpp>
 
 namespace {
 using namespace somnium;
@@ -70,6 +71,13 @@ struct EmptyReader final : core::ByteReader {
 };
 struct ModelLoader final : assets::Loader<assets::Model> {
     Result<assets::Model> load(const core::ByteReader&, std::string_view path) const override {
+        if (path == "models/animated.glb") {
+            assets::Model model;
+            model.topology.resize(1);
+            model.skins.push_back({{0}, {glm::mat4(1)}});
+            model.clips = {{"idle", 2, {}}, {"walk", .8, {}}};
+            return model;
+        }
         if (path != "models/valid.glb")
             return tl::unexpected(Error{ErrorCode::NotFound, "Missing editor model"});
         return assets::Model{};
@@ -80,7 +88,15 @@ struct Editing {
     EmptyReader reader;
     ModelLoader loader;
     assets::AssetManager<assets::Model> models{reader, loader};
-    AssetContext assets{models};
+    struct SoundLoader final : assets::Loader<assets::Sound> {
+        Result<assets::Sound> load(const core::ByteReader&, std::string_view path) const override {
+            if (path != "audio/valid.wav")
+                return tl::unexpected(Error{ErrorCode::NotFound, "Missing editor sound"});
+            return assets::Sound{48000, 1, std::vector<float>(4800, .25F)};
+        }
+    } soundLoader;
+    assets::AssetManager<assets::Sound> sounds{reader, soundLoader};
+    AssetContext assets{models, &sounds};
     CodecRegistry codecs;
     std::unique_ptr<World> world = std::make_unique<World>(&assets);
     Editing() {
@@ -142,6 +158,103 @@ template <typename Check> void withEditor(Editing& f, Check check) {
     check(editor);
 }
 } // namespace
+TEST_CASE("Sound source edits save reload undo and redo without leaking failed requests") {
+    Editing f;
+    REQUIRE(f.apply(set("root", "somnium.AudioListener", {{"enabled", true}}, "add")));
+    withEditor(f, [&](runtime::EditSession& editor) {
+        auto source = f.codecs.find("somnium.AudioSource")->editor.initial;
+        source["sound"] = "audio/valid.wav";
+        source["gain"] = .4;
+        source["loop"] = true;
+        REQUIRE(editor.execute(set("child", "somnium.AudioSource", source, "add"), 0));
+        const auto handle = f.get<AudioSource>("child").sound;
+        source["gain"] = .7;
+        REQUIRE(editor.execute(set("child", "somnium.AudioSource", source), 0));
+        REQUIRE(editor.execute({{"op", "undo"}}, 0));
+        CHECK(f.get<AudioSource>("child").gain == .4F);
+        REQUIRE(editor.execute({{"op", "redo"}}, 0));
+        CHECK(f.get<AudioSource>("child").gain == .7F);
+        CHECK(f.get<AudioSource>("child").sound == handle);
+        REQUIRE(editor.execute({{"op", "save"}}, 0));
+        CHECK_FALSE(editor.dirty());
+        const auto saved = canonical(*f.world, f.codecs);
+        source["sound"] = "audio/missing.wav";
+        CHECK_FALSE(editor.execute(set("child", "somnium.AudioSource", source), 0));
+        CHECK(canonical(*f.world, f.codecs) == saved);
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(f.sounds.get(handle));
+        REQUIRE(editor.execute(
+            {{"op", "remove"}, {"id", "child"}, {"component", "somnium.AudioSource"}}, 0));
+        CHECK_FALSE(f.sounds.state(handle));
+        REQUIRE(editor.execute({{"op", "reload"}, {"discard", true}}, 0));
+        CHECK(f.get<AudioSource>("child").gain == .7F);
+        CHECK(canonical(*f.world, f.codecs) == saved);
+        CHECK_FALSE(editor.dirty());
+    });
+}
+TEST_CASE("Animation codec edits save reload undo and redo through the generic editor") {
+    Editing f;
+    REQUIRE(
+        f.apply(set("child", "somnium.MeshRenderer", {{"model", "models/animated.glb"}}, "add")));
+    const auto initial = f.codecs.find("somnium.AnimationPlayer")->editor.initial;
+    REQUIRE(f.apply(set("child", "somnium.AnimationPlayer", initial, "add")));
+    const auto model = f.world->modelData(f.get<MeshRenderer>("child").model);
+    REQUIRE(model);
+    const auto walk = assets::findClip(model->get(), "walk");
+    REQUIRE(walk);
+    const auto missingClip = model->get().clips.size();
+    withEditor(f, [&](runtime::EditSession& editor) {
+        auto edited = initial;
+        edited["speed"] = .5;
+        edited["targetClip"] = *walk;
+        edited["fadeDuration"] = .4;
+        edited["fade"] = .1;
+        edited["time"] = .75;
+        edited["targetTime"] = .125;
+        REQUIRE(editor.execute(set("child", "somnium.AnimationPlayer", edited), 0));
+        CHECK(editor.dirty());
+        CHECK(f.get<AnimationPlayer>("child").time == .75);
+        REQUIRE(editor.execute({{"op", "undo"}}, 0));
+        CHECK_FALSE(editor.dirty());
+        CHECK(f.get<AnimationPlayer>("child").time == 0);
+        REQUIRE(editor.execute({{"op", "redo"}}, 0));
+        const auto expected = canonical(*f.world, f.codecs);
+        REQUIRE(editor.execute({{"op", "save"}}, 0));
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(editor.execute({{"op", "reload"}, {"discard", false}}, 0));
+        CHECK(canonical(*f.world, f.codecs) == expected);
+        CHECK(f.get<AnimationPlayer>("child").targetTime == .125);
+        CHECK(f.get<AnimationPlayer>("child").fade == .1);
+        edited["clip"] = missingClip;
+        CHECK_FALSE(editor.execute(set("child", "somnium.AnimationPlayer", edited), 0));
+        CHECK(canonical(*f.world, f.codecs) == expected);
+        CHECK_FALSE(editor.dirty());
+    });
+}
+TEST_CASE("Walk reference speed is editable, saved and restored by undo and redo") {
+    Editing f;
+    auto initial = f.codecs.find("game.Character")->editor.initial;
+    initial["visual"] = "child";
+    REQUIRE(f.apply(set("other", "game.Character", initial, "add")));
+    withEditor(f, [&](runtime::EditSession& editor) {
+        auto edited = initial;
+        edited["walkReferenceSpeed"] = 1.25;
+        REQUIRE(editor.execute(set("other", "game.Character", edited), 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 1.25F);
+        CHECK(editor.dirty());
+        REQUIRE(editor.execute({{"op", "save"}}, 0));
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(editor.execute({{"op", "undo"}}, 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 3);
+        CHECK(editor.dirty());
+        REQUIRE(editor.execute({{"op", "redo"}}, 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 1.25F);
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(editor.execute({{"op", "reload"}, {"discard", false}}, 0));
+        CHECK(f.get<game::Character>("other").walkReferenceSpeed == 1.25F);
+        CHECK_FALSE(editor.dirty());
+    });
+}
 TEST_CASE("Undo and redo preserve exact snapshots and follow the saved baseline") {
     Editing f;
     REQUIRE(f.apply(set("child", "consumer.Widget", {{"value", 2}, {"label", "initial"}}, "add")));
@@ -298,7 +411,9 @@ TEST_CASE("Generic editor creates, assigns, reparents and deletes through ordina
 TEST_CASE("Invalid edits preserve the active World, history and all model requests") {
     Editing f;
     REQUIRE(f.apply(set("child", "somnium.MeshRenderer", {{"model", "models/valid.glb"}}, "add")));
-    REQUIRE(f.apply(set("other", "game.Character", {{"speed", 3}, {"visual", "child"}}, "add")));
+    auto character = f.codecs.find("game.Character")->editor.initial;
+    character["visual"] = "child";
+    REQUIRE(f.apply(set("other", "game.Character", character, "add")));
     REQUIRE(f.apply(set("child", "consumer.Widget", {{"value", 2}, {"label", "ok"}}, "add")));
     const auto original = snapshot(*f.world, f.codecs);
     REQUIRE(original);
@@ -354,6 +469,10 @@ TEST_CASE("Save, Play Stop and explicit reload preserve the editor baseline tran
     auto loaded = deserialize(text, f.codecs, &f.assets);
     REQUIRE(loaded);
     f.world = std::move(*loaded);
+    REQUIRE(f.apply(set("character-visual", "somnium.MeshRenderer",
+                        {{"model", "models/animated.glb"}}, "add")));
+    REQUIRE(f.apply(set("character-visual", "somnium.AnimationPlayer",
+                        f.codecs.find("somnium.AnimationPlayer")->editor.initial, "add")));
     std::ifstream mappingFile(SOMNIUM_GAME_MAPPING);
     const std::string mappingText{std::istreambuf_iterator<char>(mappingFile),
                                   std::istreambuf_iterator<char>()};
@@ -384,8 +503,10 @@ TEST_CASE("Save, Play Stop and explicit reload preserve the editor baseline tran
     runtime::IterationSession modes(f.world, game, f.codecs, *mapping, &f.assets);
     runtime::EditSession editor(f.world, modes, f.codecs, *files, "scene.json", &f.assets);
     REQUIRE(editor.initialize());
-    REQUIRE(editor.execute(
-        set("character", "game.Character", {{"speed", 4}, {"visual", "character-visual"}}), 0));
+    auto character = f.codecs.find("game.Character")->editor.initial;
+    character["speed"] = 4;
+    character["visual"] = "character-visual";
+    REQUIRE(editor.execute(set("character", "game.Character", character), 0));
     CHECK(editor.dirty());
     const auto editing = canonical(*f.world, f.codecs);
     REQUIRE(editor.execute({{"op", "play"}}, 20));
@@ -395,14 +516,23 @@ TEST_CASE("Save, Play Stop and explicit reload preserve the editor baseline tran
     for (std::uint64_t step = 20; step != 30; ++step) {
         f.world->beginStep();
         REQUIRE(game.fixedUpdate(*f.world, {1. / 60., step, {step, buttons, axes, {}}}));
+        REQUIRE(advanceAnimations(*f.world, 1. / 60.));
         REQUIRE(f.world->propagate());
     }
+    const auto model = f.world->modelData(f.get<MeshRenderer>("character-visual").model);
+    REQUIRE(model);
+    const auto walk = assets::findClip(model->get(), "walk");
+    REQUIRE(walk);
+    CHECK(f.get<AnimationPlayer>("character-visual").targetClip == *walk);
+    CHECK(f.get<AnimationPlayer>("character-visual").time > 0);
     CHECK(canonical(*f.world, f.codecs) != editing);
     CHECK_FALSE(editor.execute({{"op", "save"}}, 30));
     CHECK(editor.error().find("Play") != std::string::npos);
     CHECK_FALSE(editor.execute({{"op", "undo"}}, 30));
     CHECK_FALSE(editor.execute({{"op", "redo"}}, 30));
     REQUIRE(editor.execute({{"op", "stop"}}, 30));
+    CHECK(f.get<AnimationPlayer>("character-visual").time == 0);
+    CHECK(f.get<AnimationPlayer>("character-visual").targetClip == core::kInvalidHandleIndex);
     CHECK(canonical(*f.world, f.codecs) == editing);
     CHECK(editor.dirty());
     CHECK(editor.undoCount() == 1);

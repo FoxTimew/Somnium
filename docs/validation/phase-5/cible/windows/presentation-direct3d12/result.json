@@ -1,0 +1,175 @@
+{
+  "origin": "CI Windows",
+  "backend": "direct3d12",
+  "source_commit": "5fb519c7caa9175962a8ed97b811926ab4123b76",
+  "source_dirty": false,
+  "binary_sha256": "46d867a0f9b9f04e7af5837fdafc329f7606cb25b81a06a4dc0b1030bdb64c3a",
+  "replay_sha256": "b8f111dc75b965cb5dede93b52526d9d1eaac634916f25a01c507186f563c732",
+  "scenario_sha256": "b1831132351bbfae35de6d192f1d90f1bd81d9f88d2e3d1cf52b4076f31fdc35",
+  "input_source": "platform fixed-step replay (no OS input)",
+  "capture_source": "engine-composed-frame (scene + UI, swapchain extent)",
+  "status": "validé",
+  "captures": [
+    {
+      "name": "initial.png",
+      "steps": 1,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2656
+        },
+        {
+          "name": "diagnostics",
+          "pixels": 1766
+        }
+      ],
+      "sha256": "76cb0bc8e60f8490df65411caeb42224d08615eb3e591d0c1603ca2060f389b7"
+    },
+    {
+      "name": "movement.png",
+      "steps": 45,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 45,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2661
+        },
+        {
+          "name": "diagnostics",
+          "pixels": 1781
+        }
+      ],
+      "sha256": "89f7df93936e93167a4939913278b198c456e99172e6bc016436ca922582885b"
+    },
+    {
+      "name": "wall.png",
+      "steps": 205,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 205,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2700
+        },
+        {
+          "name": "diagnostics",
+          "pixels": 1759
+        }
+      ],
+      "sha256": "93be50f7891b622041b12f7dc69394ba0728521184a24bc08037d44e42f37c0f"
+    },
+    {
+      "name": "door-open.png",
+      "steps": 345,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 345,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2679
+        },
+        {
+          "name": "diagnostics",
+          "pixels": 1766
+        }
+      ],
+      "sha256": "d97342a9436e17a519fc75137a45bfb07bf61c5c68daf0e6836b2c66fb4a2da6"
+    },
+    {
+      "name": "inspector.png",
+      "steps": 415,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 415,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2688
+        },
+        {
+          "name": "diagnostics",
+          "pixels": 1759
+        }
+      ],
+      "sha256": "d77b5f25456db3636239a1ff6fd228fc9a797246d76c56700e2d4ce4fbbdd408"
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "initial",
+      "b": "movement",
+      "minimum": 1000,
+      "different_pixels": 144817
+    },
+    {
+      "a": "movement",
+      "b": "wall",
+      "minimum": 1000,
+      "different_pixels": 184440
+    },
+    {
+      "a": "wall",
+      "b": "door-open",
+      "minimum": 1000,
+      "different_pixels": 130569
+    },
+    {
+      "a": "door-open",
+      "b": "inspector",
+      "minimum": 1000,
+      "different_pixels": 108853
+    }
+  ]
+}

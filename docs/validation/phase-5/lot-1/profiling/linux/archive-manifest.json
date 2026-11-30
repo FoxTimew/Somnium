@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "source_commit": "984575cac9634876f3482883c1b7e2d4847d8173",
+  "run_id": "46290372669-1",
+  "transform": "Text CRLF normalized to LF; Tracy trace unchanged; trailing blank lines removed from SUMMARY.md",
+  "files": {
+    "run.json": {
+      "original_sha256": "b215ca6c7aded6590e766a1b2f7c5423f5057123766415522e13cb59bb5a8792",
+      "archived_sha256": "b215ca6c7aded6590e766a1b2f7c5423f5057123766415522e13cb59bb5a8792"
+    },
+    "SUMMARY.md": {
+      "original_sha256": "040ca86d79da3b0d3d67f17d36ddd4c66b45b054079094822f85a3c0e84b994c",
+      "archived_sha256": "8741c06d543f4394872bd9743a68c8be04527156ff1b4f5fc4a293853be7883c"
+    },
+    "logs/test-iteration-profiling.log": {
+      "original_sha256": "658d84d843d61efff3a05705f46b326dd73fdba3cd340fd30e46c51c8da8c408",
+      "archived_sha256": "658d84d843d61efff3a05705f46b326dd73fdba3cd340fd30e46c51c8da8c408"
+    },
+    "game-module-proof.json": {
+      "original_sha256": "9c8392bbb319158b24b85a17823394035c5fa6fa6e5b29563392f4686dc6ace0",
+      "archived_sha256": "9c8392bbb319158b24b85a17823394035c5fa6fa6e5b29563392f4686dc6ace0"
+    },
+    "gameplay-tracy/result.json": {
+      "original_sha256": "b9ccea246b0c86a17369aae770d8c021362769636ca0fa924132742da324d3d4",
+      "archived_sha256": "b9ccea246b0c86a17369aae770d8c021362769636ca0fa924132742da324d3d4"
+    },
+    "gameplay-tracy/module.json": {
+      "original_sha256": "3dee49c9ddfb85e948050e5809f7560803c4784e55048a18ba5a9ff33283c0cf",
+      "archived_sha256": "3dee49c9ddfb85e948050e5809f7560803c4784e55048a18ba5a9ff33283c0cf"
+    },
+    "gameplay-tracy/zones.csv": {
+      "original_sha256": "c09d3e5258d62e6db2f432ff68273bee5906e4897561af0232e961cc20d7e502",
+      "archived_sha256": "c09d3e5258d62e6db2f432ff68273bee5906e4897561af0232e961cc20d7e502"
+    },
+    "gameplay-tracy/gameplay.tracy": {
+      "original_sha256": "55218e65fb6bbd9da9cb48d358288342e64d40a7bc5d6e9adf0b98ab294bf319",
+      "archived_sha256": "55218e65fb6bbd9da9cb48d358288342e64d40a7bc5d6e9adf0b98ab294bf319"
+    },
+    "gameplay-tracy/capture.log": {
+      "original_sha256": "eb2a7e7f9a9dd0be720d7e28ec79fa5c7c8622f5b08dce0ae556564babfd8f39",
+      "archived_sha256": "eb2a7e7f9a9dd0be720d7e28ec79fa5c7c8622f5b08dce0ae556564babfd8f39"
+    },
+    "gameplay-tracy/host.log": {
+      "original_sha256": "5f6a61d22c16717774e27df22f5860605e8283393bfb1f1796e19218baaebbea",
+      "archived_sha256": "5f6a61d22c16717774e27df22f5860605e8283393bfb1f1796e19218baaebbea"
+    }
+  }
+}

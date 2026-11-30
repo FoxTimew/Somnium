@@ -56,7 +56,7 @@ enum class DepthFormat : std::uint8_t { None, Depth32 };
 enum class CullMode : std::uint8_t { None, Front, Back };
 enum class FrontFace : std::uint8_t { CounterClockwise, Clockwise };
 enum class DepthCompare : std::uint8_t { Always, Less, LessEqual };
-enum class VertexFormat : std::uint8_t { Float2, Float3, Float4 };
+enum class VertexFormat : std::uint8_t { Float2, Float3, Float4, Uint16x4 };
 
 struct DeviceConfig {
     Backend backend;

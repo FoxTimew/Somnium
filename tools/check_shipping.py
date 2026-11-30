@@ -14,7 +14,7 @@ FORBIDDEN_TARGET = re.compile(
 ITERATION_OPTIONS = ("SOMNIUM_ENABLE_ITERATION", "SOMNIUM_ENABLE_SHADER_RELOAD",
                      "SOMNIUM_ENABLE_GAMEPLAY_RELOAD")
 FORBIDDEN_SOURCE = re.compile(
-    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|"
+    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|/content_spikes/|"
     r"/(?:file_watch|module_loader|module_entry|module_abi|module_reload|gameplay_reload|shader_reload|edit_session|iteration_session|iteration_benchmark|source_files|editor_camera|scene_editor)[^/]*\.)")
 
 
@@ -39,6 +39,34 @@ def validate(targets, commands, cache):
             raise ValueError(f"Shipping compiles an optional UI/iteration source: {source}")
 
 
+def validate_animation(commands, binary=None, installed=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/assets/src/animation_import.cpp", "engine/scene/src/animation.cpp",
+                   "engine/scene/src/animation_codec.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits required animation source: {source}")
+    if binary is not None and b"somnium.AnimationPlayer" not in binary:
+        raise ValueError("Shipping binary omits the AnimationPlayer codec")
+    if installed is not None and not any(path.endswith("modelSkinned.vsMain.vert.json") for path in installed):
+        raise ValueError("Shipping omits the skinning shader manifest")
+
+
+def validate_audio(commands, binary=None, installed=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/assets/src/sound_loader.cpp", "engine/audio/src/device.cpp",
+                   "engine/scene/src/audio_codec.cpp", "engine/runtime/src/scene_audio.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits required audio source: {source}")
+    if binary is not None:
+        for codec in [b"somnium.AudioSource", b"somnium.AudioListener"]:
+            if codec not in binary:
+                raise ValueError(f"Shipping binary omits the audio codec: {codec!r}")
+        if b"Application settings / not saved in scene" in binary:
+            raise ValueError("Shipping binary contains the audio diagnostic panel")
+    if installed is not None and any(re.search(r"somnium_audio_(?:output|lifecycle)", path) for path in installed):
+        raise ValueError("Shipping installs an audio diagnostic executable")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
@@ -51,6 +79,8 @@ def main():
     cache = (args.build / "CMakeCache.txt").read_text(encoding="utf-8")
     try:
         validate(targets, commands, cache)
+        validate_animation(commands)
+        validate_audio(commands)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
@@ -74,6 +104,8 @@ def main():
             subprocess.run(["cmake", "--install", str(args.build), "--prefix", str(installation)], check=True)
             files = sorted(path.relative_to(installation).as_posix()
                            for path in installation.rglob("*") if path.is_file())
+            validate_animation(commands, binary.read_bytes(), files)
+            validate_audio(commands, binary.read_bytes(), files)
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

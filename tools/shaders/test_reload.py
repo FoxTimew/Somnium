@@ -122,6 +122,22 @@ class PublicationTests(unittest.TestCase):
             for relative, descriptor in initial["files"].items():
                 self.assertEqual(sha((output.parent / relative).read_bytes()), descriptor["sha256"])
 
+    def test_skinned_vertex_variant_preserves_stage_validation_and_atomic_publication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            stages = {"vertex": self.stage(root, "vertex", "vertex"),
+                      "skinned": self.stage(root, "skinned", "vertex"),
+                      "lambert": self.stage(root, "fragment", "fragment")}
+            output = root / "installed/model.json"
+            publish("model", stages, output)
+            original = output.read_bytes()
+            with self.assertRaisesRegex(ValueError, "vertex and fragment"):
+                publish("model", {k: stages[k] for k in ["vertex", "skinned"]}, output)
+            stages["skinned"] = stages["lambert"]
+            with self.assertRaisesRegex(ValueError, "stage role"):
+                publish("model", stages, output)
+            self.assertEqual(output.read_bytes(), original)
+
     def test_missing_corrupt_and_unsafe_artifacts_never_replace_last_good_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

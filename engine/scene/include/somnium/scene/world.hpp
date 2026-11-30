@@ -9,6 +9,7 @@
 namespace somnium::scene {
 struct AssetContext {
     assets::AssetManager<assets::Model>& models;
+    assets::AssetManager<assets::Sound>* sounds = nullptr;
 };
 class World final {
   public:
@@ -70,6 +71,14 @@ class World final {
     requestModel(std::string_view path);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string_view>
     modelPath(assets::AssetHandle<assets::Model> handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Model>>
+    modelData(assets::AssetHandle<assets::Model> handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<assets::SoundHandle>
+    requestSound(std::string_view path);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string_view>
+    soundPath(assets::SoundHandle handle) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Sound>>
+    soundData(assets::SoundHandle handle) const;
     SceneSettings settings;
     entt::entity activeCamera = entt::null;
 
@@ -89,6 +98,7 @@ class World final {
     std::uint64_t m_nextId = 1;
     AssetContext* m_assets;
     std::vector<assets::AssetHandle<assets::Model>> m_requests;
+    std::vector<assets::SoundHandle> m_soundRequests;
     mutable std::vector<entt::entity> m_order, m_stack;
     mutable std::unordered_map<entt::entity, std::size_t> m_orderIndices;
     mutable std::size_t m_traversals = 0;

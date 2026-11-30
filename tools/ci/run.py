@@ -91,6 +91,7 @@ class Runner:
         # Stable /showIncludes language is required by Ninja and sccache on French Windows.
         self.env["VSLANG"] = "1033"
         self.env["SDL_ASSERT"] = "abort"
+        self.env["SDL_AUDIO_DRIVER"] = "dummy"
         self.env["SDL_LOGGING"] = "*=verbose"
         if SYSTEM == "Linux":
             self.env.update(CC="clang-18", CXX="clang++-18")
@@ -201,6 +202,8 @@ class Runner:
         self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
+        self.py("character-source", "tools/assets/generate_character.py", "--verify")
+        self.py("skin-fixture-source", "tools/assets/generate_skin_fixture.py", "--verify")
 
     def compiler_cache(self):
         self.check_space(self.run)
@@ -252,7 +255,27 @@ class Runner:
             command += ["-LE", "window"]
             self.summary("Window tests: **non validé** (session 0/service); manual proof required")
         self.call("test-" + preset, command, window=True)
+        audio_path = self.build_dir(preset) / "audio-output.json"
+        audio = json.loads(audio_path.read_text(encoding="utf-8"))
+        self.summary(f"Audio {preset}: {audio['device_mix_exact_samples']} exact mixed samples, "
+                     f"{audio['max_voices']} active voices, allocations C++/SDL "
+                     f"{audio['steady_cpp_allocations']}/{audio['steady_sdl_allocations']}, "
+                     f"injected underruns {audio['injected_underruns']}; `{audio_path}`")
         if preset in ["iteration", "iteration-profiling"]:
+            lifecycle_path = self.build_dir(preset) / "audio-lifecycle.json"
+            lifecycle = json.loads(lifecycle_path.read_text(encoding="utf-8"))
+            if lifecycle["status"] != "validated":
+                raise RuntimeError("Audio lifecycle proof did not validate")
+            for operation in lifecycle["operations"]:
+                self.summary(f"Audio {preset} {operation['name']}: {operation['milliseconds']:.3f} ms, "
+                             f"prefill {operation['prefill_frames']} frames, "
+                             f"underruns {operation['underruns']}, silent frames {operation['silent_frames']}; `{lifecycle_path}`")
+            exchange = lifecycle["module_exchange"]
+            self.summary(f"Module exchange {preset}: {len(exchange['samples'])} real-game samples, "
+                         f"p95 {exchange['p95_milliseconds']:.3f} ms, "
+                         f"maximum {exchange['max_milliseconds']:.3f} ms, "
+                         f"prefill {exchange['prefill_frames']} frames, "
+                         f"{exchange['preserved_snapshots']} retained snapshots; `{lifecycle_path}`")
             measurement = json.loads((self.build_dir(preset) / "iteration-benchmark.json").read_text(encoding="utf-8"))
             self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "
                          f"restore p95 {measurement['restore_p95_ms']:.3f} ms, "
@@ -312,6 +335,23 @@ class Runner:
                         print("SOMNIUM_SCENE_IMAGE " + json.dumps({"name": path.name,
                               "sha256": hashlib.sha256(data).hexdigest(),
                               "base64": base64.b64encode(data).decode("ascii")}), flush=True)
+        if SYSTEM in ["Windows", "Linux"]:
+            output = self.run / ("skinning-" + backend)
+            self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_skinning_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
+                raise RuntimeError("Skinning proof did not use Radeon RX 6600M")
+            self.summary(f"skinning {backend}: **{report['status']}** — `{output}`")
+            output = self.run / ("third-party-" + backend)
+            self.py("third-party-" + backend, "tools/gpu/run_third_party.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_third_party_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
+                raise RuntimeError("Third-party proof did not use Radeon RX 6600M")
+            self.summary(f"third-party {backend}: **{report['status']}** — `{output}`")
         self.call("composition-" + backend, [self.build_dir(preset) / "bin" / ("somnium_gpu_capabilities" + self.suffix), backend,
                   self.run / ("composition-" + backend + ".json")], env=env, window=True)
         log = (self.logs / ("composition-" + backend + ".log")).read_text(encoding="utf-8")
@@ -332,6 +372,12 @@ class Runner:
                      "--output", output, "--backend", backend]
         try:
             self.py("capture-" + backend, "tools/presentation/capture.py", *arguments, env=self.gpu_environment(backend), window=True)
+            if SYSTEM in ["Windows", "Linux"]:
+                self.py("animation-capture-" + backend, "tools/presentation/capture.py",
+                        "--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
+                        "--output", self.run / ("animation-" + backend), "--backend", backend,
+                        "--scenario", ROOT / "tools/presentation/animation.json",
+                        env=self.gpu_environment(backend), window=True)
         finally:
             # Hosted disks are ephemeral. Retain produced frames even if comparison fails.
             if SYSTEM == "Darwin":
@@ -367,7 +413,7 @@ class Runner:
         report = json.loads((output / "result.json").read_text(encoding="utf-8"))
         if SYSTEM == "Windows" and any("6600M" not in value.get("device", "") for value in report["formats"].values()):
             raise RuntimeError("Windows shader reload proof did not use Radeon RX 6600M")
-        self.summary(f"Shader reload {backend}: **validé** — 40 exact images, lighting/winding and UNORM/sRGB, invalid/layout rollback and recovery — `{output}`")
+        self.summary(f"Shader reload {backend}: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `{output}`")
 
     def pipeline(self):
         # One job per OS: cheap checks first, GPU smoke before four full build variants.
@@ -406,6 +452,34 @@ class Runner:
         if SYSTEM == "Linux":
             self.sanitizers()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
+
+    def audio_latency(self):
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            raise RuntimeError("Real-device latency is a local explicit operation")
+        self.doctor()
+        preset = self.args.preset
+        self.configure(preset)
+        directory = self.build_dir(preset)
+        self.check_space(directory)
+        self.call("audio-latency-build", [self.cmake, "--build", directory, "--parallel",
+                  self.args.jobs, "--target", "somnium_audio_output"])
+        output = self.run / "audio-latency"
+        output.mkdir(exist_ok=True)
+        executable = directory / "bin" / ("somnium_audio_output" + self.suffix)
+        environment = dict(self.env)
+        environment.pop("SDL_AUDIO_DRIVER", None)
+        environment.pop("SDL_AUDIODRIVER", None)
+        result = output / "result.json"
+        self.call("audio-latency", [executable, "real", result], env=environment)
+        report = json.loads(result.read_text(encoding="utf-8"))
+        if report.get("status") != "validated" or report.get("mode") != "real":
+            raise RuntimeError("Integrated real-device audio proof was not validated")
+        provenance = {"version": 1, "preset": preset,
+            "binary_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
+            "report_sha256": hashlib.sha256(result.read_bytes()).hexdigest(),
+            "scope": "play/refill to SDL postmix; not acoustic output"}
+        (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+        self.summary(f"Integrated real-device audio latency: **validated** (software only) — `{output}`")
 
     def iteration_profiling(self):
         self.doctor()
@@ -458,7 +532,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -478,7 +552,7 @@ def main():
                          minimum_free=MIN_FREE_BYTES if args.operation == "cleanup" else 0,
                          summary=runner.summary)
             (runner.run / "run.json").write_text(json.dumps({"owner": "somnium-ci", "status": "running", "operation": args.operation}), encoding="utf-8")
-            if args.operation in ["build", "sanitizers", "compiler-cache"]:
+            if args.operation in ["build", "sanitizers", "compiler-cache", "audio-latency"]:
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)

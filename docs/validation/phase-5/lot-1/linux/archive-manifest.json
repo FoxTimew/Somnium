@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "source_commit": "3939dc79ebc4d69b984f0532206c8abb83d12df3",
+  "source_dirty": false,
+  "run_id": "46290346473-1",
+  "transform": "Text CRLF normalized to LF; PNG unchanged; trailing blank lines removed from SUMMARY.md",
+  "files": {
+    "run.json": {
+      "source": "run.json",
+      "original_sha256": "9eafbf4df78f6f58ec6dd8552222673b44bd248c60e684db7bd4358adc37dc42",
+      "archived_sha256": "9eafbf4df78f6f58ec6dd8552222673b44bd248c60e684db7bd4358adc37dc42"
+    },
+    "SUMMARY.md": {
+      "source": "SUMMARY.md",
+      "original_sha256": "0d083c8eda0ee3a9312fcbca0d9ef806579fe4bb0333a016291a37b118290e7e",
+      "archived_sha256": "066ec183671884501d7d52ba4206f5c7146afc7c4e20881796a413f2382c5c10"
+    },
+    "skinning-vulkan/start.png": {
+      "source": "skinning-vulkan/start.png",
+      "original_sha256": "35f6a3ca253e181adddb50f75544696ded0f6a45439193e0b3154d2670fcde25",
+      "archived_sha256": "35f6a3ca253e181adddb50f75544696ded0f6a45439193e0b3154d2670fcde25"
+    },
+    "skinning-vulkan/middle.png": {
+      "source": "skinning-vulkan/middle.png",
+      "original_sha256": "10fba0e3466a9b70ce4a4ee0e74b2d52567831b2deb6947896d77ce22540526c",
+      "archived_sha256": "10fba0e3466a9b70ce4a4ee0e74b2d52567831b2deb6947896d77ce22540526c"
+    },
+    "skinning-vulkan/end.png": {
+      "source": "skinning-vulkan/end.png",
+      "original_sha256": "60b101c9e86eb91f925188afb88e3ace3f27eaa32538fa02d79336500a072c11",
+      "archived_sha256": "60b101c9e86eb91f925188afb88e3ace3f27eaa32538fa02d79336500a072c11"
+    },
+    "skinning-vulkan/singular.png": {
+      "source": "skinning-vulkan/singular.png",
+      "original_sha256": "5aeebf851e4e8cc1630bd06a4773e9a8ec8efc8f2cc72abd52fa738a3782c669",
+      "archived_sha256": "5aeebf851e4e8cc1630bd06a4773e9a8ec8efc8f2cc72abd52fa738a3782c669"
+    },
+    "skinning-vulkan/result.json": {
+      "source": "skinning-vulkan/result.json",
+      "original_sha256": "b368fe3f3d527d72448448133f957045024ba25af240940ce0eb7f7ac85ad480",
+      "archived_sha256": "b368fe3f3d527d72448448133f957045024ba25af240940ce0eb7f7ac85ad480"
+    },
+    "skinning-vulkan/device.json": {
+      "source": "skinning-vulkan/device.json",
+      "original_sha256": "25dfbc4513730240d03c6da7374e3982513243428fd769244b36423923bab8f2",
+      "archived_sha256": "25dfbc4513730240d03c6da7374e3982513243428fd769244b36423923bab8f2"
+    },
+    "skinning-vulkan/validation.log": {
+      "source": "skinning-vulkan/validation.log",
+      "original_sha256": "5bb32033fbba2b24b094236f5a963dca2d7b20508551a5447a851560ccbf5f0f",
+      "archived_sha256": "5bb32033fbba2b24b094236f5a963dca2d7b20508551a5447a851560ccbf5f0f"
+    },
+    "skinning-vulkan/skinning_scene.json": {
+      "source": "skinning-vulkan/skinning_scene.json",
+      "original_sha256": "281b732a7d0ce87f52f7d67edfe8c22a404b6e42401c3933d828ac407983e97c",
+      "archived_sha256": "281b732a7d0ce87f52f7d67edfe8c22a404b6e42401c3933d828ac407983e97c"
+    },
+    "skinning-vulkan/provenance.json": {
+      "source": "skinning-vulkan/provenance.json",
+      "original_sha256": "7515aea99c16e6d07b97b58488073b37e805e5f4c5cd71eff385520375a0fe31",
+      "archived_sha256": "7515aea99c16e6d07b97b58488073b37e805e5f4c5cd71eff385520375a0fe31"
+    },
+    "animation-vulkan/result.json": {
+      "source": "animation-vulkan/result.json",
+      "original_sha256": "76e53c7be37beecf1753512bd0e2e30a0b9259ffab9f7f1baaec97757736a2b8",
+      "archived_sha256": "76e53c7be37beecf1753512bd0e2e30a0b9259ffab9f7f1baaec97757736a2b8"
+    },
+    "animation-vulkan/validation.log": {
+      "source": "animation-vulkan/validation.log",
+      "original_sha256": "718d3ce5ad466810197eaacc1455c84002eadfa2a30e1f7c06f7795909172a55",
+      "archived_sha256": "718d3ce5ad466810197eaacc1455c84002eadfa2a30e1f7c06f7795909172a55"
+    },
+    "animation-vulkan/idle.png": {
+      "source": "animation-vulkan/idle.png",
+      "original_sha256": "eaebe17841bca5ccc7d349dfe00cf7cfdd0a3672da66cfe4930862a66744e05d",
+      "archived_sha256": "eaebe17841bca5ccc7d349dfe00cf7cfdd0a3672da66cfe4930862a66744e05d"
+    },
+    "animation-vulkan/walk.png": {
+      "source": "animation-vulkan/walk.png",
+      "original_sha256": "d6e7b22ac25402a8b21103f42e27060dd66bfb599778a69372c0cf2eae69241b",
+      "archived_sha256": "d6e7b22ac25402a8b21103f42e27060dd66bfb599778a69372c0cf2eae69241b"
+    },
+    "animation-vulkan/returned-idle.png": {
+      "source": "animation-vulkan/returned-idle.png",
+      "original_sha256": "46cc84af320de2cdd6182b940a5dc1f2e211496a77604a23e4ac11fdd013a70f",
+      "archived_sha256": "46cc84af320de2cdd6182b940a5dc1f2e211496a77604a23e4ac11fdd013a70f"
+    },
+    "animation-vulkan/idle.json": {
+      "source": "animation-vulkan/idle.json",
+      "original_sha256": "539c9ad8c34088df6b61a330e96cce3cc8842acd0578ac3ed2fb685867f0ca72",
+      "archived_sha256": "539c9ad8c34088df6b61a330e96cce3cc8842acd0578ac3ed2fb685867f0ca72"
+    },
+    "animation-vulkan/walk.json": {
+      "source": "animation-vulkan/walk.json",
+      "original_sha256": "c416cd49e23df71f083dd0f38282553d1bbeb7c7a465fb4cd6f03b17411c938e",
+      "archived_sha256": "c416cd49e23df71f083dd0f38282553d1bbeb7c7a465fb4cd6f03b17411c938e"
+    },
+    "animation-vulkan/returned-idle.json": {
+      "source": "animation-vulkan/returned-idle.json",
+      "original_sha256": "2c9018c432ebc7297869270caa62b36768fbb83e7425c2fe89e0869250e4d111",
+      "archived_sha256": "2c9018c432ebc7297869270caa62b36768fbb83e7425c2fe89e0869250e4d111"
+    },
+    "baseline/d5-vulkan.json": {
+      "source": "d5-vulkan/result.json",
+      "original_sha256": "4b53c20820de0bca0d13ec967fb82634d79e53f04bde6aad0caee08570ad9f59",
+      "archived_sha256": "4b53c20820de0bca0d13ec967fb82634d79e53f04bde6aad0caee08570ad9f59"
+    },
+    "baseline/cube-vulkan.json": {
+      "source": "cube-vulkan/result.json",
+      "original_sha256": "fe1cafc2c2e5435b607b2c34000ec7b2cffd012cca30f898954055a9172ee0a8",
+      "archived_sha256": "fe1cafc2c2e5435b607b2c34000ec7b2cffd012cca30f898954055a9172ee0a8"
+    },
+    "baseline/scene-vulkan.json": {
+      "source": "scene-vulkan/result.json",
+      "original_sha256": "207fe754f4519f002ace07860c4faa43fd2ef624ce1bbed9453755d6b470f796",
+      "archived_sha256": "207fe754f4519f002ace07860c4faa43fd2ef624ce1bbed9453755d6b470f796"
+    },
+    "shader-reload-vulkan/result.json": {
+      "source": "shader-reload-vulkan/result.json",
+      "original_sha256": "9dff692bf7ded147e24589115e25817728f57837d2fd025c5915da930dc2f803",
+      "archived_sha256": "9dff692bf7ded147e24589115e25817728f57837d2fd025c5915da930dc2f803"
+    },
+    "shader-reload-vulkan/unorm/validation.log": {
+      "source": "shader-reload-vulkan/unorm/validation.log",
+      "original_sha256": "055f8f186d6123f755e1fb62463008534cba87ca1f89f7b71c9add15d5b3d5ef",
+      "archived_sha256": "055f8f186d6123f755e1fb62463008534cba87ca1f89f7b71c9add15d5b3d5ef"
+    },
+    "shader-reload-vulkan/srgb/validation.log": {
+      "source": "shader-reload-vulkan/srgb/validation.log",
+      "original_sha256": "055f8f186d6123f755e1fb62463008534cba87ca1f89f7b71c9add15d5b3d5ef",
+      "archived_sha256": "055f8f186d6123f755e1fb62463008534cba87ca1f89f7b71c9add15d5b3d5ef"
+    },
+    "logs/test-debug.log": {
+      "source": "logs/test-debug.log",
+      "original_sha256": "02135b10dcce4470800728c8a824cad4d0b525386ab3adfc5b81b6011f4f630b",
+      "archived_sha256": "02135b10dcce4470800728c8a824cad4d0b525386ab3adfc5b81b6011f4f630b"
+    },
+    "logs/test-iteration.log": {
+      "source": "logs/test-iteration.log",
+      "original_sha256": "1b97ee000ecda7dcc0d86490030d2304e00ec0064fc9a255ef610838c6adc3fb",
+      "archived_sha256": "1b97ee000ecda7dcc0d86490030d2304e00ec0064fc9a255ef610838c6adc3fb"
+    },
+    "logs/test-release.log": {
+      "source": "logs/test-release.log",
+      "original_sha256": "41645f93162a9d3fad4b9f3e38dd87cb126b6978f690451b9285205e1f38837b",
+      "archived_sha256": "41645f93162a9d3fad4b9f3e38dd87cb126b6978f690451b9285205e1f38837b"
+    },
+    "logs/test-shipping.log": {
+      "source": "logs/test-shipping.log",
+      "original_sha256": "4ed49252693ff7dde33ebab2e6ee6713e0fc696c8285af854d9f108a71407140",
+      "archived_sha256": "4ed49252693ff7dde33ebab2e6ee6713e0fc696c8285af854d9f108a71407140"
+    },
+    "logs/test-profiling.log": {
+      "source": "logs/test-profiling.log",
+      "original_sha256": "b9b9d61afeeec420c1784d3083e01ed769ac1cb44b07e0a264400372fc8e3e31",
+      "archived_sha256": "b9b9d61afeeec420c1784d3083e01ed769ac1cb44b07e0a264400372fc8e3e31"
+    },
+    "logs/sanitizers.log": {
+      "source": "logs/sanitizers.log",
+      "original_sha256": "b359987af11ac336a2c3aa1e0de7ad0716d5af081cb7654816b4daa820b973bb",
+      "archived_sha256": "b359987af11ac336a2c3aa1e0de7ad0716d5af081cb7654816b4daa820b973bb"
+    },
+    "logs/tidy.log": {
+      "source": "logs/tidy.log",
+      "original_sha256": "2f6475eded86aab5562dc30c4aa669c09f31756271b64cbd7bc5b134c88afbe1",
+      "archived_sha256": "2f6475eded86aab5562dc30c4aa669c09f31756271b64cbd7bc5b134c88afbe1"
+    },
+    "game-module-proof.json": {
+      "source": "build/iteration/game-module-proof.json",
+      "original_sha256": "82fc9a9e5d5c077ed0e525d4ba203831ca124d3f9ec7e56cf681b0af95b029b5",
+      "archived_sha256": "82fc9a9e5d5c077ed0e525d4ba203831ca124d3f9ec7e56cf681b0af95b029b5"
+    }
+  }
+}

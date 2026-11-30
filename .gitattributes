@@ -8,9 +8,14 @@ assets/**/*.png filter=lfs diff=lfs merge=lfs -text
 engine/**/tests/**/*.png filter=lfs diff=lfs merge=lfs -text
 engine/**/tests/**/*.glb filter=lfs diff=lfs merge=lfs -text
 engine/**/tests/**/*.bin filter=lfs diff=lfs merge=lfs -text
+engine/**/tests/**/*.wav filter=lfs diff=lfs merge=lfs -text
 docs/validation/**/*.png filter=lfs diff=lfs merge=lfs -text
 docs/validation/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 docs/validation/**/*.tracy filter=lfs diff=lfs merge=lfs -text
+# Archived measurements/logs retain the exact bytes identified by their provenance.
+docs/validation/phase-5/**/*.json -text
+docs/validation/phase-5/**/*.log -text
+docs/validation/phase-5/**/*.patch -text
 assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 assets/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
 assets/**/*.tga filter=lfs diff=lfs merge=lfs -text

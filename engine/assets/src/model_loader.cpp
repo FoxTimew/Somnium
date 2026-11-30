@@ -1,5 +1,6 @@
 // Imports the pinned glTF subset into CPU values; all external reads use ByteReader.
 // Optional features produce one aggregate warning, while malformed required data fails.
+#include "animation_import.hpp"
 #include <algorithm>
 #include <cgltf.h>
 #include <cmath>
@@ -142,6 +143,15 @@ Result<void> validateLayout(cgltf_data& data) {
             return tl::unexpected(invalid("glTF accessor out of bounds or misaligned"));
     }
     // cgltf_node_transform_world follows parent pointers; bound them before invoking it.
+    // cgltf_validate dereferences sampler/input/output pointers; check required fields first.
+    for (const auto& animation : std::span(data.animations, data.animations_count)) {
+        for (const auto& sampler : std::span(animation.samplers, animation.samplers_count))
+            if (!sampler.input || !sampler.output)
+                return tl::unexpected(invalid("Animation sampler input/output absent"));
+        for (const auto& channel : std::span(animation.channels, animation.channels_count))
+            if (!channel.sampler)
+                return tl::unexpected(invalid("Animation channel sampler absent"));
+    }
     for (const auto& node : std::span(data.nodes, data.nodes_count)) {
         const auto* parent = &node;
         for (std::size_t depth = 0; parent; ++depth, parent = parent->parent) {
@@ -257,6 +267,8 @@ struct Import {
         const auto* normal = cgltf_find_accessor(&source, cgltf_attribute_type_normal, 0);
         const auto* uv = cgltf_find_accessor(&source, cgltf_attribute_type_texcoord, 0);
         const auto* index = source.indices;
+        const auto* joints = cgltf_find_accessor(&source, cgltf_attribute_type_joints, 0);
+        const auto* weights = cgltf_find_accessor(&source, cgltf_attribute_type_weights, 0);
         if (source.type != cgltf_primitive_type_triangles || !position || !index ||
             index->count % 3 ||
             (index->component_type != cgltf_component_type_r_16u &&
@@ -267,11 +279,30 @@ struct Import {
             (uv && (uv->type != cgltf_type_vec2 || uv->count != position->count)))
             return tl::unexpected(
                 invalid("Required indexed triangle POSITION/NORMAL/UV data invalid"));
+        if ((joints == nullptr) != (weights == nullptr))
+            return tl::unexpected(invalid("JOINTS_0 and WEIGHTS_0 must be paired"));
+        if (joints &&
+            (joints->type != cgltf_type_vec4 || joints->count != position->count ||
+             joints->normalized ||
+             (joints->component_type != cgltf_component_type_r_8u &&
+              joints->component_type != cgltf_component_type_r_16u) ||
+             weights->type != cgltf_type_vec4 || weights->count != position->count ||
+             !((weights->component_type == cgltf_component_type_r_32f && !weights->normalized) ||
+               ((weights->component_type == cgltf_component_type_r_8u ||
+                 weights->component_type == cgltf_component_type_r_16u) &&
+                weights->normalized))))
+            return tl::unexpected(invalid("Invalid four-influence joint/weight accessor"));
+        if (source.targets_count && joints)
+            return tl::unexpected(invalid("Morph targets on a skinned primitive are unsupported"));
         if (source.targets_count)
             ignored.insert("morph targets");
         for (const auto& attribute : std::span(source.attributes, source.attributes_count)) {
+            const bool influence = attribute.type == cgltf_attribute_type_joints ||
+                                   attribute.type == cgltf_attribute_type_weights;
+            if (influence && attribute.index != 0)
+                return tl::unexpected(invalid("More than four skin influences are unsupported"));
             if (attribute.type != cgltf_attribute_type_position &&
-                attribute.type != cgltf_attribute_type_normal &&
+                attribute.type != cgltf_attribute_type_normal && !influence &&
                 !(attribute.type == cgltf_attribute_type_texcoord && attribute.index == 0))
                 ignored.insert("optional vertex attributes");
         }
@@ -290,6 +321,31 @@ struct Import {
                         [&](auto value) { return value >= position->count; }))
             return tl::unexpected(invalid("Index outside POSITION accessor"));
         std::vector<Vertex> vertices(position->count);
+        std::vector<Primitive::Influence> influences;
+        if (joints) {
+            if (!budget(vertexCount * sizeof(Primitive::Influence)))
+                return tl::unexpected(invalid("Decoded skin exceeds budget"));
+            influences.resize(position->count);
+            for (std::size_t i = 0; i < influences.size(); ++i) {
+                std::array<cgltf_uint, 4> indices4{};
+                auto& influence = influences[i];
+                if (!cgltf_accessor_read_uint(joints, i, indices4.data(), 4) ||
+                    !cgltf_accessor_read_float(weights, i, influence.weights.data(), 4))
+                    return tl::unexpected(invalid("Cannot decode skin influences"));
+                double sum = 0;
+                for (std::size_t j = 0; j < 4; ++j) {
+                    if (!std::isfinite(influence.weights[j]) || influence.weights[j] < 0 ||
+                        indices4[j] >= core::kMaxSkinJoints)
+                        return tl::unexpected(invalid("Invalid skin joint/weight value"));
+                    influence.joints[j] = static_cast<std::uint16_t>(indices4[j]);
+                    sum += influence.weights[j];
+                }
+                if (sum <= 0)
+                    return tl::unexpected(invalid("Skin weights have zero sum"));
+                for (auto& weight : influence.weights)
+                    weight = static_cast<float>(weight / sum);
+            }
+        }
         for (std::size_t i = 0; i < vertices.size(); ++i) {
             auto& vertex = vertices[i];
             if (!cgltf_accessor_read_float(position, i, vertex.position.data(), 3) ||
@@ -307,6 +363,8 @@ struct Import {
         if (!normal) {
             ignored.insert("missing normals -> face normals");
             result.vertices.reserve(indices.size());
+            if (joints)
+                result.influences.reserve(indices.size());
             for (std::size_t i = 0; i < indices.size(); i += 3) {
                 const auto a = glm::make_vec3(vertices[indices[i]].position.data());
                 const auto b = glm::make_vec3(vertices[indices[i + 1]].position.data());
@@ -317,11 +375,15 @@ struct Import {
                     auto vertex = vertices[indices[i + j]];
                     std::copy_n(glm::value_ptr(face), 3, vertex.normal.begin());
                     result.vertices.push_back(vertex);
+                    if (joints)
+                        result.influences.push_back(influences[indices[i + j]]);
                     indices[i + j] = static_cast<std::uint32_t>(i + j);
                 }
             }
-        } else
+        } else {
             result.vertices = std::move(vertices);
+            result.influences = std::move(influences);
+        }
         if (index->component_type == cgltf_component_type_r_16u &&
             result.vertices.size() <= 65536) {
             std::vector<std::uint16_t> compact;
@@ -376,8 +438,10 @@ Result<Model> ModelLoader::load(const core::ByteReader& reader, std::string_view
     importer.model.materials.emplace_back();
     if (data->extensions_used_count)
         importer.ignored.insert("optional extensions");
-    if (data->skins_count || data->animations_count || data->cameras_count || data->lights_count)
-        importer.ignored.insert("skins/animations/cameras/lights");
+    if (data->cameras_count || data->lights_count)
+        importer.ignored.insert("cameras/lights");
+    SOMNIUM_ASSET_TRY(
+        animation, importAnimation(*data, importer.model, importer.ignored, importer.decodedBytes));
     std::vector<std::uint32_t> firstPrimitive(data->meshes_count);
     for (std::size_t mesh = 0; mesh < data->meshes_count; ++mesh) {
         firstPrimitive[mesh] = static_cast<std::uint32_t>(importer.model.primitives.size());
@@ -412,9 +476,24 @@ Result<Model> ModelLoader::load(const core::ByteReader& reader, std::string_view
                          [](float value) { return std::isfinite(value); }))
             return tl::unexpected(invalid("Non-finite node matrix"));
         const auto mesh = static_cast<std::size_t>(node->mesh - data->meshes);
-        for (std::size_t primitive = 0; primitive < node->mesh->primitives_count; ++primitive)
+        const auto skin = node->skin
+                              ? static_cast<std::uint32_t>(cgltf_skin_index(data.get(), node->skin))
+                              : core::kInvalidHandleIndex;
+        for (std::size_t primitive = 0; primitive < node->mesh->primitives_count; ++primitive) {
+            const auto primitiveIndex =
+                firstPrimitive[mesh] + static_cast<std::uint32_t>(primitive);
+            const auto& influences = importer.model.primitives[primitiveIndex].influences;
+            if (node->skin) {
+                if (influences.empty())
+                    return tl::unexpected(invalid("Skinned mesh requires JOINTS_0/WEIGHTS_0"));
+                for (const auto& influence : influences)
+                    for (auto joint : influence.joints)
+                        if (joint >= importer.model.skins[skin].joints.size())
+                            return tl::unexpected(invalid("Vertex joint outside skin"));
+            }
             importer.model.instances.push_back(
-                {firstPrimitive[mesh] + static_cast<std::uint32_t>(primitive), world});
+                {primitiveIndex, node->skin ? glm::mat4(1) : world, skin});
+        }
     }
     for (const auto& feature : importer.ignored) {
         if (!importer.model.warning.empty())

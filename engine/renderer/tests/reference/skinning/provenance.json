@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "method": "analytic affine equations; no GPU-derived pixels",
+  "source_hashes": {
+    "engine/renderer/tests/skinning_scene.json": "281b732a7d0ce87f52f7d67edfe8c22a404b6e42401c3933d828ac407983e97c",
+    "tools/gpu/skinning_reference.py": "35724e1574968bd24abc05b0572dc22e7c51c5096dd0d5d0eb50b333aa81fccc",
+    "tools/assets/generate_skin_fixture.py": "96fb8819df270a24efb77c12bde528a018035c2f8c6b9dc9259c610b0fa88387",
+    "engine/assets/tests/fixtures/skin.gltf": "cf41487431cc45e1882c3c68dec0f170542e7e710a3951903ead8ca8c5389627",
+    "engine/assets/tests/fixtures/skin.bin": "d74f7eea64822bb4fb91f13de567f7916d8b78d3c692c7804b960b9b4f407cba"
+  },
+  "poses": {
+    "start": {
+      "image_sha256": "35f6a3ca253e181adddb50f75544696ded0f6a45439193e0b3154d2670fcde25",
+      "probes": [
+        {
+          "x": 12,
+          "y": 24,
+          "rgba": [
+            238,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 52,
+          "y": 48,
+          "rgba": [
+            238,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "rectangles": [
+        [
+          2,
+          22,
+          16,
+          32
+        ],
+        [
+          42,
+          62,
+          40,
+          56
+        ]
+      ]
+    },
+    "middle": {
+      "image_sha256": "10fba0e3466a9b70ce4a4ee0e74b2d52567831b2deb6947896d77ce22540526c",
+      "probes": [
+        {
+          "x": 20,
+          "y": 24,
+          "rgba": [
+            238,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 44,
+          "y": 48,
+          "rgba": [
+            238,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "rectangles": [
+        [
+          10,
+          30,
+          16,
+          32
+        ],
+        [
+          34,
+          54,
+          40,
+          56
+        ]
+      ]
+    },
+    "end": {
+      "image_sha256": "60b101c9e86eb91f925188afb88e3ace3f27eaa32538fa02d79336500a072c11",
+      "probes": [
+        {
+          "x": 28,
+          "y": 24,
+          "rgba": [
+            238,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 36,
+          "y": 48,
+          "rgba": [
+            238,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "rectangles": [
+        [
+          18,
+          38,
+          16,
+          32
+        ],
+        [
+          26,
+          46,
+          40,
+          56
+        ]
+      ]
+    },
+    "singular": {
+      "image_sha256": "5aeebf851e4e8cc1630bd06a4773e9a8ec8efc8f2cc72abd52fa738a3782c669",
+      "probes": [
+        {
+          "x": 16,
+          "y": 24,
+          "rgba": [
+            231,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 48,
+          "y": 48,
+          "rgba": [
+            231,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "rectangles": [
+        [
+          8,
+          24,
+          16,
+          32
+        ],
+        [
+          40,
+          56,
+          40,
+          56
+        ]
+      ]
+    }
+  }
+}

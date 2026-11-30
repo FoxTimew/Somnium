@@ -1,0 +1,502 @@
+{
+  "backend": "vulkan",
+  "test": "scene",
+  "status": "valid\u00e9",
+  "binary_sha256": "49b9ceb8c4e2f446b1e0e9e98191401a70a6dfa2d91f42354441669048fa4866",
+  "source_commit": "3939dc79ebc4d69b984f0532206c8abb83d12df3",
+  "ci_run": "46290346473",
+  "shader_manifests": {
+    "modelVertex.vsMain.vert.json": "75c46d78361957ec49845f1cddcac5a2e2e21edf1befb9d027c4576cb7e7b7b8",
+    "modelFragment.psMain.frag.json": "dd0274a435fd16730ec8e43dd13e2baa907f7442e014dcd7b2cf945acb94c3db"
+  },
+  "scene_sha256": "f735382640c4b95068f44107f9ec4350bec47e732998f9bfa273ad978791d185",
+  "fixture_sha256": "810aa5bd7ab00faed8480b52bb31e3bde81c54484e3bb361be621e941f1a2428",
+  "exit_code": 0,
+  "image_sha256": "2289aa8dca6d1b9a951993577e2bf5554ea4ea1ee553d28531457626f12e4975",
+  "probes": [
+    {
+      "name": "background",
+      "x": 10,
+      "y": 10,
+      "face": "background",
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "actual": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    {
+      "name": "front",
+      "x": 100,
+      "y": 96,
+      "face": "front",
+      "rgba": [
+        0,
+        219,
+        219,
+        255
+      ],
+      "actual": [
+        0,
+        219,
+        219,
+        255
+      ]
+    },
+    {
+      "name": "top",
+      "x": 86,
+      "y": 96,
+      "face": "top",
+      "rgba": [
+        219,
+        219,
+        0,
+        255
+      ],
+      "actual": [
+        219,
+        219,
+        0,
+        255
+      ]
+    }
+  ],
+  "comparison": {
+    "passed": true,
+    "exact_probes": true,
+    "different_pixels": 0,
+    "different_fraction": 0.0,
+    "max_channel_error": 0,
+    "probes": [
+      {
+        "name": "background",
+        "x": 10,
+        "y": 10,
+        "face": "background",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "front",
+        "x": 100,
+        "y": 96,
+        "face": "front",
+        "rgba": [
+          0,
+          219,
+          219,
+          255
+        ],
+        "actual": [
+          0,
+          219,
+          219,
+          255
+        ]
+      },
+      {
+        "name": "top",
+        "x": 86,
+        "y": 96,
+        "face": "top",
+        "rgba": [
+          219,
+          219,
+          0,
+          255
+        ],
+        "actual": [
+          219,
+          219,
+          0,
+          255
+        ]
+      }
+    ],
+    "reference_probes": [
+      {
+        "name": "background",
+        "x": 10,
+        "y": 10,
+        "face": "background",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "front",
+        "x": 100,
+        "y": 96,
+        "face": "front",
+        "rgba": [
+          0,
+          219,
+          219,
+          255
+        ],
+        "actual": [
+          0,
+          219,
+          219,
+          255
+        ]
+      },
+      {
+        "name": "top",
+        "x": 86,
+        "y": 96,
+        "face": "top",
+        "rgba": [
+          219,
+          219,
+          0,
+          255
+        ],
+        "actual": [
+          219,
+          219,
+          0,
+          255
+        ]
+      }
+    ]
+  },
+  "poses": {
+    "previous": {
+      "alpha": 0,
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "name": "background",
+            "x": 10,
+            "y": 10,
+            "face": "background",
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "name": "front",
+            "x": 105,
+            "y": 96,
+            "face": "front",
+            "rgba": [
+              0,
+              255,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              255,
+              255,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "name": "background",
+            "x": 10,
+            "y": 10,
+            "face": "background",
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "name": "front",
+            "x": 105,
+            "y": 96,
+            "face": "front",
+            "rgba": [
+              0,
+              255,
+              255,
+              255
+            ],
+            "actual": [
+              0,
+              255,
+              255,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "403d9f4b0f3ca769f4a3b9480083f1ced8d272e9ffa10afae659c1cac1f2eaf9"
+    },
+    "actual": {
+      "alpha": 0.5,
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "name": "background",
+            "x": 10,
+            "y": 10,
+            "face": "background",
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "name": "front",
+            "x": 100,
+            "y": 96,
+            "face": "front",
+            "rgba": [
+              0,
+              219,
+              219,
+              255
+            ],
+            "actual": [
+              0,
+              219,
+              219,
+              255
+            ]
+          },
+          {
+            "name": "top",
+            "x": 86,
+            "y": 96,
+            "face": "top",
+            "rgba": [
+              219,
+              219,
+              0,
+              255
+            ],
+            "actual": [
+              219,
+              219,
+              0,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "name": "background",
+            "x": 10,
+            "y": 10,
+            "face": "background",
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "name": "front",
+            "x": 100,
+            "y": 96,
+            "face": "front",
+            "rgba": [
+              0,
+              219,
+              219,
+              255
+            ],
+            "actual": [
+              0,
+              219,
+              219,
+              255
+            ]
+          },
+          {
+            "name": "top",
+            "x": 86,
+            "y": 96,
+            "face": "top",
+            "rgba": [
+              219,
+              219,
+              0,
+              255
+            ],
+            "actual": [
+              219,
+              219,
+              0,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "2289aa8dca6d1b9a951993577e2bf5554ea4ea1ee553d28531457626f12e4975"
+    },
+    "current": {
+      "alpha": 1,
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "name": "background",
+            "x": 10,
+            "y": 10,
+            "face": "background",
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "name": "top",
+            "x": 70,
+            "y": 96,
+            "face": "top",
+            "rgba": [
+              255,
+              255,
+              0,
+              255
+            ],
+            "actual": [
+              255,
+              255,
+              0,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "name": "background",
+            "x": 10,
+            "y": 10,
+            "face": "background",
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "name": "top",
+            "x": 70,
+            "y": 96,
+            "face": "top",
+            "rgba": [
+              255,
+              255,
+              0,
+              255
+            ],
+            "actual": [
+              255,
+              255,
+              0,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "214827bb532201a4468e1c9fd22f2637a86d2ba0e6e627219ad65a6f515437c3"
+    }
+  },
+  "capture_complete": true,
+  "device": {
+    "backend": "vulkan",
+    "debug": true,
+    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 21,
+    "driver_version": "25.2.8",
+    "output_encoding": "shader sRGB into RGBA8 UNORM",
+    "poses": 3
+  },
+  "validation_enabled": true,
+  "reason": "Image, exact witnesses, resource lifetime and validation passed"
+}

@@ -159,7 +159,9 @@ Interface implémentée : `TARGET` consommateur, `NAME`, `SOURCE`, `ENTRYPOINT`,
 de nom, étapes non supportées, ressources/bindings invalides et options ambiguës.
 Sorties `${CMAKE_CURRENT_BINARY_DIR}/shaders/$<CONFIG>/...`, jamais dans les
 sources ; `DEPFILE` pour includes transitifs et `DEPENDS` pour source, outils,
-verrou et recette. Vérifier ajout/retrait/modification d'include, absence de
+verrou et recette. L'argument `DEPENDENCIES` ajoute les entrées non HLSL au build
+et au watcher ; le shader skinné suit ainsi les bornes de `conventions.hpp`.
+Vérifier ajout/retrait/modification d'include, absence de
 rebuild sans changement, changement d'options et suppression d'un produit.
 
 Un manifeste JSON version 1 rassemble fichiers relatifs, hash des produits,
@@ -198,6 +200,12 @@ des compteurs C++. Utiliser `column_major` et `mul(matrice, vecteur)`, conformé
 système `SV_*`. En MSL, laisser shadercross/`stage_in` gérer les vertex buffers,
 réservés à partir de `buffer(14)` par SDL.
 
+Chaque bloc uniforme est borné à 4 096 octets. Le vertex skinné ajoute en
+`b2, space1` la palette affine de 85 joints : trois lignes float4 par joint,
+4 080 octets, stride 48 et offsets 0/16/32 vérifiés par réflexion et assertions
+C++. La dernière ligne affine est reconstruite dans le shader ;
+[ANIMATION.md](ANIMATION.md) décrit le transfert et sa preuve analytique.
+
 Le JSON de réflexion fournit `samplers`, `storage_textures`, `storage_buffers`,
 `uniform_buffers`, mappés aux quatre champs `num_*` de `SDL_GPUShaderCreateInfo`.
 Il fournit aussi les entrées/sorties ; les compteurs sont vérifiés au build puis
@@ -205,7 +213,7 @@ bornés/validés au chargement. Les bindings manuels restent contrôlés par le
 compilateur et les tests ; la réflexion ne justifie aucun placement arbitraire.
 
 Le test CTest `somnium_shader_build_tests` utilise le vrai CLI et couvre les
-chemins avec espaces, no-op, includes transitifs/ajoutés/retirés, defines, produit
+chemins avec espaces, no-op, includes transitifs/ajoutés/retirés, dépendances non HLSL, defines, produit
 supprimé, installation et erreurs de source/entrée/outil. Le configure ne lance
 aucun bootstrap. Le pipeline auto-hébergé appelle le bootstrap avant les builds
 et réutilise son installation sur disque, indexée par verrou et recette ; aucun
@@ -221,9 +229,10 @@ SPIR-V sont exclus ; ordre des membres conservé. Les outils de réflexion reste
 hors du moteur.
 
 `somnium_add_shader_program(TARGET somnium_renderer NAME model STAGES
-vertex=modelVertex lambert=modelFragment ambient=modelAmbient)` publie le vertex
-et les deux variantes fragment ensemble. `<bin>/assets/shaders/model.generations/<SHA256>/` contient leurs
-18 fichiers immuables. `model.program.json`, remplacé atomiquement en dernier,
+vertex=modelVertex lambert=modelFragment ambient=modelAmbient skinned=modelSkinned)`
+publie les deux vertex et les deux variantes fragment ensemble.
+`<bin>/assets/shaders/model.generations/<SHA256>/` contient leurs 24 fichiers
+immuables. `model.program.json`, remplacé atomiquement en dernier,
 référence tous les formats, réflexions et empreintes. Une génération incomplète
 ne remplace jamais la précédente. Les anciennes générations restent présentes
 pendant la session ; leur suppression appartient au nettoyage du build.
@@ -249,7 +258,7 @@ Le service platform lit au plus quatre fois par seconde chaque publication.
 À la frontière de pas, runtime demande au renderer de vérifier schéma, chemins,
 tailles, SHA-256 et signature avant toute allocation GPU. Les octets vérifiés
 sont conservés en mémoire pendant la création pour éviter une seconde lecture
-mutable. Les quatre pipelines (Lambert/ambiant, winding normal/miroir) sont
+mutable. Les huit pipelines (statique/skinné, Lambert/ambiant, winding normal/miroir) sont
 échangés ensemble ; leur format est celui du renderer. En cas d’échec du dernier
 candidat, tous les anciens pipelines restent actifs. Layout incompatible :
 « redémarrage requis ». Aucune surveillance sans l’option, ni dans shipping.
@@ -257,7 +266,8 @@ candidat, tous les anciens pipelines restent actifs. Layout incompatible :
 `tools/ci/{windows.ps1,linux.sh} shader-reload-proof --backend <backend> --run-id
 <run>` utilise le binaire iteration du run. La preuve garde le processus ouvert
 pendant les publications : blanc → rouge → artefact invalide → layout différent
-à compteurs égaux → blanc. Quarante images exactes couvrent les quatre pipelines
+à compteurs égaux → palette différente à compteurs égaux → blanc.
+Quatre-vingt-seize images exactes couvrent les huit pipelines
 et les formats UNORM/sRGB. Géométrie, couleurs et sondes sont dans
 `engine/renderer/tests/reload_scene.json` ; l’oracle calcule un rectangle sur
 frontières de pixels. Les deux références dédiées et leur provenance sont
@@ -266,4 +276,5 @@ Régénération explicite : `python tools/shaders/reload_reference.py --regenera
 interdite en CI ; CTest emploie `--verify`. Images, générations et journaux restent
 dans le run CI.
 Une sélection d’images et les rapports complets par backend sont conservés dans
-les [preuves de phase 4](validation/phase-4/rechargement/README.md).
+les [preuves de phase 4](validation/phase-4/rechargement/README.md) et celles du
+[lot animation](validation/phase-5/lot-1/README.md), avec les mêmes références.

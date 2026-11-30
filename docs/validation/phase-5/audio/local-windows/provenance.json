@@ -1,0 +1,10 @@
+{
+  "source_commit": "eb89c9248da152d3a94bb54d0db6c4dc96b6ee8d",
+  "scope": "Integrated audio Device, Windows Debug; software postmix measurement, not acoustic",
+  "real_command": "somnium_audio_output.exe real result.json",
+  "dummy_command": "ctest --test-dir <build> -R ^somnium_audio_ --output-on-failure",
+  "reports": {
+    "real": "9b26b0c979183bb41400e3affe8f8060c24a211692729cae0d7860bf233b5716",
+    "dummy": "0ba967042e2923d194d37fefdb231996510510f1fe3619d42179eb8c8554174f"
+  }
+}

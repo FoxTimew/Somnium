@@ -80,7 +80,7 @@ function(somnium_add_test target source module)
     add_test(NAME ${target} COMMAND ${target})
 endfunction()
 
-foreach(module core platform gpu renderer assets scene input debug_ui runtime)
+foreach(module core platform gpu renderer assets audio scene input debug_ui runtime)
     add_subdirectory(engine/${module})
 endforeach()
 add_subdirectory(game)

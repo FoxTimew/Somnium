@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "replay": "replays/animation.json",
+  "region": [0.25, 0.3, 0.68, 0.9],
+  "ui_probes": [
+    {"name": "inspector", "region": [0.75, 0.05, 0.98, 0.9], "minimum_channel": 230, "minimum_pixels": 200}
+  ],
+  "cases": [
+    {"name": "idle", "steps": 30, "markers": ["GAMEPLAY_ANIMATION clip=0", "target=4294967295"]},
+    {"name": "walk", "steps": 92, "markers": ["GAMEPLAY_ANIMATION clip=1", "target=4294967295"]},
+    {"name": "returned-idle", "steps": 145, "markers": ["GAMEPLAY_ANIMATION clip=0", "target=4294967295"]}
+  ],
+  "comparisons": [
+    {"a": "idle", "b": "walk", "minimum": 100},
+    {"a": "walk", "b": "returned-idle", "minimum": 100}
+  ]
+}

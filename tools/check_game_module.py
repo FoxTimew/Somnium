@@ -24,7 +24,7 @@ def validate(target: dict) -> None:
         base = name.rsplit("/", 1)[-1]
         if re.search(r"(?:^|/)engine/.*\.(?:o|obj)(?:$|[;,])", name):
             raise ValueError("Game embeds an engine object: " + name)
-        if re.match(r"(?:lib)?somnium_(?:core|platform|gpu|renderer|assets|scene|input|debug_ui|runtime)(?:\.|_imgui\.)", base):
+        if re.match(r"(?:lib)?somnium_(?:core|platform|gpu|renderer|assets|audio|scene|input|debug_ui|runtime)(?:\.|_imgui\.)", base):
             raise ValueError("Game embeds a logical engine archive: " + name)
     if "WHOLEARCHIVE" in fragments.upper() or "--whole-archive" in fragments:
         raise ValueError("Game must not aggregate engine archives")

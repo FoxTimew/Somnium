@@ -1,0 +1,245 @@
+{
+  "animation_fade_preserved": true,
+  "asset_requests_balanced": true,
+  "cycles": 8,
+  "final_canonical": "{\n  \"activeCamera\": \"camera\",\n  \"entities\": [\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"halfExtent\": [\n              10.0,\n              1.5,\n              0.20000000298023224\n            ]\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Back Wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              1.5,\n              -8.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"back-wall\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"back-wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-wall.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"back-wall-visual\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              20.0,\n              3.0,\n              0.4000000059604645\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"back-wall-visual\"\n    },\n    {\n      \"components\": {\n        \"game.FollowCamera\": {\n          \"data\": {\n            \"offset\": [\n              0.0,\n              1.100000023841858,\n              0.0\n            ],\n            \"orbit\": {\n              \"distance\": 10.0,\n              \"pitchRadians\": 0.44999998807907104,\n              \"yawRadians\": 0.25\n            },\n            \"posed\": true,\n            \"resetOrbit\": {\n              \"distance\": 10.0,\n              \"pitchRadians\": 0.44999998807907104,\n              \"yawRadians\": 0.25\n            },\n            \"target\": \"character\"\n          },\n          \"version\": 2\n        },\n        \"somnium.Camera\": {\n          \"data\": {\n            \"far\": 100.0,\n            \"near\": 0.10000000149011612,\n            \"verticalFovRadians\": 1.0471975803375244\n          },\n          \"version\": 2\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Follow camera (root)\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.7555365562438965,\n              5.449655055999756,\n              1.757950782775879\n            ],\n            \"rotation\": [\n              -0.22136560082435608,\n              0.12153219431638718,\n              0.027815725654363632,\n              0.9671884179115295\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"camera\"\n    },\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.8999999761581421,\n              0.0\n            ],\n            \"halfExtent\": [\n              0.5,\n              0.8999999761581421,\n              0.3499999940395355\n            ]\n          },\n          \"version\": 1\n        },\n        \"game.Character\": {\n          \"data\": {\n            \"speed\": 3.0,\n            \"visual\": \"character-visual\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Character\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              -1.4722051620483398,\n              0.0,\n              -6.966592788696289\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"character\"\n    },\n    {\n      \"components\": {\n        \"somnium.AnimationPlayer\": {\n          \"data\": {\n            \"clip\": 1,\n            \"fade\": 0.03333333333333333,\n            \"fadeDuration\": 0.2,\n            \"loop\": true,\n            \"speed\": 1.0,\n            \"targetClip\": 0,\n            \"targetTime\": 0.03333333333333333,\n            \"time\": 2.0333335717519145\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"character\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-animated.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Original box character\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.1246747300028801,\n              0.0,\n              0.9921976923942566\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"character-visual\"\n    },\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"halfExtent\": [\n              1.0,\n              1.399999976158142,\n              0.15000000596046448\n            ]\n          },\n          \"version\": 1\n        },\n        \"game.Door\": {\n          \"data\": {\n            \"closedRotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"duration\": 1.0,\n            \"pivot\": \"door-east-pivot\",\n            \"posed\": true,\n            \"progress\": 0.0,\n            \"reach\": 2.200000047683716,\n            \"state\": \"closed\"\n          },\n          \"version\": 2\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Door East\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              5.0,\n              1.399999976158142,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-east\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"door-east-pivot\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-door.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Door leaf\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              1.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              2.0,\n              2.799999952316284,\n              0.20000000298023224\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-east-leaf\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-wall.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Lintel\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              5.0,\n              2.9000000953674316,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              2.0,\n              0.20000000298023224,\n              0.4000000059604645\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-east-lintel\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"door-east\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Hinge pivot\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              -1.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-east-pivot\"\n    },\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"halfExtent\": [\n              1.0,\n              1.399999976158142,\n              0.15000000596046448\n            ]\n          },\n          \"version\": 1\n        },\n        \"game.Door\": {\n          \"data\": {\n            \"closedRotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"duration\": 1.0,\n            \"pivot\": \"door-west-pivot\",\n            \"posed\": true,\n            \"progress\": 1.0,\n            \"reach\": 2.200000047683716,\n            \"state\": \"open\"\n          },\n          \"version\": 2\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Door West\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              1.399999976158142,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-west\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"door-west-pivot\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-door.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Door leaf\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              1.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              2.0,\n              2.799999952316284,\n              0.20000000298023224\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-west-leaf\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-wall.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Lintel\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              2.9000000953674316,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              2.0,\n              0.20000000298023224,\n              0.4000000059604645\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-west-lintel\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"door-west\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Hinge pivot\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              -1.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.7071068286895752,\n              0.0,\n              0.7071068286895752\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"door-west-pivot\"\n    },\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"halfExtent\": [\n              2.0,\n              1.5,\n              0.20000000298023224\n            ]\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"East Wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              8.0,\n              1.5,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"east-wall\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"east-wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-wall.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"east-wall-visual\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              4.0,\n              3.0,\n              0.4000000059604645\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"east-wall-visual\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-ground.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Checker ground\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              -0.10000000149011612,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              24.0,\n              0.20000000298023224,\n              20.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"ground\"\n    },\n    {\n      \"components\": {\n        \"somnium.DirectionalLight\": {\n          \"data\": {\n            \"direction\": [\n              0.4000000059604645,\n              1.0,\n              0.6000000238418579\n            ]\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Directional light\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"light\"\n    },\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"halfExtent\": [\n              1.5,\n              1.5,\n              0.20000000298023224\n            ]\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"Middle Wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              2.5,\n              1.5,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"middle-wall\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"middle-wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-wall.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"middle-wall-visual\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              3.0,\n              3.0,\n              0.4000000059604645\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"middle-wall-visual\"\n    },\n    {\n      \"components\": {\n        \"game.AabbCollider\": {\n          \"data\": {\n            \"center\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"halfExtent\": [\n              4.5,\n              1.5,\n              0.20000000298023224\n            ]\n          },\n          \"version\": 1\n        },\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": null\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"West Wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              -5.5,\n              1.5,\n              -2.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              1.0,\n              1.0,\n              1.0\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"west-wall\"\n    },\n    {\n      \"components\": {\n        \"somnium.Hierarchy\": {\n          \"data\": {\n            \"parent\": \"west-wall\"\n          },\n          \"version\": 1\n        },\n        \"somnium.MeshRenderer\": {\n          \"data\": {\n            \"model\": \"models/courtyard-wall.glb\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Name\": {\n          \"data\": {\n            \"value\": \"west-wall-visual\"\n          },\n          \"version\": 1\n        },\n        \"somnium.Transform\": {\n          \"data\": {\n            \"position\": [\n              0.0,\n              0.0,\n              0.0\n            ],\n            \"rotation\": [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ],\n            \"scale\": [\n              9.0,\n              3.0,\n              0.4000000059604645\n            ]\n          },\n          \"version\": 2\n        }\n      },\n      \"id\": \"west-wall-visual\"\n    }\n  ],\n  \"nextId\": 1,\n  \"settings\": {\n    \"ambient\": 0.15000000596046448,\n    \"clearColor\": [\n      0.02500000037252903,\n      0.03500000014901161,\n      0.06499999761581421,\n      1.0\n    ]\n  },\n  \"version\": 2\n}\n",
+  "groups_contexts_signals": "validated",
+  "partial_door": 0.33333340287208557,
+  "rejections": [
+    {
+      "diagnostic": "Game module ABI incompatible: redémarrage requis",
+      "publication": "bad_abi.json"
+    },
+    {
+      "diagnostic": "Resource absent from all roots: missing.json",
+      "publication": "missing.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/3/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "proof: start rejected after mutation",
+      "publication": "bad_start.json"
+    },
+    {
+      "diagnostic": "entity character/game.Character: proof: codec rejected",
+      "publication": "bad_codec.json"
+    },
+    {
+      "diagnostic": "entity character/game.Character: models/missing-module-proof.glb: Resource absent from all roots: models/missing-module-proof.glb",
+      "publication": "bad_asset.json"
+    },
+    {
+      "diagnostic": "Failed loading /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/7/invalid.bin: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/7/invalid.bin: file too short",
+      "publication": "invalid.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/17/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/18/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/19/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/20/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/21/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/22/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/23/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/24/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/25/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/26/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/27/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/28/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/29/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/30/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/31/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/32/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/33/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/34/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/35/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/36/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/37/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/38/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/39/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/40/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/41/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/42/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/43/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/44/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/45/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/46/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/47/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/48/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/49/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/50/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/51/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/52/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/53/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/54/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/55/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/56/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/57/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/58/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/59/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/60/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/61/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/62/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/63/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "Failed loading somniumGameQuery: /home/foxti/somnium-ci/runs/46290372669-1/build/iteration-profiling/bin/modules/.loaded/18027207508774-0/64/libsomnium_game_missing_symbol.so: undefined symbol: _somniumGameQuery",
+      "publication": "missing_symbol.json"
+    },
+    {
+      "diagnostic": "64 module images retained: redémarrage requis",
+      "publication": "v2.json"
+    }
+  ],
+  "retained_file_bytes": 70941368,
+  "retained_images": 64,
+  "status": "validated",
+  "ticks": 402,
+  "tracy_connected": true,
+  "v1_character_size": 8,
+  "v1_type": 1170746426,
+  "v2_character_size": 32,
+  "v2_step_distance": 0.1000000387430191,
+  "v2_type": 162143167,
+  "version": 1
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "preset": "debug",
+  "binary_sha256": "b87ebf9efe6ecd7839c4ac63d308290294d2359161220eeedb348c2eda25d399",
+  "report_sha256": "998bbd2daed5fe3dc379d7a5120fa53aa2ba756011e396c0425c2d343efd32f2",
+  "scope": "play/refill to SDL postmix; not acoustic output"
+}

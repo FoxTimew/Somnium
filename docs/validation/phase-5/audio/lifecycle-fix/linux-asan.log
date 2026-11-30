@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /home/foxti/somnium-ci/runs/local-phase5-audio/build/asan-ubsan
+Test project /home/foxti/somnium-ci/runs/local-phase5-audio/build/asan-ubsan
+    Start 11: somnium_audio_tests
+1/6 Test #11: somnium_audio_tests ..............   Passed    0.71 sec
+    Start 12: somnium_audio_output
+2/6 Test #12: somnium_audio_output .............   Passed    9.28 sec
+    Start 13: somnium_scene_tests
+3/6 Test #13: somnium_scene_tests ..............   Passed    2.42 sec
+    Start 18: somnium_scene_audio_tests
+4/6 Test #18: somnium_scene_audio_tests ........   Passed    0.12 sec
+    Start 20: somnium_audio_lifecycle
+5/6 Test #20: somnium_audio_lifecycle ..........   Passed   10.25 sec
+    Start 32: somnium_audio_options
+6/6 Test #32: somnium_audio_options ............   Passed    0.19 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =  22.98 sec

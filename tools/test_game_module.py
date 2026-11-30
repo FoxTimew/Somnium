@@ -21,7 +21,7 @@ class GameModuleTests(unittest.TestCase):
                 validate(target)
 
     def test_engine_archives_and_link_objects_are_rejected(self):
-        for path in ["engine/core/somnium_core.lib", "libsomnium_runtime.a",
+        for path in ["engine/core/somnium_core.lib", "libsomnium_runtime.a", "libsomnium_audio.a",
                      "engine/scene/CMakeFiles/somnium_scene.dir/world.cpp.o", "/WHOLEARCHIVE:x.lib"]:
             target = copy.deepcopy(self.good)
             target["link"]["commandFragments"].append({"fragment": path})

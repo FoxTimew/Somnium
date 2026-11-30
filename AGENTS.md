@@ -159,78 +159,71 @@ Tu as le contrôle du dépôt local et du dépôt distant : commit, branch, fetc
 
 ## 6. Phases
 
-Les phases 0 à 3 sont terminées et fusionnées dans `main` (tags `phase-0` à `phase-3`) : le MVP est atteint. Leur contenu fait foi dans le dépôt (`docs/ARCHITECTURE.md`, ADR-0001 à ADR-0008, `docs/validation/`) et n'est pas redécrit ici. La phase en cours est la phase 4 ; les suivantes seront cadrées une à une.
+Les phases 0 à 4 sont terminées et fusionnées dans `main` (tags `phase-0` à `phase-4`). Leur contenu fait foi dans le dépôt (`docs/ARCHITECTURE.md`, ADR-0001 à ADR-0011, `docs/validation/`) et n'est pas redécrit ici. La phase en cours est la phase 5 ; les suivantes seront cadrées une à une.
 
-### Phases 0 à 3 — terminées
+### Phases 0 à 4 — terminées
 
 - Phase 0 : fondations, CMake/CPM, `core`, `platform`, boucle à pas fixe, CI.
 - Phase 1 : chaîne de shaders hors ligne, module `gpu`, modèle de frame, overlay de diagnostic, preuve D5.
 - Phase 2 : `assets`, `renderer`, modèle glTF, caméra, input neutre, preuve du cube, CI auto-hébergée.
 - Phase 3 : `scene` sur EnTT, sérialisation et codecs extensibles, extraction interpolée, inputs configurables et rejeu, gameplay de la cible, inspecteur, captures produites par le moteur.
+- Phase 4 : instantanés et scènes v2, modes Édition/Jeu, édition générique par codecs, enregistrement atomique, annulation, rechargement à chaud des shaders et du module de gameplay dans la configuration `iteration`.
 
-Acquis que toute phase préserve : preuves hors écran D5, cube et scène exactes sur les backends requis, avec références et provenances inchangées ; tests CPU de gameplay et rejeu d'entrées déterministes ; frontières de modules vérifiées par l'allowlist CMake et le scanner d'architecture ; preset `shipping` sans UI ni outil.
+Acquis que toute phase préserve : preuves hors écran D5, cube et scène exactes sur les backends requis, avec références et provenances inchangées ; tests CPU de gameplay, rejeu d'entrées et rejeu d'édition déterministes ; preuves de rechargement des shaders et du module de jeu ; frontières de modules vérifiées par l'allowlist CMake et le scanner d'architecture ; preset `shipping` sans UI ni outil.
 
-### Phase 4 — Itération
+### Phase 5 — Contenu de jeu : animation et audio
 
-Objectif : modifier la scène, les shaders et le code de gameplay de la cible sans relancer le sandbox, et enregistrer la scène depuis l'outil. Le consommateur est le développeur du jeu : aujourd'hui la scène de la cour est un JSON écrit à la main, et chaque changement de shader ou de gameplay impose un redémarrage.
+Objectif : la cible cesse d'être une démonstration muette. Le personnage est un modèle animé qui passe du repos à la marche et s'oriente dans sa direction de déplacement ; les portes, les pas et le lieu ont un son. Tout se règle dans l'éditeur, s'enregistre dans la scène et survit au rechargement du module de jeu.
 
-Principe directeur : un seul mécanisme d'instantané de `World`, en mémoire et par les codecs existants, sert aux trois usages (Jouer/Arrêter, rechargement du module de gameplay, enregistrement). Toute édition et tout rechargement s'appliquent en frontière de pas fixe.
+Principe directeur : le moteur fournit des primitives (échantillonner un clip, mélanger deux poses, jouer une voix), le jeu décide (quelle animation selon la vitesse, quel son à quel moment). L'état d'animation et les décisions audio avancent au pas fixe et sont déterministes ; seule la sortie sonore du périphérique échappe aux preuves exactes.
 
-**Lot 1 — Instantané et modes Édition/Jeu**
+**Lot 1 — Animation squelettale**
 
-- Instantané et restauration de `World` par la table de codecs (moteur et jeu) : identités persistantes conservées, assets redemandés par chemin logique, restauration transactionnelle comme le chargement.
-- Deux modes pilotés par `runtime`. Édition : simulation arrêtée, `fixedUpdate` du jeu non appelé, caméra d'outil. Jeu : comportement actuel. Jouer = instantané puis `start` ; Arrêter = `stop` puis restauration exacte. Le sandbox démarre en mode Jeu par défaut, pour que les preuves existantes ne changent pas.
-- Tests : instantané, N pas de jeu, restauration identique à l'état initial (comparaison de la sérialisation canonique) ; cycles Jouer/Arrêter répétés sans fuite ; demandes d'assets équilibrées.
+- Import glTF via cgltf : skins (articulations, matrices inverses de liaison), attributs `JOINTS_0`/`WEIGHTS_0` à quatre influences, animations par articulation en translation, rotation et échelle, interpolations `LINEAR` et `STEP` ; l'ADR dit si `CUBICSPLINE` est pris en charge ou rejeté explicitement. Squelette et clips sont des sous-ressources du modèle, identifiées de façon stable.
+- Primitives dans le moteur : échantillonnage d'un clip à un temps donné, mélange de deux poses, fondu enchaîné, calcul de la palette de matrices. Pas de graphe d'animation : un composant de lecture (clip, temps, vitesse, boucle, fondu en cours) sérialisé par codec, donc éditable et capturé par les instantanés sans code d'outil.
+- Les articulations ne sont pas des entités : un modèle animé reste une entité (ADR-0007). Le temps de lecture a un état précédent et un état courant ; la pose est échantillonnée à l'extraction au temps interpolé.
+- Skinning sur le GPU : nouveau layout de vertex, shader et pipelines dédiés (variante miroir comprise), palette transmise par un chemin que l'ADR choisit et borne (nombre maximal d'articulations, taille par draw). `renderer` reçoit des paquets de draw avec palette et ne connaît toujours pas la scène.
+- Preuve : fixture riggée minimale dont les positions de sommets à un temps donné sont connues en forme fermée, rendue hors écran et comparée à une référence analytique, comme D5 et le cube ; tests CPU d'échantillonnage, de mélange, de bouclage et de palette ; aller-retour d'instantané en plein fondu.
 
-**Lot 2 — Édition et enregistrement de scène**
+**Lot 2 — Audio**
 
-- Sérialisation canonique : ordre stable des entités et des clés, nombres à aller-retour exact, deux enregistrements successifs identiques à l'octet ; écriture atomique vers la racine source en développement. Les scènes du dépôt sont réenregistrées une fois sous cette forme, dans un commit dédié.
-- Inspecteur : créer, supprimer (sous-arbre), renommer, reparenter une entité ; ajouter et retirer un composant ; éditer tout composant, du moteur ou du jeu, sans code d'interface par composant. L'édition passe par le codec : composant → JSON → éditeur générique → codec, et une valeur refusée par la validation est rejetée avec son message.
-- Caméra d'outil en mode Édition, propre à l'outil, jamais enregistrée, avec des liaisons distinctes du mapping du jeu.
-- Enregistrer et Recharger depuis le disque, indicateur de modifications non enregistrées ; l'ADR dit ce qu'Enregistrer signifie en mode Jeu (refus, ou enregistrement de l'instantané d'édition).
-- Annulation et rétablissement par pile bornée d'instantanés (16 états, 16 Mio) : le coût est payé une fois par édition validée, jamais par frame.
+- Sortie par l'audio de SDL3, confinée à un module `audio` (seul module à inclure les en-têtes audio de SDL). L'ADR choisit le modèle de voix et de mixage et justifie tout ajout de dépendance ; la règle de licences du §2 s'applique.
+- Fil d'exécution : c'est le premier sous-système temps réel du moteur. Par défaut, toute la logique audio du moteur s'exécute sur le fil principal et SDL assure le mixage ; tout code exécuté sur le fil audio, tout état partagé avec lui et son mécanisme de synchronisation sont décrits dans l'ADR. Aucun état global mutable.
+- Capacités : sons ponctuels, boucles, gain par source et gain général, coupure du son ; atténuation par la distance et panoramique stéréo simple par rapport à un auditeur. Format source WAV PCM uniquement, chargé par `assets` comme les autres types.
+- Scène : composants source et auditeur sérialisés par codec ; service de lecture ponctuelle offert au jeu par le contexte de gameplay, sans type SDL. En mode Édition aucun son de gameplay ; Arrêter coupe les voix ; une boucle en cours ne redémarre pas lors d'un rechargement du module de jeu.
+- Preuve : séparation entre la décision (quelles voix, quand, avec quel gain et quel panoramique), déterministe et testée sur CPU à partir d'un rejeu, et la sortie. Mixage hors périphérique comparé à un résultat attendu en forme fermée sur des signaux simples à fréquence identique. La CI utilise un périphérique factice ; l'écoute réelle est un contrôle manuel que je fais à la clôture.
 
-**Lot 3 — Rechargement à chaud des shaders**
+**Lot 3 — Cible de jeu**
 
-- Le moteur ne compile toujours rien. Un outil externe de surveillance relance la génération hors ligne existante quand un `.hlsl` ou un `.hlsli` change ; le moteur détecte la publication atomique d'un nouvel artefact par son manifeste et recharge en frontière de frame.
-- Rechargement tolérant : shader et pipelines dépendants recréés, anciennes ressources libérées selon l'ADR-0004. En cas d'échec (artefact invalide, réflexion incompatible avec le layout), l'ancien pipeline reste actif et l'erreur est journalisée et affichée dans `debug_ui`.
-- Détection par un service neutre de `platform`, à cadence limitée et hors du chemin chaud.
-- Preuve automatisée hors écran : remplacement d'un artefact par une variante dont la couleur attendue est connue en forme fermée, puis par un artefact invalide.
-
-**Lot 4 — Rechargement à chaud du gameplay**
-
-- Le code de `game/` devient un module rechargeable dans une configuration de développement dédiée. Tous les autres presets restent liés statiquement, avec les mêmes sources et le même contrat `Gameplay`.
-- Protocole en frontière de pas : `stop` → instantané des composants du jeu → retrait de leurs stockages EnTT et de leurs codecs → chargement du nouveau module depuis une copie, pour ne verrouiller ni la sortie de l'éditeur de liens ni ses symboles de debug → réenregistrement des codecs → restauration → `start` au tick courant. Aucun pointeur de fonction, table virtuelle ni donnée statique de l'ancien module ne survit côté moteur.
-- État conservé : tout ce qui est dans `World`. L'objet `Gameplay` reconstruit son état dérivé dans `start` ; aucun état de jeu ne vit ailleurs.
-- Échec toléré : si le nouveau module ne se charge pas ou si son `start` échoue, l'ancien reprend avec l'instantané et l'erreur est affichée.
-- À trancher par le spike et l'ADR : moteur en bibliothèque partagée dans cette configuration, ou autre découpage évitant tout état moteur dupliqué (Log, Tracy, registres) ; identité des types EnTT à travers la frontière du module dans la version épinglée ; déchargement réel ou conservation des anciens modules jusqu'à la fin du processus ; compatibilité avec Tracy ; bibliothèque d'exécution C++ partagée.
-- Dérogation ouverte : la règle « bibliothèques statiques » du §2 peut être levée dans cette seule configuration, si l'ADR le justifie.
-- Preuve automatisée sur Windows et Linux, sans fenêtre, avec rejeu d'entrées : module v1, puis v2 (constante de gameplay différente et composant dont la disposition change), assertions sur l'état conservé et le nouveau comportement, puis module invalide.
+- Personnage : modèle animé original ou CC0, repos et marche avec fondu enchaîné piloté par la vitesse, vitesse de lecture proportionnelle au déplacement, rotation progressive vers la direction de déplacement.
+- Sons : ouverture de porte au déclenchement d'Interact, pas calés sur la phase du cycle de marche, ambiance en boucle placée dans la scène depuis l'éditeur.
+- Toute cette logique vit dans `game/`, testée sur CPU par rejeu comme le reste du gameplay ; réglage du gain général et coupure dans `debug_ui`.
 
 **Contraintes de la phase**
 
-- WorldSnapshot et la sérialisation canonique v2 appartiennent à `scene` dans tous les presets, shipping compris. Les modes Édition/Jeu, commandes d'édition, écriture vers la racine source, surveillance de fichiers et chargeur de module sont réservés à `iteration` ; `check_shipping` étendu le prouve. Les lots 1 à 3 restent liés statiquement ; le moteur partagé arrive au lot 4.
-- Surveillance de fichiers et chargement de module sont des services neutres de `platform`. `game` ne voit toujours ni `renderer` ni ImGui.
-- Rien n'est ajouté au chemin chaud en régime stabilisé quand les outils sont inactifs.
+- Animation et audio existent dans `shipping` ; leurs outils de diagnostic, non.
+- `game` ne voit ni SDL ni `renderer` ; `renderer` ne voit ni `scene` ni `audio`.
+- Aucune allocation en régime stabilisé : palettes et voix préallouées, bornes documentées.
+- Assets originaux ou CC0, sous LFS, licence consignée dans `assets/LICENSES.md`.
 
 **Point de contrôle avant le code**
 
-1. Spike sur `feat/hot-reload-spike`, prouvé par la CI Windows et Linux : forme minimale du lot 4 (module rechargé, `World` et un composant de jeu conservés) avec les versions épinglées. Ses résultats alimentent l'ADR ; rien n'entre dans le moteur.
-2. Trois ADR d'une page, numérotés à la suite : instantané, modes, édition et enregistrement ; rechargement des shaders ; module de gameplay.
-3. Plan de tests et extension de `check_shipping`.
+1. Deux spikes isolés sous `tools/`, prouvés par la CI Windows et Linux et retirés de l'arbre à la fin de la phase : chemin de la palette de skinning dans SDL GPU sur les backends requis ; lecture d'un son ponctuel et d'une boucle par l'audio de SDL3, avec périphérique factice en CI, mixage hors périphérique et mesure de latence sur périphérique réel.
+2. Deux ADR d'une page, numérotés à la suite : animation ; audio.
+3. Plan de tests, et liste des extensions nécessaires dans `gpu`, `assets`, `renderer`, `scene` et `runtime`.
 
 Tu t'arrêtes là pour validation.
 
-**Ordre d'implémentation** : lot 1 → lot 2, puis arrêt pour un point de contrôle intermédiaire (édition et enregistrement démontrés, captures produites par le moteur) → lot 3 → lot 4 → documentation et fin de phase.
+**Ordre d'implémentation** : lot 1, puis arrêt pour un point de contrôle intermédiaire (fixture animée prouvée sur les backends requis, personnage animé visible dans le sandbox) → lot 2 → lot 3 → documentation et fin de phase.
 
 **Sortie**
 
-- Une scène modifiée dans le sandbox (entité créée, modèle assigné, déplacement, reparentage, composant de jeu édité), enregistrée, se recharge à l'identique après redémarrage ; Arrêter restaure exactement l'état d'édition.
-- Un `.hlsl` modifié pendant l'exécution change l'image sans redémarrage ; un shader cassé laisse l'ancien rendu et affiche l'erreur.
-- Une constante de gameplay modifiée et recompilée est prise en compte sans redémarrage, position du personnage et progression des portes conservées.
-- CI requise verte, preuves existantes inchangées, `shipping` vérifié, `docs/ARCHITECTURE.md` et ADR à jour.
+- Le personnage s'anime et s'oriente comme décrit ; la preuve analytique de skinning est exacte sur les backends requis.
+- Porte, pas et ambiance sont audibles et réglables ; décisions audio et mixage hors périphérique prouvés ; écoute validée par moi.
+- Composants d'animation et d'audio édités, enregistrés, restaurés par Arrêter et conservés par le rechargement du module de jeu.
+- CI requise verte, preuves existantes inchangées, spikes retirés, `docs/ARCHITECTURE.md` et ADR à jour.
 
-**Hors périmètre de la phase 4** : gizmos et sélection dans la vue, prefabs et scènes multiples, navigateur d'assets, rechargement à chaud des modèles et des textures, rechargement des modules du moteur, migration d'état hors de `World`, cuiseur et empaquetage shipping, couverture macOS requise.
+**Hors périmètre de la phase 5** : graphe ou machine d'états d'animation dans le moteur, cinématique inverse, mouvement racine, reciblage, couches additives, cibles de morphing, attaches sur les os, événements d'animation, prévisualisation en mode Édition ; bus et catégories audio, effets, formats compressés, musique en flux, HRTF, effet Doppler, occlusion ; couverture macOS requise.
 
 ## 7. Hors périmètre du MVP et portes à ne pas fermer
 
@@ -247,15 +240,16 @@ Rien de cette liste n'est écrit, même partiellement, tant qu'une phase cadrée
 | Rechargement à chaud des modèles et des textures | Identité d'asset par chemin logique, handles à génération |
 | Rechargement des modules du moteur | Seul `game/` est rechargeable ; aucun état de jeu hors de `World` |
 | Contextes d'input | Une source physique, une destination (ADR-0008) |
-| Animation squelettale | Skins et animations glTF hors périmètre des loaders (ADR-0005) |
+| Graphe d'animation, cinématique inverse, mouvement racine, reciblage, cibles de morphing, attaches sur les os | Primitives d'échantillonnage et de mélange dans le moteur, décision dans `game/` ; un modèle animé reste une entité |
 | Physique | Collision AABB minimale écrite dans `game/` ; aucun module physique ni dépendance physique dans le moteur |
-| Audio (SDL3 Audio ou miniaudio), tilemaps 2D, réseau | Place prévue dans `docs/ARCHITECTURE.md` et dans l'arborescence des modules, rien d'écrit |
+| Bus audio, effets, formats compressés, musique en flux, HRTF | Sortie SDL3 confinée au module `audio` ; décisions audio au pas fixe, séparées de la sortie |
+| Tilemaps 2D, réseau | Place prévue dans `docs/ARCHITECTURE.md` et dans l'arborescence des modules, rien d'écrit |
 | Consoles | Couche `platform` isolée, aucune API ni chemin desktop hors `platform`, dépendances portables |
 | Scripting | Non prévu ; la frontière `game/` suffit |
 
 ## 8. Format des livrables et démarrage
 
-À la fin de chaque phase, et à chaque point de contrôle qu'elle prévoit, tu produis le résumé ci-dessous, puis tu attends ; tu commences maintenant par le point de contrôle de la phase 4 (§6) : le spike, puis les trois ADR et le plan de tests, avant tout code de la phase.
+À la fin de chaque phase, et à chaque point de contrôle qu'elle prévoit, tu produis le résumé ci-dessous, puis tu attends ; tu commences maintenant par le point de contrôle de la phase 5 (§6) : les deux spikes, puis les deux ADR et le plan de tests, avant tout code de la phase.
 
 Résumé de fin de phase (dans la conversation, pas dans le dépôt) :
 
@@ -267,4 +261,4 @@ Résumé de fin de phase (dans la conversation, pas dans le dépôt) :
 
 Si tu n'es pas dans un environnement capable de compiler (conversation sans accès au dépôt), dis-le avant de commencer : chaque phase est alors livrée fichier par fichier, complète, sans ellipse ni « … », avec les commandes exactes que je dois exécuter pour vérifier.
 
-Commence par le point de contrôle de la phase 4.
+Commence par le point de contrôle de la phase 5.

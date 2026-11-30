@@ -19,6 +19,9 @@ class SandboxGame final : public runtime::Gameplay {
     [[nodiscard]] Result<void> moveCharacter(scene::World& world,
                                              const runtime::FixedUpdate& update);
     [[nodiscard]] Result<void> follow(scene::World& world, const runtime::FixedUpdate& update);
+    [[nodiscard]] Result<void> footsteps(const Character& character,
+                                         const AnimationPlayer& animation,
+                                         const runtime::FixedUpdate& update);
     std::pmr::vector<std::string> m_colliders, m_doors;
     // Scratch is reserved once from the loaded scene; no per-tick container allocation.
     std::pmr::vector<CollisionBounds> m_blocks;
@@ -26,6 +29,8 @@ class SandboxGame final : public runtime::Gameplay {
     OrbitControls m_orbit;
     input::ActionId m_interact;
     input::AxisId m_moveX, m_moveZ;
+    std::uint32_t m_idleClip = core::kInvalidHandleIndex, m_walkClip = core::kInvalidHandleIndex;
+    double m_walkDuration = 0;
     std::uint64_t m_tick = 0;
     bool m_running = false;
 };

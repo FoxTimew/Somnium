@@ -108,6 +108,10 @@ def main():
             scene_path.write_bytes(original)
             capture(case["name"], case["steps"], scenario["commands"])
         edited = traces["edited-saved"]["final"]
+        authored = next(entity for entity in json.loads(edited)["entities"] if entity["id"] == "iteration-ambience")
+        audio = authored["components"]["somnium.AudioSource"]["data"]
+        if audio["sound"] != "audio/courtyard-ambience.wav" or abs(audio["gain"] - .35) > 1e-6 or audio["time"] != 0:
+            raise RuntimeError("Audio source editing/undo/redo did not retain authored sound, gain and clock")
         stopped = traces["stopped-restored"]
         if stopped["final"] != edited or stopped["playing"] or stopped["dirty"]:
             raise RuntimeError("Stop did not restore the exact saved editing World")
@@ -120,7 +124,7 @@ def main():
             raise RuntimeError("Published source differs from the canonical editor snapshot")
         # A new process reads the published file, with the same independently owned tool camera.
         capture("reloaded", 2, [
-            {"step": 0, "command": {"op": "select", "id": "iteration-pivot", "component": "game.AabbCollider"}},
+            {"step": 0, "command": {"op": "select", "id": "iteration-ambience", "component": "somnium.AudioSource"}},
             {"step": 1, "command": {"op": "save"}}])
         if traces["reloaded"]["initial"] != edited or traces["reloaded"]["final"] != edited:
             raise RuntimeError("Restarted process did not load the identical canonical scene")
