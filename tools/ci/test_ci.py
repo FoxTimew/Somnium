@@ -273,10 +273,12 @@ class InfrastructureTests(unittest.TestCase):
         runner.gameplay_proof = gameplay.append
         presets = []
         runner.configure = presets.append
+        runner.ui_spike = Mock()
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
         self.assertEqual(captures, ["direct3d12", "vulkan"])
+        runner.ui_spike.assert_called_once_with()
         self.assertEqual(iteration, ["direct3d12", "vulkan"])
         self.assertEqual(shaders, ["direct3d12", "vulkan"])
         self.assertEqual(gameplay, ["direct3d12", "vulkan"])

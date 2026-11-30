@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "release": "NotoSans-v2.015",
+  "url": "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSans-v2.015/NotoSans-v2.015.zip",
+  "archive_sha256": "0c34df072a3fa7efbb7cbf34950e1f971a4447cffe365d3a359e2d4089b958f5",
+  "member": "NotoSans/unhinted/ttf/NotoSans-Regular.ttf",
+  "font_sha256": "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8",
+  "license": "SIL OFL 1.1",
+  "stb_commit": "a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d"
+}

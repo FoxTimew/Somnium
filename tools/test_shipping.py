@@ -49,7 +49,7 @@ class ShippingTests(unittest.TestCase):
                        "somnium_file_watch", "somnium_shader_reload", "somnium_game_module",
                        "somnium_module_loader", "somnium_engine_shared", "somnium_game_v2",
                        "somnium_game_bad_abi", "somnium_game_missing_symbol", "spike_v1",
-                       "spike_palette", "spike_audio"]:
+                       "spike_palette", "spike_audio", "spike_ui", "spike_font_bake", "spike_atlas"]:
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, "target"):
                 validate(target + ": phony", [], self.cache)
 
@@ -63,7 +63,8 @@ class ShippingTests(unittest.TestCase):
                        "game/tests/module_reload.cpp", "engine/runtime/src/module_abi.cpp",
                        "engine/runtime/src/gameplay_reload.cpp",
                        "engine/debug_ui/src/editor_camera.cpp", "tools/hot_reload_spike/module.cpp",
-                       "tools/content_spikes/audio.cpp", "tools/content_spikes/palette.cpp"]:
+                       "tools/content_spikes/audio.cpp", "tools/content_spikes/palette.cpp",
+                       "tools/ui_spike/render.cpp", "tools/ui_spike/font_bake.cpp"]:
             for path in ["/repo/" + source, "C:\\repo\\" + source.replace("/", "\\")]:
                 with self.subTest(path=path), self.assertRaisesRegex(ValueError, "source"):
                     validate("", [{"file": path}], self.cache)

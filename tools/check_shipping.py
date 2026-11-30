@@ -14,7 +14,7 @@ FORBIDDEN_TARGET = re.compile(
 ITERATION_OPTIONS = ("SOMNIUM_ENABLE_ITERATION", "SOMNIUM_ENABLE_SHADER_RELOAD",
                      "SOMNIUM_ENABLE_GAMEPLAY_RELOAD")
 FORBIDDEN_SOURCE = re.compile(
-    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|/content_spikes/|"
+    r"(?:imgui|/debug_ui/|/integration/|inspector|/hot_reload_spike/|/content_spikes/|/ui_spike/|"
     r"/(?:file_watch|module_loader|module_entry|module_abi|module_reload|gameplay_reload|shader_reload|edit_session|iteration_session|iteration_benchmark|source_files|editor_camera|scene_editor)[^/]*\.)")
 
 
@@ -112,7 +112,7 @@ def main():
             (args.build / "shipping-install-files.json").write_text(json.dumps(
                 {"version": 1, "status": "validated", "files": files}, indent=2) + "\n", encoding="utf-8")
         print("Shipping binary imports and installed files: no shared engine, game module or tool")
-    print("Shipping graph: no UI, inspector, iteration services, shared engine/game module or spike; cooked root only")
+    print("Shipping graph: no debug UI, inspector, iteration services, shared engine/game module or spike; cooked root only")
 
 
 if __name__ == "__main__":
