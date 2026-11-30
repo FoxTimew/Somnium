@@ -123,10 +123,13 @@ int main(int argc, char** argv) {
     require(SDL_SubmitGPUCommandBuffer(command), "submit atlas");
     for (const auto& screen : description.at("screens")) {
         const Uint32 width = screen.at("width"), height = screen.at("height");
-        for (const bool srgb : {false, true}) {
+        for (const int mode : {0, 1, 2}) {
+            const bool srgb = mode != 0;
+            const bool intermediate = mode == 2;
             SDL_GPUColorTargetDescription color{};
-            color.format = srgb ? SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB
-                                : SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+            color.format = intermediate ? SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT
+                           : srgb       ? SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB
+                                        : SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
             auto& blend = color.blend_state;
             blend.enable_blend = true;
             blend.src_color_blendfactor = blend.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
@@ -142,8 +145,13 @@ int main(int argc, char** argv) {
             pipelineInfo.target_info.num_color_targets = 1;
             auto* pipeline = SDL_CreateGPUGraphicsPipeline(device, &pipelineInfo);
             require(pipeline != nullptr, "premultiplied pipeline");
-            auto* target =
-                texture(device, color.format, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, width, height);
+            auto* target = texture(device, color.format,
+                                   SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER,
+                                   width, height);
+            auto* resolved = intermediate
+                                 ? texture(device, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM_SRGB,
+                                           SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, width, height)
+                                 : target;
             const SDL_GPUTransferBufferCreateInfo downloadInfo{SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD,
                                                                width * height * 4, 0};
             auto* download = SDL_CreateGPUTransferBuffer(device, &downloadInfo);
@@ -174,9 +182,17 @@ int main(int argc, char** argv) {
                 SDL_DrawGPUPrimitives(pass, 6, 1, 0, 0);
             }
             SDL_EndGPURenderPass(pass);
+            if (intermediate) {
+                SDL_GPUBlitInfo blit{};
+                blit.source = {target, 0, 0, 0, 0, width, height};
+                blit.destination = {resolved, 0, 0, 0, 0, width, height};
+                blit.load_op = SDL_GPU_LOADOP_DONT_CARE;
+                blit.filter = SDL_GPU_FILTER_NEAREST;
+                SDL_BlitGPUTexture(command, &blit);
+            }
             copy = SDL_BeginGPUCopyPass(command);
             require(copy != nullptr, "download pass");
-            const SDL_GPUTextureRegion targetRegion{target, 0, 0, 0, 0, 0, width, height, 1};
+            const SDL_GPUTextureRegion targetRegion{resolved, 0, 0, 0, 0, 0, width, height, 1};
             const SDL_GPUTextureTransferInfo destination{download, 0, width, height};
             SDL_DownloadFromGPUTexture(copy, &targetRegion, &destination);
             SDL_EndGPUCopyPass(copy);
@@ -186,14 +202,23 @@ int main(int argc, char** argv) {
             const auto* pixels =
                 static_cast<const char*>(SDL_MapGPUTransferBuffer(device, download, false));
             require(pixels != nullptr, "map readback");
-            const auto name = std::to_string(width) + (srgb ? "-srgb" : "-linear");
+            const auto name = std::to_string(width) + (intermediate ? "-float-srgb"
+                                                       : srgb       ? "-srgb"
+                                                                    : "-linear");
             std::ofstream file(output / (name + ".rgba"), std::ios::binary);
             file.write(pixels, static_cast<std::streamsize>(width * height * 4));
             require(file.good(), "write readback");
             SDL_UnmapGPUTransferBuffer(device, download);
-            report["images"].push_back(
-                {{"name", name}, {"width", width}, {"height", height}, {"srgb", srgb}});
+            report["images"].push_back({{"name", name},
+                                        {"width", width},
+                                        {"height", height},
+                                        {"srgb", srgb},
+                                        {"intermediate", intermediate},
+                                        {"required", mode != 1}});
             SDL_ReleaseGPUTransferBuffer(device, download);
+            if (intermediate) {
+                SDL_ReleaseGPUTexture(device, resolved);
+            }
             SDL_ReleaseGPUTexture(device, target);
             SDL_ReleaseGPUGraphicsPipeline(device, pipeline);
         }

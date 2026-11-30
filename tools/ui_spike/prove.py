@@ -11,6 +11,7 @@ import platform
 import re
 import shutil
 import subprocess
+import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,10 +59,11 @@ def decode(value):
     return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
 
 
-def reference(screen, atlas, atlas_width, srgb):
+def reference(screen, atlas, atlas_width, srgb, intermediate=False):
     width, height = screen["width"], screen["height"]
     rgba = bytearray([0, 0, 0, 255]) * (width * height)
     fractional = bytearray(width * height)
+    linear_pixels = [0.0] * (width * height * 3) if intermediate else None
     for draw in screen["draws"]:
         left, top, w, h = draw["rect"]
         tx, ty, tw, th = draw["texels"]
@@ -76,11 +78,21 @@ def reference(screen, atlas, atlas_width, srgb):
                     continue
                 fractional[pixel] = int(alpha != 1 or any(c not in (0, 1) for c in color[:3]))
                 for channel in range(3):
-                    old = rgba[pixel * 4 + channel] / 255
-                    old = decode(old) if srgb else old
+                    if intermediate:
+                        old = linear_pixels[pixel * 3 + channel]
+                    else:
+                        old = rgba[pixel * 4 + channel] / 255
+                        old = decode(old) if srgb else old
                     linear = color[channel] * alpha + old * (1 - alpha)
-                    value = encode(linear) if srgb else linear
-                    rgba[pixel * 4 + channel] = min(255, max(0, math.floor(value * 255 + 0.5)))
+                    if intermediate:
+                        linear_pixels[pixel * 3 + channel] = struct.unpack('<e', struct.pack('<e', linear))[0]
+                    else:
+                        value = encode(linear) if srgb else linear
+                        rgba[pixel * 4 + channel] = min(255, max(0, math.floor(value * 255 + 0.5)))
+    if intermediate:
+        for pixel in range(width * height):
+            for channel in range(3):
+                rgba[pixel * 4 + channel] = min(255, max(0, math.floor(encode(linear_pixels[pixel * 3 + channel]) * 255 + 0.5)))
     return bytes(rgba), fractional
 
 
@@ -135,6 +147,13 @@ def main():
     if process.returncode or re.search(r"Validation (?:Error|Warning)|D3D12 (?:ERROR|WARNING)|VUID-|SYNC-HAZARD", log):
         raise RuntimeError("GPU execution or validation layer failed")
     report = json.loads((args.output / "device.json").read_text(encoding="utf-8"))
+    expected_names = {str(screen["width"]) + suffix for screen in screens
+                      for suffix in ["-linear", "-srgb", "-float-srgb"]}
+    if len(report["images"]) != len(expected_names) or {i["name"] for i in report["images"]} != expected_names:
+        raise RuntimeError("Missing or duplicate GPU proof case")
+    for image in report["images"]:
+        if image["required"] != (image["intermediate"] or not image["srgb"]):
+            raise RuntimeError("Invalid diagnostic/required classification")
     device = report["device"].lower()
     if platform.system() == "Windows" and "6600m" not in device:
         raise RuntimeError("Radeon RX 6600M required")
@@ -142,7 +161,7 @@ def main():
         raise RuntimeError("lavapipe required")
     for image in report["images"]:
         screen = next(s for s in screens if s["width"] == image["width"])
-        expected, fractional = reference(screen, atlas, metrics["width"], image["srgb"])
+        expected, fractional = reference(screen, atlas, metrics["width"], image["srgb"], image["intermediate"])
         actual = (args.output / (image["name"] + ".rgba")).read_bytes()
         image.update(compare(actual, expected, fractional))
         write_png(args.output / (image["name"] + ".png"), image["width"], image["height"], actual)
@@ -154,11 +173,12 @@ def main():
             wrong[index] = (wrong[index] + 8) % 256
             if not compare(wrong, expected, fractional)["violations"]:
                 raise RuntimeError("Oracle negative control failed")
-    report.update({"status": "failed" if any(i["violations"] for i in report["images"]) else "validated",
+    report.update({"status": "failed" if any(i["violations"] for i in report["images"] if i["required"]) else "validated",
+        "direct_srgb_status": "rejected" if any(i["violations"] for i in report["images"] if not i["required"]) else "within_tolerance_on_this_device",
         "atlas_sha256": digest(args.output / "atlas.r8"), "metrics_sha256": digest(args.output / "metrics.json"),
         "font_sha256": provenance["font_sha256"], "executable_sha256": digest(executable),
         "spec_sha256": digest(source / "spec.json"), "oracle_sha256": digest(Path(__file__)),
-        "negative_controls": "exact and fractional corruption rejected for all six images"})
+        "negative_controls": "exact and fractional corruption rejected for all nine images"})
     (args.output / "result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     if report["status"] != "validated":

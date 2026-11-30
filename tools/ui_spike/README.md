@@ -31,9 +31,14 @@ dans `fonts/`. Le processus GPU ne lit aucun TTF et n'embarque pas stb_truetype.
 
 `prove.py` compose une référence indépendante avec source-over en linéaire,
 quantification après chaque draw et conversion sRGB IEC 61966-2-1 lorsqu'elle
-s'applique. Les quads sont arrondis sur des frontières de pixels ; nearest
+s'applique. Le chemin retenu compose en RGBA16F, puis encode une seule fois
+vers RGBA8 sRGB par blit SDL. Le mélange direct RGBA8 sRGB reste mesuré comme
+diagnostic rejeté : lavapipe y dépasse 1/255 après des recouvrements successifs.
+Ce résultat reste visible dans chaque rapport, sans élargir la tolérance.
+Les quads sont arrondis sur des frontières de pixels ; nearest
 choisit le texel contenant le centre du pixel, par arithmétique entière.
-Trois échelles (1, 1,5, 2), chacune en RGBA8 UNORM et RGBA8 sRGB : six images.
+Trois échelles (1, 1,5, 2) : RGBA8 UNORM linéaire et RGBA16F→sRGB requis,
+RGBA8 sRGB direct diagnostique, soit neuf images dont six requises.
 Fond, aplats primaires opaques, alpha nul et couvertures 0/255 sont exacts ;
 pixels de couverture ou opacité fractionnaire tolèrent au plus 1/255 par canal,
 sans budget de pixels hors tolérance. Le masque de tolérance provient de la
