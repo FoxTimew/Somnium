@@ -154,5 +154,7 @@ Les [preuves audio intégrées](validation/phase-5/audio/README.md) conservent
 mixage, mesures de latence et continuité pendant les transactions. La commande
 locale `audio-latency` utilise désormais le programme de test intégré ; elle
 refuse GitHub Actions et enlève le pilote factice de son environnement enfant.
-Pas de fusion ni tag de phase 5 avant validation explicite ; l'écoute finale
-reste un contrôle humain.
+L'écoute humaine est validée par l'utilisateur : huit essais au casque,
+backend direct3d12. La clôture mesure aussi vingt échanges complets du vrai
+module avec historique maximal : p95, maximum, aucune frame silencieuse ni
+underrun avec le préremplissage réduit. Fusion et tag autorisés après CI verte.

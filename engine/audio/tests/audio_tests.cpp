@@ -73,7 +73,7 @@ TEST_CASE("Transition prefill is bounded and never changes normal queue or logic
     const auto normal = core::kAudioBlockFrames * core::kAudioQueueBlocks;
     CHECK(*Access::queuedFrames(device, *voice) == normal);
     CHECK_FALSE(device.prefill({}, 0));
-    CHECK_FALSE(device.prefill({}, core::kAudioModulePrefillFrames + 1));
+    CHECK_FALSE(device.prefill({}, core::kAudioPrefillLimitFrames + 1));
     REQUIRE(device.prefill({}, core::kAudioModulePrefillFrames));
     CHECK(*Access::queuedFrames(device, *voice) == core::kAudioModulePrefillFrames);
     REQUIRE(device.prefill({}, core::kAudioModulePrefillFrames));

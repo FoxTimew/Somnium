@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "base_commit": "2d3c63e082a329f29681922419b75f89fdd08d96",
+  "source_dirty": true,
+  "source_change": "baseline-measurement.patch; real engine and game unchanged",
+  "preset": "iteration (Debug)",
+  "scenario": "20 fresh images alternating actual game/v2, full courtyard, 16 history snapshots + Play snapshot, audio prepare/synchronize included; no discarded warmup",
+  "windows_binary_sha256": {
+    "somnium_audio_lifecycle.exe": "f52428e6e8dc54ac3074e0c197a8c1fd9a78aca3d872babaf983b4bab5c371e6",
+    "somnium_engine_shared.dll": "00eaa59936892c269e892ce346e6e5585fe1dc03246091cea6d0cd3da646ec22",
+    "somnium_game_module.dll": "931b682cc8725c7b6877a0ec137a0e5cd8c47e88bcdb94c92df0bc1a204d968a",
+    "somnium_game_v2.dll": "af5a0a4270d59b93cc9213e411dd9caaea1569e1c528c4dc3b2bd60132f5761c"
+  },
+  "linux_binary_sha256": {
+    "somnium_audio_lifecycle": "c73345e7dfb53ec025f1f5b26ab92035290ab8b1aad950945cfe91ad510a8416",
+    "libsomnium_engine_shared.so": "50759769d031d403a37e5145948fd554052278672f92e2a8a3160011f2d97029",
+    "libsomnium_game_module.so": "594fca7b2a7a9fc6e8a27737379a60f20ea7b0308201f3f3f74142a687bc8faa",
+    "libsomnium_game_v2.so": "d19df13f1d00fae93f1223bc1066877c023fe53729564d8e7db0581dcd676890"
+  },
+  "files": {
+    "baseline-measurement.patch": "87464a842628fec626f0b414622d3ceb1886cb92ae2d0e8988700c0d51e2b302",
+    "linux-baseline.json": "9993ae24d1ece579d4f2cd1cbe7cb62c4bb2edad84a589f0ecd1e9cdcecf3e41",
+    "linux-baseline.log": "a8a2516b0a60bddcf43cc490ae6706a48fe1f4b35269f03dc8116cccb7dfcc69",
+    "windows-baseline.json": "f0fd64deb6744a016ec95d4a12cc82bd1ba029bf5a94ca3fda0a75f18eee7d2e",
+    "windows-baseline.log": "52c0eb55fc494412067968660f9653a958cfe8c3f203d44e8364c57f0357dc55"
+  }
+}

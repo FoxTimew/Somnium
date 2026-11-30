@@ -27,7 +27,8 @@ sur WASAPI/Realtek : stéréo 48 kHz, tampon de 512 frames (**10,67 ms**).
 Vingt mesures **envoi → postmix SDL** : min **0,206 ms**, médiane **1,038 ms**,
 p95 **6,972 ms**, max **10,727 ms**. Ce n’est pas une mesure acoustique.
 Le protocole réel est une opération locale explicite ; les jobs CI utilisent
-le pilote SDL factice. L’écoute du jeu reste à effectuer par le propriétaire.
+le pilote SDL factice. L'écoute du jeu est validée par l'utilisateur (huit essais,
+casque, direct3d12) ; voir le [bilan de clôture](../prefill/README.md).
 
 La répétition après intégration (`1e418b5`, `real-integrated/`) conserve le même
 device et tampon : min **0,122 ms**, médiane **0,759 ms**, p95 **1,696 ms**,
@@ -58,11 +59,13 @@ et exécute Jouer/Arrêter ; elle vérifie aussi les générations de voix.
 | Restauration de World | 21,6 ms ; aucun trou | 10,9 ms ; aucun trou |
 | Arrêter/restaurer avant coupure | 15,4 ms ; aucun trou | 6,0 ms ; aucun trou |
 
-La correction préremplit les voix actives par tours d’un bloc, afin de ne pas
+La correction initiale préremplit les voix actives par tours d’un bloc, afin de ne pas
 affamer les dernières voix pendant le remplissage des premières. Bornes : **4 s
 pour le module**, **250 ms pour la scène**. Le signal déjà préparé peut donc
 conserver temporairement ses anciens paramètres spatiaux ; gain général et
 coupure restent immédiats au device. La file normale n’est pas augmentée.
+La [calibration finale](../prefill/README.md) remplace ensuite ces quatre secondes
+par deux fois le p95 de référence Windows/Linux, avec un plafond de **3 s**.
 
 `lifecycle-local/` conserve les premières mesures corrigées sur les deux OS :
 **zéro underrun et zéro frame silencieuse** pour les quatre transactions.

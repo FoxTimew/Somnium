@@ -25,9 +25,10 @@ Le [spike](../PHASE_5_SPIKES.md) distingue oracle exact et mesure sur device ré
 - **Tampons** : WAV convertis hors chemin chaud au format stéréo float 48 kHz.
   Blocs de 1 024 frames, deux blocs/voix (42,67 ms), streams/tableaux préchauffés,
   aucun agrandissement stabilisé. Retard : silence et compteur d'underrun,
-  rattrapage borné. Les échanges Debug mesurés dépassent deux secondes sous Windows :
-  préremplissage des voix actives plafonné à **4 s avant échange de module**, **250 ms
-  avant transaction de scène** ; aucune modification de la file normale. Les tests
+  rattrapage borné. Calibration de 20 échanges réels avec historique complet :
+  p95 Debug Windows **2 422,60 ms**, Linux **488,68 ms**. Préremplissage commun =
+  `min(2 × max(p95 Windows, p95 Linux), 3 000 ms)` = **3 s** ; plafond explicite
+  du retard spatial, **250 ms avant transaction de scène**. File normale inchangée. Les tests
   mesurent échange/rollback, restauration et Jouer/Arrêter, puis le retour à la file normale.
   Le device peut utiliser une autre fréquence.
 - **Position** : source spatiale mono, stéréo réservée aux sons non spatiaux.
@@ -59,6 +60,7 @@ hors besoin ; voix sans borne : allocations imprévisibles.
 
 Audio livré en shipping, panneaux de diagnostic exclus. La latence rapportée
 est envoi → postmix SDL ; durée du tampon séparée, aucune mesure acoustique.
-Le remplissage anticipé ajoute sa propre latence ; l'écoute finale reste humaine.
+Le remplissage anticipé ajoute sa propre latence ; sa [calibration](../validation/phase-5/prefill/README.md)
+est recontrôlée en CI. Écoute humaine validée : 8/8, casque, direct3d12.
 
-Preuves : écoute physique finale par l'utilisateur ; Metal/audio macOS non requis.
+Preuves : Metal/audio macOS hors couverture requise.

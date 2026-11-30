@@ -58,12 +58,15 @@ underrun et zéro frame silencieuse** pendant l'opération :
 | Restauration de World | 20,75 ms | 9,54 ms |
 | Arrêter/restaurer avant coupure | 14,76 ms | 6,01 ms |
 
-Le préremplissage ponctuel est borné à 4 s pour le module et 250 ms pour la
+Ces mesures historiques utilisaient un préremplissage de 4 s pour le module et 250 ms pour la
 scène. La file normale reste à 42,67 ms. L'échange conserve la voix ; Arrêter
 la coupe volontairement, Édition reste muette. Les paramètres spatiaux déjà
 préparés peuvent rester audibles jusqu'à quatre secondes après l'échange ;
 gain général et coupure agissent immédiatement au device. Les mesures initiales
 et la justification sont dans les [preuves audio](../audio/README.md).
+La [calibration de clôture](../prefill/README.md) remplace la borne du module
+par deux fois le p95 de référence, plafonné à **3 s**, avec vingt échanges réels
+et les contrôles de continuité sur chaque OS.
 
 ## Captures produites par le moteur
 
@@ -87,9 +90,11 @@ relectures GPU de la frame composée, sans pixels du bureau ni injection systèm
 Les rapports D5, cube, scène, skinning et rechargement des shaders restent
 archivés séparément ; aucune référence analytique antérieure n'a été régénérée.
 
-La [fiche d'écoute](../../../AUDIO_LISTENING.md) reste à suivre par l'utilisateur
-sur sa sortie physique. Les preuves CPU, le postmix factice et les mesures
-logicielles sur WASAPI ne remplacent pas ce contrôle humain.
+Les huit essais de la [fiche d'écoute](../../../AUDIO_LISTENING.md) sont **validés
+par l'utilisateur le 30 novembre 2026**, au **casque**, backend **direct3d12** :
+porte, pas, mur/glissement, continuité au rechargement, panoramique, atténuation,
+gain/coupure et Arrêter/Jouer. Ce résultat est une écoute physique, distincte
+des preuves CPU, du postmix factice et des mesures logicielles sur WASAPI.
 
 ## Connexion de la preuve Tracy
 

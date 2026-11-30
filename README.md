@@ -9,7 +9,7 @@ charge une scène JSON : personnage animé, sol, murs bloquants, deux portes
 sur pivot, caméra troisième personne et inspecteur ImGui. Déplacement clavier/
 souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
 
-Les phases 0 à 4 sont validées. La clôture d’« Itération » retire son spike :
+Les phases 0 à 5 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
 La phase 5 intègre animation et audio, après validation des deux
 [spikes isolés](docs/PHASE_5_SPIKES.md) et des décisions
@@ -25,6 +25,7 @@ déterministes, sortie SDL et mesure logicielle sur périphérique réel.
 Le [contrat d'animation](docs/ANIMATION.md) décrit l'import, les palettes et les preuves.
 [Preuves de la cible animée et sonore](docs/validation/phase-5/cible/README.md),
 [compatibilité du rig tiers et compléments](docs/validation/phase-5/complements/README.md).
+[Écoute physique validée et calibration du préremplissage](docs/validation/phase-5/prefill/README.md).
 [Bilan et captures de phase 3](docs/validation/phase-3/FIN_DE_PHASE.md),
 [World et codecs](docs/SCENE.md), [preuve analytique de scène](docs/SCENE_VALIDATION.md).
 Windows/Radeon et Linux/WSL2 sont requis ; macOS reste manuel best effort,

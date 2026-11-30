@@ -6,7 +6,7 @@ Document validé ; distingue les contrats du MVP des capacités déjà implémen
 
 Statut : **accepté**, 20 octobre 2026, avec les arbitrages D1 à D5 ci-dessous.
 
-Les phases 0 à 4 sont validées, fusionnées `--no-ff` et taguées sur `main`.
+Les phases 0 à 5 sont validées ; leur clôture utilise une fusion `--no-ff` et un tag sur `main`.
 La phase 2 se termine au tag `phase-2` (`bf0976a`, PR #4) ; `main` est la branche
 par défaut. Infrastructure auto-hébergée intégrée ; [bilan et preuves](validation/phase-2/FIN_DE_PHASE.md).
 Le tag `phase-3` implémente les contrats acceptés des
@@ -743,8 +743,9 @@ Arrêter les coupe. Les événements ponctuels sont bornés et dédupliqués par
 World et historique, modifiables par options et UI ; seul le gain source est sérialisé.
 
 Les opérations bloquantes prévues préremplissent ponctuellement les voix actives :
-4 s au maximum avant échange de module, 250 ms avant transaction de scène, selon
-les mesures de starvation Debug. La file normale reste à 42,67 ms et l’excédent
+`min(2 × p95 de référence Windows/Linux, 3 s)` avant échange de module,
+250 ms avant transaction de scène. La calibration utilise le vrai jeu et son
+historique complet ; la CI recontrôle la continuité. La file normale reste à 42,67 ms et l’excédent
 se vide après l’opération. Ce coût et le retard spatial temporaire sont documentés
 dans [AUDIO.md](AUDIO.md), avec les preuves de mix exact, allocation nulle stabilisée,
 continuité du postmix et mesure logicielle de latence sur périphérique réel.

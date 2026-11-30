@@ -270,6 +270,12 @@ class Runner:
                 self.summary(f"Audio {preset} {operation['name']}: {operation['milliseconds']:.3f} ms, "
                              f"prefill {operation['prefill_frames']} frames, "
                              f"underruns {operation['underruns']}, silent frames {operation['silent_frames']}; `{lifecycle_path}`")
+            exchange = lifecycle["module_exchange"]
+            self.summary(f"Module exchange {preset}: {len(exchange['samples'])} real-game samples, "
+                         f"p95 {exchange['p95_milliseconds']:.3f} ms, "
+                         f"maximum {exchange['max_milliseconds']:.3f} ms, "
+                         f"prefill {exchange['prefill_frames']} frames, "
+                         f"{exchange['preserved_snapshots']} retained snapshots; `{lifecycle_path}`")
             measurement = json.loads((self.build_dir(preset) / "iteration-benchmark.json").read_text(encoding="utf-8"))
             self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "
                          f"restore p95 {measurement['restore_p95_ms']:.3f} ms, "

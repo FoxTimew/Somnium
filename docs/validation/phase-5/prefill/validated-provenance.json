@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base_commit": "2d3c63e082a329f29681922419b75f89fdd08d96",
+  "source_dirty": true,
+  "source_change": "validated-measurement.patch",
+  "preset": "iteration (Debug)",
+  "prefill_frames": 144000,
+  "samples_per_os": 20,
+  "binary_sha256": {
+    "windows": {
+      "somnium_audio_lifecycle.exe": "36f123d00622291acb52745edad972c837401743579297ad0d6f6f9668b5899e",
+      "somnium_engine_shared.dll": "0506ea79eaca7590d11c4cbf24212fba60690208bea8efa805ab291dcc8ba682",
+      "somnium_game_module.dll": "8fb5a825e0d3f68df8bf6cae4cb68262d050cd2f2a52517eb252fc41b6faca49",
+      "somnium_game_v2.dll": "633cb8d5b81d103b61952db07db829328333a0581e722f870bdf965424ec36fb"
+    },
+    "linux": {
+      "somnium_audio_lifecycle": "20c0e4b2c22fee72bc04b663b2df7e7ffc64d2d29c7710bdc4b309225b035582",
+      "libsomnium_engine_shared.so": "b64cda81535b82811c61ff73095a39932872c932f6d0ddfd627b6630c38080e4",
+      "libsomnium_game_module.so": "ad66ca27273233aadac133fb58eb103f5803937807d95cd7883d235b5850b98f",
+      "libsomnium_game_v2.so": "023c4649c54e36722a4d2947678f54c888ecaf729510a78ee446df9ce838dda1"
+    }
+  },
+  "files": {
+    "baseline-measurement.patch": "87464a842628fec626f0b414622d3ceb1886cb92ae2d0e8988700c0d51e2b302",
+    "baseline-provenance.json": "8cffe8d66b20395f5050c762125051f11d99a45655b2db3100078ef1e772782b",
+    "linux-baseline.json": "9993ae24d1ece579d4f2cd1cbe7cb62c4bb2edad84a589f0ecd1e9cdcecf3e41",
+    "linux-baseline.log": "a8a2516b0a60bddcf43cc490ae6706a48fe1f4b35269f03dc8116cccb7dfcc69",
+    "linux-final.json": "d518bf413747dbaa9fec2c0afe72494974d8d2db560bf9508e5e6f115fffa222",
+    "linux-final.log": "9fee77b095c72d33521988788baaa9b9f6be0863fbd48d055d6e47dc49405510",
+    "validated-measurement.patch": "f442e0bbdd0514405c4e9f592f2c64954ff4eba5076a16e3b235968b507fcb7d",
+    "windows-baseline.json": "f0fd64deb6744a016ec95d4a12cc82bd1ba029bf5a94ca3fda0a75f18eee7d2e",
+    "windows-baseline.log": "52c0eb55fc494412067968660f9653a958cfe8c3f203d44e8364c57f0357dc55",
+    "windows-cap-2s-failed.json": "5c7fc9de91f3a1aa93beb7c8b3164db5ca9f49fd31e3dcb043783ae9ea74b57c",
+    "windows-cap-2s-failed.log": "7d61ac4a0d6c861a29ae2c9bd5de854f67d3ce7961ba82ade51e22fa5f39989f",
+    "windows-final.json": "3b307e09fbaa86ac45e1a4a28629772ac4c66edc7611f45415bde9d109d15fb4",
+    "windows-final.log": "6e4937b083d787c35d5198e762b3dba15f792741e90799eb10748c9ae3546b55"
+  }
+}

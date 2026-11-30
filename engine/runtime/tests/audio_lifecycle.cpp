@@ -4,7 +4,10 @@
 #include "fixtures.hpp"
 #include "iteration_session.hpp"
 #include "scene_audio.hpp"
+#include <algorithm>
+#include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -84,7 +87,8 @@ int main(int argc, char** argv) {
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         } while (std::chrono::steady_clock::now() < end);
     };
-    scene::Json report{{"version", 1},
+    scene::Json report{{"version", 2},
+                       {"build", SOMNIUM_AUDIO_LIFECYCLE_BUILD},
                        {"mode", "bounded-prefill"},
                        {"driver", device->info().driver},
                        {"buffer_frames", device->info().bufferFrames},
@@ -149,12 +153,35 @@ int main(int argc, char** argv) {
         check(after.silentFrames == before.silentFrames,
               "postmix silence during planned transition");
     };
-    measure("module-exchange", core::kAudioModulePrefillFrames, [&] {
-        must(game->replace(world, {mapping, 0, &service}, true, &assets, {}, "v2.json"));
-    });
+    // Match the largest editor history: sixteen undo states plus the Play snapshot.
+    // Every sample loads a fresh native image of the real game, including its symbols.
+    std::array<const scene::WorldSnapshot*, 17> preserved{};
+    preserved.fill(&editing);
+    constexpr std::size_t kSamples = 20;
+    std::array<double, kSamples> exchanges{};
+    for (std::size_t sample = 0; sample < kSamples; ++sample) {
+        measure("module-exchange", core::kAudioModulePrefillFrames, [&] {
+            must(game->replace(world, {mapping, 0, &service}, true, &assets, preserved,
+                               sample % 2 == 0 ? "v2.json" : "game.json"));
+        });
+        exchanges[sample] = report["operations"].back()["milliseconds"].get<double>();
+    }
+    auto sorted = exchanges;
+    std::ranges::sort(sorted);
+    const double p95 = sorted[18]; // Nearest rank: ceil(0.95 * 20) - 1.
+    report["module_exchange"] = {
+        {"samples", exchanges},
+        {"preserved_snapshots", preserved.size()},
+        {"p95_milliseconds", p95},
+        {"max_milliseconds", sorted.back()},
+        {"twice_p95_frames", std::ceil(2 * p95 * core::kAudioSampleRate / 1000.0)},
+        {"prefill_frames", core::kAudioModulePrefillFrames},
+        {"percentile",
+         "nearest rank, no discarded warmup, includes native load and audio reconciliation"}};
+    writeReport();
     measure("module-rollback", core::kAudioModulePrefillFrames, [&] {
-        auto failed =
-            game->replace(world, {mapping, 0, &service}, true, &assets, {}, "bad_start.json");
+        auto failed = game->replace(world, {mapping, 0, &service}, true, &assets, preserved,
+                                    "bad_start.json");
         check(!failed && game->usable(), "candidate did not roll back");
     });
     measure("world-restore", core::kAudioScenePrefillFrames, [&] {

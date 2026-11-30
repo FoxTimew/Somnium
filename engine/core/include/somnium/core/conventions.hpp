@@ -2,6 +2,7 @@
 // SDL viewport/front-face validation belongs to phase 1 and ADR-0002.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <limits>
 
@@ -27,8 +28,14 @@ inline constexpr std::uint32_t kMaxPreparedSounds = 64;
 inline constexpr std::uint32_t kAudioSampleRate = 48000;
 inline constexpr std::uint32_t kAudioBlockFrames = 1024;
 inline constexpr std::uint32_t kAudioQueueBlocks = 2;
-// Planned blocking boundaries only: measured Debug module exchange reached 2.27 seconds.
-inline constexpr std::uint32_t kAudioModulePrefillFrames = 4 * kAudioSampleRate;
+// Common calibration: largest Windows/Linux Debug p95, rounded up to a microsecond.
+// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at three seconds.
+inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 2422598;
+inline constexpr std::uint32_t kAudioPrefillLimitFrames = 3 * kAudioSampleRate;
+inline constexpr std::uint32_t kAudioModulePrefillFrames = std::min(
+    kAudioPrefillLimitFrames,
+    static_cast<std::uint32_t>(
+        (2ULL * kAudioModuleMeasuredP95Microseconds * kAudioSampleRate + 999999ULL) / 1000000ULL));
 inline constexpr std::uint32_t kAudioScenePrefillFrames = kAudioSampleRate / 4;
 inline constexpr float kMaxAudioGain = 4.0F;
 // Only completion comparisons tolerate one nanosecond of accumulated fixed-step roundoff.

@@ -49,10 +49,11 @@ if(BUILD_TESTING)
         target_include_directories(somnium_audio_lifecycle PRIVATE src
             "${PROJECT_SOURCE_DIR}/engine/audio/private" "${PROJECT_SOURCE_DIR}/engine/audio/tests")
         target_link_libraries(somnium_audio_lifecycle PRIVATE somnium::runtime somnium::audio somnium::platform SDL3::SDL3)
+        target_compile_definitions(somnium_audio_lifecycle PRIVATE SOMNIUM_AUDIO_LIFECYCLE_BUILD="$<CONFIG>")
         somnium_configure_target(somnium_audio_lifecycle)
         add_test(NAME somnium_audio_lifecycle COMMAND somnium_audio_lifecycle
             "${CMAKE_BINARY_DIR}/bin/modules" "${PROJECT_SOURCE_DIR}/assets" "${CMAKE_BINARY_DIR}/audio-lifecycle.json")
-        set_tests_properties(somnium_audio_lifecycle PROPERTIES TIMEOUT 60 ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
+        set_tests_properties(somnium_audio_lifecycle PROPERTIES TIMEOUT 240 ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
         add_executable(somnium_shader_reload_offscreen tests/shader_reload_offscreen.cpp)
         target_include_directories(somnium_shader_reload_offscreen PRIVATE src)
         target_link_libraries(somnium_shader_reload_offscreen PRIVATE somnium::runtime somnium::renderer somnium::platform SDL3::SDL3 nlohmann_json::nlohmann_json)

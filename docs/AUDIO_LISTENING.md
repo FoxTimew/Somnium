@@ -2,6 +2,10 @@
      Les opérations proposées utilisent les binaires construits, sans modifier le gameplay. -->
 # Fiche d'écoute — Phase 5
 
+**Résultat consigné le 30 novembre 2026 : les huit essais sont validés par
+l'utilisateur, au casque, backend `direct3d12`.** Il s'agit de l'écoute physique,
+distincte des mesures logicielles et du pilote factice de la CI.
+
 Après le bootstrap et le build complet du preset `iteration`, depuis le dépôt :
 
 ```powershell
@@ -36,8 +40,13 @@ python tools/gameplay/publish.py --binary build/iteration/bin/somnium_game_modul
 
 Le module de preuve double la vitesse de déplacement ; rester immobile pour cet
 essai. Le préremplissage borné peut conserver les anciens paramètres spatiaux
-jusqu'à quatre secondes après l'échange ; tester panoramique et distance après
+jusqu'à trois secondes après son calcul ; tester panoramique et distance après
 ce délai. Il ne retarde pas la coupure ni le gain général.
+
+La borne remplace les quatre secondes initiales : `min(2 × p95 de référence,
+3 000 ms)`, avec le plus élevé des p95 mesurés sur Windows et Linux (module
+réel du jeu, Debug, historique complet). La [calibration et les répétitions](validation/phase-5/prefill/README.md)
+conservent les mesures et le contrôle d'absence de trou audio.
 
 Noter pour chaque ligne **validé / anomalie**, le périphérique utilisé et le
 backend. Les mesures logicielles automatiques ne remplacent pas ce contrôle.

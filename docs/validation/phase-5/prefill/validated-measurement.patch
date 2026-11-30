@@ -1,0 +1,157 @@
+diff --git a/engine/audio/include/somnium/audio/device.hpp b/engine/audio/include/somnium/audio/device.hpp
+index e61ecfa..866c2c2 100644
+--- a/engine/audio/include/somnium/audio/device.hpp
++++ b/engine/audio/include/somnium/audio/device.hpp
+@@ -77,7 +77,7 @@ class Device final {
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stopAll();
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds);
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> refill(const Listener& listener);
+-    // Cold boundary only, at most four seconds; normal refill retains its two-block target.
++    // Cold boundary only, at most three seconds; normal refill retains its two-block target.
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prefill(const Listener& listener,
+                                                           std::uint32_t frames);
+     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setPaused(bool paused);
+diff --git a/engine/audio/src/device.cpp b/engine/audio/src/device.cpp
+index 126faae..bf7bbe6 100644
+--- a/engine/audio/src/device.cpp
++++ b/engine/audio/src/device.cpp
+@@ -283,11 +283,11 @@ Result<void> Device::refill(const Listener& listener) {
+ }
+ Result<void> Device::prefill(const Listener& listener, std::uint32_t frames) {
+     if (frames < core::kAudioBlockFrames * core::kAudioQueueBlocks ||
+-        frames > core::kAudioModulePrefillFrames)
++        frames > core::kAudioPrefillLimitFrames)
+         return tl::unexpected(
+-            invalid("Audio prefill must be between the normal queue and four seconds"));
++            invalid("Audio prefill must be between the normal queue and three seconds"));
+     // Grow every active queue one block per round, so the last voice cannot starve
+-    // while a four-second queue is being built for the first voice.
++    // while a transition queue is being built for the first voice.
+     auto target = core::kAudioBlockFrames * core::kAudioQueueBlocks;
+     for (;;) {
+         auto filled = fill(listener, target, true);
+diff --git a/engine/audio/tests/audio_tests.cpp b/engine/audio/tests/audio_tests.cpp
+index 25eb87e..4c873d7 100644
+--- a/engine/audio/tests/audio_tests.cpp
++++ b/engine/audio/tests/audio_tests.cpp
+@@ -73,7 +73,7 @@ TEST_CASE("Transition prefill is bounded and never changes normal queue or logic
+     const auto normal = core::kAudioBlockFrames * core::kAudioQueueBlocks;
+     CHECK(*Access::queuedFrames(device, *voice) == normal);
+     CHECK_FALSE(device.prefill({}, 0));
+-    CHECK_FALSE(device.prefill({}, core::kAudioModulePrefillFrames + 1));
++    CHECK_FALSE(device.prefill({}, core::kAudioPrefillLimitFrames + 1));
+     REQUIRE(device.prefill({}, core::kAudioModulePrefillFrames));
+     CHECK(*Access::queuedFrames(device, *voice) == core::kAudioModulePrefillFrames);
+     REQUIRE(device.prefill({}, core::kAudioModulePrefillFrames));
+diff --git a/engine/core/include/somnium/core/conventions.hpp b/engine/core/include/somnium/core/conventions.hpp
+index a6eaf7b..a693216 100644
+--- a/engine/core/include/somnium/core/conventions.hpp
++++ b/engine/core/include/somnium/core/conventions.hpp
+@@ -2,6 +2,7 @@
+ // SDL viewport/front-face validation belongs to phase 1 and ADR-0002.
+ #pragma once
+ 
++#include <algorithm>
+ #include <cstdint>
+ #include <limits>
+ 
+@@ -27,8 +28,14 @@ inline constexpr std::uint32_t kMaxPreparedSounds = 64;
+ inline constexpr std::uint32_t kAudioSampleRate = 48000;
+ inline constexpr std::uint32_t kAudioBlockFrames = 1024;
+ inline constexpr std::uint32_t kAudioQueueBlocks = 2;
+-// Planned blocking boundaries only: measured Debug module exchange reached 2.27 seconds.
+-inline constexpr std::uint32_t kAudioModulePrefillFrames = 4 * kAudioSampleRate;
++// Common calibration: largest Windows/Linux Debug p95, rounded up to a microsecond.
++// Evidence: docs/validation/phase-5/prefill/. Two times p95, capped at three seconds.
++inline constexpr std::uint32_t kAudioModuleMeasuredP95Microseconds = 1765621;
++inline constexpr std::uint32_t kAudioPrefillLimitFrames = 3 * kAudioSampleRate;
++inline constexpr std::uint32_t kAudioModulePrefillFrames = std::min(
++    kAudioPrefillLimitFrames,
++    static_cast<std::uint32_t>(
++        (2ULL * kAudioModuleMeasuredP95Microseconds * kAudioSampleRate + 999999ULL) / 1000000ULL));
+ inline constexpr std::uint32_t kAudioScenePrefillFrames = kAudioSampleRate / 4;
+ inline constexpr float kMaxAudioGain = 4.0F;
+ // Only completion comparisons tolerate one nanosecond of accumulated fixed-step roundoff.
+diff --git a/engine/runtime/CMakeLists.txt b/engine/runtime/CMakeLists.txt
+index cc981eb..364557e 100644
+--- a/engine/runtime/CMakeLists.txt
++++ b/engine/runtime/CMakeLists.txt
+@@ -49,10 +49,11 @@ if(BUILD_TESTING)
+         target_include_directories(somnium_audio_lifecycle PRIVATE src
+             "${PROJECT_SOURCE_DIR}/engine/audio/private" "${PROJECT_SOURCE_DIR}/engine/audio/tests")
+         target_link_libraries(somnium_audio_lifecycle PRIVATE somnium::runtime somnium::audio somnium::platform SDL3::SDL3)
++        target_compile_definitions(somnium_audio_lifecycle PRIVATE SOMNIUM_AUDIO_LIFECYCLE_BUILD="$<CONFIG>")
+         somnium_configure_target(somnium_audio_lifecycle)
+         add_test(NAME somnium_audio_lifecycle COMMAND somnium_audio_lifecycle
+             "${CMAKE_BINARY_DIR}/bin/modules" "${PROJECT_SOURCE_DIR}/assets" "${CMAKE_BINARY_DIR}/audio-lifecycle.json")
+-        set_tests_properties(somnium_audio_lifecycle PROPERTIES TIMEOUT 60 ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
++        set_tests_properties(somnium_audio_lifecycle PROPERTIES TIMEOUT 240 ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
+         add_executable(somnium_shader_reload_offscreen tests/shader_reload_offscreen.cpp)
+         target_include_directories(somnium_shader_reload_offscreen PRIVATE src)
+         target_link_libraries(somnium_shader_reload_offscreen PRIVATE somnium::runtime somnium::renderer somnium::platform SDL3::SDL3 nlohmann_json::nlohmann_json)
+diff --git a/engine/runtime/tests/audio_lifecycle.cpp b/engine/runtime/tests/audio_lifecycle.cpp
+index d335b4d..58f65b3 100644
+--- a/engine/runtime/tests/audio_lifecycle.cpp
++++ b/engine/runtime/tests/audio_lifecycle.cpp
+@@ -4,7 +4,10 @@
+ #include "fixtures.hpp"
+ #include "iteration_session.hpp"
+ #include "scene_audio.hpp"
++#include <algorithm>
++#include <array>
+ #include <chrono>
++#include <cmath>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <fstream>
+@@ -84,7 +87,8 @@ int main(int argc, char** argv) {
+             std::this_thread::sleep_for(std::chrono::milliseconds(2));
+         } while (std::chrono::steady_clock::now() < end);
+     };
+-    scene::Json report{{"version", 1},
++    scene::Json report{{"version", 2},
++                       {"build", SOMNIUM_AUDIO_LIFECYCLE_BUILD},
+                        {"mode", "bounded-prefill"},
+                        {"driver", device->info().driver},
+                        {"buffer_frames", device->info().bufferFrames},
+@@ -149,12 +153,35 @@ int main(int argc, char** argv) {
+         check(after.silentFrames == before.silentFrames,
+               "postmix silence during planned transition");
+     };
+-    measure("module-exchange", core::kAudioModulePrefillFrames, [&] {
+-        must(game->replace(world, {mapping, 0, &service}, true, &assets, {}, "v2.json"));
+-    });
++    // Match the largest editor history: sixteen undo states plus the Play snapshot.
++    // Every sample loads a fresh native image of the real game, including its symbols.
++    std::array<const scene::WorldSnapshot*, 17> preserved{};
++    preserved.fill(&editing);
++    constexpr std::size_t kSamples = 20;
++    std::array<double, kSamples> exchanges{};
++    for (std::size_t sample = 0; sample < kSamples; ++sample) {
++        measure("module-exchange", core::kAudioModulePrefillFrames, [&] {
++            must(game->replace(world, {mapping, 0, &service}, true, &assets, preserved,
++                               sample % 2 == 0 ? "v2.json" : "game.json"));
++        });
++        exchanges[sample] = report["operations"].back()["milliseconds"].get<double>();
++    }
++    auto sorted = exchanges;
++    std::ranges::sort(sorted);
++    const double p95 = sorted[18]; // Nearest rank: ceil(0.95 * 20) - 1.
++    report["module_exchange"] = {
++        {"samples", exchanges},
++        {"preserved_snapshots", preserved.size()},
++        {"p95_milliseconds", p95},
++        {"max_milliseconds", sorted.back()},
++        {"twice_p95_frames", std::ceil(2 * p95 * core::kAudioSampleRate / 1000.0)},
++        {"prefill_frames", core::kAudioModulePrefillFrames},
++        {"percentile",
++         "nearest rank, no discarded warmup, includes native load and audio reconciliation"}};
++    writeReport();
+     measure("module-rollback", core::kAudioModulePrefillFrames, [&] {
+-        auto failed =
+-            game->replace(world, {mapping, 0, &service}, true, &assets, {}, "bad_start.json");
++        auto failed = game->replace(world, {mapping, 0, &service}, true, &assets, preserved,
++                                    "bad_start.json");
+         check(!failed && game->usable(), "candidate did not roll back");
+     });
+     measure("world-restore", core::kAudioScenePrefillFrames, [&] {

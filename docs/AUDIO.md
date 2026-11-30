@@ -106,7 +106,8 @@ la destruction du contexte. Il est compilé uniquement dans les tests.
 La [mesure par la commande Windows intégrée](validation/phase-5/audio/command-final/result.json)
 utilise WASAPI/Realtek, stéréo 48 kHz, tampon de 512 frames (10,67 ms) : médiane
 0,843 ms, p95 2,253 ms. Elle ne mesure pas la sortie acoustique. L'écoute humaine
-de la cible est un contrôle distinct à la clôture.
+de la cible est un contrôle distinct, validé par l'utilisateur : huit essais
+sur huit au casque, backend direct3d12, le 30 novembre 2026.
 
 ## Scène, runtime et transactions
 
@@ -133,13 +134,20 @@ Les mesures initiales sont archivées sous
 [validation/phase-5/audio/lifecycle-baseline](validation/phase-5/audio/lifecycle-baseline).
 Un échange/rollback Debug atteignait 2,27 s sous Windows et 0,55 s sous Linux,
 avec une file normale de 42,67 ms : un trou était effectivement observé.
-Le préremplissage ponctuel est donc plafonné à 192 000 frames (4 s) pour le
-module, 12 000 frames (250 ms) pour une transaction de scène. Il ne concerne
-que les voix déjà actives ; il peut allouer à cette frontière et occuper au plus
-46,875 Mio de PCM supplémentaire pour 32 voix. Le remplissage normal garde sa
+La [calibration de clôture](validation/phase-5/prefill/README.md) mesure vingt
+échanges du vrai module avec la scène du sandbox, seize instantanés d'historique
+et celui de Jouer : p95 final Debug Windows 2 422,5976 ms, Linux 488,684934 ms.
+La valeur commune aux OS et presets prend le plus élevé de ces p95, arrondi
+vers le haut à la microseconde : `min(2 × p95, 3 000 ms)`, soit **144 000 frames
+(3 s)**. Le plafond limite le retard spatial ; chaque échange de la répétition
+et de la CI doit conserver zéro underrun et zéro frame silencieuse. Une évolution
+du module ou de la scène exige de recontrôler cette calibration.
+Les transactions de scène gardent 12 000 frames (250 ms). Seules les voix déjà
+actives sont préremplies ; ce point peut allouer et occuper au plus 35,15625 Mio
+de PCM supplémentaire pour 32 voix. Le remplissage normal garde sa
 cible de 2 048 frames. Après l’opération, l’excédent se vide normalement : les
 paramètres spatiaux déjà écrits dans cette file peuvent donc rester audibles
-jusqu’à quatre secondes après leur calcul. Gain général et coupure agissent
+jusqu’à trois secondes après leur calcul. Gain général et coupure agissent
 sur le device, sans attendre cette vidange.
 
 La preuve `somnium_audio_lifecycle` compare aussi les frames silencieuses du
