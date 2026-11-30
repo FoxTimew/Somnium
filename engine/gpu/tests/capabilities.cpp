@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
     const auto backend = name == "vulkan"       ? gpu::Backend::Vulkan
                          : name == "direct3d12" ? gpu::Backend::D3D12
                                                 : gpu::Backend::Metal;
-    auto window = platform::Platform::create({"Somnium composition probe", 128, 128});
+    auto window = platform::Platform::create({"Somnium composition probe", 960, 540});
     auto device = gpu::Device::create({backend, true});
     if (!window || !device)
         return 1;
@@ -32,7 +32,8 @@ int main(int argc, char** argv) {
     if (!format || !(*device)->beginFrame())
         return 1;
     auto extent = (*device)->acquireSwapchain();
-    if (!extent || !extent->drawable())
+    if (!extent || !extent->drawable() || extent->width < core::kUiReferenceWidth ||
+        extent->height < core::kUiReferenceHeight)
         return 1;
     if (!(*device)->recordPass({{}, {}, {0.25F, 0.25F, 0.25F, 1}}, {}) || !(*device)->submitFrame())
         return 1;
@@ -92,6 +93,7 @@ int main(int argc, char** argv) {
                              {"device", (*device)->info().name},
                              {"sdr_linear", *support},
                              {"srgb_target", srgb},
+                             {"ui_minimum_extent", {extent->width, extent->height}},
                              {"composed_target_copy_readback_retirement", "passed"},
                              {"acquisition_submission", "passed"}}
                   .dump(2)

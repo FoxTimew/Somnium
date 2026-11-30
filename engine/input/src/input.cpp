@@ -39,7 +39,12 @@ Input::Input(Configuration configuration, std::pmr::memory_resource* memory,
     m_transitions.reserve(128);
 }
 State Input::state() const {
-    return {m_nextStep == 0 ? 0 : m_nextStep - 1, m_actions, m_axes, m_transitions};
+    return {m_nextStep == 0 ? 0 : m_nextStep - 1,
+            m_actions,
+            m_axes,
+            m_transitions,
+            m_pointer,
+            m_pointerChanged};
 }
 Result<void> Input::enqueue(std::span<const core::InputEvent> events) {
     auto previous =
@@ -68,9 +73,14 @@ void Input::capture(Capture value) {
     if (value.keyboard && !m_capture.keyboard)
         for (auto& button : m_keys)
             button.blocked |= button.down;
-    if (value.mouse && !m_capture.mouse)
+    if (value.mouse && !m_capture.mouse) {
         for (auto& button : m_mouse)
             button.blocked |= button.down;
+        SOMNIUM_VERIFY(m_pointer.cancellation != std::numeric_limits<std::uint64_t>::max());
+        ++m_pointer.cancellation;
+        m_pointer.position.present = false;
+        m_pointerChanged = true;
+    }
     m_capture = value;
     updateActions();
 }
@@ -106,7 +116,7 @@ void Input::updateActions() {
         auto& button = m_actions[i];
         if (held != button.held) {
             reserveBurst(m_transitions, m_transitions.size() + 1);
-            m_transitions.push_back({ActionId{static_cast<std::uint32_t>(i)}, held});
+            m_transitions.push_back({ActionId{static_cast<std::uint32_t>(i)}, held, m_pointer});
             button.pressed |= held;
             button.released |= !held;
             button.held = held;
@@ -122,6 +132,10 @@ void Input::apply(const core::InputEvent& event) {
             button = {true, captured};
     };
     if (event.kind == InputEventKind::FocusLost) {
+        SOMNIUM_VERIFY(m_pointer.cancellation != std::numeric_limits<std::uint64_t>::max());
+        ++m_pointer.cancellation;
+        m_pointer.position.present = false;
+        m_pointerChanged = true;
         m_keys.fill({});
         m_mouse.fill({});
         for (auto& pad : m_pads) {
@@ -129,6 +143,11 @@ void Input::apply(const core::InputEvent& event) {
             pad.axes.fill(0);
         }
         // Previously accumulated impulses happened before focus loss and remain delivered.
+    } else if (event.kind == InputEventKind::PointerPosition) {
+        auto position = event.pointer;
+        position.present &= !m_capture.mouse;
+        m_pointerChanged |= position != m_pointer.position;
+        m_pointer.position = position;
     } else if (event.kind == InputEventKind::Key) {
         press(m_keys[static_cast<std::size_t>(event.key)], event.down, m_capture.keyboard);
     } else if (event.kind == InputEventKind::MouseButton) {
@@ -190,6 +209,7 @@ Result<State> Input::advance(std::uint64_t step) {
             Error{ErrorCode::InvalidArgument, "Input ticks must be consecutive, starting at zero"});
     std::ranges::fill(m_axes, 0.F);
     m_transitions.clear();
+    m_pointerChanged = false;
     for (auto& button : m_actions)
         button.pressed = button.released = false;
     auto end = m_pending.begin();

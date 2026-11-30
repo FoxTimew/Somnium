@@ -29,10 +29,13 @@ template <typename E, std::size_t N>
     return {};
 }
 [[nodiscard]] inline bool validInputEvent(const InputEvent& event) {
-    return event.kind <= InputEventKind::FocusLost && event.key < Key::Count &&
+    return event.kind <= InputEventKind::PointerPosition && event.key < Key::Count &&
            event.mouseButton <= MouseButton::Extra2 &&
            event.gamepadButton <= GamepadButton::Right &&
            event.gamepadAxis <= GamepadAxis::RightTrigger && std::isfinite(event.x) &&
-           std::isfinite(event.y) && event.value >= -32768 && event.value <= 32767;
+           std::isfinite(event.y) && event.value >= -32768 && event.value <= 32767 &&
+           std::isfinite(event.pointer.x) && std::isfinite(event.pointer.y) &&
+           (!event.pointer.present ||
+            (event.pointer.extent.width != 0 && event.pointer.extent.height != 0));
 }
 } // namespace somnium::core

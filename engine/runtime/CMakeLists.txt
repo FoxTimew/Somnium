@@ -1,9 +1,9 @@
 # Wires the active subsystems and owns the fixed-step loop.
 # Scene extraction supplies interpolated draws and the active camera.
-add_library(somnium_runtime STATIC src/engine.cpp src/fixed_step.cpp src/model_rendering.cpp src/scene_rendering.cpp src/scene_audio.cpp)
+add_library(somnium_runtime STATIC src/engine.cpp src/fixed_step.cpp src/model_rendering.cpp src/scene_rendering.cpp src/scene_audio.cpp src/ui_rendering.cpp)
 add_library(somnium::runtime ALIAS somnium_runtime)
 target_include_directories(somnium_runtime PUBLIC include)
-target_link_libraries(somnium_runtime PUBLIC somnium::core somnium::input somnium::scene PRIVATE somnium::renderer somnium::platform somnium::gpu somnium::assets somnium::audio)
+target_link_libraries(somnium_runtime PUBLIC somnium::core somnium::input somnium::scene somnium::ui PRIVATE somnium::renderer somnium::platform somnium::gpu somnium::assets somnium::audio)
 target_compile_definitions(somnium_runtime PRIVATE SOMNIUM_GPU_DEBUG=$<IF:$<CONFIG:Debug>,1,0>)
 somnium_configure_target(somnium_runtime)
 if(SOMNIUM_ENABLE_ITERATION)
@@ -14,6 +14,20 @@ if(SOMNIUM_ENABLE_DEBUG_UI)
     target_compile_definitions(somnium_runtime PRIVATE SOMNIUM_ENABLE_DEBUG_UI=1)
 endif()
 if(BUILD_TESTING)
+    add_executable(somnium_ui_offscreen tests/ui_offscreen.cpp "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
+    target_include_directories(somnium_ui_offscreen PRIVATE src "${PROJECT_SOURCE_DIR}/tools/testing")
+    target_link_libraries(somnium_ui_offscreen PRIVATE somnium::runtime somnium::renderer somnium::platform SDL3::SDL3 nlohmann_json::nlohmann_json)
+    target_compile_definitions(somnium_ui_offscreen PRIVATE SOMNIUM_GPU_DEBUG=$<IF:$<CONFIG:Debug>,1,0>)
+    somnium_configure_target(somnium_ui_offscreen)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        set(ui_allocation_map "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.map")
+        target_link_options(somnium_ui_offscreen PRIVATE "LINKER:--version-script=${ui_allocation_map}")
+        set_property(TARGET somnium_ui_offscreen APPEND PROPERTY LINK_DEPENDS "${ui_allocation_map}")
+    endif()
+    add_test(NAME somnium_ui_reference_tests COMMAND "${Python3_EXECUTABLE}"
+        "${PROJECT_SOURCE_DIR}/tools/gpu/ui_reference.py" --products "${CMAKE_BINARY_DIR}/bin/assets/fonts/noto" --verify)
+    add_test(NAME somnium_ui_oracle_mutations COMMAND "${Python3_EXECUTABLE}"
+        "${PROJECT_SOURCE_DIR}/tools/gpu/test_ui_reference.py" --products "${CMAKE_BINARY_DIR}/bin/assets/fonts/noto")
     somnium_add_test(somnium_scene_audio_tests tests/scene_audio_tests.cpp runtime)
     target_include_directories(somnium_scene_audio_tests PRIVATE src
         "${PROJECT_SOURCE_DIR}/engine/audio/private" "${PROJECT_SOURCE_DIR}/engine/audio/tests")

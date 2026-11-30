@@ -87,6 +87,12 @@ class World final {
     fontPath(assets::FontHandle handle) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::reference_wrapper<const assets::Font>>
     fontData(assets::FontHandle handle) const;
+    [[nodiscard]] std::span<const assets::FontHandle> requestedFonts() const {
+        return m_fontRequests;
+    }
+    [[nodiscard]] std::span<const assets::AssetHandle<assets::Image>> requestedImages() const {
+        return m_imageRequests;
+    }
     [[nodiscard]] SOMNIUM_ENGINE_API Result<assets::AssetHandle<assets::Image>>
     requestImage(std::string_view path);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string_view>

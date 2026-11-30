@@ -41,6 +41,87 @@ struct Logs {
     if (!name)                                                                                     \
     return tl::unexpected(name.error())
 // NOLINTEND(bugprone-macro-parentheses)
+Result<void> runUi(gpu::Device& device, const char* root, const std::filesystem::path& output) {
+    SOMNIUM_TEST_TRY(reader, platform::FileReader::create(root));
+    SOMNIUM_TEST_TRY(rendering, renderer::UiRenderer::create(device, *reader));
+    runtime::ShaderReload watcher(*reader, **rendering);
+    double watchClock = 0;
+    watcher.poll(watchClock);
+    SOMNIUM_TEST_TRY(linear, device.createTexture({gpu::TextureKind::ColorRgba16Float, 8, 8}));
+    SOMNIUM_TEST_TRY(encoded, device.createTexture({gpu::TextureKind::ColorRgba8Srgb, 8, 8}));
+    SOMNIUM_TEST_TRY(white, device.createTexture({gpu::TextureKind::SampledR8, 1, 1}));
+    constexpr std::array texel{std::byte{255}};
+    SOMNIUM_TEST_TRY(uploaded, device.upload(*white, texel));
+    core::QuadList list;
+    list.extent = {8, 8};
+    list.quads.push_back({{2, 2, 4, 4}, {0, 0, 1, 1}, {0, 1}, {1, 0, 0, .5F}});
+    const std::array bindings{
+        renderer::UiImageBinding{{0, 1}, *white, {1, 1}, renderer::UiImageKind::Coverage}};
+    const auto generation = [&] { return (*rendering)->shaderGeneration(); };
+    std::cout << Json({{"event", "ready"},
+                       {"device", device.info().name},
+                       {"generation", generation()}})
+                     .dump()
+              << '\n'
+              << std::flush;
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        const auto command = Json::parse(line, nullptr, false);
+        if (!command.is_object())
+            return tl::unexpected(Error{ErrorCode::InvalidArgument, "Invalid UI proof command"});
+        const auto operation = command.value("op", "");
+        if (operation == "quit")
+            break;
+        if (operation == "watch") {
+            watchClock += .25;
+            watcher.poll(watchClock);
+            std::cout << Json({{"event", "watch"},
+                               {"diagnostic", watcher.diagnostic()},
+                               {"generation", generation()}})
+                             .dump()
+                      << '\n'
+                      << std::flush;
+        } else if (operation == "reload") {
+            SOMNIUM_TEST_TRY(document, reader->read("shaders/ui.program.json"));
+            const auto result =
+                (*rendering)->reloadShaders(*reader, "shaders/ui.program.json", *document);
+            std::cout << Json({{"event", "reload"},
+                               {"ok", bool(result)},
+                               {"changed", result && *result},
+                               {"restart_required",
+                                !result && result.error().code == ErrorCode::RestartRequired},
+                               {"message", result ? "" : result.error().message},
+                               {"generation", generation()}})
+                             .dump()
+                      << '\n'
+                      << std::flush;
+        } else if (operation == "render") {
+            const auto name = command.value("name", "");
+            if (name.empty() || name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_-") !=
+                                    std::string::npos)
+                return tl::unexpected(Error{ErrorCode::InvalidArgument, "Unsafe UI proof name"});
+            SOMNIUM_TEST_TRY(begun, device.beginFrame());
+            SOMNIUM_TEST_TRY(recorded,
+                             (*rendering)->record({*linear, {}, {0, 0, 1, 1}}, list, bindings));
+            SOMNIUM_TEST_TRY(resolved,
+                             device.resolveColor({.linear = *linear, .encoded = *encoded}));
+            SOMNIUM_TEST_TRY(submitted, device.submitFrame());
+            SOMNIUM_TEST_TRY(pixels, device.readback(*encoded));
+            std::ofstream image(output / (name + ".rgba"), std::ios::binary);
+            image.write(reinterpret_cast<const char*>(pixels->data()),
+                        static_cast<std::streamsize>(pixels->size()));
+            image.close();
+            if (!image)
+                return tl::unexpected(Error{ErrorCode::Io, "Cannot write UI reload image"});
+            std::cout << Json({{"event", "render"}, {"name", name}}).dump() << '\n' << std::flush;
+        } else
+            return tl::unexpected(Error{ErrorCode::InvalidArgument, "Unknown UI proof operation"});
+    }
+    SOMNIUM_TEST_TRY(retiredWhite, device.destroy(*white));
+    SOMNIUM_TEST_TRY(retiredEncoded, device.destroy(*encoded));
+    SOMNIUM_TEST_TRY(retiredLinear, device.destroy(*linear));
+    return {};
+}
 Result<void> run(gpu::Device& device, const char* root, const std::filesystem::path& output,
                  const char* fixture, bool srgb) {
     SOMNIUM_TEST_TRY(reader, platform::FileReader::create(root));
@@ -162,7 +243,9 @@ Result<void> run(gpu::Device& device, const char* root, const std::filesystem::p
 }
 } // namespace
 int main(int argc, char** argv) {
-    if (argc != 6 || (std::string_view(argv[5]) != "unorm" && std::string_view(argv[5]) != "srgb"))
+    const bool ui = argc == 5 && std::string_view(argv[4]) == "ui";
+    if (!ui && (argc != 6 ||
+                (std::string_view(argv[5]) != "unorm" && std::string_view(argv[5]) != "srgb")))
         return 2;
     const std::string_view name(argv[1]);
     if (name != "vulkan" && name != "direct3d12" && name != "metal")
@@ -182,7 +265,8 @@ int main(int argc, char** argv) {
         return 77;
     }
     const auto result =
-        run(**device, argv[2], argv[3], argv[4], std::string_view(argv[5]) == "srgb");
+        ui ? runUi(**device, argv[2], argv[3])
+           : run(**device, argv[2], argv[3], argv[4], std::string_view(argv[5]) == "srgb");
     device->reset();
     platform->reset();
     if (!result) {

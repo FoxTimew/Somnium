@@ -10,15 +10,23 @@ namespace somnium::input {
 struct ButtonState {
     bool pressed = false, released = false, held = false;
 };
+struct Pointer {
+    core::PointerPosition position;
+    // Focus/capture cancellation is ordered with edges, even within a single step.
+    std::uint64_t cancellation = 0;
+};
 struct Transition {
     ActionId action;
     bool down = false;
+    Pointer pointer{};
 };
 struct State {
     std::uint64_t step = 0;
     std::span<const ButtonState> actions;
     std::span<const float> axes;
     std::span<const Transition> transitions;
+    Pointer pointer{};
+    bool pointerChanged = false;
     [[nodiscard]] SOMNIUM_ENGINE_API const ButtonState& action(ActionId id) const;
     [[nodiscard]] SOMNIUM_ENGINE_API float axis(AxisId id) const;
 };
@@ -68,6 +76,8 @@ class Input final {
     std::array<Button, 6> m_mouse{};
     std::array<Pad, 4> m_pads{};
     Capture m_capture{}, m_requestedCapture{};
+    Pointer m_pointer;
+    bool m_pointerChanged = false;
     std::uint64_t m_nextStep = 0;
 };
 } // namespace somnium::input

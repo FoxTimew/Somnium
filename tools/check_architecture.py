@@ -16,8 +16,9 @@ allowed = {
     "audio": {"core", "assets"},
     "scene": {"core", "assets"},
     "input": {"core"},
+    "ui": {"core", "input", "assets"},
     "debug_ui": {"core", "scene", "input", "platform_imgui", "gpu_imgui"},
-    "runtime": {"core", "platform", "gpu", "renderer", "assets", "audio", "scene", "input", "debug_ui"},
+    "runtime": {"core", "platform", "gpu", "renderer", "assets", "audio", "scene", "input", "ui", "debug_ui"},
 }
 errors = []
 for module, dependencies in allowed.items():
@@ -57,11 +58,11 @@ for module, dependencies in allowed.items():
             errors.append(f"{path}: GPU header outside gpu")
         if module != "audio" and re.search(r"#include\s*[<\"]SDL3/SDL_audio\.h", text):
             errors.append(f"{path}: audio header outside audio")
-        if module in {"platform", "gpu"} and re.search(r"#include.*imgui|#if.*(?:DEBUG_UI|IMGUI)", text, re.I):
+        if module in {"platform", "gpu", "ui"} and re.search(r"#include.*imgui|#if.*(?:DEBUG_UI|IMGUI)", text, re.I):
             errors.append(f"{path}: optional UI leaked into base implementation")
         if module != "core" and "#include <spdlog/" in text:
             errors.append(f"{path}: logging implementation leaked")
-        if module == "input" and re.search(r"#include\s*[<\"]SDL|\bSDL_\w+", text):
+        if module in {"input", "ui"} and re.search(r"#include\s*[<\"]SDL|\bSDL_\w+", text):
             errors.append(f"{path}: SDL leaked into CPU input mapping")
         if module not in {"platform", "platform_imgui"} and re.search(r"\bSDL_Event\b", text):
             errors.append(f"{path}: native event escaped its boundary")

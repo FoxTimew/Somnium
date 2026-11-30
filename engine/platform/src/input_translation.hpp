@@ -9,4 +9,6 @@
 namespace somnium::platform::detail {
 [[nodiscard]] SOMNIUM_ENGINE_API std::optional<core::InputEvent>
 translateInput(const SDL_Event& event, std::uint64_t step);
-}
+[[nodiscard]] SOMNIUM_ENGINE_API std::optional<core::InputEvent>
+translatePointer(const SDL_Event& event, std::uint64_t step, core::Extent2D logicalExtent);
+} // namespace somnium::platform::detail

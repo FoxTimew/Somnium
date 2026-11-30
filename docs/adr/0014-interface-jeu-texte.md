@@ -61,5 +61,7 @@ UI dans tous les presets ; baker/debug_ui exclus de shipping. Une cible de
 Échelles fractionnaires et DPI reportés ; liste compatible avec un thread rendu.
 Dette : D5/cube/scène/skinning gardent l'ancien encodage ; une future phase de
 rendu devra unifier les chemins. Références UI : 960×540, 1280×720 et 1920×1080.
+Exception validée : seules les empreintes des sources HLSL modifiées sont mises
+à jour dans les provenances du cube et de la scène ; images, sondes et oracles inchangés.
 
 Preuves : intégration/navigation, allocation stabilisée, références 1×/2× et ancrages, titre shipping, coût de composition et capture debug_ui avant/après à démontrer au lot 1.

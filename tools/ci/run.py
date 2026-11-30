@@ -374,6 +374,14 @@ class Runner:
                               "sha256": hashlib.sha256(data).hexdigest(),
                               "base64": base64.b64encode(data).decode("ascii")}), flush=True)
         if SYSTEM in ["Windows", "Linux"]:
+            output = self.run / ("ui-" + backend)
+            self.py("ui-" + backend, "tools/gpu/run_ui.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_ui_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
+                raise RuntimeError("UI proof did not use Radeon RX 6600M")
+            self.summary(f"UI {backend}: **{report['status']}** — `{output}`")
             output = self.run / ("skinning-" + backend)
             self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
                     self.build_dir(preset) / "bin" / ("somnium_skinning_offscreen" + self.suffix),
@@ -452,6 +460,15 @@ class Runner:
         if SYSTEM == "Windows" and any("6600M" not in value.get("device", "") for value in report["formats"].values()):
             raise RuntimeError("Windows shader reload proof did not use Radeon RX 6600M")
         self.summary(f"Shader reload {backend}: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `{output}`")
+        if SYSTEM in ["Windows", "Linux"]:
+            output = self.run / ("ui-shader-reload-" + backend)
+            self.py("ui-shader-reload-" + backend, "tools/shaders/prove_ui_reload.py",
+                    "--executable", self.build_dir("iteration") / "bin" / ("somnium_shader_reload_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=self.gpu_environment(backend), window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", ""):
+                raise RuntimeError("UI shader reload did not use Radeon RX 6600M")
+            self.summary(f"UI shader reload {backend}: **validé** — linear composition, invalid/layout rollback and recovery — `{output}`")
 
     def pipeline(self):
         # One job per OS: cheap checks first, GPU smoke before four full build variants.

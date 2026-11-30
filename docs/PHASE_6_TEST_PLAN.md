@@ -6,6 +6,9 @@ Les ADR [0014](adr/0014-interface-jeu-texte.md),
 [0015](adr/0015-contextes-input.md) et [0016](adr/0016-services-partie.md)
 sont **acceptés**, avec les précisions du 30 novembre 2026. Le lot 1 est
 autorisé ; arrêt au point de contrôle intermédiaire avant le lot 2.
+Exception de provenance validée : actualiser uniquement les SHA des sources HLSL
+concernées dans les preuves existantes ; images, géométries, sondes et générateurs
+restent strictement inchangés.
 
 ## Extensions nécessaires
 
@@ -80,7 +83,8 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
    choisit l’encodage et borne la sortie scène linéaire à [0,1] avant UI,
    comme le faisait sa cible UNORM ; une intensité >1 ne devient pas une
    fonctionnalité HDR implicite. Tester ambient+Lambert >1, sans modifier les
-   références et provenances des anciennes preuves analytiques ; défaut ancien
+   références des anciennes preuves analytiques (seuls les SHA HLSL concernés
+   sont actualisés dans leurs provenances) ; défaut ancien
    conservé. Vérifier au démarrage RGBA16F couleur+mélange avec erreur explicite.
    Documenter la dette des deux chemins d’encodage à unifier ultérieurement.
    Reload des shaders UI : remplacement valide atomique, shader invalide
@@ -158,7 +162,8 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
   préservée pendant pause/module, pas absents contre un mur comme phase 5.
 - Persistance : modifier/enregistrer état de partie, Arrêter, undo, échange
   de module ; IDs, horloges, sélection/armement et snapshot de départ cohérents.
-  Anciennes preuves exactes D5/cube/scène/skinning et provenance inchangées,
+  Anciennes preuves exactes D5/cube/scène/skinning et provenance inchangées hors
+  empreintes HLSL explicitement autorisées au lot 1,
   preuves shaders/module/audio conservées.
 - `check_shipping` : garder l'interdiction ImGui/debug_ui/iteration/outils ;
   exiger UI de jeu, shader 2D, atlas/métriques et assets du niveau dans graph,

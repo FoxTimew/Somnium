@@ -27,7 +27,7 @@ struct Reader final : core::ByteReader {
 struct Publication {
     Reader reader;
     Json document;
-    Publication() {
+    explicit Publication(bool ui = false) {
         Json files = Json::object(), stages = Json::object();
         std::map<std::string, core::Bytes> contents;
         std::string signature;
@@ -38,7 +38,11 @@ struct Publication {
             descriptor["file"] = name;
             return descriptor;
         };
-        for (const std::string role : {"ambient", "lambert", "skinned", "vertex"}) {
+        const std::string programName = ui ? "ui" : "model";
+        const std::vector<std::string> roles =
+            ui ? std::vector<std::string>{"fragment", "vertex"}
+               : std::vector<std::string>{"ambient", "lambert", "skinned", "vertex"};
+        for (const std::string& role : roles) {
             const auto stage = role == "vertex" || role == "skinned" ? "vertex" : "fragment";
             const auto entry = role == "vertex" || role == "skinned" ? "vsMain" : "psMain";
             const Json counts = {{"samplers", 1},
@@ -66,10 +70,10 @@ struct Publication {
             (void)add(role + ".json", encoded(manifest));
         }
         const auto generation =
-            core::sha256(encoded({{"program", "model"}, {"stages", stages}, {"files", files}}));
-        const auto prefix = "model.generations/" + generation + "/";
+            core::sha256(encoded({{"program", programName}, {"stages", stages}, {"files", files}}));
+        const auto prefix = programName + ".generations/" + generation + "/";
         document = {{"version", 1},
-                    {"program", "model"},
+                    {"program", programName},
                     {"generation", generation},
                     {"layout_sha256", core::sha256(bytes(signature))}};
         for (const auto& [role, path] : stages.items())
@@ -96,6 +100,22 @@ TEST_CASE("Shader program snapshots all verified bytes") {
     publication.reader.files.clear();
     CHECK(program->read(program->stages[0]).value() == *stage);
     CHECK_FALSE(publication.load());
+}
+TEST_CASE("UI publication verifies two roles without weakening model publications") {
+    Publication publication(true);
+    constexpr std::array roles{renderer::detail::ShaderRole{"vertex", true},
+                               renderer::detail::ShaderRole{"fragment", false}};
+    const auto load = [&] {
+        return renderer::detail::readProgram(publication.reader, "shaders/ui.program.json",
+                                             encoded(publication.document), {"ui", roles});
+    };
+    const auto program = load();
+    REQUIRE(program);
+    CHECK(program->files.size() == 12);
+    CHECK(program->stages.size() == 2);
+    CHECK_FALSE(publication.load());
+    publication.document["stages"]["fragment"] = publication.document["stages"]["vertex"];
+    CHECK_FALSE(load());
 }
 TEST_CASE("Shader publication rejects schema paths hashes and incomplete generations") {
     for (const auto* member : {"version", "generation", "stages", "files", "layout_sha256"}) {

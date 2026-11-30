@@ -81,6 +81,18 @@ def validate_fonts(commands, installed=None):
             raise ValueError("Shipping installs a font source or rasterizer")
 
 
+def validate_ui(commands, installed=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/ui/src/context.cpp", "engine/ui/src/layout.cpp", "engine/ui/src/interaction.cpp",
+                   "engine/renderer/src/ui_renderer.cpp", "engine/runtime/src/ui_rendering.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits required game UI source: {source}")
+    if installed is not None:
+        for manifest in ["uiVertex.vsMain.vert.json", "uiFragment.psMain.frag.json"]:
+            if f"bin/assets/shaders/{manifest}" not in installed:
+                raise ValueError(f"Shipping omits a game UI shader: {manifest}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
@@ -96,6 +108,7 @@ def main():
         validate_animation(commands)
         validate_audio(commands)
         validate_fonts(commands)
+        validate_ui(commands)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
@@ -122,6 +135,7 @@ def main():
             validate_animation(commands, binary.read_bytes(), files)
             validate_audio(commands, binary.read_bytes(), files)
             validate_fonts(commands, files)
+            validate_ui(commands, files)
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

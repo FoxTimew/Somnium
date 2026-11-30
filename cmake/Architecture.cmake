@@ -30,7 +30,7 @@ function(somnium_check_links target public_modules private_modules)
 endfunction()
 
 set(somnium_module_targets somnium_core somnium_platform somnium_gpu somnium_renderer
-    somnium_assets somnium_audio somnium_scene somnium_input somnium_debug_ui somnium_platform_imgui
+    somnium_assets somnium_audio somnium_scene somnium_input somnium_ui somnium_debug_ui somnium_platform_imgui
     somnium_gpu_imgui somnium_runtime somnium_game somnium_game_module sandbox)
 somnium_check_links(somnium_core "" "")
 somnium_check_links(somnium_platform "somnium_core" "")
@@ -40,11 +40,12 @@ somnium_check_links(somnium_assets "somnium_core" "")
 somnium_check_links(somnium_audio "somnium_core;somnium_assets" "")
 somnium_check_links(somnium_scene "somnium_core;somnium_assets" "")
 somnium_check_links(somnium_input "somnium_core" "")
+somnium_check_links(somnium_ui "somnium_core;somnium_input;somnium_assets" "")
 somnium_check_links(somnium_platform_imgui "" "somnium_platform")
 somnium_check_links(somnium_gpu_imgui "" "somnium_gpu")
 somnium_check_links(somnium_debug_ui "somnium_core"
     "somnium_platform_imgui;somnium_gpu_imgui;somnium_scene;somnium_input")
-somnium_check_links(somnium_runtime "somnium_core;somnium_scene;somnium_input"
+somnium_check_links(somnium_runtime "somnium_core;somnium_scene;somnium_input;somnium_ui"
     "somnium_platform;somnium_gpu;somnium_assets;somnium_renderer;somnium_debug_ui;somnium_audio")
 somnium_check_links(somnium_game "somnium_runtime" "")
 somnium_check_links(somnium_game_module "" "somnium_runtime")

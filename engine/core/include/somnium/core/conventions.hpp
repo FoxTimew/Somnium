@@ -29,6 +29,10 @@ inline constexpr std::uint32_t kMaxUiScale = 4;
 inline constexpr std::uint32_t kMaxUiQuads = 4096;
 inline constexpr std::uint32_t kMaxUiButtons = 64;
 inline constexpr std::uint32_t kMaxUiImages = 32;
+// Integer screen geometry remains exactly representable in shader float arithmetic.
+inline constexpr std::int32_t kMaxUiCoordinate = 1 << 20;
+inline constexpr std::uint32_t kUiRepeatDelaySteps = 18;
+inline constexpr std::uint32_t kUiRepeatIntervalSteps = 6;
 inline constexpr std::uint32_t kMaxFontGlyphs = 256;
 inline constexpr std::uint32_t kMaxFontKerningPairs = 16384;
 inline constexpr std::uint32_t kMaxFontAtlasExtent = 4096;

@@ -42,6 +42,7 @@ class Platform final {
     [[nodiscard]] SOMNIUM_ENGINE_API Events pollEvents(std::uint64_t nextStep = 0);
     SOMNIUM_ENGINE_API void setReplay(InputReplay replay);
     [[nodiscard]] SOMNIUM_ENGINE_API bool replaying() const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<core::Extent2D> pixelExtent() const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::span<const core::InputEvent>>
     replayEvents(std::uint64_t step);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> requestQuit();

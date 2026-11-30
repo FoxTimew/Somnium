@@ -154,7 +154,7 @@ struct Renderer::Impl {
     gpu::Device& device;
     // Normal/mirrored winding, first Lambert then Lambert + ambient.
     std::array<gpu::Pipeline, 8> pipelines{};
-    bool encode;
+    float encoding;
     gpu::ColorFormat color;
 #if defined(SOMNIUM_ENABLE_ITERATION)
     std::string generation, layout;
@@ -166,7 +166,10 @@ struct Renderer::Impl {
     std::vector<gpu::Draw> draws;
     explicit Impl(gpu::Device& value, gpu::ColorFormat format)
         : device(value),
-          encode(format == gpu::ColorFormat::Rgba8 || format == gpu::ColorFormat::Bgra8),
+          encoding(format == gpu::ColorFormat::Rgba16Float ? 2.F
+                   : (format == gpu::ColorFormat::Rgba8 || format == gpu::ColorFormat::Bgra8)
+                       ? 1.F
+                       : 0.F),
           color(format) {}
     ~Impl() {
         for (auto pipeline : pipelines)
@@ -329,8 +332,7 @@ Result<void> Renderer::record(const gpu::RenderPass& pass, const FrameData& fram
         length < 1e-6F || !std::isfinite(frame.ambient) || frame.ambient < 0 || frame.ambient > 1)
         return tl::unexpected(invalid("Invalid frame uniforms"));
     const FrameUniform camera{frame.view, frame.projection};
-    const FragmentFrame lighting{
-        glm::vec4(frame.lightDirection / length, m_impl->encode ? 1.0F : 0.0F)};
+    const FragmentFrame lighting{glm::vec4(frame.lightDirection / length, m_impl->encoding)};
     const glm::vec4 ambient{frame.ambient, 0, 0, 0};
     const bool ambientEnabled = frame.ambient != 0;
     for (std::size_t i = 0; i < draws.size(); ++i) {

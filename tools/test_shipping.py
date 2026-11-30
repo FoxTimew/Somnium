@@ -1,11 +1,25 @@
 # Exercises shipping guards against injected targets, sources and enabled features.
 # The production check additionally reads the real generated CMake/Ninja graph in every CI run.
 import unittest
-from check_shipping import validate, validate_animation, validate_audio, validate_fonts
+from check_shipping import validate, validate_animation, validate_audio, validate_fonts, validate_ui
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
+
+    def test_game_ui_is_required_independently_of_debug_ui(self):
+        commands = [{"file": "/repo/" + name} for name in ["engine/ui/src/context.cpp",
+            "engine/ui/src/layout.cpp", "engine/ui/src/interaction.cpp", "engine/renderer/src/ui_renderer.cpp",
+            "engine/runtime/src/ui_rendering.cpp"]]
+        products = ["bin/assets/shaders/" + name for name in ["uiVertex.vsMain.vert.json", "uiFragment.psMain.frag.json"]]
+        validate("somnium_ui: phony", commands, self.cache)
+        validate_ui(commands, products)
+        for index in range(len(commands)):
+            with self.assertRaisesRegex(ValueError, "source"):
+                validate_ui(commands[:index] + commands[index + 1:])
+        for index in range(len(products)):
+            with self.assertRaisesRegex(ValueError, "shader"):
+                validate_ui(commands, products[:index] + products[index + 1:])
 
     def test_fonts_ship_as_products_without_rasterizer_or_ttf(self):
         commands = [{"file": "/repo/engine/assets/src/" + name} for name in ["font.cpp", "font_loader.cpp"]]
