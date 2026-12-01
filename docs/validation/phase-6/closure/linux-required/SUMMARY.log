@@ -1,0 +1,244 @@
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build`: 899.18 GiB (minimum 12 GiB)
+
+version-cmake: OK — 0.004 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-cmake.log`
+
+version-ninja: OK — 0.002 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-ninja.log`
+
+version-format: OK — 0.005 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-format.log`
+
+version-sccache: OK — 0.008 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-sccache.log`
+
+version-lfs: OK — 0.01 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-lfs.log`
+
+version-clang: OK — 0.037 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-clang.log`
+
+version-tidy: OK — 0.023 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/version-tidy.log`
+
+platform-packages: OK — 0.011 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/platform-packages.log`
+
+Host: Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39; free disk: 899 GiB
+
+Run evidence: `/home/foxti/somnium-ci/runs/46689494311-1`; shader cache: `/home/foxti/somnium-ci/cache/shaders/27f28f6db589cb6516ff548c`
+
+format: OK — 0.758 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/format.log`
+
+architecture: OK — 0.071 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/architecture.log`
+
+architecture-rules: OK — 1.676 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/architecture-rules.log`
+
+shipping-rules: OK — 0.053 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/shipping-rules.log`
+
+ci-contract: OK — 0.195 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/ci-contract.log`
+
+tidy-selection-contract: OK — 0.176 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/tidy-selection-contract.log`
+
+capture-replay-contract: OK — 0.065 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/capture-replay-contract.log`
+
+character-source: OK — 0.035 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/character-source.log`
+
+skin-fixture-source: OK — 0.03 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/skin-fixture-source.log`
+
+sccache previous server stop status: 2
+
+sccache-start: OK — 0.009 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/sccache-start.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1`: 899.18 GiB (minimum 12 GiB)
+
+compiler-cache-dependencies: OK — 6.201 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/compiler-cache-dependencies.log`
+
+Free space before build in `/home/foxti/somnium-ci/cache/shaders/27f28f6db589cb6516ff548c`: 899.18 GiB (minimum 12 GiB)
+
+shader-toolchain: OK — 0.192 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/shader-toolchain.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/debug`: 899.18 GiB (minimum 12 GiB)
+
+configure-debug: OK — 25.755 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-debug.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/debug`: 899.17 GiB (minimum 12 GiB)
+
+build-debug: OK — 107.115 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/build-debug.log`
+
+test-debug: OK — 61.501 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/test-debug.log`
+
+Audio debug: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `/home/foxti/somnium-ci/runs/46689494311-1/build/debug/audio-output.json`
+
+d5-vulkan: OK — 0.664 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/d5-vulkan.log`
+
+d5 vulkan: **validé** — `/home/foxti/somnium-ci/runs/46689494311-1/d5-vulkan`
+
+cube-vulkan: OK — 1.618 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/cube-vulkan.log`
+
+cube vulkan: **validé** — `/home/foxti/somnium-ci/runs/46689494311-1/cube-vulkan`
+
+scene-vulkan: OK — 2.135 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/scene-vulkan.log`
+
+scene vulkan: **validé** — `/home/foxti/somnium-ci/runs/46689494311-1/scene-vulkan`
+
+ui-vulkan: OK — 11.672 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/ui-vulkan.log`
+
+UI vulkan: **validé** — `/home/foxti/somnium-ci/runs/46689494311-1/ui-vulkan`
+
+game-ui-vulkan: OK — 11.672 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/game-ui-vulkan.log`
+
+Real game UI vulkan: **validé** — zero steady C++ allocations; paired composition timings — `/home/foxti/somnium-ci/runs/46689494311-1/game-ui-vulkan`
+
+skinning-vulkan: OK — 5.295 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/skinning-vulkan.log`
+
+skinning vulkan: **validé** — `/home/foxti/somnium-ci/runs/46689494311-1/skinning-vulkan`
+
+third-party-vulkan: OK — 0.469 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/third-party-vulkan.log`
+
+third-party vulkan: **validé** — `/home/foxti/somnium-ci/runs/46689494311-1/third-party-vulkan`
+
+composition-vulkan: OK — 0.234 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/composition-vulkan.log`
+
+capture-vulkan: OK — 40.962 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/capture-vulkan.log`
+
+animation-capture-vulkan: OK — 17.411 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/animation-capture-vulkan.log`
+
+title-debug-vulkan: OK — 1.553 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/title-debug-vulkan.log`
+
+Title debug vulkan: **validé** — engine capture after encoding — `/home/foxti/somnium-ci/runs/46689494311-1/title-debug-vulkan`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration`: 898.05 GiB (minimum 12 GiB)
+
+configure-iteration: OK — 26.248 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-iteration.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration`: 898.04 GiB (minimum 12 GiB)
+
+build-iteration: OK — 119.723 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/build-iteration.log`
+
+test-iteration: OK — 121.134 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/test-iteration.log`
+
+Audio iteration: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-output.json`
+
+Audio iteration module-exchange: 296.923 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 300.954 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 297.167 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 284.221 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 312.485 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 281.610 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 298.823 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 317.130 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 293.704 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 267.243 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 303.168 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 277.235 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 289.814 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 325.917 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 295.851 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 272.352 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 276.186 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 287.911 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 287.594 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-exchange: 272.286 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration module-rollback: 404.524 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration world-restore: 9.484 ms, prefill 12000 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Audio iteration stop-restore-before-cut: 6.122 ms, prefill 12000 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Module exchange iteration: 20 real-game samples, p95 317.130 ms, maximum 325.917 ms, prefill 78130 frames, 17 retained snapshots; `/home/foxti/somnium-ci/runs/46689494311-1/build/iteration/audio-lifecycle.json`
+
+Snapshot iteration: 200 samples, p95 3.025 ms, restore p95 5.616 ms, 16 retained states 556032 bytes; undo memory budget met: True
+
+shader-reload-vulkan: OK — 1.016 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/shader-reload-vulkan.log`
+
+Shader reload vulkan: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `/home/foxti/somnium-ci/runs/46689494311-1/shader-reload-vulkan`
+
+ui-shader-reload-vulkan: OK — 0.316 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/ui-shader-reload-vulkan.log`
+
+UI shader reload vulkan: **validé** — linear composition, invalid/layout rollback and recovery — `/home/foxti/somnium-ci/runs/46689494311-1/ui-shader-reload-vulkan`
+
+iteration-vulkan: OK — 37.4 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/iteration-vulkan.log`
+
+Edition, atomic save, Stop and process restart vulkan: **validé** — /home/foxti/somnium-ci/runs/46689494311-1/iteration-vulkan
+
+gameplay-vulkan: OK — 10.001 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/gameplay-vulkan.log`
+
+Gameplay exchange in one sandbox process: **validated** vulkan — `/home/foxti/somnium-ci/runs/46689494311-1/gameplay-vulkan`
+
+title-iteration-vulkan: OK — 1.824 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/title-iteration-vulkan.log`
+
+Title iteration vulkan: **validé** — engine capture after encoding — `/home/foxti/somnium-ci/runs/46689494311-1/title-iteration-vulkan`
+
+playable-authoring-vulkan: OK — 2.319 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/playable-authoring-vulkan.log`
+
+Playable level authored and saved by editor: **validated** vulkan — `/home/foxti/somnium-ci/runs/46689494311-1/playable-authoring-vulkan`
+
+tidy-changed: OK — 996.596 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/tidy-changed.log`
+
+clang-tidy changed: 114/134 sources; base 522460ef8f9645323276dd51a6105a9b5d16ff78; reason None; `/home/foxti/somnium-ci/runs/46689494311-1/tidy-changed-selection.json`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/release`: 896.68 GiB (minimum 12 GiB)
+
+configure-release: OK — 32.941 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-release.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/release`: 896.67 GiB (minimum 12 GiB)
+
+build-release: OK — 126.799 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/build-release.log`
+
+test-release: OK — 45.881 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/test-release.log`
+
+Audio release: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `/home/foxti/somnium-ci/runs/46689494311-1/build/release/audio-output.json`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/shipping`: 896.50 GiB (minimum 12 GiB)
+
+configure-shipping: OK — 29.691 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-shipping.log`
+
+shipping-graph: OK — 0.102 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/shipping-graph.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/shipping`: 896.50 GiB (minimum 12 GiB)
+
+build-shipping: OK — 114.278 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/build-shipping.log`
+
+shipping-binary: OK — 0.175 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/shipping-binary.log`
+
+test-shipping: OK — 46.546 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/test-shipping.log`
+
+Audio shipping: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `/home/foxti/somnium-ci/runs/46689494311-1/build/shipping/audio-output.json`
+
+title-shipping-vulkan: OK — 8.43 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/title-shipping-vulkan.log`
+
+Title shipping vulkan: **validé** — engine capture after encoding — `/home/foxti/somnium-ci/runs/46689494311-1/title-shipping-vulkan`
+
+playable-shipping-vulkan: OK — 222.479 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/playable-shipping-vulkan.log`
+
+Shipping default playable, keyboard/mouse + gamepad, 720p/1080p: **validated** vulkan — `/home/foxti/somnium-ci/runs/46689494311-1/playable-shipping-vulkan`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/asan-ubsan`: 896.24 GiB (minimum 12 GiB)
+
+configure-asan-ubsan: OK — 33.33 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-asan-ubsan.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46689494311-1/build/asan-ubsan`: 896.24 GiB (minimum 12 GiB)
+
+build-asan-ubsan: OK — 240.515 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/build-asan-ubsan.log`
+
+sanitizers: OK — 112.929 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/sanitizers.log`
+
+sccache-statistics: OK — 0.024 s — `/home/foxti/somnium-ci/runs/46689494311-1/logs/sccache-statistics.log`
+
+**success**: pipeline. Evidence retained locally: `/home/foxti/somnium-ci/runs/46689494311-1`
+
+Total: 2630.812 seconds; required warm per-push objective: < 3000 seconds per runner
+

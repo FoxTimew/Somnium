@@ -11,9 +11,10 @@ présentation ne doivent pas injecter d’entrées dans la session de travail.
 
 ## Décision
 
-- **Configuration** JSON v1 `version/actions/axes` sous `assets/input/`, noms uniques,
-  plusieurs liaisons par destination. Compilation transactionnelle via le lecteur
-  fourni par runtime ; `ActionId/AxisId` typés résolus une fois dans start, aucun nom
+- **Configuration** JSON v2 `version/actions/axes/contexts` (ADR-0015) sous
+  `assets/input/`, noms uniques, plusieurs liaisons par destination/contexte.
+  V1 migré explicitement vers `Default`. Compilation transactionnelle via le lecteur
+  fourni par runtime ; `ActionId/AxisId/ContextId` résolus une fois dans start, aucun nom
   recherché dans la boucle. Configuration immutable, IDs stables pour sa durée de vie ;
   aucune enum du sandbox dans input.
 - **Sources** : touches physiques, boutons souris/manette pour les actions (OU).
@@ -29,9 +30,10 @@ présentation ne doivent pas injecter d’entrées dans la session de travail.
   séparé. Input dépend uniquement de core : aucun SDL, seulement InputEvent neutre.
 - **Erreurs/conflits** : version/champ/source/nom inconnus, mauvais type, valeurs
   invalides, doublons ou condition absente donnent un diagnostic contextualisé.
-  Une source physique a une seule destination ; chevauchements `any`/slot détectés.
+  Une source physique a une seule destination par contexte (ADR-0015, mapping v2) ;
+  chevauchements `any`/slot détectés.
   Lire une action comme condition n’est pas une liaison supplémentaire. Aucun arbitrage
-  implicite ; contextes permettant le partage d’une source explicitement reportés.
+  implicite ; v1 reste un contexte unique, la migration v2 est explicite.
 - **Temps** : platform estampille le prochain pas. File ordonnée ; advance consécutif
   depuis zéro, futurs conservés, transitions consommées une fois. Journal logique
   ordonné et résumés pressed/released/held : double tap conservé. Impulsions effacées
@@ -60,6 +62,6 @@ incorrecte. Booléens seuls : transitions perdues. Injection OS : preuve dépend
 Déplacement/orbite/Interact résident dans game. Capacités réservées, croissance
 exceptionnelle journalisée sans perte. Tests CPU de compilation, conflits, normalisation,
 transitions, capture et rejeu ; clavier exhaustif. Pas de hot reload ni éditeur de mapping.
-UI absente de shipping. Formats et scénario dans [INPUT.md](../INPUT.md).
+UI de diagnostic absente de shipping. Formats et scénario dans [INPUT.md](../INPUT.md).
 
-Preuves : input/rejeu/gameplay/inspecteur verts en CI Windows/Linux ; cinq poses composées validées sur D3D12/Vulkan Radeon, lavapipe et Metal CI, avec pas exacts et sans injection système (bilan de phase 3).
+Preuves : intégration des contextes aux services de partie et rejeu complet de phase 6 restent à démontrer (ADR-0015).

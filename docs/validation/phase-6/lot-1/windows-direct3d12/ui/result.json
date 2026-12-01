@@ -1,0 +1,72 @@
+{
+  "test": "ui",
+  "backend": "direct3d12",
+  "status": "valid\u00e9",
+  "source_commit": "615fe2e4d227eca55519d65bcef4c7ba2738a09f",
+  "binary_sha256": "8a31c06220c87181eb121545440376041015a60a55263e3526e4f6c065498f7e",
+  "scene_sha256": "a43c5716227f0ef361b56b2567487bcd09185bd9fc5712b8dc28adbe4926d229",
+  "shader_manifests": {
+    "uiVertex.vsMain.vert.json": "0c37bf87b681ad8402ca77f5295f8a3081b5c3d960b245c941ff6ea4bcd0b6fd",
+    "uiFragment.psMain.frag.json": "23f279a98dfac20ceea4ac8f11e8e07388fabf1579792e4be0f1f884f5d2a6a0"
+  },
+  "exit_code": 0,
+  "images": {
+    "960x540": {
+      "comparison": {
+        "passed": true,
+        "violations": 0,
+        "exact_violations": 0,
+        "changed_pixels": 1192,
+        "max_channel_error": 1,
+        "fractional_pixels": 44472
+      },
+      "image_sha256": "5ee587fe515d29a7d51822c3b9a5bc1675567447aa5818036cb5f9b4ea4d00c8"
+    },
+    "1280x720": {
+      "comparison": {
+        "passed": true,
+        "violations": 0,
+        "exact_violations": 0,
+        "changed_pixels": 1192,
+        "max_channel_error": 1,
+        "fractional_pixels": 44472
+      },
+      "image_sha256": "2df8d29ed02dd2f40e2675b9fd3d8a76307f51d317857dd2ef35d546c39caf0e"
+    },
+    "1920x1080": {
+      "comparison": {
+        "passed": true,
+        "violations": 0,
+        "exact_violations": 0,
+        "changed_pixels": 4461,
+        "max_channel_error": 1,
+        "fractional_pixels": 174485
+      },
+      "image_sha256": "915d24a2771cd4e0d88ee065b3fd5d9584c0e81eb7526eb53380d8091e39a5fa"
+    }
+  },
+  "device": {
+    "backend": "direct3d12",
+    "blend_probe": "passed",
+    "debug": true,
+    "device": "AMD Radeon RX 6600M",
+    "extents": [
+      [
+        960,
+        540
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "generation_retirement": "passed",
+    "steady_cpp_allocations": 0
+  },
+  "validation_enabled": true,
+  "reason": "Native glyphs, real-extent anchors, linear composition and exact/fractional oracle passed"
+}

@@ -1,0 +1,22 @@
+{
+  "backend": "vulkan",
+  "blend_probe": "passed",
+  "debug": true,
+  "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "extents": [
+    [
+      960,
+      540
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "generation_retirement": "passed",
+  "steady_cpp_allocations": 0
+}

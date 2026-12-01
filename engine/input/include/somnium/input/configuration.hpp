@@ -18,6 +18,10 @@ struct AxisId {
     std::uint32_t value = std::numeric_limits<std::uint32_t>::max();
     bool operator==(const AxisId&) const = default;
 };
+struct ContextId {
+    std::uint32_t value = std::numeric_limits<std::uint32_t>::max();
+    bool operator==(const ContextId&) const = default;
+};
 enum class SourceKind : std::uint8_t {
     Key,
     MouseButton,
@@ -40,30 +44,39 @@ struct Binding {
 };
 struct ActionDefinition {
     std::string name;
-    std::vector<Binding> bindings;
 };
 enum class AxisMode : std::uint8_t { Rate, Delta };
 struct AxisDefinition {
     std::string name;
     AxisMode mode{};
-    std::vector<Binding> bindings;
+};
+struct ContextDefinition {
+    std::string name;
+    // Indexed by the shared ActionId/AxisId, including controls absent in this context.
+    std::vector<std::vector<Binding>> actions, axes;
 };
 class Configuration final {
   public:
     [[nodiscard]] SOMNIUM_ENGINE_API static Result<Configuration> parse(std::string_view text);
+    [[nodiscard]] SOMNIUM_ENGINE_API static Result<std::string> migrateV1(std::string_view text);
     [[nodiscard]] SOMNIUM_ENGINE_API static Result<Configuration>
     load(const core::ByteReader& reader, std::string_view path);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<ActionId> action(std::string_view name) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<AxisId> axis(std::string_view name) const;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<ContextId> context(std::string_view name) const;
     [[nodiscard]] std::span<const ActionDefinition> actions() const {
         return m_actions;
     }
     [[nodiscard]] std::span<const AxisDefinition> axes() const {
         return m_axes;
     }
+    [[nodiscard]] std::span<const ContextDefinition> contexts() const {
+        return m_contexts;
+    }
 
   private:
     std::vector<ActionDefinition> m_actions;
     std::vector<AxisDefinition> m_axes;
+    std::vector<ContextDefinition> m_contexts;
 };
 } // namespace somnium::input

@@ -1,9 +1,25 @@
-<!-- Mapping et rejeu neutres : contrat public de phase 3. -->
+<!-- Mapping et rejeu neutres : contextes de phase 6, compatibilité explicite v1. -->
 # Entrées configurables à pas fixe
 
-`assets/input/courtyard.json` illustre le schéma **version 1** : tableaux `actions`
-et `axes`, noms uniques entre les deux. Une action contient `name`, `bindings` ;
-un axe ajoute `mode` (`rate` ou `delta`). Chaque binding contient `source` :
+Le schéma **version 2** sépare les identifiants globaux de leurs liaisons par contexte :
+
+```json
+{"version":2,
+ "actions":[{"name":"Interact"},{"name":"Confirm"}],"axes":[],
+ "contexts":[
+   {"name":"Game","actions":[{"name":"Interact","bindings":[{"source":"key","control":"E"}]}],"axes":[]},
+   {"name":"Menu","actions":[{"name":"Confirm","bindings":[{"source":"key","control":"E"}]}],"axes":[]}
+ ]}
+```
+
+Noms uniques entre `actions` et `axes` ; un axe déclare aussi `mode` (`rate` ou
+`delta`). Chaque contexte nomme les commandes qu'il lie, chacune avec des
+`bindings` non vides. Les autres commandes valent zéro. Au plus 4 096 commandes
+et 64 contextes ; au moins un contexte. Le premier est actif à la construction.
+`assets/input/courtyard.json` reste en v1 : `Configuration::migrateV1` extrait ses
+liaisons dans un contexte `Default`, conserve les IDs et valide le résultat v2.
+`parse/load` invoquent explicitement cette migration pour v1, sans modifier le fichier.
+Chaque binding contient `source` :
 `key`, `mouseButton`, `gamepadButton`, `gamepadAxis`, `mouseX`, `mouseY`,
 `wheelX`, `wheelY`. Les quatre premiers exigent `control` (nom Somnium sensible
 à la casse, inventaire dans `core/keys.hpp` et `core/input_names.hpp`). Touches
@@ -20,20 +36,31 @@ morte axiale remise à l’échelle. Axes delta : somme sans borne ±1, consomm�
 une fois, sans multiplication par dt. Seuls les deltas acceptent `held`, nom
 résolu d’une action conditionnante, évaluée dans l’ordre des événements.
 
-Une source physique a une seule destination, même entre action et axe ; un
+Une source physique a une seule destination **par contexte**, même entre action et axe ; un
 doublon est refusé, et `any` entre en conflit avec tout slot du même contrôle.
 Champ/contrôle/version inconnus, mauvais type ou conflit donnent une erreur
 contextualisée. `Configuration::parse/load` construit une nouvelle valeur ou
 échoue sans toucher à la configuration active. Le jeu résout `ActionId` et
-`AxisId` dans `start(World, Configuration)` ; aucune recherche par nom au pas.
-Les contextes d’input sont reportés.
+`AxisId` et `ContextId` dans `start` ; aucune recherche par nom au pas.
+Une condition `held` doit être liée dans le même contexte.
+
+`requestContext(id)` prend effet avant les événements du prochain `advance`.
+Demandes identiques : fusionnées ; ID invalide ou demandes contradictoires :
+erreur, lot de demandes annulé, contexte précédent conservé. Le suivi physique
+reste indépendant des liaisons. Une bascule libère une fois les actions sortantes,
+annule un clic armé et bloque touches/boutons déjà tenus jusqu'au relâchement.
+Sticks/gâchettes doivent rentrer dans la zone morte du **nouveau** contexte.
+Les deltas du pas précédent ne sont pas transférés ; les événements futurs,
+y compris relâchement puis nouvel appui au même pas, restent ordonnés.
+La reprojection depuis World utilise `requestContext(id, true)` : même barrière
+de neutralité, même si l'ID n'a pas changé. Aucun état physique n'est restauré.
 
 `platform::pollEvents(nextStep)` collecte les événements bruts puis input les
 conserve. `advance` exige des pas consécutifs depuis zéro. Les événements futurs
 attendent ; chaque transition apparaît dans le journal ordonné `transitions`,
 en plus du résumé pressed/released/held. Deux taps dans un pas donnent quatre
 transitions. Les états empruntés restent valides jusqu’au prochain advance.
-Un retard supprimé de l’accumulateur ne saute jamais un indice de simulation.
+Un retard supprimé de l’accumulateur ne saute jamais un indice d'application.
 Perte de focus : relâchements ; déconnexion : seule la manette concernée.
 Les impulsions déjà reçues avant une perte de focus restent livrées.
 
@@ -41,7 +68,8 @@ Les impulsions déjà reçues avant une perte de focus restent livrées.
 L’entrée en capture libère une fois les actions concernées. Les appuis capturés
 et deltas sont ignorés pour le jeu ; les relâchements sont toujours traités.
 La sortie exige un nouvel appui, aucun bouton maintenu ne se réactive seul.
-La file et le journal réservent 128 entrées, grandissent si nécessaire ; les
+La file réserve 128 entrées ; le journal réserve au moins 128 entrées et deux
+fois le nombre d'actions pour les libérations de contexte. Ils grandissent si nécessaire ; les
 états et les quatre slots sont dimensionnés avant simulation.
 
 ## Rejeu et captures
@@ -53,7 +81,7 @@ gamepadConnected/gamepadDisconnected ; focusLost. Les événements manette ont
 un `device` entier neutre. Champs inconnus, contrôles inconnus, valeurs non finies,
 axes hors [-32768,32767] et pas désordonnés sont rejetés avant installation.
 
-`sandbox --replay replays/courtyard.json` installe `platform::InputReplay` : les
+`sandbox --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json` installe `platform::InputReplay` : les
 événements physiques de gameplay sont écartés, les événements de fenêtre restent
 actifs. Runtime demande les événements à platform avant chaque pas, y compris
 pendant un rattrapage. `--capture-step N` exige un rejeu, fige la simulation après

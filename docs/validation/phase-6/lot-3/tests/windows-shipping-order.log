@@ -1,0 +1,10 @@
+Internal ctest changing into directory: C:/SomniumCI/runs/phase6-lot2-local/build/shipping
+Test project C:/SomniumCI/runs/phase6-lot2-local/build/shipping
+    Start 12: somnium_scene_tests
+1/2 Test #12: somnium_scene_tests ..............   Passed    0.68 sec
+    Start 27: somnium_gameplay_tests
+2/2 Test #27: somnium_gameplay_tests ...........   Passed    2.37 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   3.43 sec

@@ -38,9 +38,10 @@ Result<InputReplay> InputReplay::load(const core::ByteReader& reader, std::strin
 Result<InputReplay> InputReplay::parse(std::string_view text) {
     const auto root = Json::parse(text, nullptr, false);
     if (root.is_discarded() || !fields(root, {"version", "events"}) ||
-        !root["version"].is_number_integer() || root["version"] != 1 || !root["events"].is_array())
+        !root["version"].is_number_integer() || (root["version"] != 1 && root["version"] != 2) ||
+        !root["events"].is_array())
         return tl::unexpected(
-            Error{ErrorCode::InvalidArgument, "Replay: expected version 1 events array"});
+            Error{ErrorCode::InvalidArgument, "Replay: expected version 1 or 2 events array"});
     InputReplay result;
     std::uint64_t previous = 0;
     for (std::size_t i = 0; i < root["events"].size(); ++i) {
@@ -88,6 +89,20 @@ Result<InputReplay> InputReplay::parse(std::string_view text) {
                 kind == "mouseMotion" ? InputEventKind::MouseMotion : InputEventKind::MouseWheel;
             event.x = value["x"].get<float>();
             event.y = value["y"].get<float>();
+        } else if (kind == "pointer" && root["version"] == 2) {
+            if (!fields(value, {"step", "kind", "x", "y", "width", "height", "present"}) ||
+                !value["x"].is_number() || !value["y"].is_number() ||
+                !value["width"].is_number_unsigned() || !value["height"].is_number_unsigned() ||
+                value["width"] > std::numeric_limits<std::uint32_t>::max() ||
+                value["height"] > std::numeric_limits<std::uint32_t>::max() ||
+                !value["present"].is_boolean())
+                return fail();
+            event.kind = InputEventKind::PointerPosition;
+            event.pointer = {
+                value["x"].get<float>(),
+                value["y"].get<float>(),
+                {value["width"].get<std::uint32_t>(), value["height"].get<std::uint32_t>()},
+                value["present"].get<bool>()};
         } else if (kind == "gamepadAxis") {
             if (!fields(value, {"step", "kind", "device", "control", "value"}) ||
                 !value["value"].is_number_integer() || value["value"] < -32768 ||

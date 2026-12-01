@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "status": "validé",
+  "backend": "vulkan",
+  "shipping": false,
+  "source_commit": "615fe2e4d227eca55519d65bcef4c7ba2738a09f",
+  "binary_sha256": "0d952a98f829b7aa00191c0a375d397bea726878aaaff10919f16f10c791458a",
+  "source_dirty": false,
+  "source_assets": {
+    "scenes/title.json": "b8086a852616571ec0157998aba5166b602961f3be193515a809210cca7fbf00",
+    "input/title.json": "618eaecedca9cfd5ce01b9dbcfc0a5e7f755db63cfdf91826c6669af2663c8c6",
+    "replays/title.json": "de5e7ec1a2ccad8e4ac921a3c84675e309660017142eb4f2bb4df53cf5697ae4"
+  },
+  "font_manifest_sha256": "d31e82160de57133033b78ca8965f14bce6413d260b01673a78f2dc567a57d8a",
+  "capture_source": "engine-composed-frame after encoding",
+  "captures": [
+    {
+      "name": "title-960x540.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 44,
+        "height": 540,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 960
+      },
+      "witnesses": {
+        "game_ui_quads": 44
+      },
+      "validation_enabled": true,
+      "sha256": "5cac34b8c25814a12b4c7bbb59b2b20825224077d9a5f98f50a97c15260401fb"
+    }
+  ]
+}

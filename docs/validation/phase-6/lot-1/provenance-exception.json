@@ -1,0 +1,27 @@
+{
+  "baseline": "522460ef8f9645323276dd51a6105a9b5d16ff78",
+  "code_commit": "3e49a73c1a985bf0193b2eb79c9e53cccd58d945",
+  "authorization": "Only affected HLSL source SHA values; no image, geometry, probe or oracle changes.",
+  "provenance_changes": [
+    {
+      "file": "engine/renderer/tests/reference/provenance.json",
+      "only_changes": [
+        {
+          "input": "assets/shaders/model.frag.hlsl",
+          "before": "dea330351406960cb86293d477614b078ae7190d6ac23f16ddb83940b2198bc0",
+          "after": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310"
+        }
+      ]
+    },
+    {
+      "file": "engine/runtime/tests/reference/provenance.json",
+      "only_changes": [
+        {
+          "input": "assets/shaders/model.frag.hlsl",
+          "before": "dea330351406960cb86293d477614b078ae7190d6ac23f16ddb83940b2198bc0",
+          "after": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310"
+        }
+      ]
+    }
+  ]
+}

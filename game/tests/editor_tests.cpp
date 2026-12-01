@@ -8,6 +8,7 @@
 #include <fstream>
 #include <somnium/game/codecs.hpp>
 #include <somnium/game/sandbox_game.hpp>
+#include <somnium/platform/file_reader.hpp>
 #include <somnium/scene/animation.hpp>
 
 namespace {
@@ -128,7 +129,7 @@ Json set(std::string id, std::string component, Json data, std::string op = "set
 Json transform(float x, float scale = 1) {
     return {{"position", {x, 0, 0}}, {"rotation", {0, 0, 0, 1}}, {"scale", {scale, scale, scale}}};
 }
-template <typename Check> void withEditor(Editing& f, Check check) {
+template <typename Fixture, typename Check> void withEditor(Fixture& f, Check check) {
     namespace fs = std::filesystem;
     const auto directory =
         fs::temp_directory_path() /
@@ -158,6 +159,81 @@ template <typename Check> void withEditor(Editing& f, Check check) {
     check(editor);
 }
 } // namespace
+TEST_CASE("Duplicate a real courtyard door with internal pivot then undo redo and save") {
+    auto reader = platform::FileReader::create(SOMNIUM_GAME_ASSETS);
+    REQUIRE(reader);
+    assets::ModelLoader modelLoader;
+    assets::SoundLoader soundLoader;
+    assets::AssetManager<assets::Model> models(*reader, modelLoader);
+    assets::AssetManager<assets::Sound> sounds(*reader, soundLoader);
+    struct RealEditing {
+        scene::AssetContext assets;
+        scene::CodecRegistry codecs;
+        std::unique_ptr<scene::World> world;
+    } f{{models, &sounds}, {}, {}};
+    REQUIRE(registerBuiltinCodecs(f.codecs));
+    REQUIRE(game::registerCodecs(f.codecs));
+    auto loaded = scene::load(*reader, "scenes/courtyard.json", f.codecs, &f.assets);
+    REQUIRE(loaded);
+    f.world = std::move(*loaded);
+    withEditor(f, [&](runtime::EditSession& editor) {
+        const auto before = *snapshot(*f.world, f.codecs);
+        const auto size = f.world->size();
+        const auto doorId = std::string("door-west");
+        const auto originalPivot = std::string(
+            *f.world->id(f.world->registry().get<game::Door>(*f.world->find(doorId)).pivot));
+        auto duplicated = editor.execute({{"op", "duplicate"}, {"id", doorId}}, 0);
+        REQUIRE(duplicated);
+        REQUIRE(duplicated->selected);
+        const auto copiedId = *duplicated->selected;
+        const auto copied = *f.world->find(copiedId);
+        const auto pivot = f.world->registry().get<game::Door>(copied).pivot;
+        CHECK(*f.world->id(pivot) != originalPivot);
+        CHECK(f.world->registry().get<Hierarchy>(pivot).parent == copied);
+        const auto leaf = f.world->registry().get<Hierarchy>(pivot).firstChild;
+        REQUIRE(leaf != entt::null);
+        CHECK(f.world->registry().all_of<MeshRenderer>(leaf));
+        CHECK(f.world->registry().get<Hierarchy>(copied).parent ==
+              f.world->registry().get<Hierarchy>(*f.world->find(doorId)).parent);
+        CHECK(f.world->size() == size + 3);
+        const auto after = *snapshot(*f.world, f.codecs);
+        REQUIRE(editor.execute({{"op", "undo"}}, 1));
+        CHECK(snapshot(*f.world, f.codecs)->canonical == before.canonical);
+        CHECK(snapshot(*f.world, f.codecs)->temporal == before.temporal);
+        CHECK_FALSE(f.world->find(copiedId));
+        CHECK_FALSE(editor.dirty());
+        REQUIRE(editor.execute({{"op", "redo"}}, 2));
+        CHECK(snapshot(*f.world, f.codecs)->canonical == after.canonical);
+        CHECK(snapshot(*f.world, f.codecs)->temporal == after.temporal);
+        REQUIRE(editor.execute({{"op", "save"}}, 3));
+        CHECK_FALSE(editor.dirty());
+        auto restored = restore(after, f.codecs, &f.assets);
+        REQUIRE(restored);
+        const auto restoredDoor = *(*restored)->find(copiedId);
+        const auto restoredPivot = (*restored)->registry().get<game::Door>(restoredDoor).pivot;
+        CHECK((*restored)->registry().get<Hierarchy>(restoredPivot).parent == restoredDoor);
+    });
+}
+TEST_CASE("Duplicate preserves external references and rolls back a codec failure") {
+    Editing f;
+    auto& camera = f.world->registry().emplace<game::FollowCamera>(*f.world->find("child"));
+    camera.target = *f.world->find("other");
+    f.world->registry().emplace<Widget>(*f.world->find("root"), 2.F, .5F, "root");
+    const auto before = *snapshot(*f.world, f.codecs);
+    auto duplicated =
+        runtime::editWorld(*f.world, f.codecs, {{"op", "duplicate"}, {"id", "root"}}, &f.assets);
+    REQUIRE(duplicated);
+    const auto root = *duplicated->world->find(duplicated->selected);
+    const auto child = duplicated->world->registry().get<Hierarchy>(root).firstChild;
+    CHECK(*duplicated->world->id(
+              duplicated->world->registry().get<game::FollowCamera>(child).target) == "other");
+    CHECK(duplicated->world->registry().get<Widget>(root).previous == .5F);
+    CHECK(duplicated->world->registry().get<Widget>(root).label == "root");
+    f.rejectRestore = true;
+    CHECK_FALSE(f.apply({{"op", "duplicate"}, {"id", "root"}}));
+    CHECK(snapshot(*f.world, f.codecs)->canonical == before.canonical);
+    CHECK(snapshot(*f.world, f.codecs)->temporal == before.temporal);
+}
 TEST_CASE("Sound source edits save reload undo and redo without leaking failed requests") {
     Editing f;
     REQUIRE(f.apply(set("root", "somnium.AudioListener", {{"enabled", true}}, "add")));

@@ -9,6 +9,15 @@ endif()
 # Phase 0 compiles the full library; the DXC-linked offline CLI is a phase 1 tool.
 # No HLSL compiler is linked into any engine module or sandbox.
 if(BUILD_TESTING)
+    add_test(NAME somnium_font_products COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/fonts/verify.py"
+        --products "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
+    add_test(NAME somnium_font_build_tests COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/fonts/test_build.py"
+        --root "${PROJECT_SOURCE_DIR}" --work "${CMAKE_CURRENT_BINARY_DIR}/font-build-tests"
+        --cmake "${CMAKE_COMMAND}" --ninja "${CMAKE_MAKE_PROGRAM}" --compiler "${CMAKE_CXX_COMPILER}"
+        --stb "${stb_SOURCE_DIR}" --json "${json_SOURCE_DIR}")
+    set_tests_properties(somnium_font_build_tests PROPERTIES TIMEOUT 120 LABELS "fonts")
     add_test(NAME somnium_game_module_guard_rules COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/test_game_module.py")
     add_test(NAME somnium_game_publication_tests COMMAND "${Python3_EXECUTABLE}"

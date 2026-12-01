@@ -28,6 +28,10 @@ create(somnium::runtime::ModuleRegistration& registration) {
     storage<somnium::game::Character>(registration, "game.Character");
     storage<somnium::game::Door>(registration, "game.Door");
     storage<somnium::game::FollowCamera>(registration, "game.FollowCamera");
+    storage<somnium::game::GameSession>(registration, "game.GameSession");
+    storage<somnium::game::KeyPickup>(registration, "game.KeyPickup");
+    storage<somnium::game::LockedDoor>(registration, "game.LockedDoor");
+    storage<somnium::game::ExitTrigger>(registration, "game.ExitTrigger");
 #if defined(SOMNIUM_MODULE_PROOF)
     return somnium::game::proof::create(registration);
 #else

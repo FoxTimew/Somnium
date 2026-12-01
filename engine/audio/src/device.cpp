@@ -38,6 +38,7 @@ struct Output {
     bool loop = false;
     bool primed = false;
     bool flushed = false;
+    core::AudioUsage usage = core::AudioUsage::Gameplay;
 };
 std::size_t frameAt(const Prepared& sound, double time, bool loop) {
     const double local = loop ? std::fmod(time, sound.duration) : std::min(time, sound.duration);
@@ -84,6 +85,7 @@ struct Device::Impl {
     std::array<Prepared, core::kMaxPreparedSounds> prepared{};
     std::array<Output, core::kMaxAudioVoices> outputs{};
     std::array<SDL_AudioStream*, core::kMaxAudioVoices> streams{};
+    std::array<bool, core::kMaxAudioVoices> bound{};
     Block block{};
     SDL_AudioDeviceID native = 0;
     DeviceInfo info;
@@ -91,6 +93,19 @@ struct Device::Impl {
     Statistics statistics;
     bool initialized = false;
     bool paused = true;
+    bool gameplayPaused = false;
+    [[nodiscard]] Result<void> bind(std::size_t index, bool wanted) {
+        if (!native || wanted == bound[index])
+            return {};
+        if (wanted) {
+            if (!SDL_BindAudioStreams(native, &streams[index], 1))
+                return tl::unexpected(nativeError("Bind audio voice"));
+        } else {
+            SDL_UnbindAudioStreams(&streams[index], 1);
+        }
+        bound[index] = wanted;
+        return {};
+    }
     [[nodiscard]] Result<void> clear(std::size_t index) {
         if (!SDL_ClearAudioStream(streams[index]))
             return tl::unexpected(nativeError("Clear audio voice"));
@@ -139,6 +154,7 @@ Result<std::unique_ptr<Device>> detail::Access::create(SoundManager& sounds, boo
     if (!offline && !SDL_BindAudioStreams(impl->native, impl->streams.data(),
                                           static_cast<int>(impl->streams.size())))
         return tl::unexpected(nativeError("Bind audio voices"));
+    impl->bound.fill(!offline);
     return std::unique_ptr<Device>(new Device(std::move(impl)));
 }
 Result<std::unique_ptr<Device>> Device::create(SoundManager& sounds, Settings settings) {
@@ -229,6 +245,13 @@ Result<Voice> Device::play(const Playback& playback) {
         (void)m_impl->sounds.release(playback.sound);
         return tl::unexpected(cleared ? nativeError("Set audio source gain") : cleared.error());
     }
+    auto bound = m_impl->bind(voice->index, !m_impl->gameplayPaused ||
+                                                playback.usage == core::AudioUsage::Interface);
+    if (!bound) {
+        (void)m_impl->voices.stop(*voice);
+        (void)m_impl->sounds.release(playback.sound);
+        return tl::unexpected(bound.error());
+    }
     m_impl->outputs[voice->index] = {*voice,
                                      playback.sound,
                                      static_cast<std::size_t>(found - m_impl->prepared.begin()),
@@ -236,7 +259,8 @@ Result<Voice> Device::play(const Playback& playback) {
                                      playback.source,
                                      playback.loop,
                                      false,
-                                     false};
+                                     false,
+                                     playback.usage};
     ++m_impl->statistics.started;
     return *voice;
 }
@@ -275,8 +299,8 @@ Result<void> Device::stopAll() {
     }
     return {};
 }
-Result<void> Device::advance(double seconds) {
-    return m_impl->voices.advance(seconds);
+Result<void> Device::advance(double seconds, bool advanceGameplay) {
+    return m_impl->voices.advance(seconds, m_impl->gameplayPaused || !advanceGameplay);
 }
 Result<void> Device::refill(const Listener& listener) {
     return fill(listener, core::kAudioBlockFrames * core::kAudioQueueBlocks, false);
@@ -302,7 +326,8 @@ Result<void> Device::fill(const Listener& listener, std::uint32_t target, bool a
         return valid;
     for (std::size_t index = 0; index < m_impl->outputs.size(); ++index) {
         auto& output = m_impl->outputs[index];
-        if (!output.voice || (activeOnly && !contains(output.voice)))
+        if (!output.voice || (activeOnly && !contains(output.voice)) ||
+            (m_impl->gameplayPaused && output.usage == core::AudioUsage::Gameplay))
             continue;
         auto* stream = m_impl->streams[index];
         const int queuedBytes = SDL_GetAudioStreamQueued(stream);
@@ -373,6 +398,35 @@ Result<void> Device::setPaused(bool paused) {
 bool Device::paused() const {
     return m_impl->paused;
 }
+Result<void> Device::setGameplayPaused(bool paused) {
+    if (paused == m_impl->gameplayPaused)
+        return {};
+    std::array<SDL_AudioStream*, core::kMaxAudioVoices> streams{};
+    std::array<std::size_t, core::kMaxAudioVoices> indices{};
+    std::size_t count = 0;
+    for (std::size_t i = 0; i < m_impl->streams.size(); ++i) {
+        if (paused ? m_impl->bound[i] && m_impl->outputs[i].usage == core::AudioUsage::Gameplay
+                   : !m_impl->bound[i]) {
+            streams[count] = m_impl->streams[i];
+            indices[count++] = i;
+        }
+    }
+    if (m_impl->native && count) {
+        if (paused) {
+            SDL_UnbindAudioStreams(streams.data(), static_cast<int>(count));
+        } else if (!SDL_BindAudioStreams(m_impl->native, streams.data(), static_cast<int>(count))) {
+            // SDL guarantees all-or-none binding; the paused state and queues remain intact.
+            return tl::unexpected(nativeError("Resume gameplay audio"));
+        }
+        for (std::size_t i = 0; i < count; ++i)
+            m_impl->bound[indices[i]] = !paused;
+    }
+    m_impl->gameplayPaused = paused;
+    return {};
+}
+bool Device::gameplayPaused() const {
+    return m_impl->gameplayPaused;
+}
 Result<void> Device::setSettings(Settings settings) {
     if (!std::isfinite(settings.gain) || settings.gain < 0 || settings.gain > core::kMaxAudioGain)
         return tl::unexpected(invalid("Audio master gain must be finite in [0,4]"));
@@ -399,6 +453,11 @@ const DeviceInfo& Device::info() const {
 }
 std::uint32_t detail::Access::native(const Device& device) {
     return device.m_impl->native;
+}
+std::uint32_t detail::Access::exchangeBindingDevice(Device& device, std::uint32_t id) {
+    const auto previous = device.m_impl->native;
+    device.m_impl->native = id;
+    return previous;
 }
 Result<std::size_t> detail::Access::readVoice(Device& device, Voice voice,
                                               std::span<float> samples) {

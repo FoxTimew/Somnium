@@ -1,0 +1,47 @@
+{
+  "before_sha256": "b46a87af2256d8bad13c40f17ee533b9e40d05ccc22baefa327e7aa0f14a5870",
+  "after_sha256": "ebc82c650ccd5b826c5ac9043f919ea5ae6a9d51b41bb80bebd68e659425fb10",
+  "regions": {
+    "inspector": {
+      "rectangle": [
+        918,
+        12,
+        1268,
+        708
+      ],
+      "maximum_channel_error": 0,
+      "different_channels": 0
+    },
+    "audio": {
+      "rectangle": [
+        16,
+        570,
+        401,
+        696
+      ],
+      "maximum_channel_error": 0,
+      "different_channels": 0
+    },
+    "diagnostic_title_device": {
+      "rectangle": [
+        16,
+        16,
+        554,
+        68
+      ],
+      "maximum_channel_error": 0,
+      "different_channels": 0
+    },
+    "diagnostic_static_footer": {
+      "rectangle": [
+        16,
+        110,
+        554,
+        175
+      ],
+      "maximum_channel_error": 0,
+      "different_channels": 0
+    }
+  },
+  "excluded": "Dynamic FPS/frame-time and draw-call lines; one resolve adds a draw."
+}

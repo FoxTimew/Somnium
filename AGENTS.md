@@ -8,7 +8,7 @@ Somnium n'est pas un projet d'étude : il est destiné à grandir sur plusieurs 
 
 Le moteur est piloté par un consommateur concret (« game-first ») : aucune fonctionnalité n'entre dans le moteur sans répondre à un besoin de la cible ci-dessous. Cette cible vit dans `game/` dès la phase 0.
 
-> **Cible de validation :** Un petit personnage non animé (capsule ou mesh glTF simple) se déplace sur un sol plat dans une scène de quelques pièces, vue à la troisième personne (caméra qui suit le personnage, orbite à la souris). Les murs le bloquent : collision AABB minimale écrite dans game/, sans module physique. Les portes s'ouvrent par une action « Interact » déclenchée à proximité : chaque porte est un mesh enfant d'un pivot (le gond) qui tourne de 90°. À la fin du MVP : déplacement au clavier/souris et à la manette, scène chargée depuis JSON, inspecteur ImGui montrant la hiérarchie personnage/portes.
+> **Cible de validation :** Un premier jouable complet dans la cour agrandie en quelques pièces. Écran de titre (Jouer, Quitter). En jeu, le personnage animé doit trouver une clé, ouvrir la porte verrouillée et atteindre la sortie ; une invite contextuelle s'affiche près de ce qui est utilisable et un indicateur montre la clé possédée. Pause (Reprendre, Recommencer, Titre). Écran de fin avec le temps écoulé (Rejouer, Titre). Tout se joue au clavier et à la souris comme à la manette, avec les sons de la phase 5, et fonctionne dans le preset shipping. La cible précédente (personnage, murs par collision AABB dans game/, portes sur pivot, caméra de suivi, inspecteur) est atteinte et reste acquise.
 
 Plateformes : Windows, Linux et macOS sont les cibles compilées et testées. Les consoles (PlayStation, Xbox, Switch) sont une **contrainte de conception**, pas une cible : les backends SDL3 console sont sous NDA et aucune toolchain console n'est disponible ici. Tu ne génères aucun code console ; tu t'assures seulement que rien dans l'architecture ne rendrait un portage impossible (couche plateforme isolée, pas de chemins desktop en dur, pas d'hypothèse sur le système de fichiers, dépendances portables).
 
@@ -159,71 +159,71 @@ Tu as le contrôle du dépôt local et du dépôt distant : commit, branch, fetc
 
 ## 6. Phases
 
-Les phases 0 à 4 sont terminées et fusionnées dans `main` (tags `phase-0` à `phase-4`). Leur contenu fait foi dans le dépôt (`docs/ARCHITECTURE.md`, ADR-0001 à ADR-0011, `docs/validation/`) et n'est pas redécrit ici. La phase en cours est la phase 5 ; les suivantes seront cadrées une à une.
+Les phases 0 à 5 sont terminées et fusionnées dans `main` (tags `phase-0` à `phase-5`). Leur contenu fait foi dans le dépôt (`docs/ARCHITECTURE.md`, ADR-0001 à ADR-0013, `docs/validation/`) et n'est pas redécrit ici. La phase en cours est la phase 6 ; les suivantes seront cadrées une à une.
 
-### Phases 0 à 4 — terminées
+### Phases 0 à 5 — terminées
 
 - Phase 0 : fondations, CMake/CPM, `core`, `platform`, boucle à pas fixe, CI.
 - Phase 1 : chaîne de shaders hors ligne, module `gpu`, modèle de frame, overlay de diagnostic, preuve D5.
 - Phase 2 : `assets`, `renderer`, modèle glTF, caméra, input neutre, preuve du cube, CI auto-hébergée.
 - Phase 3 : `scene` sur EnTT, sérialisation et codecs extensibles, extraction interpolée, inputs configurables et rejeu, gameplay de la cible, inspecteur, captures produites par le moteur.
 - Phase 4 : instantanés et scènes v2, modes Édition/Jeu, édition générique par codecs, enregistrement atomique, annulation, rechargement à chaud des shaders et du module de gameplay dans la configuration `iteration`.
+- Phase 5 : animation squelettale (import, mélange, skinning GPU), module `audio` sur SDL3, personnage animé et sons de la cible.
 
-Acquis que toute phase préserve : preuves hors écran D5, cube et scène exactes sur les backends requis, avec références et provenances inchangées ; tests CPU de gameplay, rejeu d'entrées et rejeu d'édition déterministes ; preuves de rechargement des shaders et du module de jeu ; frontières de modules vérifiées par l'allowlist CMake et le scanner d'architecture ; preset `shipping` sans UI ni outil.
+Acquis que toute phase préserve : preuves hors écran D5, cube, scène et skinning exactes sur les backends requis, avec références et provenances inchangées ; tests CPU de gameplay, d'animation et de décisions audio, rejeux d'entrées et d'édition déterministes ; preuves de rechargement des shaders et du module de jeu ; frontières de modules vérifiées par l'allowlist CMake et le scanner d'architecture ; preset `shipping` sans UI de debug ni outil.
 
-### Phase 5 — Contenu de jeu : animation et audio
+### Phase 6 — Premier jouable
 
-Objectif : la cible cesse d'être une démonstration muette. Le personnage est un modèle animé qui passe du repos à la marche et s'oriente dans sa direction de déplacement ; les portes, les pas et le lieu ont un son. Tout se règle dans l'éditeur, s'enregistre dans la scène et survit au rechargement du module de jeu.
+Objectif : la cible du §1. Le jeu a un début, un objectif et une fin, et il se joue de bout en bout dans le preset `shipping`, où ImGui n'existe pas. Le moteur doit donc apprendre trois choses : afficher une interface de jeu et du texte, distinguer les entrées de menu de celles du jeu, et offrir au jeu la pause, le recommencement et la sortie.
 
-Principe directeur : le moteur fournit des primitives (échantillonner un clip, mélanger deux poses, jouer une voix), le jeu décide (quelle animation selon la vitesse, quel son à quel moment). L'état d'animation et les décisions audio avancent au pas fixe et sont déterministes ; seule la sortie sonore du périphérique échappe aux preuves exactes.
+Principe directeur : l'interface est décrite par le jeu, à chaque pas, à partir de l'état de partie ; le moteur ne garde aucun état d'interface. L'état de partie (écran courant, élément sélectionné, clé possédée, temps écoulé) vit dans `World` : il est donc capturé par les instantanés, survit au rechargement du module et se rejoue.
 
-**Lot 1 — Animation squelettale**
+**Lot 1 — Interface de jeu et texte**
 
-- Import glTF via cgltf : skins (articulations, matrices inverses de liaison), attributs `JOINTS_0`/`WEIGHTS_0` à quatre influences, animations par articulation en translation, rotation et échelle, interpolations `LINEAR` et `STEP` ; l'ADR dit si `CUBICSPLINE` est pris en charge ou rejeté explicitement. Squelette et clips sont des sous-ressources du modèle, identifiées de façon stable.
-- Primitives dans le moteur : échantillonnage d'un clip à un temps donné, mélange de deux poses, fondu enchaîné, calcul de la palette de matrices. Pas de graphe d'animation : un composant de lecture (clip, temps, vitesse, boucle, fondu en cours) sérialisé par codec, donc éditable et capturé par les instantanés sans code d'outil.
-- Les articulations ne sont pas des entités : un modèle animé reste une entité (ADR-0007). Le temps de lecture a un état précédent et un état courant ; la pose est échantillonnée à l'extraction au temps interpolé.
-- Skinning sur le GPU : nouveau layout de vertex, shader et pipelines dédiés (variante miroir comprise), palette transmise par un chemin que l'ADR choisit et borne (nombre maximal d'articulations, taille par draw). `renderer` reçoit des paquets de draw avec palette et ne connaît toujours pas la scène.
-- Preuve : fixture riggée minimale dont les positions de sommets à un temps donné sont connues en forme fermée, rendue hors écran et comparée à une référence analytique, comme D5 et le cube ; tests CPU d'échantillonnage, de mélange, de bouclage et de palette ; aller-retour d'instantané en plein fondu.
+- Nouveau module d'interface en mode immédiat : le jeu émet des étiquettes, panneaux, images et boutons, ancrés à l'écran et empilés ; le module produit une liste neutre de quadrilatères que `renderer` dessine dans une passe 2D après la scène et avant `debug_ui`. Mise à l'échelle depuis une résolution de référence, positions alignées sur les pixels.
+- Texte : atlas de glyphes précalculé hors ligne par un outil du dépôt, chargé comme un asset ; le moteur ne rastérise aucune police. Jeu de caractères déclaré (français accentué compris), crénage simple, UTF-8, écritures latines uniquement.
+- `gpu` reçoit un état de mélange dans la description de pipeline (alpha prémultiplié) : c'est le premier rendu transparent du moteur.
+- Navigation : sélection au clavier et à la manette, survol et clic à la souris (position de pointeur neutre fournie par `platform`).
+- Preuve : tests CPU de mise en page, de sélection et de test de pointeur ; écran de référence rendu hors écran et comparé à une image composée par script depuis le même atlas. L'ADR dit ce qui est exact au pixel et ce qui est toléré à une unité près (bords antialiasés, mélange).
 
-**Lot 2 — Audio**
+**Lot 2 — Contextes d'input et services de partie**
 
-- Sortie par l'audio de SDL3, confinée à un module `audio` (seul module à inclure les en-têtes audio de SDL). L'ADR choisit le modèle de voix et de mixage et justifie tout ajout de dépendance ; la règle de licences du §2 s'applique.
-- Fil d'exécution : c'est le premier sous-système temps réel du moteur. Par défaut, toute la logique audio du moteur s'exécute sur le fil principal et SDL assure le mixage ; tout code exécuté sur le fil audio, tout état partagé avec lui et son mécanisme de synchronisation sont décrits dans l'ADR. Aucun état global mutable.
-- Capacités : sons ponctuels, boucles, gain par source et gain général, coupure du son ; atténuation par la distance et panoramique stéréo simple par rapport à un auditeur. Format source WAV PCM uniquement, chargé par `assets` comme les autres types.
-- Scène : composants source et auditeur sérialisés par codec ; service de lecture ponctuelle offert au jeu par le contexte de gameplay, sans type SDL. En mode Édition aucun son de gameplay ; Arrêter coupe les voix ; une boucle en cours ne redémarre pas lors d'un rechargement du module de jeu.
-- Preuve : séparation entre la décision (quelles voix, quand, avec quel gain et quel panoramique), déterministe et testée sur CPU à partir d'un rejeu, et la sortie. Mixage hors périphérique comparé à un résultat attendu en forme fermée sur des signaux simples à fréquence identique. La CI utilise un périphérique factice ; l'écoute réelle est un contrôle manuel que je fais à la clôture.
+- Contextes d'input : un fichier de mapping déclare plusieurs contextes ; la règle « une source physique, une destination » s'applique à l'intérieur d'un contexte ; le jeu active le contexte courant en frontière de pas, sans transition perdue ni fantôme. Amende l'ADR-0008.
+- Pause de simulation : horloges d'animation et sons de gameplay suspendus, interface et sons d'interface actifs.
+- Services offerts au jeu par le contexte de gameplay, appliqués en frontière de pas : recommencer (restauration de l'instantané initial de la scène), quitter l'application.
+- Éditeur : commande Dupliquer (sous-arbre, nouvelles identités), annulable, pour construire le niveau sans prefabs.
 
 **Lot 3 — Cible de jeu**
 
-- Personnage : modèle animé original ou CC0, repos et marche avec fondu enchaîné piloté par la vitesse, vitesse de lecture proportionnelle au déplacement, rotation progressive vers la direction de déplacement.
-- Sons : ouverture de porte au déclenchement d'Interact, pas calés sur la phase du cycle de marche, ambiance en boucle placée dans la scène depuis l'éditeur.
-- Toute cette logique vit dans `game/`, testée sur CPU par rejeu comme le reste du gameplay ; réglage du gain général et coupure dans `debug_ui`.
+- Niveau de quelques pièces construit et enregistré avec l'éditeur ; clé à ramasser, porte verrouillée, zone de sortie : déclencheurs par volumes AABB écrits dans `game/`.
+- Écrans : titre, jeu (invite contextuelle, indicateur de clé), pause, fin avec temps écoulé compté en pas ; sons d'interface et de ramassage.
+- Preuve : rejeu complet titre → clé → porte → sortie → fin → Rejouer, testé sur CPU (états, liste d'interface aux moments clés, refus de la porte sans clé, pause qui fige positions et horloges, état après Rejouer identique à l'instantané initial), puis exécuté dans le preset `shipping` avec captures du moteur de chaque écran.
 
 **Contraintes de la phase**
 
-- Animation et audio existent dans `shipping` ; leurs outils de diagnostic, non.
-- `game` ne voit ni SDL ni `renderer` ; `renderer` ne voit ni `scene` ni `audio`.
-- Aucune allocation en régime stabilisé : palettes et voix préallouées, bornes documentées.
-- Assets originaux ou CC0, sous LFS, licence consignée dans `assets/LICENSES.md`.
+- L'interface de jeu existe dans `shipping` ; elle ne dépend ni d'ImGui ni de `debug_ui`.
+- `game` ne voit ni SDL, ni `renderer`, ni `gpu` ; `renderer` ne voit pas le module d'interface, seulement sa liste neutre.
+- Aucune allocation en régime stabilisé : listes d'interface préallouées et bornées.
+- Polices : CC0 ou SIL OFL 1.1, texte de licence versionné à côté ; autres assets originaux ou CC0.
 
 **Point de contrôle avant le code**
 
-1. Deux spikes isolés sous `tools/`, prouvés par la CI Windows et Linux et retirés de l'arbre à la fin de la phase : chemin de la palette de skinning dans SDL GPU sur les backends requis ; lecture d'un son ponctuel et d'une boucle par l'audio de SDL3, avec périphérique factice en CI, mixage hors périphérique et mesure de latence sur périphérique réel.
-2. Deux ADR d'une page, numérotés à la suite : animation ; audio.
-3. Plan de tests, et liste des extensions nécessaires dans `gpu`, `assets`, `renderer`, `scene` et `runtime`.
+1. Un spike isolé sous `tools/`, prouvé par la CI Windows et Linux et retiré à la fin de la phase : passe 2D avec atlas précalculé et mélange alpha dans SDL GPU, avec mesure de ce qui est exact au pixel sur les backends requis.
+2. Trois ADR d'une page, numérotés à la suite : interface de jeu et texte ; contextes d'input ; pause, recommencement et services de partie.
+3. Plan de tests, et liste des extensions nécessaires par module.
 
 Tu t'arrêtes là pour validation.
 
-**Ordre d'implémentation** : lot 1, puis arrêt pour un point de contrôle intermédiaire (fixture animée prouvée sur les backends requis, personnage animé visible dans le sandbox) → lot 2 → lot 3 → documentation et fin de phase.
+**Ordre d'implémentation** : lot 1, puis arrêt pour un point de contrôle intermédiaire (écran de référence prouvé sur les backends requis, écran de titre visible dans le sandbox) → lot 2 → lot 3 → documentation et fin de phase.
 
 **Sortie**
 
-- Le personnage s'anime et s'oriente comme décrit ; la preuve analytique de skinning est exacte sur les backends requis.
-- Porte, pas et ambiance sont audibles et réglables ; décisions audio et mixage hors périphérique prouvés ; écoute validée par moi.
-- Composants d'animation et d'audio édités, enregistrés, restaurés par Arrêter et conservés par le rechargement du module de jeu.
-- CI requise verte, preuves existantes inchangées, spikes retirés, `docs/ARCHITECTURE.md` et ADR à jour.
+- La cible du §1 se joue de bout en bout au clavier et à la souris comme à la manette, y compris dans `shipping` ; je la valide moi-même en jouant, sur une fiche de test que tu prépares.
+- Preuves d'interface et rejeu complet verts sur les backends requis ; preuves existantes inchangées.
+- État de partie édité, enregistré, restauré par Arrêter et conservé par le rechargement du module de jeu.
+- CI requise verte, spike retiré, `docs/ARCHITECTURE.md` et ADR à jour.
 
-**Hors périmètre de la phase 5** : graphe ou machine d'états d'animation dans le moteur, cinématique inverse, mouvement racine, reciblage, couches additives, cibles de morphing, attaches sur les os, événements d'animation, prévisualisation en mode Édition ; bus et catégories audio, effets, formats compressés, musique en flux, HRTF, effet Doppler, occlusion ; couverture macOS requise.
+**Hors périmètre de la phase 6** : éditeur ou langage de description d'interface, saisie de texte, listes défilantes, texte enrichi, écritures complexes, localisation, animations d'interface, menu d'options ; sauvegarde de progression, niveaux multiples et changement de scène ; prefabs, gizmos ; empaquetage et distribution ; couverture macOS requise.
 
 ## 7. Hors périmètre du MVP et portes à ne pas fermer
 
@@ -239,7 +239,8 @@ Rien de cette liste n'est écrit, même partiellement, tant qu'une phase cadrée
 | Gizmos, sélection dans la vue, prefabs, scènes multiples, navigateur d'assets | L'édition passe par les codecs et l'API de `World` ; aucune logique d'éditeur dans `scene` ni dans `game` |
 | Rechargement à chaud des modèles et des textures | Identité d'asset par chemin logique, handles à génération |
 | Rechargement des modules du moteur | Seul `game/` est rechargeable ; aucun état de jeu hors de `World` |
-| Contextes d'input | Une source physique, une destination (ADR-0008) |
+| Éditeur d'interface, saisie de texte, listes défilantes, texte enrichi, écritures complexes, localisation | Interface décrite par le jeu en mode immédiat, aucun état d'interface dans le moteur ; atlas de glyphes précalculé |
+| Sauvegarde de progression, niveaux multiples, changement de scène, menu d'options | État de partie dans `World`, capturé par les instantanés |
 | Graphe d'animation, cinématique inverse, mouvement racine, reciblage, cibles de morphing, attaches sur les os | Primitives d'échantillonnage et de mélange dans le moteur, décision dans `game/` ; un modèle animé reste une entité |
 | Physique | Collision AABB minimale écrite dans `game/` ; aucun module physique ni dépendance physique dans le moteur |
 | Bus audio, effets, formats compressés, musique en flux, HRTF | Sortie SDL3 confinée au module `audio` ; décisions audio au pas fixe, séparées de la sortie |
@@ -249,7 +250,7 @@ Rien de cette liste n'est écrit, même partiellement, tant qu'une phase cadrée
 
 ## 8. Format des livrables et démarrage
 
-À la fin de chaque phase, et à chaque point de contrôle qu'elle prévoit, tu produis le résumé ci-dessous, puis tu attends ; tu commences maintenant par le point de contrôle de la phase 5 (§6) : les deux spikes, puis les deux ADR et le plan de tests, avant tout code de la phase.
+À la fin de chaque phase, et à chaque point de contrôle qu'elle prévoit, tu produis le résumé ci-dessous, puis tu attends ; tu commences maintenant par le point de contrôle de la phase 6 (§6) : le spike, puis les trois ADR et le plan de tests, avant tout code de la phase.
 
 Résumé de fin de phase (dans la conversation, pas dans le dépôt) :
 
@@ -261,4 +262,4 @@ Résumé de fin de phase (dans la conversation, pas dans le dépôt) :
 
 Si tu n'es pas dans un environnement capable de compiler (conversation sans accès au dépôt), dis-le avant de commencer : chaque phase est alors livrée fichier par fichier, complète, sans ellipse ni « … », avec les commandes exactes que je dois exécuter pour vérifier.
 
-Commence par le point de contrôle de la phase 5.
+Commence par le point de contrôle de la phase 6.

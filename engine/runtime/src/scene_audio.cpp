@@ -61,12 +61,18 @@ Result<std::optional<audio::Listener>> SceneAudio::listener(const scene::World& 
     }
     return result;
 }
-Result<void> SceneAudio::start(const scene::World& world) {
+Result<void> SceneAudio::start(const scene::World& world, bool gameplayPaused) {
     if (m_playing)
         return tl::unexpected(invalid("Scene audio is already playing"));
     auto prepared = prepare(world);
     if (!prepared)
         return prepared;
+    auto silenced = m_device.setPaused(true);
+    if (!silenced)
+        return silenced;
+    auto bound = m_device.setGameplayPaused(false);
+    if (!bound)
+        return bound;
     m_playing = true;
     auto synced = synchronize(world);
     if (!synced) {
@@ -78,10 +84,34 @@ Result<void> SceneAudio::start(const scene::World& world) {
         (void)stop();
         return filled;
     }
-    auto resumed = m_device.setPaused(false);
+    auto resumed = m_device.setGameplayPaused(gameplayPaused);
+    if (resumed)
+        resumed = m_device.setPaused(false);
     if (!resumed)
         (void)stop();
     return resumed;
+}
+Result<void> SceneAudio::pauseGameplay(bool paused) {
+    return m_device.setGameplayPaused(paused);
+}
+Result<void> SceneAudio::restart(const scene::World& world, bool gameplayPaused) {
+    // Cold boundary: retain this application's menu sounds across the voice replacement.
+    const auto pending = m_queue;
+    const auto count = m_queued;
+    const auto tick = m_tick;
+    const bool collecting = m_collecting;
+    auto stopped = stop();
+    if (!stopped)
+        return stopped;
+    auto started = start(world, gameplayPaused);
+    if (!started)
+        return started;
+    m_tick = tick;
+    m_collecting = collecting;
+    for (std::size_t index = 0; index < count; ++index)
+        if (pending[index].usage == core::AudioUsage::Interface)
+            m_queue[m_queued++] = pending[index];
+    return {};
 }
 Result<void> SceneAudio::stop() {
     m_playing = m_collecting = false;
@@ -104,10 +134,19 @@ Result<void> SceneAudio::beginTick(std::uint64_t tick) {
     m_collecting = true;
     return {};
 }
+void SceneAudio::cancelTick() {
+    m_collecting = false;
+    m_queued = 0;
+}
 Result<void> SceneAudio::playOneShot(const SoundEvent& event) {
     if (!m_collecting || event.emitter.empty())
         return tl::unexpected(
             invalid("One-shot requests are only valid during a gameplay fixed step"));
+    if ((event.usage != core::AudioUsage::Gameplay && event.usage != core::AudioUsage::Interface) ||
+        (event.usage == core::AudioUsage::Interface && event.spatial))
+        return tl::unexpected(invalid("Interface sounds must be nonspatial with a valid usage"));
+    if (m_device.gameplayPaused() && event.usage == core::AudioUsage::Gameplay)
+        return tl::unexpected(invalid("Gameplay sounds cannot start during simulation pause"));
     auto data = m_sounds.get(event.sound);
     if (!data)
         return tl::unexpected(data.error());
@@ -125,7 +164,7 @@ Result<void> SceneAudio::playOneShot(const SoundEvent& event) {
         if (previous.sound == event.sound && previous.source.gain == event.gain &&
             previous.source.minDistance == event.minDistance &&
             previous.source.maxDistance == event.maxDistance &&
-            previous.source.spatial == event.spatial)
+            previous.source.spatial == event.spatial && previous.usage == event.usage)
             return {};
         return tl::unexpected(
             invalid("Conflicting sound events share a tick, emitter and ordinal"));
@@ -140,6 +179,7 @@ Result<void> SceneAudio::playOneShot(const SoundEvent& event) {
     queued.sound = event.sound;
     queued.ordinal = event.ordinal;
     queued.source = source;
+    queued.usage = event.usage;
     ++m_queued;
     return {};
 }
@@ -206,11 +246,11 @@ Result<void> SceneAudio::synchronize(const scene::World& world) {
     }
     return {};
 }
-Result<void> SceneAudio::completeStep(const scene::World& world, double seconds) {
+Result<void> SceneAudio::completeStep(const scene::World& world, double seconds, bool simulate) {
     if (!m_collecting)
         return tl::unexpected(invalid("No audio fixed step is collecting"));
     m_collecting = false;
-    auto advanced = m_device.advance(seconds);
+    auto advanced = m_device.advance(seconds, simulate);
     if (!advanced)
         return advanced;
     auto synced = synchronize(world);
@@ -230,7 +270,7 @@ Result<void> SceneAudio::completeStep(const scene::World& world, double seconds)
                 return tl::unexpected(
                     invalid("Spatial one-shot requires an enabled AudioListener"));
         }
-        auto voice = m_device.play({event.sound, event.source, 0, false});
+        auto voice = m_device.play({event.sound, event.source, 0, false, event.usage});
         if (!voice)
             return tl::unexpected(voice.error());
         m_spatialShots[voice->index] = event.source.spatial ? *voice : audio::Voice{};

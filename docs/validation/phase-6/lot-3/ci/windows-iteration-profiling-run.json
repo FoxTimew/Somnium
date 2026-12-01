@@ -1,0 +1,84 @@
+{
+  "owner": "somnium-ci",
+  "operation": "iteration-profiling",
+  "status": "success",
+  "source": "990e0e79756633b797090359e3550e84965de9b8",
+  "source_dirty": false,
+  "os": "Windows",
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.078,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.125,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 1.062,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\version-lfs.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\sccache-start.log"
+    },
+    {
+      "step": "compiler-cache-dependencies",
+      "seconds": 3.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\compiler-cache-dependencies.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 1.109,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\shader-toolchain.log"
+    },
+    {
+      "step": "configure-iteration-profiling",
+      "seconds": 20.453,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\configure-iteration-profiling.log"
+    },
+    {
+      "step": "build-iteration-profiling",
+      "seconds": 463.157,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\build-iteration-profiling.log"
+    },
+    {
+      "step": "test-iteration-profiling",
+      "seconds": 137.735,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\test-iteration-profiling.log"
+    },
+    {
+      "step": "gameplay-tracy",
+      "seconds": 6.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46649896605-1\\logs\\gameplay-tracy.log"
+    }
+  ],
+  "elapsed_seconds": 642.875,
+  "finished": "2026-12-01T13:25:14.176148+00:00"
+}

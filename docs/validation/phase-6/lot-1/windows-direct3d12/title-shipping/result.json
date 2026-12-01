@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "status": "validé",
+  "backend": "direct3d12",
+  "shipping": true,
+  "source_commit": "615fe2e4d227eca55519d65bcef4c7ba2738a09f",
+  "binary_sha256": "5e78074b3705f1a4c5c1faffd2cc32d4e2cd5db2cf8b55b9ad996399952c69a7",
+  "source_dirty": false,
+  "source_assets": {
+    "scenes/title.json": "b8086a852616571ec0157998aba5166b602961f3be193515a809210cca7fbf00",
+    "input/title.json": "618eaecedca9cfd5ce01b9dbcfc0a5e7f755db63cfdf91826c6669af2663c8c6",
+    "replays/title.json": "de5e7ec1a2ccad8e4ac921a3c84675e309660017142eb4f2bb4df53cf5697ae4"
+  },
+  "font_manifest_sha256": "d31e82160de57133033b78ca8965f14bce6413d260b01673a78f2dc567a57d8a",
+  "capture_source": "engine-composed-frame after encoding",
+  "captures": [
+    {
+      "name": "title-960x540.png",
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 44,
+        "height": 540,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 960
+      },
+      "witnesses": {
+        "title_pixels": 631,
+        "button_rgba": [
+          237,
+          196,
+          129,
+          255
+        ],
+        "scale": 1
+      },
+      "validation_enabled": false,
+      "sha256": "96d2b18a07d773d97ce55889119232f57dbdf909af947028215060327ba7a766"
+    },
+    {
+      "name": "title-1280x720.png",
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 44,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {
+        "title_pixels": 631,
+        "button_rgba": [
+          237,
+          196,
+          129,
+          255
+        ],
+        "scale": 1
+      },
+      "validation_enabled": false,
+      "sha256": "4cc81b156be33dcb0d2d2bd15fa771da8894046e7c8bb8799f6f6c87f20988dc"
+    },
+    {
+      "name": "title-1920x1080.png",
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 44,
+        "height": 1080,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1920
+      },
+      "witnesses": {
+        "title_pixels": 2424,
+        "button_rgba": [
+          237,
+          196,
+          129,
+          255
+        ],
+        "scale": 2
+      },
+      "validation_enabled": false,
+      "sha256": "3bbdc3df98c3bb6c2a7e4d55aa2eb37bcf12b6e404925570de30efdb759e6a28"
+    }
+  ]
+}

@@ -40,6 +40,66 @@ TEST_CASE("Voice clocks and generations do not depend on output consumption") {
     CHECK_FALSE(first.advance(std::numeric_limits<double>::infinity()));
     CHECK(first.state(*next)->playback.time == 12.5);
 }
+TEST_CASE("Gameplay pause freezes only its clocks in the common voice pool") {
+    detail::VoicePool pool;
+    auto gameplay = sample(true);
+    auto interface = sample(true);
+    interface.playback.usage = core::AudioUsage::Interface;
+    auto gameVoice = pool.play(gameplay), uiVoice = pool.play(interface);
+    REQUIRE(gameVoice);
+    REQUIRE(uiVoice);
+    REQUIRE(pool.advance(.25));
+    for (int tick = 0; tick < 120; ++tick)
+        REQUIRE(pool.advance(core::kFixedStepSeconds, true));
+    CHECK(pool.state(*gameVoice)->playback.time == .25);
+    CHECK(pool.state(*uiVoice)->playback.time == doctest::Approx(2.25));
+    REQUIRE(pool.advance(.25));
+    CHECK(pool.state(*gameVoice)->playback.time == .5);
+    for (std::size_t index = 2; index < core::kMaxAudioVoices; ++index)
+        REQUIRE(pool.play(index % 2 ? gameplay : interface));
+    CHECK_FALSE(pool.play(interface));
+    CHECK_FALSE(pool.play(gameplay));
+    CHECK(pool.active() == core::kMaxAudioVoices);
+    interface.playback.usage = static_cast<core::AudioUsage>(99);
+    CHECK_FALSE(pool.play(interface));
+}
+TEST_CASE("Offline gameplay suspension keeps the exact next sample and never refills its queue") {
+    testing::Sounds sounds;
+    auto ramp = sounds.manager.acquire("ramp.wav");
+    REQUIRE(ramp);
+    auto created = Access::create(sounds.manager, true);
+    REQUIRE(created);
+    auto& device = **created;
+    REQUIRE(device.prepare(*ramp));
+    auto gameplay = device.play({*ramp, {}, 0, true});
+    auto interface = device.play({*ramp, {}, 0, true, core::AudioUsage::Interface});
+    REQUIRE(gameplay);
+    REQUIRE(interface);
+    REQUIRE(device.refill({}));
+    std::array<float, 126> first{};
+    REQUIRE(*Access::readVoice(device, *gameplay, first) == first.size());
+    const auto queue = *Access::queuedFrames(device, *gameplay);
+    const auto started = device.statistics().started;
+    REQUIRE(device.setGameplayPaused(true));
+    for (int tick = 0; tick < 120; ++tick) {
+        REQUIRE(device.advance(core::kFixedStepSeconds));
+        REQUIRE(device.refill({}));
+        std::array<float, 1600> samples{};
+        REQUIRE(*Access::readVoice(device, *interface, samples) == samples.size());
+        CHECK(*Access::queuedFrames(device, *gameplay) == queue);
+    }
+    CHECK(device.state(*gameplay)->playback.time == 0);
+    CHECK(device.state(*interface)->playback.time == doctest::Approx(2));
+    REQUIRE(device.setGameplayPaused(false));
+    std::array<float, 256> resumed{};
+    REQUIRE(*Access::readVoice(device, *gameplay, resumed) == resumed.size());
+    for (std::size_t i = 0; i < resumed.size(); ++i)
+        CHECK(resumed[i] == static_cast<float>((63 + i / 2) % 256) / 512.F);
+    CHECK(device.statistics().started == started);
+    CHECK(device.statistics().underruns == 0);
+    REQUIRE(device.advance(core::kFixedStepSeconds));
+    CHECK(device.state(*gameplay)->playback.time == core::kFixedStepSeconds);
+}
 TEST_CASE("Voice capacity refuses the thirty-third voice without stealing") {
     detail::VoicePool pool;
     std::array<Voice, core::kMaxAudioVoices> voices{};

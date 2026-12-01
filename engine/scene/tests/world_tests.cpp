@@ -67,12 +67,16 @@ TEST_CASE("Persistent IDs outlive EnTT recycling and Name is not an identity") {
     const auto other = entity(world, "authored");
     world.registry().get<Name>(other).value = "duplicate label";
     CHECK_FALSE(world.find("duplicate label"));
+    CHECK(world.orderIndex(other) == 0);
+    CHECK(world.orderIndex(*first) == 1);
     REQUIRE(world.destroy(*first));
     CHECK_FALSE(world.find(saved));
     auto second = world.create();
     REQUIRE(second);
     CHECK(*world.id(*second) != saved);
     CHECK(*world.find(*world.id(*second)) == *second);
+    CHECK(world.orderIndex(other) == 0);
+    CHECK(world.orderIndex(*second) == 1);
     CHECK_FALSE(world.create("authored"));
     REQUIRE(world.create("runtime:0000000000000040"));
     CHECK(world.nextId() == 65);
@@ -108,12 +112,15 @@ TEST_CASE("Hierarchy mutations are immediate, reject cycles and maintain sibling
     REQUIRE(world.reparent(second, entt::null));
     CHECK(parent.lastChild == first);
     CHECK(world.registry().get<Hierarchy>(first).nextSibling == entt::null);
+    CHECK(world.orderIndex(second) == 3);
     REQUIRE(world.destroy(first));
     CHECK_FALSE(world.find("first"));
     CHECK_FALSE(world.find("grandchild"));
     CHECK(parent.firstChild == entt::null);
     CHECK(parent.lastChild == entt::null);
     CHECK(world.size() == 2);
+    CHECK(world.orderIndex(root) == 0);
+    CHECK(world.orderIndex(second) == 1);
 }
 TEST_CASE("Propagation composes local TRS and teleport synchronizes the subtree") {
     World world;
@@ -333,6 +340,18 @@ TEST_CASE("Quaternion threshold rejects rather than normalizing and keeps signed
     CHECK(std::signbit(q->x));
     CHECK_FALSE(readQuaternion(Json{{"q", {0, 0, 0, 1.000006F}}}, "q"));
     CHECK_FALSE(readQuaternion(Json{{"q", {0, 0, 0, .999994F}}}, "q"));
+}
+TEST_CASE("Unsigned cancellation epochs retain all 64 bits and reject lossy JSON numbers") {
+    const auto maximum = std::numeric_limits<std::uint64_t>::max();
+    const auto decoded = readUnsigned64(Json{{"epoch", maximum}}, "epoch");
+    REQUIRE(decoded);
+    CHECK(*decoded == maximum);
+    CHECK(readUnsigned64(Json{{"epoch", 0}}, "epoch") == 0);
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", -1}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", 1.0}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", 1.5}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", "1"}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json::object(), "epoch"));
 }
 TEST_CASE("Snapshots reacquire models and balance requests on success and failure") {
     FixtureReader reader;

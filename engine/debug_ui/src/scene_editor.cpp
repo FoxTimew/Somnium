@@ -108,6 +108,9 @@ void SceneEditor::draw(const scene::World& world, std::string_view selected,
         ImGui::TextWrapped("ID: %.*s", static_cast<int>(selected.size()), selected.data());
         if (ImGui::Button("Delete subtree"))
             queue({{"op", "delete"}, {"id", selected}});
+        ImGui::SameLine();
+        if (ImGui::Button("Duplicate subtree"))
+            queue({{"op", "duplicate"}, {"id", selected}});
         ImGui::TextUnformatted("Parent ID (empty = root)");
         ImGui::SetNextItemWidth(-95.F);
         ImGui::InputText("##parent", &m_parent);

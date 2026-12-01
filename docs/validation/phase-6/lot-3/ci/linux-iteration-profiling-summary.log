@@ -1,0 +1,108 @@
+Purged disposable build: `/home/foxti/somnium-ci/runs/46527921485-1/build` (3.73 GiB); reports retained under `/home/foxti/somnium-ci/runs/46527921485-1/logs/retired-builds`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46649896605-1/build`: 900.03 GiB (minimum 12 GiB)
+
+version-cmake: OK — 0.003 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-cmake.log`
+
+version-ninja: OK — 0.002 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-ninja.log`
+
+version-format: OK — 0.006 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-format.log`
+
+version-sccache: OK — 0.003 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-sccache.log`
+
+version-lfs: OK — 0.009 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-lfs.log`
+
+version-clang: OK — 0.022 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-clang.log`
+
+version-tidy: OK — 0.059 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/version-tidy.log`
+
+platform-packages: OK — 0.011 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/platform-packages.log`
+
+Host: Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39; free disk: 900 GiB
+
+Run evidence: `/home/foxti/somnium-ci/runs/46649896605-1`; shader cache: `/home/foxti/somnium-ci/cache/shaders/27f28f6db589cb6516ff548c`
+
+sccache previous server stop status: 2
+
+sccache-start: OK — 0.008 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/sccache-start.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46649896605-1`: 900.03 GiB (minimum 12 GiB)
+
+compiler-cache-dependencies: OK — 6.485 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/compiler-cache-dependencies.log`
+
+Free space before build in `/home/foxti/somnium-ci/cache/shaders/27f28f6db589cb6516ff548c`: 900.03 GiB (minimum 12 GiB)
+
+shader-toolchain: OK — 0.189 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/shader-toolchain.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling`: 900.03 GiB (minimum 12 GiB)
+
+configure-iteration-profiling: OK — 24.952 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/configure-iteration-profiling.log`
+
+Free space before build in `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling`: 900.03 GiB (minimum 12 GiB)
+
+build-iteration-profiling: OK — 425.667 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/build-iteration-profiling.log`
+
+test-iteration-profiling: OK — 95.789 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/test-iteration-profiling.log`
+
+Audio iteration-profiling: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-output.json`
+
+Audio iteration-profiling module-exchange: 79.959 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 96.232 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 127.761 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 52.415 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 58.379 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 51.953 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 57.771 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 50.297 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 96.304 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 72.716 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 97.138 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 95.745 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 113.070 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 74.154 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 84.905 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 70.939 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 171.646 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 53.346 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 88.455 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 85.276 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling module-rollback: 87.570 ms, prefill 78130 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling world-restore: 1.109 ms, prefill 12000 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Audio iteration-profiling stop-restore-before-cut: 0.652 ms, prefill 12000 frames, underruns 0, silent frames 0; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Module exchange iteration-profiling: 20 real-game samples, p95 127.761 ms, maximum 171.646 ms, prefill 78130 frames, 17 retained snapshots; `/home/foxti/somnium-ci/runs/46649896605-1/build/iteration-profiling/audio-lifecycle.json`
+
+Snapshot iteration-profiling: 200 samples, p95 0.247 ms, restore p95 0.440 ms, 16 retained states 556032 bytes; undo memory budget met: True
+
+gameplay-tracy: OK — 2.958 s — `/home/foxti/somnium-ci/runs/46649896605-1/logs/gameplay-tracy.log`
+
+Tracy connected: both game generations and 64 retained images validated — `/home/foxti/somnium-ci/runs/46649896605-1/gameplay-tracy`
+
+Iteration + Tracy: CPU contracts, Play/Edit windows and connected real module exchange; GPU validation remains in the required Debug jobs
+
+**success**: iteration-profiling. Evidence retained locally: `/home/foxti/somnium-ci/runs/46649896605-1`
+
+Total: 562.609 seconds; warm per-push objective: < 3600 seconds per runner
+

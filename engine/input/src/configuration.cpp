@@ -170,6 +170,12 @@ Result<AxisId> Configuration::axis(std::string_view value) const {
             return AxisId{static_cast<std::uint32_t>(i)};
     return error(value, "unknown axis");
 }
+Result<ContextId> Configuration::context(std::string_view value) const {
+    for (std::size_t i = 0; i < m_contexts.size(); ++i)
+        if (m_contexts[i].name == value)
+            return ContextId{static_cast<std::uint32_t>(i)};
+    return error(value, "unknown context");
+}
 Result<Configuration> Configuration::load(const core::ByteReader& reader, std::string_view path) {
     auto bytes = reader.read(path);
     if (!bytes)
@@ -180,12 +186,46 @@ Result<Configuration> Configuration::load(const core::ByteReader& reader, std::s
         result.error().message = std::string(path) + ": " + result.error().message;
     return result;
 }
-Result<Configuration> Configuration::parse(std::string_view text) {
+Result<std::string> Configuration::migrateV1(std::string_view text) {
     auto root = Json::parse(text, nullptr, false);
     if (root.is_discarded() || !fields(root, {"version", "actions", "axes"}) ||
         !root["version"].is_number_integer() || root["version"] != 1 ||
         !root["actions"].is_array() || !root["axes"].is_array())
         return error("mapping", "expected version 1 actions/axes arrays");
+    Json context = {{"name", "Default"}, {"actions", Json::array()}, {"axes", Json::array()}};
+    for (auto category : {"actions", "axes"}) {
+        const bool action = std::string_view(category) == "actions";
+        for (auto& value : root[category]) {
+            if (!(action ? fields(value, {"name", "bindings"})
+                         : fields(value, {"name", "bindings", "mode"})))
+                return error(category, "unknown or missing version 1 field");
+            context[category].push_back({{"name", value["name"]}, {"bindings", value["bindings"]}});
+            value.erase("bindings");
+        }
+    }
+    root["version"] = 2;
+    root["contexts"] = Json::array({std::move(context)});
+    auto migrated = root.dump();
+    auto valid = parse(migrated);
+    if (!valid)
+        return tl::unexpected(valid.error());
+    return migrated;
+}
+Result<Configuration> Configuration::parse(std::string_view text) {
+    auto root = Json::parse(text, nullptr, false);
+    if (root.is_object() && root.contains("version") && root["version"] == 1) {
+        auto migrated = migrateV1(text);
+        if (!migrated)
+            return tl::unexpected(migrated.error());
+        return parse(*migrated);
+    }
+    if (root.is_discarded() || !fields(root, {"version", "actions", "axes", "contexts"}) ||
+        !root["version"].is_number_integer() || root["version"] != 2 ||
+        !root["actions"].is_array() || !root["axes"].is_array() || !root["contexts"].is_array() ||
+        root["contexts"].empty())
+        return error("mapping", "expected version 2 actions/axes and nonempty contexts arrays");
+    if (root["contexts"].size() > 64)
+        return error("mapping", "too many contexts (maximum 64)");
     if (root["actions"].size() + root["axes"].size() > 4096)
         return error("mapping", "too many controls");
     Configuration result;
@@ -195,48 +235,89 @@ Result<Configuration> Configuration::parse(std::string_view text) {
         for (std::size_t i = 0; i < root[category].size(); ++i) {
             const auto path = std::string(category) + "[" + std::to_string(i) + "]";
             const auto& value = root[category][i];
-            if (!(action ? fields(value, {"name", "bindings"})
-                         : fields(value, {"name", "bindings", "mode"})) ||
-                !value["bindings"].is_array() || value["bindings"].empty())
-                return error(path, "expected named nonempty bindings");
+            if (!(action ? fields(value, {"name"}) : fields(value, {"name", "mode"})))
+                return error(path, "unknown or missing control field");
             auto label = name(value["name"], path);
             if (!label)
                 return tl::unexpected(label.error());
             if (!names.insert(*label).second)
                 return error(path, "duplicate control name");
             if (action)
-                result.m_actions.push_back({*label, {}});
+                result.m_actions.push_back({*label});
             else {
                 if (value["mode"] != "rate" && value["mode"] != "delta")
                     return error(path, "mode must be rate or delta");
                 result.m_axes.push_back(
-                    {*label, value["mode"] == "rate" ? AxisMode::Rate : AxisMode::Delta, {}});
+                    {*label, value["mode"] == "rate" ? AxisMode::Rate : AxisMode::Delta});
             }
         }
     }
-    std::vector<std::pair<Source, std::string>> used;
-    for (auto category : {"actions", "axes"}) {
-        const bool action = std::string_view(category) == "actions";
-        for (std::size_t i = 0; i < root[category].size(); ++i) {
-            const auto& bindings = root[category][i]["bindings"];
-            auto& output = action ? result.m_actions[i].bindings : result.m_axes[i].bindings;
-            for (std::size_t j = 0; j < bindings.size(); ++j) {
-                const auto path = std::string(category) + "[" + std::to_string(i) + "].bindings[" +
-                                  std::to_string(j) + "]";
-                auto compiled =
-                    binding(bindings[j], action, action ? AxisMode::Rate : result.m_axes[i].mode,
-                            result, path);
-                if (!compiled)
-                    return tl::unexpected(compiled.error());
-                const auto source = compiled->source;
-                for (const auto& [other, location] : used)
-                    if (source.kind == other.kind && source.control == other.control &&
-                        (source.slot == other.slot || source.slot == -1 || other.slot == -1))
-                        return error(path, "physical source conflicts with " + location);
-                used.emplace_back(source, path);
-                output.push_back(*compiled);
+    names.clear();
+    for (std::size_t c = 0; c < root["contexts"].size(); ++c) {
+        const auto prefix = "contexts[" + std::to_string(c) + "]";
+        const auto& context = root["contexts"][c];
+        if (!fields(context, {"name", "actions", "axes"}) || !context["actions"].is_array() ||
+            !context["axes"].is_array())
+            return error(prefix, "expected named context with actions/axes arrays");
+        auto label = name(context["name"], prefix);
+        if (!label)
+            return tl::unexpected(label.error());
+        if (!names.insert(*label).second)
+            return error(prefix, "duplicate context name");
+        ContextDefinition compiledContext{*label, {}, {}};
+        compiledContext.actions.resize(result.m_actions.size());
+        compiledContext.axes.resize(result.m_axes.size());
+        std::vector<std::pair<Source, std::string>> used;
+        for (auto category : {"actions", "axes"}) {
+            const bool action = std::string_view(category) == "actions";
+            for (std::size_t i = 0; i < context[category].size(); ++i) {
+                const auto itemPath = prefix + "." + category + "[" + std::to_string(i) + "]";
+                const auto& value = context[category][i];
+                if (!fields(value, {"name", "bindings"}) || !value["bindings"].is_array() ||
+                    value["bindings"].empty())
+                    return error(itemPath, "expected named nonempty bindings");
+                auto controlName = name(value["name"], itemPath);
+                if (!controlName)
+                    return tl::unexpected(controlName.error());
+                std::uint32_t index = 0;
+                if (action) {
+                    auto id = result.action(*controlName);
+                    if (!id)
+                        return error(itemPath, "unknown action");
+                    index = id->value;
+                } else {
+                    auto id = result.axis(*controlName);
+                    if (!id)
+                        return error(itemPath, "unknown axis");
+                    index = id->value;
+                }
+                auto& output =
+                    action ? compiledContext.actions[index] : compiledContext.axes[index];
+                if (!output.empty())
+                    return error(itemPath, "duplicate control bindings in context");
+                const auto& bindings = value["bindings"];
+                for (std::size_t j = 0; j < bindings.size(); ++j) {
+                    const auto path = itemPath + ".bindings[" + std::to_string(j) + "]";
+                    auto compiled =
+                        binding(bindings[j], action,
+                                action ? AxisMode::Rate : result.m_axes[index].mode, result, path);
+                    if (!compiled)
+                        return tl::unexpected(compiled.error());
+                    const auto source = compiled->source;
+                    for (const auto& [other, location] : used)
+                        if (source.kind == other.kind && source.control == other.control &&
+                            (source.slot == other.slot || source.slot == -1 || other.slot == -1))
+                            return error(path, "physical source conflicts with " + location);
+                    used.emplace_back(source, path);
+                    output.push_back(*compiled);
+                }
             }
         }
+        for (const auto& axis : compiledContext.axes)
+            for (const auto& item : axis)
+                if (item.held && compiledContext.actions[item.held->value].empty())
+                    return error(prefix, "held action has no bindings in this context");
+        result.m_contexts.push_back(std::move(compiledContext));
     }
     return result;
 }

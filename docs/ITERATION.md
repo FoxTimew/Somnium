@@ -100,6 +100,14 @@ intacte. Les modifications de brouillon doivent être appliquées avant Save.
 
 ## Jouer, arrêter, enregistrer
 
+**Duplicate subtree** copie l’entité sélectionnée et ses descendants, avec de
+nouveaux PersistentId. Les codecs ordinaires lisent chaque copie ; leur résolveur
+remappe les références internes (notamment Door → pivot) et conserve les références
+externes ainsi que le parent externe. L’ordre reste canonique par ID. L’opération
+est transactionnelle et appartient à la pile Undo/Redo ; Save conserve cette pile.
+Le rejeu d’édition utilise `{"op":"duplicate","id":"door-west"}`. La preuve
+requise duplique une vraie porte de la cour, la déplace, annule, rétablit et enregistre.
+
 Sans `--mode edit`, le sandbox démarre en Jeu. **Play** prend un instantané,
 restaure un candidat puis appelle start au tick courant. **Stop** arrête le jeu
 et restaure exactement l’état d’édition, y compris les historiques, les IDs et

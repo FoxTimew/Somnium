@@ -6,6 +6,7 @@
 
 #include "input_translation.hpp"
 #include <somnium/core/assert.hpp>
+#include <somnium/core/conventions.hpp>
 #include <somnium/core/log.hpp>
 #include <somnium/core/profile.hpp>
 
@@ -15,6 +16,7 @@
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 
@@ -60,9 +62,11 @@ Platform::~Platform() {
 }
 
 Result<std::unique_ptr<Platform>> Platform::create(const WindowConfig& config) {
-    if (config.width <= 0 || config.height <= 0 ||
+    if (config.width < static_cast<int>(core::kUiReferenceWidth) ||
+        config.height < static_cast<int>(core::kUiReferenceHeight) ||
         config.title.find('\0') != std::string_view::npos) {
-        return tl::unexpected(Error{ErrorCode::InvalidArgument, "Invalid window configuration"});
+        return tl::unexpected(
+            Error{ErrorCode::InvalidArgument, "Invalid window configuration (minimum 960x540)"});
     }
     auto session = createHeadless();
     if (!session) {
@@ -74,6 +78,10 @@ Result<std::unique_ptr<Platform>> Platform::create(const WindowConfig& config) {
     if (!(*session)->m_impl->window) {
         return tl::unexpected(Error{ErrorCode::Platform, SDL_GetError()});
     }
+    if (!SDL_SetWindowMinimumSize((*session)->m_impl->window,
+                                  static_cast<int>(core::kUiReferenceWidth),
+                                  static_cast<int>(core::kUiReferenceHeight)))
+        return tl::unexpected(Error{ErrorCode::Platform, SDL_GetError()});
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
         return tl::unexpected(Error{ErrorCode::Platform, SDL_GetError()});
     (*session)->m_impl->input.reserve(128);
@@ -122,9 +130,31 @@ Events Platform::pollEvents(std::uint64_t nextStep) {
                 }
             }
         }
-        if (!m_impl->replay)
+        if (!m_impl->replay) {
+            int width = 0, height = 0;
+            if (m_impl->window && SDL_GetWindowSize(m_impl->window, &width, &height) && width > 0 &&
+                height > 0) {
+                const core::Extent2D extent{static_cast<std::uint32_t>(width),
+                                            static_cast<std::uint32_t>(height)};
+                if (auto pointer = detail::translatePointer(event, nextStep, extent))
+                    m_impl->input.push_back(*pointer);
+                else if ((event.type == SDL_EVENT_WINDOW_MOUSE_ENTER ||
+                          event.type == SDL_EVENT_WINDOW_RESIZED ||
+                          event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) &&
+                         event.window.windowID == SDL_GetWindowID(m_impl->window)) {
+                    core::InputEvent pointerEvent{.kind = core::InputEventKind::PointerPosition,
+                                                  .step = nextStep};
+                    auto& position = pointerEvent.pointer;
+                    SDL_GetMouseState(&position.x, &position.y);
+                    position.extent = extent;
+                    position.present =
+                        (SDL_GetWindowFlags(m_impl->window) & SDL_WINDOW_MOUSE_FOCUS) != 0;
+                    m_impl->input.push_back(pointerEvent);
+                }
+            }
             if (auto input = detail::translateInput(event, nextStep))
                 m_impl->input.push_back(*input);
+        }
         if (event.type == SDL_EVENT_QUIT) {
             result.quitRequested = true;
         } else if (m_impl->window && event.type >= SDL_EVENT_WINDOW_FIRST &&
@@ -149,6 +179,14 @@ void Platform::setReplay(InputReplay replay) {
 }
 bool Platform::replaying() const {
     return m_impl->replay.has_value();
+}
+Result<core::Extent2D> Platform::pixelExtent() const {
+    SOMNIUM_VERIFY(m_impl->owner == std::this_thread::get_id());
+    int width = 0, height = 0;
+    if (!m_impl->window || !SDL_GetWindowSizeInPixels(m_impl->window, &width, &height) ||
+        width < 0 || height < 0)
+        return tl::unexpected(Error{ErrorCode::Platform, "Cannot obtain window pixel extent"});
+    return core::Extent2D{static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height)};
 }
 Result<std::span<const core::InputEvent>> Platform::replayEvents(std::uint64_t step) {
     SOMNIUM_VERIFY(m_impl->owner == std::this_thread::get_id());

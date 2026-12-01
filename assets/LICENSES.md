@@ -1,6 +1,13 @@
 <!-- Provenance des assets source livrés avec le sandbox. -->
 # Licences des assets
 
+`fonts/noto/NotoSans-Regular.ttf` : Noto Sans 2.015, SIL Open Font License 1.1,
+texte intégral `fonts/noto/OFL.txt`. Source, archive et SHA-256 sont épinglés dans
+`fonts/noto/provenance.json` (mêmes octets que le spike UI approuvé). Les atlas
+natifs 1× à 4× et leurs métriques sont générés hors ligne par `tools/fonts/` avec
+stb_truetype épinglé ; produits et licence installés, aucune police TTF ouverte
+par le moteur.
+
 `models/orbit-cube.glb` : création originale du projet Somnium, 2026, dédiée
 au domaine public sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 Géométrie, atlas de six couleurs et matériaux produits analytiquement par
@@ -49,3 +56,14 @@ CC0 1.0. Impacts courts, grincement et ambiance bouclée synthétisés par
 et enveloppes entières), sans enregistrement ni matériau tiers. PCM mono 16 bits,
 48 kHz ; durées 0,12 s, 0,6 s et 4 s. `audio/provenance.json` identifie chaque
 fichier par SHA-256 ; `--verify` ne modifie rien, régénération explicite seulement.
+
+`models/playable-{key,exit}.glb` : créations originales Somnium, 2026, CC0 1.0.
+Clé dorée et portail vert composés de boîtes par `tools/assets/generate_playable.py`,
+sans matériau tiers. Le même outil produit les commandes d’édition du niveau ;
+`scenes/playable.json` est le fichier canonique enregistré par l’éditeur réel.
+
+`audio/ui-{navigate,confirm,refuse}.wav` et `audio/key-pickup.wav` : créations
+originales Somnium, 2026, CC0 1.0. Notes synthétisées en arithmétique entière par
+`tools/assets/generate_audio.py`, PCM mono 16 bits à 48 kHz ; aucune prise de son.
+Empreintes et durées dans `audio/provenance.json`. Les trois WAV de la cour
+conservent leurs octets et leurs empreintes.

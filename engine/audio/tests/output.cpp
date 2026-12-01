@@ -3,6 +3,7 @@
 #include "allocation_probe.hpp"
 #include "audio_observer.hpp"
 #include "fixtures.hpp"
+#include <SDL3/SDL_audio.h>
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -71,6 +72,84 @@ void signal(Device& device, const audio::testing::Observer& observer) {
         SDL_Delay(1);
     }
     require(observer.read().firstSignalNs != 0, "Signal did not reach postmix");
+}
+nlohmann::json gameplayPause(Device& device, audio::testing::Observer& observer,
+                             assets::SoundHandle sound, bool exact) {
+    check(device.stopAll());
+    check(device.setSettings({1, false}));
+    const auto gameplay = take(device.play({sound, {{0, 0, 0}, .03125F}, 0, true}));
+    const auto interface =
+        take(device.play({sound, {{0, 0, 0}, .015625F}, 0, true, core::AudioUsage::Interface}));
+    pump(device, 100);
+    const auto started = device.statistics().started;
+    const auto underruns = device.statistics().underruns;
+    const auto wait = std::max<std::uint64_t>(
+        80, (3000ULL * device.info().bufferFrames + device.info().sampleRate - 1) /
+                device.info().sampleRate);
+    std::array<double, 20> suspension{}, resumption{};
+    std::uint64_t silent = 0;
+    for (std::size_t sample = 0; sample < suspension.size(); ++sample) {
+        check(device.refill({}));
+        auto begin = SDL_GetTicksNS();
+        check(device.setGameplayPaused(true));
+        suspension[sample] = static_cast<double>(SDL_GetTicksNS() - begin) / 1'000'000.;
+        const auto queue = take(detail::Access::queuedFrames(device, gameplay));
+        const auto time = take(device.state(gameplay)).playback.time;
+        pump(device, wait);
+        check(observer.reset(exact ? std::optional<float>(.0078125F) : std::nullopt));
+        pump(device, wait);
+        const auto paused = observer.read();
+        require(paused.callbacks && paused.signalSamples && !paused.incorrectSamples &&
+                    !paused.silentFrames,
+                "Interface output stopped or gameplay remained audible during suspension");
+        require(take(detail::Access::queuedFrames(device, gameplay)) == queue,
+                "Suspension consumed or refilled gameplay queue");
+        check(device.advance(core::kFixedStepSeconds));
+        require(take(device.state(gameplay)).playback.time == time &&
+                    take(device.state(interface)).playback.time > time,
+                "Suspension advanced gameplay clock or froze interface clock");
+        begin = SDL_GetTicksNS();
+        check(device.setGameplayPaused(false));
+        resumption[sample] = static_cast<double>(SDL_GetTicksNS() - begin) / 1'000'000.;
+        pump(device, wait);
+        check(observer.reset(exact ? std::optional<float>(.0234375F) : std::nullopt));
+        pump(device, wait);
+        const auto resumed = observer.read();
+        require(resumed.callbacks && resumed.signalSamples && !resumed.incorrectSamples,
+                "Gameplay output did not resume with interface output");
+        silent += resumed.silentFrames + paused.silentFrames;
+        require(device.statistics().underruns == underruns && !silent,
+                "Suspension/resumption caused an underrun");
+    }
+    // A real SDL error, rather than a replacement implementation of BindAudioStreams.
+    check(device.setGameplayPaused(true));
+    const auto queue = take(detail::Access::queuedFrames(device, gameplay));
+    const auto original =
+        detail::Access::exchangeBindingDevice(device, SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK);
+    const auto rejected = device.setGameplayPaused(false);
+    (void)detail::Access::exchangeBindingDevice(device, original);
+    require(!rejected && device.gameplayPaused() &&
+                take(detail::Access::queuedFrames(device, gameplay)) == queue,
+            "Failed resume changed the paused state or its queue");
+    check(device.setGameplayPaused(false));
+    pump(device, wait);
+    require(device.statistics().started == started, "Pause restarted a voice");
+    const auto p95 = [](auto samples) {
+        std::sort(samples.begin(), samples.end());
+        return samples[18];
+    };
+    nlohmann::json report{{"suspension_ms", suspension},
+                          {"resumption_ms", resumption},
+                          {"suspension_p95_ms", p95(suspension)},
+                          {"resumption_p95_ms", p95(resumption)},
+                          {"underruns", device.statistics().underruns - underruns},
+                          {"silent_frames", silent},
+                          {"queue_and_voice_preserved", true},
+                          {"interface_continuous", true},
+                          {"bind_failure_preserves_pause", true},
+                          {"scope", "SDL atomic stream binding and postmix; not acoustic output"}};
+    check(device.stopAll());
+    return report;
 }
 } // namespace
 int main(int argc, char** argv) {
@@ -165,6 +244,7 @@ int main(int argc, char** argv) {
     report["pause_preserves_voice"] = true;
     report["mute_exact"] = true;
     check(device->stopAll());
+    report["gameplay_pause"] = gameplayPause(*device, *observer, mono, mode == "dummy");
     std::array<Voice, core::kMaxAudioVoices> voices{};
     Source low;
     low.gain = 0.02F;

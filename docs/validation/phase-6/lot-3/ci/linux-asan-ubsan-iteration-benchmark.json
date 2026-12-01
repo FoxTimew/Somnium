@@ -1,0 +1,18 @@
+{
+  "budget_retained_bytes": 16777216,
+  "canonical_bytes": 23979,
+  "configuration": "Debug",
+  "entities": 22,
+  "max_ms": 1.92114,
+  "p50_ms": 1.525649,
+  "p95_ms": 1.736441,
+  "restore_max_ms": 4.305383,
+  "restore_p50_ms": 2.509159,
+  "restore_p95_ms": 2.842846,
+  "retained_16_bytes": 556032,
+  "samples": 200,
+  "scene": "scenes/courtyard.json",
+  "undo_memory_budget_met": true,
+  "version": 2,
+  "warmup": 20
+}

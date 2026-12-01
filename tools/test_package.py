@@ -40,7 +40,8 @@ with tempfile.TemporaryDirectory(prefix="somnium-package-") as temporary:
     cwd = root / "unrelated-working-directory"
     cwd.mkdir()
     def launch():
-        return subprocess.run([str(executable), "--frames", "12"], cwd=cwd,
+        return subprocess.run([str(executable), "--scene", scene_path,
+                               "--input", "input/" + args.input.name, "--frames", "12"], cwd=cwd,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30)
     missing = launch()
     print(missing.stdout)

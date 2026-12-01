@@ -1,0 +1,106 @@
+Purged disposable build: `C:\SomniumCI\runs\46648366984-1\build` (6.77 GiB); reports retained under `C:\SomniumCI\runs\46648366984-1\logs\retired-builds`
+
+Free space before build in `C:\SomniumCI\runs\46649896605-1\build`: 18.73 GiB (minimum 12 GiB)
+
+Windows session: 1; window mode: interactive
+
+version-cmake: OK — 0.063 s — `C:\SomniumCI\runs\46649896605-1\logs\version-cmake.log`
+
+version-ninja: OK — 0.078 s — `C:\SomniumCI\runs\46649896605-1\logs\version-ninja.log`
+
+version-format: OK — 0.125 s — `C:\SomniumCI\runs\46649896605-1\logs\version-format.log`
+
+version-sccache: OK — 0.063 s — `C:\SomniumCI\runs\46649896605-1\logs\version-sccache.log`
+
+version-lfs: OK — 1.062 s — `C:\SomniumCI\runs\46649896605-1\logs\version-lfs.log`
+
+Host: Windows-11-10.0.26300-SP0; free disk: 18 GiB
+
+Run evidence: `C:\SomniumCI\runs\46649896605-1`; shader cache: `C:\SomniumCI\cache\shaders\79064eaeb25e17cf6b4d2ebd`
+
+sccache previous server stop status: 2
+
+sccache-start: OK — 0.063 s — `C:\SomniumCI\runs\46649896605-1\logs\sccache-start.log`
+
+Free space before build in `C:\SomniumCI\runs\46649896605-1`: 18.73 GiB (minimum 12 GiB)
+
+compiler-cache-dependencies: OK — 3.063 s — `C:\SomniumCI\runs\46649896605-1\logs\compiler-cache-dependencies.log`
+
+Free space before build in `C:\SomniumCI\cache\shaders\79064eaeb25e17cf6b4d2ebd`: 18.73 GiB (minimum 12 GiB)
+
+shader-toolchain: OK — 1.109 s — `C:\SomniumCI\runs\46649896605-1\logs\shader-toolchain.log`
+
+Free space before build in `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling`: 18.73 GiB (minimum 12 GiB)
+
+configure-iteration-profiling: OK — 20.453 s — `C:\SomniumCI\runs\46649896605-1\logs\configure-iteration-profiling.log`
+
+Free space before build in `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling`: 18.72 GiB (minimum 12 GiB)
+
+build-iteration-profiling: OK — 463.157 s — `C:\SomniumCI\runs\46649896605-1\logs\build-iteration-profiling.log`
+
+iteration-profiling: Ninja header dependencies belong to this checkout for 162 project objects
+
+test-iteration-profiling: OK — 137.735 s — `C:\SomniumCI\runs\46649896605-1\logs\test-iteration-profiling.log`
+
+Audio iteration-profiling: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-output.json`
+
+Audio iteration-profiling module-exchange: 165.249 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 125.875 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 138.530 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 146.104 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 164.671 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 128.882 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 132.556 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 129.430 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 132.528 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 141.351 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 132.095 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 165.697 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 132.768 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 126.632 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 150.845 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 141.933 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 156.681 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 134.945 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 149.450 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-exchange: 127.563 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling module-rollback: 258.903 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling world-restore: 1.893 ms, prefill 12000 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Audio iteration-profiling stop-restore-before-cut: 1.155 ms, prefill 12000 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Module exchange iteration-profiling: 20 real-game samples, p95 165.249 ms, maximum 165.697 ms, prefill 78130 frames, 17 retained snapshots; `C:\SomniumCI\runs\46649896605-1\build\iteration-profiling\audio-lifecycle.json`
+
+Snapshot iteration-profiling: 200 samples, p95 0.409 ms, restore p95 0.748 ms, 16 retained states 552176 bytes; undo memory budget met: True
+
+gameplay-tracy: OK — 6.063 s — `C:\SomniumCI\runs\46649896605-1\logs\gameplay-tracy.log`
+
+Tracy connected: both game generations and 64 retained images validated — `C:\SomniumCI\runs\46649896605-1\gameplay-tracy`
+
+Iteration + Tracy: CPU contracts, Play/Edit windows and connected real module exchange; GPU validation remains in the required Debug jobs
+
+**success**: iteration-profiling. Evidence retained locally: `C:\SomniumCI\runs\46649896605-1`
+
+Total: 642.875 seconds; warm per-push objective: < 3600 seconds per runner
+

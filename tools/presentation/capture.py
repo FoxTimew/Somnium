@@ -17,12 +17,12 @@ from compare import read_png, write_png
 from run import native_validation_error
 
 
-def convert_frame(prefix, steps):
+def convert_frame(prefix, steps, *, debug_ui=True):
     metadata = json.loads(prefix.with_suffix(".json").read_text(encoding="utf-8"))
     if (metadata.get("version") != 1 or metadata.get("format") != "RGBA8" or
             metadata.get("encoding") != "sRGB" or metadata.get("source") != "engine-composed-frame" or
-            metadata.get("steps") != steps or metadata.get("debug_ui") is not True):
-        raise ValueError("Invalid composed frame metadata (exact replay step and UI required)")
+            metadata.get("steps") != steps or metadata.get("debug_ui") is not debug_ui):
+        raise ValueError("Invalid composed frame metadata (exact replay step and debug UI contract required)")
     width, height = metadata.get("width"), metadata.get("height")
     if any(type(value) is not int or value <= 0 or value > 16384 for value in (width, height)):
         raise ValueError("Invalid composed frame extent")
@@ -81,6 +81,8 @@ def main():
                 for suffix in [".rgba", ".json", ".png"]:
                     prefix.with_suffix(suffix).unlink(missing_ok=True)
                 command = [str(executable), "--backend", backend, "--replay", scenario["replay"],
+                           "--scene", scenario.get("scene", "scenes/courtyard.json"),
+                           "--input", scenario.get("input", "input/courtyard.json"),
                            "--capture-step", str(steps), "--capture-output", str(prefix)]
                 process = subprocess.Popen(command, cwd=output, env=environment, stdout=log, stderr=subprocess.STDOUT)
                 try:

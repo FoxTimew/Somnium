@@ -1,0 +1,425 @@
+{
+  "version": 2,
+  "events": [
+    {
+      "step": 5,
+      "kind": "key",
+      "control": "Return",
+      "down": true
+    },
+    {
+      "step": 6,
+      "kind": "key",
+      "control": "Return",
+      "down": false
+    },
+    {
+      "step": 10,
+      "kind": "key",
+      "control": "D",
+      "down": true
+    },
+    {
+      "step": 110,
+      "kind": "key",
+      "control": "D",
+      "down": false
+    },
+    {
+      "step": 115,
+      "kind": "key",
+      "control": "W",
+      "down": true
+    },
+    {
+      "step": 205,
+      "kind": "key",
+      "control": "W",
+      "down": false
+    },
+    {
+      "step": 210,
+      "kind": "key",
+      "control": "E",
+      "down": true
+    },
+    {
+      "step": 211,
+      "kind": "key",
+      "control": "E",
+      "down": false
+    },
+    {
+      "step": 215,
+      "kind": "key",
+      "control": "W",
+      "down": true
+    },
+    {
+      "step": 255,
+      "kind": "key",
+      "control": "W",
+      "down": false
+    },
+    {
+      "step": 260,
+      "kind": "key",
+      "control": "S",
+      "down": true
+    },
+    {
+      "step": 280,
+      "kind": "key",
+      "control": "S",
+      "down": false
+    },
+    {
+      "step": 285,
+      "kind": "key",
+      "control": "A",
+      "down": true
+    },
+    {
+      "step": 385,
+      "kind": "key",
+      "control": "A",
+      "down": false
+    },
+    {
+      "step": 390,
+      "kind": "key",
+      "control": "E",
+      "down": true
+    },
+    {
+      "step": 391,
+      "kind": "key",
+      "control": "E",
+      "down": false
+    },
+    {
+      "step": 455,
+      "kind": "key",
+      "control": "W",
+      "down": true
+    },
+    {
+      "step": 535,
+      "kind": "key",
+      "control": "W",
+      "down": false
+    },
+    {
+      "step": 540,
+      "kind": "key",
+      "control": "E",
+      "down": true
+    },
+    {
+      "step": 541,
+      "kind": "key",
+      "control": "E",
+      "down": false
+    },
+    {
+      "step": 545,
+      "kind": "key",
+      "control": "Escape",
+      "down": true
+    },
+    {
+      "step": 546,
+      "kind": "key",
+      "control": "Escape",
+      "down": false
+    },
+    {
+      "step": 548,
+      "kind": "key",
+      "control": "Down",
+      "down": true
+    },
+    {
+      "step": 549,
+      "kind": "key",
+      "control": "Down",
+      "down": false
+    },
+    {
+      "step": 550,
+      "kind": "key",
+      "control": "Up",
+      "down": true
+    },
+    {
+      "step": 551,
+      "kind": "key",
+      "control": "Up",
+      "down": false
+    },
+    {
+      "step": 664,
+      "kind": "pointer",
+      "x": 640,
+      "y": 350,
+      "width": 1280,
+      "height": 720,
+      "present": true
+    },
+    {
+      "step": 664,
+      "kind": "mouseButton",
+      "control": "Left",
+      "down": true
+    },
+    {
+      "step": 665,
+      "kind": "mouseButton",
+      "control": "Left",
+      "down": false
+    },
+    {
+      "step": 666,
+      "kind": "pointer",
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 720,
+      "present": false
+    },
+    {
+      "step": 675,
+      "kind": "key",
+      "control": "S",
+      "down": true
+    },
+    {
+      "step": 765,
+      "kind": "key",
+      "control": "S",
+      "down": false
+    },
+    {
+      "step": 770,
+      "kind": "key",
+      "control": "D",
+      "down": true
+    },
+    {
+      "step": 870,
+      "kind": "key",
+      "control": "D",
+      "down": false
+    },
+    {
+      "step": 875,
+      "kind": "key",
+      "control": "W",
+      "down": true
+    },
+    {
+      "step": 895,
+      "kind": "key",
+      "control": "W",
+      "down": false
+    },
+    {
+      "step": 900,
+      "kind": "key",
+      "control": "E",
+      "down": true
+    },
+    {
+      "step": 901,
+      "kind": "key",
+      "control": "E",
+      "down": false
+    },
+    {
+      "step": 965,
+      "kind": "key",
+      "control": "W",
+      "down": true
+    },
+    {
+      "step": 1075,
+      "kind": "key",
+      "control": "W",
+      "down": false
+    },
+    {
+      "step": 1090,
+      "kind": "key",
+      "control": "Return",
+      "down": true
+    },
+    {
+      "step": 1091,
+      "kind": "key",
+      "control": "Return",
+      "down": false
+    },
+    {
+      "step": 1092,
+      "kind": "mouseButton",
+      "control": "Right",
+      "down": true
+    },
+    {
+      "step": 1093,
+      "kind": "mouseMotion",
+      "x": 15,
+      "y": -5
+    },
+    {
+      "step": 1094,
+      "kind": "mouseButton",
+      "control": "Right",
+      "down": false
+    },
+    {
+      "step": 1094,
+      "kind": "key",
+      "control": "R",
+      "down": true
+    },
+    {
+      "step": 1095,
+      "kind": "key",
+      "control": "R",
+      "down": false
+    },
+    {
+      "step": 1095,
+      "kind": "key",
+      "control": "Escape",
+      "down": true
+    },
+    {
+      "step": 1096,
+      "kind": "key",
+      "control": "Escape",
+      "down": false
+    },
+    {
+      "step": 1097,
+      "kind": "key",
+      "control": "Down",
+      "down": true
+    },
+    {
+      "step": 1098,
+      "kind": "key",
+      "control": "Down",
+      "down": false
+    },
+    {
+      "step": 1099,
+      "kind": "key",
+      "control": "Down",
+      "down": true
+    },
+    {
+      "step": 1100,
+      "kind": "key",
+      "control": "Down",
+      "down": false
+    },
+    {
+      "step": 1101,
+      "kind": "key",
+      "control": "Return",
+      "down": true
+    },
+    {
+      "step": 1102,
+      "kind": "key",
+      "control": "Return",
+      "down": false
+    },
+    {
+      "step": 1105,
+      "kind": "key",
+      "control": "Return",
+      "down": true
+    },
+    {
+      "step": 1106,
+      "kind": "key",
+      "control": "Return",
+      "down": false
+    },
+    {
+      "step": 1110,
+      "kind": "key",
+      "control": "Escape",
+      "down": true
+    },
+    {
+      "step": 1111,
+      "kind": "key",
+      "control": "Escape",
+      "down": false
+    },
+    {
+      "step": 1112,
+      "kind": "key",
+      "control": "Down",
+      "down": true
+    },
+    {
+      "step": 1113,
+      "kind": "key",
+      "control": "Down",
+      "down": false
+    },
+    {
+      "step": 1114,
+      "kind": "key",
+      "control": "Down",
+      "down": true
+    },
+    {
+      "step": 1115,
+      "kind": "key",
+      "control": "Down",
+      "down": false
+    },
+    {
+      "step": 1116,
+      "kind": "key",
+      "control": "Return",
+      "down": true
+    },
+    {
+      "step": 1117,
+      "kind": "key",
+      "control": "Return",
+      "down": false
+    },
+    {
+      "step": 1119,
+      "kind": "key",
+      "control": "Down",
+      "down": true
+    },
+    {
+      "step": 1120,
+      "kind": "key",
+      "control": "Down",
+      "down": false
+    },
+    {
+      "step": 1121,
+      "kind": "key",
+      "control": "Return",
+      "down": true
+    },
+    {
+      "step": 1122,
+      "kind": "key",
+      "control": "Return",
+      "down": false
+    }
+  ]
+}

@@ -3,6 +3,44 @@
 #include "input_translation.hpp"
 #include <SDL3/SDL_mouse.h>
 #include <doctest/doctest.h>
+#include <somnium/platform/platform.hpp>
+
+TEST_CASE("Absolute pointer and relative camera motion remain distinct neutral events") {
+    SDL_Event event{};
+    event.type = SDL_EVENT_MOUSE_MOTION;
+    event.motion.x = 100.5F;
+    event.motion.y = 40;
+    event.motion.xrel = -3;
+    event.motion.yrel = 7;
+    auto pointer = somnium::platform::detail::translatePointer(event, 7, {1280, 720});
+    auto motion = somnium::platform::detail::translateInput(event, 7);
+    REQUIRE(pointer);
+    REQUIRE(motion);
+    if (!pointer || !motion)
+        return;
+    CHECK(pointer->step == 7);
+    CHECK(pointer->pointer.x == 100.5F);
+    CHECK(pointer->pointer.extent.height == 720);
+    CHECK(pointer->pointer.present);
+    CHECK(motion->x == -3);
+    CHECK(motion->y == 7);
+    event.type = SDL_EVENT_MOUSE_BUTTON_UP;
+    event.button.x = -2;
+    event.button.y = 8;
+    pointer = somnium::platform::detail::translatePointer(event, 8, {960, 540});
+    REQUIRE(pointer);
+    if (!pointer)
+        return;
+    CHECK(pointer->pointer.x == -2);
+    event.type = SDL_EVENT_WINDOW_MOUSE_LEAVE;
+    pointer = somnium::platform::detail::translatePointer(event, 9, {960, 540});
+    REQUIRE(pointer);
+    if (!pointer)
+        return;
+    CHECK_FALSE(pointer->pointer.present);
+    CHECK_FALSE(somnium::platform::Platform::create({"Too small", 959, 540}));
+    CHECK_FALSE(somnium::platform::Platform::create({"Too small", 960, 539}));
+}
 
 TEST_CASE("Native controls become raw Somnium events stamped with the next step") {
     SDL_Event event{};

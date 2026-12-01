@@ -1,0 +1,20 @@
+Internal ctest changing into directory: C:/SomniumCI/runs/phase6-lot2-local/build/iteration
+Test project C:/SomniumCI/runs/phase6-lot2-local/build/iteration
+    Start 11: somnium_audio_tests
+1/7 Test #11: somnium_audio_tests ..............   Passed    1.89 sec
+    Start 12: somnium_audio_output
+2/7 Test #12: somnium_audio_output .............   Passed   12.85 sec
+    Start 19: somnium_play_session_tests
+3/7 Test #19: somnium_play_session_tests .......   Passed    0.07 sec
+    Start 22: somnium_scene_audio_tests
+4/7 Test #22: somnium_scene_audio_tests ........   Passed    0.12 sec
+    Start 29: somnium_game_module_tests
+5/7 Test #29: somnium_game_module_tests ........   Passed   12.99 sec
+    Start 32: somnium_gameplay_tests
+6/7 Test #32: somnium_gameplay_tests ...........   Passed    7.76 sec
+    Start 34: somnium_editor_tests
+7/7 Test #34: somnium_editor_tests .............   Passed   20.53 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =  56.24 sec

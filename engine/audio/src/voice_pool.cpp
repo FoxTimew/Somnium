@@ -58,6 +58,9 @@ Result<void> validateListener(const Listener& listener) {
     return {};
 }
 Result<Voice> VoicePool::play(const VoiceState& state) {
+    if (state.playback.usage != core::AudioUsage::Gameplay &&
+        state.playback.usage != core::AudioUsage::Interface)
+        return tl::unexpected(invalid("Unknown audio usage"));
     auto valid = validateSource(state.playback.source);
     if (!valid)
         return tl::unexpected(valid.error());
@@ -106,16 +109,20 @@ Result<void> VoicePool::update(Voice voice, const Source& source) {
     m_slots[voice.index].state.playback.source = source;
     return {};
 }
-Result<void> VoicePool::advance(double seconds) {
+Result<void> VoicePool::advance(double seconds, bool gameplayPaused) {
     if (!std::isfinite(seconds) || seconds < 0)
         return tl::unexpected(invalid("Invalid audio fixed-step delta"));
     if (seconds == 0)
         return {};
+    const auto advancing = [gameplayPaused](const Slot& slot) {
+        return slot.active &&
+               (!gameplayPaused || slot.state.playback.usage == core::AudioUsage::Interface);
+    };
     for (const auto& slot : m_slots)
-        if (slot.active && !std::isfinite(slot.state.playback.time + seconds))
+        if (advancing(slot) && !std::isfinite(slot.state.playback.time + seconds))
             return tl::unexpected(invalid("Audio clock overflow"));
     for (auto& slot : m_slots) {
-        if (!slot.active)
+        if (!advancing(slot))
             continue;
         slot.state.playback.time += seconds;
         if (!slot.state.playback.loop &&

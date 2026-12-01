@@ -40,6 +40,8 @@ include(CTest)
 include(cmake/Warnings.cmake)
 include(cmake/Sanitizers.cmake)
 include(cmake/Dependencies.cmake)
+include(cmake/Fonts.cmake)
+somnium_add_font(NAME noto SOURCE "${PROJECT_SOURCE_DIR}/assets/fonts/noto")
 
 if(MSVC)
     # CMake enables /EHsc by default. Remove it in our directory scope before
@@ -80,7 +82,7 @@ function(somnium_add_test target source module)
     add_test(NAME ${target} COMMAND ${target})
 endfunction()
 
-foreach(module core platform gpu renderer assets audio scene input debug_ui runtime)
+foreach(module core platform gpu renderer assets audio scene input ui debug_ui runtime)
     add_subdirectory(engine/${module})
 endforeach()
 add_subdirectory(game)

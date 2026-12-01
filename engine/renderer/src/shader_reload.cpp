@@ -55,14 +55,24 @@ Result<core::Bytes> ShaderProgram::read(std::string_view path) const {
 }
 Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_view manifest,
                                   std::span<const std::byte> document) {
+    constexpr std::array roles{ShaderRole{"vertex", true}, ShaderRole{"lambert", false},
+                               ShaderRole{"ambient", false}, ShaderRole{"skinned", true}};
+    return readProgram(reader, manifest, document, {"model", roles});
+}
+Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_view manifest,
+                                  std::span<const std::byte> document, ProgramSpec specification) {
     const auto canonical = core::logicalPath(manifest);
     const auto json = parse(document);
-    if (!canonical || *canonical != manifest || !json.is_object() ||
-        json.value("version", Json{}) != 1 || json.value("program", Json{}) != "model" ||
+    if (!flat(specification.name) || specification.roles.empty() ||
+        specification.roles.size() > 4 || !canonical || *canonical != manifest ||
+        !json.is_object() || json.value("version", Json{}) != 1 || !text(json, "program") ||
+        json["program"].get_ref<const std::string&>() != specification.name ||
         !text(json, "generation") || !text(json, "layout_sha256") || !object(json, "stages") ||
-        !object(json, "files") || json["stages"].size() != 4 || json["files"].size() != 24)
+        !object(json, "files") || json["stages"].size() != specification.roles.size() ||
+        json["files"].size() != specification.roles.size() * 6)
         return tl::unexpected(invalid());
     ShaderProgram program;
+    program.stages.resize(specification.roles.size());
     program.generation = json["generation"].get<std::string>();
     program.layout = json["layout_sha256"].get<std::string>();
     if (!hash(program.generation) || !hash(program.layout))
@@ -70,7 +80,8 @@ Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_vi
     const auto slash = manifest.find_last_of('/');
     const std::string directory(slash == std::string_view::npos ? ""
                                                                 : manifest.substr(0, slash + 1));
-    const std::string prefix = "model.generations/" + program.generation + "/";
+    const std::string prefix =
+        std::string(specification.name) + ".generations/" + program.generation + "/";
     Json descriptors = Json::object(), records = Json::object();
     std::size_t total = 0;
     for (const auto& [path, value] : json["files"].items()) {
@@ -97,17 +108,17 @@ Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_vi
     std::set<std::string> referenced;
     std::map<std::string, std::string> layouts;
     const auto fullPrefix = directory + prefix;
-    constexpr std::array roles = {"vertex", "lambert", "ambient", "skinned"};
+    const auto roles = specification.roles;
     for (std::size_t index = 0; index < roles.size(); ++index) {
-        const auto* role = roles[index];
+        const auto* role = roles[index].name;
         if (!text(json["stages"], role))
             return tl::unexpected(invalid());
         const auto path = json["stages"][role].get<std::string>();
         if (!path.starts_with(prefix) || !json["files"].contains(path))
             return tl::unexpected(invalid());
         const auto stage = parse(program.files.at(directory + path));
-        const auto expectedStage = index == 0 || index == 3 ? "vertex" : "fragment";
-        const auto expectedEntry = index == 0 || index == 3 ? "vsMain" : "psMain";
+        const auto expectedStage = roles[index].vertex ? "vertex" : "fragment";
+        const auto expectedEntry = roles[index].vertex ? "vsMain" : "psMain";
         if (!stage.is_object() || stage.value("version", Json{}) != 1 ||
             stage.value("stage", Json{}) != expectedStage ||
             stage.value("entrypoint", Json{}) != expectedEntry || !object(stage, "counts") ||
@@ -150,7 +161,8 @@ Result<ShaderProgram> readProgram(const core::ByteReader& reader, std::string_vi
     }
     if (referenced.size() != program.files.size())
         return tl::unexpected(invalid());
-    const Json identity = {{"program", "model"}, {"stages", records}, {"files", descriptors}};
+    const Json identity = {
+        {"program", specification.name}, {"stages", records}, {"files", descriptors}};
     if (sha(identity.dump(-1, ' ', true) + "\n") != program.generation)
         return tl::unexpected(invalid());
     std::string signature;

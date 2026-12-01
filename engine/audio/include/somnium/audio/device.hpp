@@ -4,6 +4,7 @@
 #include <glm/vec3.hpp>
 #include <memory>
 #include <somnium/assets/sound.hpp>
+#include <somnium/core/audio_usage.hpp>
 #include <somnium/core/export.hpp>
 #include <string>
 
@@ -34,6 +35,7 @@ struct Playback {
     Source source{};
     double time = 0;
     bool loop = false;
+    core::AudioUsage usage = core::AudioUsage::Gameplay;
 };
 struct VoiceState {
     Playback playback{};
@@ -75,13 +77,17 @@ class Device final {
     [[nodiscard]] SOMNIUM_ENGINE_API bool contains(Voice voice) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stop(Voice voice);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stopAll();
-    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds,
+                                                          bool advanceGameplay = true);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> refill(const Listener& listener);
     // Cold boundary only, at most two seconds; normal refill retains its two-block target.
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prefill(const Listener& listener,
                                                           std::uint32_t frames);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setPaused(bool paused);
     [[nodiscard]] SOMNIUM_ENGINE_API bool paused() const;
+    // Atomically detaches/reattaches gameplay streams, preserving their queued samples.
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setGameplayPaused(bool paused);
+    [[nodiscard]] SOMNIUM_ENGINE_API bool gameplayPaused() const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> setSettings(Settings settings);
     [[nodiscard]] SOMNIUM_ENGINE_API Settings settings() const;
     [[nodiscard]] SOMNIUM_ENGINE_API Statistics statistics() const;

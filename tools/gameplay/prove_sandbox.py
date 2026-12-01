@@ -57,6 +57,7 @@ def main() -> None:
         prefix.with_suffix(extension).unlink(missing_ok=True)
     log = output / "sandbox.log"
     command = [str(executable), "--backend", arguments.backend, "--watch-gameplay", "on",
+               "--scene", "scenes/courtyard.json", "--input", "input/courtyard.json",
                "--module-root", str(modules), "--replay", "replays/courtyard.json",
                "--capture-step", "540", "--capture-output", str(prefix)]
     writable = []

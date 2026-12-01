@@ -28,7 +28,7 @@ sol et pièces, collisions AABB dans `game/`, portes articulées autour d'un piv
 action `Interact`, clavier/souris et manette. Le MVP final charge une scène JSON
 et affiche sa hiérarchie dans ImGui. Chaque capacité du moteur doit servir ce jeu.
 
-Le sandbox charge `assets/scenes/courtyard.json` et `assets/input/courtyard.json`.
+Le sandbox charge par défaut `assets/scenes/playable.json` et `assets/input/playable.json`.
 Le jeu pilote personnage, collisions, portes et caméra racine ; runtime extrait
 la scène interpolée et renderer présente avec profondeur, lumière et ambiant.
 L’inspecteur affiche la hiérarchie et applique les demandes de TRS au prochain pas.
@@ -80,15 +80,16 @@ l'ADR-0001.
 | `core` | Logs, erreurs, handles, temps monotone, conventions, instrumentation, contrat de lecture de données | aucune | aucune |
 | `platform` | Cycle de vie SDL, fenêtre, événements système, lecture et résolution des chemins | `core` | aucune |
 | `gpu` | Enveloppe SDL GPU, ressources, commandes, frame et présentation | `core`, `platform` | aucune |
-| `renderer` | Meshes et matériaux GPU, caméra de rendu, DrawList, passe forward | `core`, `gpu` | aucune |
+| `renderer` | Meshes et matériaux GPU, DrawList, passe forward et quads d’interface | `core`, `gpu` | aucune |
 | `assets` | Ressources CPU immuables, loaders, handles et états | `core` | aucune |
 | `audio` | Voix bornées, spatialisation, conversion et sortie SDL | `core`, `assets` | aucune |
 | `scene` | World/EnTT, composants, transforms, hiérarchie et JSON | `core`, `assets` | aucune |
 | `input` | Mapping CPU des événements neutres en actions et axes à pas fixe | `core` | aucune |
+| `ui` | Layout, texte, interaction et émission de quads neutres, sans état de widget | `core`, `input`, `assets` | aucune |
 | `debug_ui` | Contexte ImGui, statistiques, inspecteur et édition | `core` | `platform_imgui`, `gpu_imgui`, `scene`, `input` |
 | `platform_imgui` | Backend officiel SDL3 et coopération privée | aucune | `platform` |
 | `gpu_imgui` | Backend officiel SDL GPU et coopération privée | aucune | `gpu` |
-| `runtime` | Engine, orchestration, simulation, extraction et correspondance assets/rendu/audio | `core`, `scene`, `input` | `platform`, `gpu`, `assets`, `audio`, `renderer`, `debug_ui` si activé |
+| `runtime` | Engine, simulation, extraction, interface et correspondance assets/rendu/audio | `core`, `scene`, `input`, `ui` | `platform`, `gpu`, `assets`, `audio`, `renderer`, `debug_ui` si activé |
 
 `game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`, et
 dans iteration le module `somnium_game_module` à partir des mêmes sources.
@@ -98,9 +99,14 @@ lecture retenue de « game/ et sandbox/ sont les seuls exécutables » : aucun
 Le sandbox iteration importe le moteur partagé et charge la publication du jeu ;
 il ne lie pas la bibliothèque statique du jeu. Les tests CPU statiques subsistent.
 
-Le contrat Gameplay emprunte World et les inputs ; aucun type renderer n’est
-visible du jeu. Runtime → renderer est PRIVATE, vérifié au configure et par le
-scanner d’architecture (en-têtes publics runtime et sources du jeu).
+Le contrat Gameplay emprunte World, les inputs et l’extent pendant applicationUpdate
+(horloge d’application monotone) et fixedUpdate (simulation suspendable) ;
+`emitInterface(const World&, ui::Context&) const` extrait l’interface sans avancer
+la simulation. `serviceState` projette pause/contexte depuis World ; `afterRestart`
+reçoit un candidat et un motif propre au jeu. Aucun type renderer n’est visible
+du jeu. Les hooks, commandes et usages audio portent l’ABI du module à **5**.
+Un module construit avec l’ancien contrat est refusé avant ses factories.
+Runtime → renderer est PRIVATE, vérifié au configure et par le scanner.
 
 ### Gameplay de référence
 
@@ -150,6 +156,9 @@ flowchart TD
     scene --> assets
     scene --> core
     input --> core
+    ui --> core
+    ui --> input
+    ui --> assets
     debug_ui --> platform_imgui
     debug_ui --> gpu_imgui
     platform_imgui --> platform
@@ -164,6 +173,7 @@ flowchart TD
     runtime --> audio
     runtime --> scene
     runtime --> input
+    runtime --> ui
     runtime --> debug_ui
     runtime --> core
     game --> runtime
@@ -197,8 +207,9 @@ Les références de scène et d'inputs sont empruntées pour l'appel. L'état mo
 la registry et les ressources restent possédés par `Engine`.
 
 `Engine` possède plateforme/fenêtre, lecteur, device GPU, renderer, loaders et
-gestionnaires de modèles/sons, device audio et SceneAudio, contexte d’assets,
-World, SceneRendering, profondeur, overlay et boucle. Le jeu conserve les paramètres
+gestionnaires de modèles/sons/polices/images, device audio et SceneAudio, contexte d’assets,
+World, SceneRendering, UiRendering, UiRenderer, liste de quads préallouée,
+cible RGBA16F/profondeur, overlay et boucle. Le jeu conserve les paramètres
 d’orbite dans World et modifie le Transform de la caméra racine. SceneRendering est détruit
 avant World ; World libère ses demandes avant les gestionnaires d’assets. SceneAudio
 et le device audio sont détruits avant SoundManager et platform ; les voix possèdent
@@ -239,6 +250,8 @@ Ces contrats décrivent les structures et possessions actuellement implémentée
 | Caméra | Entité Camera + Transform interpolé ; vue inverse, projection RH_ZO, aspect de l’extent | World possède ; game pilote la pose ; runtime extrait |
 | Draw packet | Matrice monde interpolée, handle renderer de mesh, handle renderer de matériau, clé de tri | stockage réutilisable détenu par `runtime` |
 | `DrawList` | Séquence de mesh/matériau/monde et vue de palette affine éventuelle ; `FrameData` porte vue/projection/lumière/ambiant ; aucune registry | `runtime` produit et possède les palettes, `renderer` emprunte jusqu'à la fin de l'enregistrement |
+| `QuadList` | Rectangles pixels, texels, couleurs linéaires et UiImageId à génération ; ordre de superposition stable, 4 096 quads au plus | `game` émet via ui ; stockage réutilisé par runtime, emprunt renderer |
+| `GameSession` | Écran, police, sélection, armement et répétition ; chemins logiques dans le codec, aucun handle GPU | World ; décisions dans game, snapshot et échange de module exacts |
 | État d'input | Actions tenues et transitions, axes, deltas et informations de périphérique utiles | `input` produit, gameplay consulte |
 | Frame GPU | Ressources temporaires et commandes d'une frame ; fin par soumission ou abandon contrôlé | `gpu`, emprunts limités à la frame |
 
@@ -278,9 +291,11 @@ handles ou les états ; aucun cuiseur ni système de montage n'est écrit au MVP
 Le `FileReader` résout dans l’ordre `<exécutable>/assets` (shaders compilés), puis
 `<dépôt>/assets` en mode DEVELOPMENT. Le preset shipping choisit COOKED : seule
 la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
-CMake ne copie aucun asset source dans le build. Un package shipping doit apporter
-la scène, le mapping, les modèles et les WAV dans cette racine ; le test de conditionnement le prépare explicitement
-dans un dossier temporaire extérieur au build, avant le futur cuiseur. Son implémentation boucle sur les lectures partielles
+DEVELOPMENT ne copie aucun asset source. En COOKED seulement, le manifeste explicite
+`assets/playable_manifest.json` fournit scène, mapping, modèles et WAV au build et
+à l’installation, octet pour octet ; aucun cuiseur ni format nouveau. Les tests de
+racine unique préparent aussi la cour historique dans un dossier temporaire.
+FileReader boucle sur les lectures partielles
 jusqu'à complétion ; erreur, zéro progression prématuré ou taille supérieure à
 256 MiB échouent explicitement. Les tests injectent un flux SDL fragmenté privé.
 
@@ -305,7 +320,8 @@ une abstraction d'ECS. Les composants restent des structs plates dans
 invalides ; la destruction supprime le sous-arbre. Création, destruction et
 reparentage sont immédiats, interdits pendant un parcours gardé.
 
-Le JSON porte `"version": 1` et des versions de composants. Les références
+Le JSON porte `"version": 2` et des versions de composants ; la lecture v1
+passe par la migration explicite décrite dans SCENE.md. Les références
 persistées utilisent des identités de scène et des identifiants logiques
 d'assets, jamais les bits des handles runtime ni les valeurs brutes d'EnTT.
 Le schéma est décrit dans [SCENE.md](SCENE.md). Une version inconnue est une
@@ -378,43 +394,53 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    événements différés du poll précédent et ceux du poll courant, dans cet ordre.
 3. Pour chaque pas fixe : demander le rejeu éventuel à platform, `input.advance(tick)`,
    appliquer les commandes d’iteration sur un World candidat.
-   En Jeu, appeler `World::beginStep`, ouvrir la collecte audio du tick,
-   `game.fixedUpdate(world,{seconds,tick,inputs,audio})`, puis avancer les horloges
-   d’animation et des sources audio ; en Édition, mettre à jour seulement la caméra
-   d’outil. Après `World::propagate`, avancer les voix logiques, réconcilier les
+   En Jeu, ouvrir la collecte audio et appeler `applicationUpdate` ; valider son
+   lot de commandes, capturer/restaurer le départ ou appliquer pause/reprise.
+   Seulement si la simulation tourne et sans capture/restauration à cette frontière,
+   appeler `World::beginStep`, `fixedUpdate` avec le tick de simulation, puis avancer
+   les horloges d’animation et des sources. En Édition, mettre à jour la caméra
+   d’outil. Après `World::propagate`, avancer les voix logiques autorisées, réconcilier les
    sources par ID et émettre les sons ponctuels avec les positions monde finales.
    Seul game exécute déplacement, collisions, portes et caméra. Chaque transition
-   et impulsion n’est consommée qu’une fois.
+   et impulsion n’est consommée qu’une fois. Le contexte final est publié au pas
+   d’application suivant ; démarrage, restauration et échange de module réappliquent
+   la neutralité. Les détails transactionnels sont dans [GAME_SERVICES.md](GAME_SERVICES.md).
 4. SceneRendering prépare les nouveaux handles de Model et retire les ressources
    inutilisées avant enregistrement ; matrices, draws et scratch renderer sont réservés.
+   UiRendering réconcilie les demandes de polices/images et leurs bindings GPU.
    SceneAudio remplit les files de sortie même lorsqu’aucun pas fixe n’a eu lieu.
    Le device est suspendu avec la simulation pendant la minimisation et le gel de capture.
 5. Acquérir command buffer puis swapchain par `SDL_WaitAndAcquireGPUSwapchainTexture`,
    VSYNC, deux frames en vol. Le second poll met les entrées en attente jusqu’à la
    prochaine décision de capture UI. Une fermeture après acquisition soumet toujours.
 6. Sans texture, soumettre sans rendu et attendre un événement. Au resize, recréer
-   D32 à l’extent acquis et différer la libération précédente selon ADR-0004.
+   RGBA16F et D32 à l’extent acquis, différer les libérations selon ADR-0004.
+   Après un pas fixe ou un resize, game réémet sa QuadList par le contexte ui ;
+   sinon runtime réutilise la liste dérivée précédente.
 7. Interpoler les TRS locaux (lerp/slerp court), recomposer parent avant enfant,
    caméra et lumière comprises. Vue inverse, `perspectiveRH_ZO`, aspect acquis ;
    DrawList = monde interpolé × instance glTF. Pour un skin, interpoler aussi les
    horloges et le fondu, échantillonner la pose puis produire monde joint × inverseBind
    dans les palettes de frame ; le transform du nœud mesh skinné est ignoré.
    Buffers pmr réutilisés ; renderer
-   ne voit jamais World. Un rejeu figé pour capture utilise alpha=1.
-8. Préparer les uploads UI, enregistrer renderer puis l’UI ; textures sRGB → facteur
-   × (Lambert + ambiant) linéaire → swapchain SDR_LINEAR. Soumettre, présenter et
-   marquer la frame Tracy ; aucune attente artificielle.
+   ne voit jamais World. Une pause de partie ou un rejeu figé utilise alpha=1 ;
+   la frontière de pause copie courant vers précédent sans finaliser un fondu.
+8. Enregistrer renderer puis UiRenderer dans RGBA16F : textures sRGB → facteur
+   × (Lambert + ambiant), sortie scène bornée à [0,1], puis UI prémultipliée.
+   Résoudre une seule fois vers SDR_LINEAR, dessiner debug_ui sur cette cible
+   encodée, soumettre, présenter et marquer Tracy ; aucune attente artificielle.
 
 Sur demande explicite de capture, après un frame figé stabilisant l’UI (deux en
 Édition pour le défilement de la sélection), le suivant utilise une cible couleur
 possédée au format/extent acquis.
-Renderer et intégration UI la partagent par la coopération privée GPU ; copie
+La résolution linéaire puis l’intégration debug_ui visent cette cible ; copie
 vers swapchain avant soumission, relecture par transfer buffer après fence.
 Le sandbox écrit RGBA8 sRGB et métadonnées ; aucun contenu de bureau n’est lu.
 Cette attente GPU est limitée aux captures/outils, pas à la boucle interactive.
 
-Le test cube garde un ambiant nul et son shader Lambert original : référence,
-sondes et provenance inchangées. L’ambiant non nul sélectionne une variante de
+Le test cube garde un ambiant nul et le chemin Lambert/encodage original :
+référence et sondes inchangées ; seul le SHA de la source HLSL étendue a été
+actualisé dans sa provenance, avec accord explicite. L’ambiant non nul sélectionne une variante de
 shader avec uniforme de frame PS b2 ; le sandbox utilise 0,15. Chaque variante
 possède les windings CCW/CW nécessaires aux instances de déterminant négatif.
 
@@ -461,10 +487,15 @@ l'exécution ASan doit couvrir les chemins réellement exercés, sans prétendre
 valider un backend non exécuté.
 
 La CI automatique couvre configure, build, CTest et clang-format sur Windows/Linux,
-en debug/release/shipping/profiling ; le workflow macOS manuel exécute les mêmes
-presets. ASan/UBSan et clang-tidy 18 sont requis sur Linux. La fenêtre Linux est testée sur X11
+en debug/iteration/release/shipping ; profiling statique et iteration-profiling
+sont manuels, exigés aux points de contrôle et fins de phase. ASan/UBSan et
+clang-tidy 18 sont requis sur Linux : tidy sélectionne les unités touchées depuis
+main via les depfiles du build ; le job manuel analyse tout. Configuration/version
+tidy modifiée ou en-tête supprimé force l'analyse complète (ADR-0006).
+Le workflow macOS reste manuel, best effort. La fenêtre Linux est testée sur X11
 avec Xvfb ; Wayland n'est pas exercé par ces jobs. Les presets sont `debug`,
-`release`, `profiling`, `shipping` sans UI et `asan-ubsan` sur Linux/macOS.
+`release`, `profiling`, `shipping` sans UI de debug ni outils (mais avec l'UI de jeu)
+et `asan-ubsan` sur Linux/macOS.
 Le README décrit les commandes de build et les prérequis
 shadercross/DXC/SPIRV-Cross. Le CLI de shaders lié à DXC et sa validation
 appartiennent à la phase 1 ; phase 0 compile l'archive shadercross hors moteur.
@@ -686,7 +717,7 @@ peuvent encore désigner les images inertes. Debug_ui affiche le nombre et les o
 de fichiers retenus, ainsi que les erreurs. Sans surveillance activée, aucun sondage
 disque ; les transactions allouent uniquement sur action/publication explicite.
 Les tests contrôlent l’absence d’objets moteur dans game et, après installation
-shipping, l’absence d’UI, d’outils, de module et d’import de l’image moteur partagée.
+shipping, l’absence d’UI de debug, d’outils, de module et d’import de l’image moteur partagée.
 Les [preuves intégrées](validation/phase-4/rechargement/README.md) rassemblent les
 résultats Windows/Linux, les captures moteur et les mesures de coût ; les références
 analytiques D5/cube/scène des phases précédentes restent inchangées.
@@ -749,3 +780,72 @@ historique complet ; la CI recontrôle la continuité. La file normale reste à 
 se vide après l’opération. Ce coût et le retard spatial temporaire sont documentés
 dans [AUDIO.md](AUDIO.md), avec les preuves de mix exact, allocation nulle stabilisée,
 continuité du postmix et mesure logicielle de latence sur périphérique réel.
+
+## 12. Phase 6 — premier jouable
+
+Les ADR-0014/0015/0016 fixent UI, contextes et services de partie.
+Le jeu possède ses écrans, son objectif et ses commandes ; runtime les orchestre.
+Échelles entières 1–4 avec un atlas précalculé par échelle, glyphes pixel pour
+pixel, ancres sur l’extent réel et fenêtre minimale 960×540. Mise à l’échelle
+fractionnaire et prise en compte du DPI sont explicitement reportées.
+La composition scène+UI utilise RGBA16F linéaire puis un unique encodage sRGB ;
+un paramètre de passe choisit l’encodage dans chaque source de shader unique.
+D5/cube/scène/skinning conservent leur ancien chemin pour préserver leurs preuves :
+une future phase de rendu devra unifier ces deux chemins. Captures après encodage.
+
+`ui::Context` transforme labels, panneaux, images et boutons en `core::QuadList`.
+Il emprunte uniquement des métriques et identités neutres. Runtime prépare en
+amont les textures (quatre atlas R8 par police, images sRGB) et les bindings du
+renderer ; le retrait d’une ressource invalide immédiatement son UiImageId.
+Les demandes font partie de World et suivent ses transactions de scène.
+Le moteur ne possède ni sélection, ni bouton armé, ni répétition : le jeu fournit
+son `ControlState`, sérialisé par ses lecteurs vérifiés, y compris l’entier 64 bits
+de l’époque d’annulation. Le pointeur neutre est ordonné avec les transitions ;
+perte de focus/capture UI annule un clic commencé auparavant.
+
+Après les pas fixes, runtime prépare les ressources puis acquiert la swapchain.
+Un changement d’extent recrée couleur/profondeur et réémet les quads. Sinon la
+dernière liste est conservée entre pas ; l’émission est pure et fonctionne aussi
+en Édition. SceneRendering extrait la DrawList interpolée, Renderer dessine la
+scène en RGBA16F, UiRenderer ajoute ses quads en chargeant la couleur existante,
+gpu résout vers la cible sRGB puis debug_ui conserve son chemin de rendu.
+Une capture relit cette cible encodée après debug_ui ; sans texture acquise,
+aucune passe n’est enregistrée et la boucle attend les événements.
+
+`scenes/playable.json` est le scénario par défaut, construit puis enregistré par
+les commandes réelles de l’éditeur (`replays/build-playable.json`). Le manifeste
+shipping contient uniquement les données nécessaires. La cour et le titre isolé
+restent des preuves explicitement sélectionnées, avec leurs références antérieures.
+
+`game.GameSession` v2 conserve écran Titre/Jeu/Pause/Fin, contrôles UI, clé, temps
+écoulé en pas et sons de menu ; le codec v1 migre explicitement. `KeyPickup`
+porte un volume et une référence au mesh enfant, détruit une fois au ramassage.
+`LockedDoor` complète Door sans changer sa collision : bloquante pendant le
+mouvement, désactivée seulement à Open. `ExitTrigger` exige clé et porte ouverte.
+Les volumes AABB, la sélection de l’interaction la plus proche et les invitations
+sont dans game ; rendu et invitation lisent la même cible. Aucun trigger générique
+ni état d’écran dans le moteur. UI non spatialisée, clé spatialisée ; sons originaux
+reproductibles par le générateur, licences CC0 consignées.
+
+Le mapping v2 `input/playable.json` déclare Menu/Game et des IDs globaux. Une source
+tenue doit revenir au neutre après bascule. `PlaySession` avance application/input
+pendant la pause, mais fige simulation, interpolation, animation et sources Gameplay ;
+les voix Interface continuent. L’instantané initial canonique et temporel est capturé
+avant simulation, après passage à Jeu. `GameCommands::hasInitialSnapshot()` expose
+sa disponibilité sans la dupliquer dans World ; le retour Titre puis Jouer restaure
+ce départ immuable. Recommencer/Rejouer remettent le tick simulé à zéro. Un écran
+Jeu/Pause chargé pour l’édition capture son propre départ à la première reprise.
+Le module ABI **5** couvre cette révision du contrat public.
+
+Le retrait du mesh de la clé ne réalloue pas l'index de parcours : World conserve
+les entrées des entités vivantes. Name/PersistentId utilisent la suppression sur
+place d'EnTT pour éviter aussi les allocations des déplacements de chaînes en
+Debug MSVC ; les cases libérées sont réutilisées. Les tests statiques mesurent
+chaque pas stabilisé, y compris le ramassage, sans allocation.
+
+Les tests CPU exécutent les deux rejeux à 720p et 1080p, vérifient les glyphes émis,
+le refus sans clé, la pause, les décisions audio et la restauration exacte. Le même
+parcours est capturé en shipping par readback moteur, sans injection OS. L’édition,
+l’enregistrement et l’échange de module conservent les composants et références.
+Contrats et commandes : [UI.md](UI.md), [GAME_SERVICES.md](GAME_SERVICES.md),
+[FONTS.md](FONTS.md), [fiche humaine](PLAYTEST.md).

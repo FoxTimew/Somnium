@@ -52,6 +52,20 @@ class Game final : public runtime::Gameplay {
         SOMNIUM_VERIFY(registry.ctx().get<Audit>().updates == before + 1);
         return m_game.fixedUpdate(world, update);
     }
+    Result<void> applicationUpdate(scene::World& world, const runtime::FixedUpdate& update,
+                                   runtime::GameCommands& commands) override {
+        return m_game.applicationUpdate(world, update, commands);
+    }
+    Result<runtime::ServiceState> serviceState(const scene::World& world) const override {
+        return m_game.serviceState(world);
+    }
+    Result<void> afterRestart(scene::World& world, std::uint32_t reason,
+                              runtime::GameCommands& commands) override {
+        return m_game.afterRestart(world, reason, commands);
+    }
+    Result<void> emitInterface(const scene::World& world, ui::Context& context) const override {
+        return m_game.emitInterface(world, context);
+    }
     void stop(scene::World& world) override {
         m_game.stop(world);
     }

@@ -34,6 +34,30 @@ def key(*files, context=""):
     return digest.hexdigest()[:24]
 
 
+def msvc_dependencies(text, build, source):
+    """Reject cached /showIncludes paths from another checkout, even with nonzero counts."""
+    source = source.resolve()
+    objects = []
+    current = None
+    for line in text.splitlines():
+        match = re.match(r"^(.+\.obj): #deps (\d+)", line)
+        if match:
+            name, count = match.groups()
+            current = name if name.replace("\\", "/").startswith(("engine/", "game/", "sandbox/", "tools/")) else None
+            if current:
+                objects.append((current, int(count)))
+        elif current and line.startswith("    "):
+            name = line.strip().replace("\\", "/")
+            if "/include/somnium/" in name:
+                header = (build / name).resolve()
+                if not header.is_relative_to(source):
+                    raise RuntimeError(f"Ninja cached a header from another checkout: {current}: {header}; rebuild this CI build directory")
+    missing = [name for name, count in objects if count == 0]
+    if not objects or missing:
+        raise RuntimeError(f"Ninja lost project header dependencies through MSVC/sccache: {missing or 'no objects found'}")
+    return len(objects)
+
+
 def clean_runs(root, current, days):
     runs = root.resolve() / "runs"
     # Compare physical paths on both sides, including macOS temporary aliases.
@@ -82,7 +106,7 @@ class Runner:
         self.env = dict(os.environ)
         # Cached MSVC stdout contains the localized /showIncludes prefix. Objects
         # from the old French cache must never enter an English Ninja build.
-        tool_key = key("tools/ci/toolchain.json", context="VSLANG=1033" if SYSTEM == "Windows" else "")
+        tool_key = key("tools/ci/toolchain.json", context=f"VSLANG=1033;checkout={ROOT.resolve()}" if SYSTEM == "Windows" else "")
         self.env["CPM_SOURCE_CACHE"] = str(self.root / "cache/cpm" / key("cmake/CPM.cmake", "cmake/Dependencies.cmake"))
         self.env["SCCACHE_DIR"] = str(self.root / "cache/sccache" / tool_key)
         self.env["SCCACHE_CACHE_SIZE"] = "20G"
@@ -201,6 +225,7 @@ class Runner:
         self.py("architecture-rules", "tools/test_architecture.py")
         self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
+        self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
         self.py("character-source", "tools/assets/generate_character.py", "--verify")
         self.py("skin-fixture-source", "tools/assets/generate_skin_fixture.py", "--verify")
@@ -242,12 +267,8 @@ class Runner:
         if SYSTEM == "Windows":
             dependencies = subprocess.check_output(["ninja", "-C", self.build_dir(preset), "-t", "deps"],
                 env=self.env, text=True, encoding="utf-8", errors="replace")
-            objects = [(name, int(count)) for name, count in re.findall(r"^(.+\.obj): #deps (\d+)", dependencies, re.MULTILINE)
-                       if name.replace("\\", "/").startswith(("engine/", "game/", "sandbox/", "tools/"))]
-            missing = [name for name, count in objects if count == 0]
-            if not objects or missing:
-                raise RuntimeError(f"Ninja lost project header dependencies through MSVC/sccache: {missing or 'no objects found'}")
-            self.summary(f"{preset}: Ninja header dependencies present for {len(objects)} project objects")
+            count = msvc_dependencies(dependencies, self.build_dir(preset), ROOT)
+            self.summary(f"{preset}: Ninja header dependencies belong to this checkout for {count} project objects")
 
     def test(self, preset):
         command = [self.ctest, "--test-dir", self.build_dir(preset), "--output-on-failure", "--no-tests=error"]
@@ -282,8 +303,17 @@ class Runner:
                          f"16 retained states {measurement['retained_16_bytes']} bytes; "
                          f"undo memory budget met: {measurement['undo_memory_budget_met']}")
 
-    def tidy(self):
-        self.py("tidy", "tools/run_clang_tidy.py", "--build", self.build_dir("iteration"), "--tool", self.tidy_tool, "--jobs", self.args.jobs)
+    def tidy(self, scope=None, preset="iteration"):
+        scope = scope or self.args.tidy_scope
+        report = self.run / ("tidy-" + scope + "-selection.json")
+        self.py("tidy-" + scope, "tools/run_clang_tidy.py", "--build", self.build_dir(preset),
+                "--tool", self.tidy_tool, "--jobs", self.args.jobs, "--scope", scope,
+                "--base-ref", self.args.tidy_base, "--report", report)
+        result = json.loads(report.read_text(encoding="utf-8"))
+        if result["status"] != "validated":
+            raise RuntimeError("clang-tidy selection was not analyzed")
+        self.summary(f"clang-tidy {result['scope']}: {result['selected_count']}/{result['source_count']} sources; "
+                     f"base {result.get('base_commit', 'full checkpoint')}; reason {result.get('reason')}; `{report}`")
 
     def sanitizers(self):
         if SYSTEM != "Linux":
@@ -336,6 +366,19 @@ class Runner:
                               "sha256": hashlib.sha256(data).hexdigest(),
                               "base64": base64.b64encode(data).decode("ascii")}), flush=True)
         if SYSTEM in ["Windows", "Linux"]:
+            output = self.run / ("ui-" + backend)
+            self.py("ui-" + backend, "tools/gpu/run_ui.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_ui_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
+                raise RuntimeError("UI proof did not use Radeon RX 6600M")
+            self.summary(f"UI {backend}: **{report['status']}** — `{output}`")
+            output = self.run / ("game-ui-" + backend)
+            self.py("game-ui-" + backend, "tools/gpu/run_game_ui.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_game_ui_proof" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            self.summary(f"Real game UI {backend}: **validé** — zero steady C++ allocations; paired composition timings — `{output}`")
             output = self.run / ("skinning-" + backend)
             self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
                     self.build_dir(preset) / "bin" / ("somnium_skinning_offscreen" + self.suffix),
@@ -362,6 +405,9 @@ class Runner:
             raise RuntimeError("Composition probe missing or native validation diagnostic")
 
     def captures(self, backend, preset="debug"):
+        if preset == "shipping":
+            self.title_captures(backend, preset)
+            return
         output = self.run / ("presentation-" + backend)
         if SYSTEM == "Windows" and self.args.window_mode == "service":
             output.mkdir(exist_ok=True)
@@ -378,6 +424,7 @@ class Runner:
                         "--output", self.run / ("animation-" + backend), "--backend", backend,
                         "--scenario", ROOT / "tools/presentation/animation.json",
                         env=self.gpu_environment(backend), window=True)
+                self.title_captures(backend, preset)
         finally:
             # Hosted disks are ephemeral. Retain produced frames even if comparison fails.
             if SYSTEM == "Darwin":
@@ -388,6 +435,19 @@ class Runner:
                     print("SOMNIUM_PRESENTATION_IMAGE " + json.dumps({"name": path.name,
                           "sha256": hashlib.sha256(data).hexdigest(),
                           "base64": base64.b64encode(data).decode("ascii")}), flush=True)
+
+    def title_captures(self, backend, preset="shipping"):
+        if SYSTEM == "Windows" and self.args.window_mode == "service":
+            self.summary("Title captures: **non validé** (session 0/service)")
+            return
+        output = self.run / ("title-" + preset + "-" + backend)
+        arguments = ["--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
+                     "--output", output, "--backend", backend]
+        arguments += ["--shipping"] if preset == "shipping" else ["--single-size"]
+        arguments += ["--gpu-debug", "on" if preset in ["debug", "iteration"] else "off"]
+        self.py("title-" + preset + "-" + backend, "tools/presentation/title.py", *arguments,
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Title {preset} {backend}: **validé** — engine capture after encoding — `{output}`")
 
     def iteration_proof(self, backend=None):
         backend = backend or self.args.backend
@@ -404,6 +464,24 @@ class Runner:
                 env=self.gpu_environment(backend), window=True)
         self.summary(f"Edition, atomic save, Stop and process restart {backend}: **validé** — {output}")
 
+    def playable_authoring(self, backend=None):
+        backend = backend or self.args.backend
+        output = self.run / ("playable-authoring-" + backend)
+        self.py("playable-authoring-" + backend, "tools/iteration/author_playable.py",
+                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+                "--backend", backend, "--output", output, "--verify",
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Playable level authored and saved by editor: **validated** {backend} — `{output}`")
+
+    def playable_captures(self, backend=None):
+        backend = backend or self.args.backend
+        output = self.run / ("playable-shipping-" + backend)
+        self.py("playable-shipping-" + backend, "tools/presentation/playable.py",
+                "--executable", self.build_dir("shipping") / "bin" / ("sandbox" + self.suffix),
+                "--backend", backend, "--output", output,
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Shipping default playable, keyboard/mouse + gamepad, 720p/1080p: **validated** {backend} — `{output}`")
+
     def shader_reload_proof(self, backend=None):
         backend = backend or self.args.backend
         output = self.run / ("shader-reload-" + backend)
@@ -414,9 +492,18 @@ class Runner:
         if SYSTEM == "Windows" and any("6600M" not in value.get("device", "") for value in report["formats"].values()):
             raise RuntimeError("Windows shader reload proof did not use Radeon RX 6600M")
         self.summary(f"Shader reload {backend}: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `{output}`")
+        if SYSTEM in ["Windows", "Linux"]:
+            output = self.run / ("ui-shader-reload-" + backend)
+            self.py("ui-shader-reload-" + backend, "tools/shaders/prove_ui_reload.py",
+                    "--executable", self.build_dir("iteration") / "bin" / ("somnium_shader_reload_offscreen" + self.suffix),
+                    "--backend", backend, "--output", output, env=self.gpu_environment(backend), window=True)
+            report = json.loads((output / "result.json").read_text(encoding="utf-8"))
+            if SYSTEM == "Windows" and "6600M" not in report.get("device", ""):
+                raise RuntimeError("UI shader reload did not use Radeon RX 6600M")
+            self.summary(f"UI shader reload {backend}: **validé** — linear composition, invalid/layout rollback and recovery — `{output}`")
 
     def pipeline(self):
-        # One job per OS: cheap checks first, GPU smoke before four full build variants.
+        # One job per OS: cheap checks first; profiling belongs to checkpoint_validation.
         self.doctor()
         self.format()
         self.cache_server()
@@ -443,12 +530,18 @@ class Runner:
             self.iteration_proof(backend)
             if SYSTEM in ["Windows", "Linux"]:
                 self.gameplay_proof(backend)
+                self.title_captures(backend, "iteration")
+                self.playable_authoring(backend)
         if SYSTEM == "Linux":
-            self.tidy()
-        for preset in ["release", "shipping", "profiling"]:
+            self.tidy("changed")
+        for preset in ["release", "shipping"]:
             self.configure(preset)
             self.build(preset)
             self.test(preset)
+            if preset == "shipping" and SYSTEM in ["Windows", "Linux"]:
+                for backend in backends:
+                    self.title_captures(backend, preset)
+                    self.playable_captures(backend)
         if SYSTEM == "Linux":
             self.sanitizers()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
@@ -492,6 +585,17 @@ class Runner:
         self.tracy_module_proof()
         self.summary("Iteration + Tracy: CPU contracts, Play/Edit windows and connected real module exchange; GPU validation remains in the required Debug jobs")
 
+    def checkpoint_validation(self):
+        # The existing shared-engine proof remains usable on its own. This checkpoint
+        # also covers the static profiling configuration and complete Linux analysis.
+        self.iteration_profiling()
+        self.configure("profiling")
+        self.build("profiling")
+        self.test("profiling")
+        if SYSTEM == "Linux":
+            self.tidy("full", "iteration-profiling")
+        self.summary("Checkpoint: static/shared profiling and complete Linux clang-tidy validated")
+
     def gameplay_proof(self, backend):
         if SYSTEM == "Windows" and self.args.window_mode == "service":
             self.summary("Gameplay presentation: **non validé** in session 0; interactive proof required")
@@ -532,13 +636,15 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
     parser.add_argument("--backend", choices=["vulkan", "direct3d12", "metal"], default="direct3d12" if SYSTEM == "Windows" else "metal" if SYSTEM == "Darwin" else "vulkan")
     parser.add_argument("--window-mode", choices=["interactive", "service"], default="interactive")
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--tidy-scope", choices=["changed", "full"], default="changed")
+    parser.add_argument("--tidy-base", default="origin/main")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", args.run_id) or args.jobs < 1:
         parser.error("Unsafe run id or invalid job count")
@@ -556,7 +662,9 @@ def main():
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)
-            elif args.operation in ["gpu", "captures", "gameplay-proof"]:
+            elif args.operation in ["gpu", "captures", "title-captures"]:
+                getattr(runner, args.operation.replace("-", "_"))(args.backend, args.preset)
+            elif args.operation in ["gameplay-proof", "playable-authoring", "playable-captures"]:
                 getattr(runner, args.operation.replace("-", "_"))(args.backend)
             elif args.operation != "cleanup":
                 getattr(runner, args.operation.replace("-", "_"))()
@@ -569,7 +677,7 @@ def main():
                     "finished": datetime.now(timezone.utc).isoformat()}
             (runner.run / "run.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             runner.summary(f"**{status}**: {args.operation}. Evidence retained locally: `{runner.run}`")
-            runner.summary(f"Total: {data['elapsed_seconds']:.3f} seconds; warm per-push objective: < 3600 seconds per runner")
+            runner.summary(f"Total: {data['elapsed_seconds']:.3f} seconds; required warm per-push objective: < 3000 seconds per runner")
 
 
 if __name__ == "__main__":

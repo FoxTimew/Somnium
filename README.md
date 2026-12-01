@@ -4,12 +4,13 @@ Les résultats de rendu et les limites de l'environnement restent explicitement 
 -->
 # Somnium
 
-Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox
-charge une scène JSON : personnage animé, sol, murs bloquants, deux portes
-sur pivot, caméra troisième personne et inspecteur ImGui. Déplacement clavier/
-souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
+Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox ouvre le titre
+d'un jeu : personnage animé, clé à ramasser, portes sur pivot et sortie à atteindre
+dans une scène JSON. Déplacement clavier/souris et manette, caméra troisième
+personne, simulation fixe à 60 Hz et rendu interpolé. L'inspecteur ImGui est
+disponible hors shipping ; l'interface du jeu fonctionne dans tous les presets.
 
-Les phases 0 à 5 sont validées. La clôture d’« Itération » retire son spike :
+Les phases 0 à 6 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
 La phase 5 intègre animation et audio, après validation des deux
 [spikes isolés](docs/PHASE_5_SPIKES.md) et des décisions
@@ -17,6 +18,20 @@ La phase 5 intègre animation et audio, après validation des deux
 [audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
 Les spikes de phase 5 sont retirés à la clôture ; leurs preuves sont archivées,
 et les tests intégrés les remplacent dans la CI.
+La phase 6 « Premier jouable » réunit l’[interface de jeu](docs/UI.md), les
+[contextes et services de partie](docs/GAME_SERVICES.md) et un niveau complet.
+Sans argument, le sandbox ouvre le titre : trouver la clé, ouvrir la porte
+verrouillée et atteindre la sortie. Pause, Recommencer, Rejouer, Titre et Quitter
+fonctionnent aussi en shipping. La [fiche de jeu](docs/PLAYTEST.md) décrit le
+contrôle humain de clôture, validé le 1 décembre 2026 avec casque et Xbox Wireless
+Controller ; elle distingue les deux parcours complets des deux passages rapides.
+Le spike UI est retiré ; les preuves intégrées de police, composition, navigation,
+rejeu et shipping restent dans le pipeline requis.
+[Plan de tests](docs/PHASE_6_TEST_PLAN.md),
+[lot 1 validé](docs/validation/phase-6/lot-1/README.md),
+[services et duplication du lot 2](docs/validation/phase-6/lot-2/README.md),
+[parcours et captures du lot 3](docs/validation/phase-6/lot-3/README.md),
+[clôture validée et mesures CI](docs/validation/phase-6/closure/README.md).
 `tools/ci/windows.ps1 audio-latency` (ou `bash tools/ci/linux.sh audio-latency`)
 mesure explicitement le périphérique réel en local après bootstrap ; la CI audio
 reste sur périphérique factice. Le moteur fournit des voix et composants audio
@@ -67,6 +82,10 @@ et incidents historiques ; le CLI fonctionne sur le runner Windows actuel.
 CPM acquiert les bibliothèques aux versions exactes de `cmake/Dependencies.cmake`.
 `CPM_SOURCE_CACHE` vaut `.cache/cpm` par défaut ; le premier configure nécessite
 Internet. Les caches et le bootstrap CPM sont vérifiés, jamais versionnés.
+Le build génère aussi les quatre atlas natifs de Noto Sans depuis le TTF sous
+LFS : un outil C++ isolé utilise les en-têtes stb déjà épinglés par CPM. Aucun
+programme supplémentaire à installer ; le moteur charge uniquement les produits
+JSON/R8 sous `bin/assets/fonts/noto`, installés avec leur licence OFL.
 
 ## Compiler et exécuter
 
@@ -99,12 +118,28 @@ la boucle, avec deux frames en vol et aucun délai artificiel. Le pied de l’ov
 affiche le mode SDL réellement configuré ; il ne déduit pas la cadence physique
 de l’écran du temps CPU affiché.
 
-Le sandbox charge `assets/scenes/courtyard.json`, ses modèles originaux CC0
-([licences](assets/LICENSES.md)) et `assets/input/courtyard.json`.
+Le sandbox charge par défaut `assets/scenes/playable.json`, ses modèles originaux CC0
+([licences](assets/LICENSES.md)) et `assets/input/playable.json`.
 Le personnage `courtyard-animated.glb` a sept articulations et deux clips LINEAR.
 Le jeu résout les clips glTF `idle`/`walk` par nom au démarrage, puis choisit
 repos/marche selon le déplacement après collision. Fondu (0,2 s par défaut),
 vitesse de référence du cycle et vitesse de rotation sont éditables dans Character.
+
+Le jeu démarre sans argument, dans tous les presets :
+
+```sh
+build/debug/bin/sandbox
+build/shipping/bin/sandbox
+```
+
+Entrée ou bouton sud confirme un menu ; clic gauche également. Flèches haut/bas
+et croix directionnelle pilotent la sélection. Échap/Start suspendent la partie,
+sans couper les sons d’interface ; la scène et l’ambiance restent figées.
+Fenêtre minimale 960×540 ; échelles entières 1 à 4, atlas natifs et ancres sur
+l’extent réel. En iteration, **Duplicate subtree** copie une porte et ses références
+internes, avec annulation/rétablissement et enregistrement.
+La cour historique se lance explicitement avec
+`--scene scenes/courtyard.json --input input/courtyard.json`.
 
 | Commande | Clavier/souris physiques | Manette |
 | --- | --- | --- |
@@ -155,9 +190,9 @@ et de restauration est mesuré par action explicite, jamais par frame.
 Rejouer les mêmes événements sans injection dans le système :
 
 ```sh
-build/debug/bin/sandbox --replay replays/courtyard.json
-build/debug/bin/sandbox --backend vulkan --replay replays/courtyard.json --capture-step 345
-build/debug/bin/sandbox --backend vulkan --replay replays/courtyard.json --capture-step 345 --capture-output /tmp/door
+build/debug/bin/sandbox --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json
+build/debug/bin/sandbox --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345
+build/debug/bin/sandbox --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345 --capture-output /tmp/door
 ```
 
 Le second mode fige la pose après 345 pas, la présente trois secondes puis ferme.
@@ -172,17 +207,31 @@ source n’est copié dans le build. Shipping utilise COOKED : **une seule racin
 `<exécutable>/assets`, sans repli vers le dépôt. Un fichier absent ou invalide
 provoque un diagnostic, jamais un modèle factice.
 
-`cmake --install build/debug --prefix <dossier>` installe binaire et shaders ;
-il ne conditionne pas les modèles ni les sons. Avant le futur cuiseur, constituer
-explicitement un package de démonstration hors du build : les
-`models/courtyard-*.glb`, `audio/courtyard-*.wav`, `scenes/courtyard.json` et `input/courtyard.json` sous
-`bin/assets/` ; ajouter `replays/courtyard.json` pour le rejeu.
+En shipping seulement, le build et `cmake --install build/shipping --prefix <dossier>`
+placent les fichiers explicitement listés dans `assets/playable_manifest.json`
+sous `bin/assets/`, avec les shaders et les polices produits hors ligne. Le binaire
+construit comme celui installé démarre ainsi sans argument et sans accès au dépôt.
+Il s’agit d’une copie à l’identique du niveau, sans conversion ni cuiseur et sans
+système de distribution. Les assets sources ne sont jamais copiés en DEVELOPMENT.
+Pour une preuve historique shipping, le script prépare séparément la cour,
+son mapping et son rejeu dans un dossier de test.
 `replays/animation.json` reproduit repos, marche et retour au repos ;
 `tools/presentation/capture.py --scenario tools/presentation/animation.json`
 emploie les mêmes options `--executable`, `--backend` et `--output` que les autres captures.
 Le test shipping vérifie l’échec sans scène, modèle, mapping ou WAV, et enfin le paquet
 complet depuis un répertoire courant sans rapport.
 Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shipping macOS.
+
+Pour capturer le parcours complet shipping (clavier/souris 720p, manette 1080p) :
+
+```sh
+python tools/presentation/playable.py --executable build/shipping/bin/sandbox --backend vulkan --output .cache/playable-shipping
+```
+
+L’outil utilise les assets du build shipping, ajoute seulement les rejeux de preuve,
+et vérifie les états, les dimensions et l’absence d’ImGui. Les PNG viennent de la
+frame composée du moteur après encodage ; aucune entrée système ni image du bureau.
+La preuve historique du titre isolé reste disponible dans `tools/presentation/title.py`.
 
 La chaîne actuelle est glTF/GLB + PNG/JPEG → loaders CPU cgltf/stb_image →
 AssetManager typé (Unloaded/Loading/Ready/Failed) → préparation renderer par runtime
@@ -192,7 +241,7 @@ mêmes racines et demandes comptées. Les sources restent l’autorité ; KTX2/B
 jobs et rechargement des modèles/textures sont reportés. La lecture boucle sur les retours partiels,
 limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des racines.
 
-| Preset | Build | UI | Tracy | Validation GPU / sanitizers |
+| Preset | Build | UI de debug | Tracy | Validation GPU / sanitizers |
 | --- | --- | --- | --- | --- |
 | `debug` | Debug | ON | OFF | Debug GPU |
 | `release` | Release | ON | OFF | OFF |
@@ -203,6 +252,7 @@ limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des r
 | `iteration-profiling` | RelWithDebInfo, moteur partagé + module game | ON | CPU/mémoire | Édition et rechargements ; job manuel aux jalons |
 
 Chaque preset possède les commandes configure/build/ctest correspondantes.
+L’interface de jeu est présente dans **tous** ces presets, y compris shipping.
 L'overlay affiche FPS, temps moyen de frame et compteurs de dessins, soumissions
 et uploads. `debug_ui` pilote les deux intégrations officielles séparées
 `somnium_platform_imgui` et `somnium_gpu_imgui`. Le preset shipping ne construit
@@ -255,11 +305,15 @@ l’ambiant y reste nul, référence et provenance inchangées. Le sandbox ajout
 ambiant de 0,15 dans une variante shader et utilise SDR_LINEAR : un seul encodage
 sRGB à la sortie. Les tests input/caméra sont entièrement CPU.
 
-La CI requise configure, construit et teste **debug, iteration, release, shipping
-et profiling sur Windows et Linux**. Elle vérifie D5/cube/scène/skinning, fenêtre,
+La CI requise configure, construit et teste **debug, iteration, release et shipping
+sur Windows et Linux**. Elle vérifie D5/cube/scène/skinning, fenêtre,
 édition/enregistrement et rechargements ; clang-tidy **18** et ASan/LSan/UBSan
-couvrent aussi le moteur partagé et le module sous Linux. Iteration-profiling
-est manuel, exigé aux jalons avec collecteur Tracy connecté. macOS reste best effort.
+couvrent aussi le moteur partagé et le module sous Linux. Tidy analyse à chaque
+push les unités touchées depuis main d'après les depfiles. Profiling statique,
+iteration-profiling avec collecteur Tracy et tidy complet sont manuels, exigés
+aux points de contrôle et fins de phase. Objectif : chaque job requis sous
+50 minutes à cache chaud. [Règles et commandes](docs/CI_RUNNER.md).
+macOS reste best effort.
 Les captures utilisent le rejeu neutre et la relecture GPU de la frame scène + UI,
 sans injection système ni lecture du bureau. Elles sont requises sous Windows
 interactif et Linux/Xvfb ; Metal reste manuel. [Démarrer les runners](docs/DEMARRER_RUNNERS.md).
@@ -324,7 +378,7 @@ partie de l’empreinte ABI de `ComponentCodec`.
 
 Le [guide d’itération](docs/ITERATION.md) détaille ces commandes, les limites,
 les tests et les captures. `shipping` conserve snapshot/v2, sans éditeur,
-surveillance, chargeur de module, UI ni dépendance à l’image moteur partagée.
+surveillance, chargeur de module, UI de debug ni dépendance à l’image moteur partagée.
 Le [dossier de preuves de fin de phase](docs/validation/phase-4/rechargement/README.md)
 réunit les captures, rapports par backend, traces Tracy, durées CI et mesures
 de capture/restauration des instantanés.

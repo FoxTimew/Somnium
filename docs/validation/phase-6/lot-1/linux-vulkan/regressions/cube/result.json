@@ -1,0 +1,503 @@
+{
+  "backend": "vulkan",
+  "test": "cube",
+  "status": "valid\u00e9",
+  "binary_sha256": "20b25ebcf8b8dd0859bff0dd80251c21597824287b494cf9a9936294ea9ec273",
+  "source_commit": "615fe2e4d227eca55519d65bcef4c7ba2738a09f",
+  "ci_run": "46542772102",
+  "shader_manifests": {
+    "modelVertex.vsMain.vert.json": "75c46d78361957ec49845f1cddcac5a2e2e21edf1befb9d027c4576cb7e7b7b8",
+    "modelFragment.psMain.frag.json": "2b3f6246fec709fcb6043af565d807137441dd1c3f906ce61f1edb5407dccf34"
+  },
+  "scene_sha256": "ea4c2cbe36bf1484008ca25a14eb118369a5f383cf4880518618de628c172260",
+  "fixture_sha256": "6cd95ff987472a80dc3fe0a49ed7920aeea04b1cbc48cc1facd3cef7d1efb305",
+  "exit_code": 0,
+  "image_sha256": "dedd7662f51f2b6baeee2fa3f41c1d1e3a2cedfd6eb7d0c1a3b657a40be22af5",
+  "probes": [
+    {
+      "name": "background",
+      "x": 10,
+      "y": 10,
+      "face": "background",
+      "rgba": [
+        32,
+        48,
+        64,
+        255
+      ],
+      "actual": [
+        32,
+        48,
+        64,
+        255
+      ]
+    },
+    {
+      "name": "front_srgb",
+      "x": 54,
+      "y": 123,
+      "face": "front",
+      "rgba": [
+        83,
+        176,
+        64,
+        255
+      ],
+      "actual": [
+        83,
+        176,
+        64,
+        255
+      ]
+    },
+    {
+      "name": "right_lambert_zero",
+      "x": 146,
+      "y": 118,
+      "face": "right",
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "actual": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    {
+      "name": "top_lambert_zero",
+      "x": 96,
+      "y": 56,
+      "face": "top",
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "actual": [
+        0,
+        0,
+        0,
+        255
+      ]
+    },
+    {
+      "name": "occluded_late_draw",
+      "x": 124,
+      "y": 78,
+      "face": "right",
+      "rgba": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "actual": [
+        0,
+        0,
+        0,
+        255
+      ]
+    }
+  ],
+  "comparison": {
+    "passed": true,
+    "exact_probes": true,
+    "different_pixels": 0,
+    "different_fraction": 0.0,
+    "max_channel_error": 0,
+    "probes": [
+      {
+        "name": "background",
+        "x": 10,
+        "y": 10,
+        "face": "background",
+        "rgba": [
+          32,
+          48,
+          64,
+          255
+        ],
+        "actual": [
+          32,
+          48,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "front_srgb",
+        "x": 54,
+        "y": 123,
+        "face": "front",
+        "rgba": [
+          83,
+          176,
+          64,
+          255
+        ],
+        "actual": [
+          83,
+          176,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "right_lambert_zero",
+        "x": 146,
+        "y": 118,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "top_lambert_zero",
+        "x": 96,
+        "y": 56,
+        "face": "top",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "occluded_late_draw",
+        "x": 124,
+        "y": 78,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    ],
+    "reference_probes": [
+      {
+        "name": "background",
+        "x": 10,
+        "y": 10,
+        "face": "background",
+        "rgba": [
+          32,
+          48,
+          64,
+          255
+        ],
+        "actual": [
+          32,
+          48,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "front_srgb",
+        "x": 54,
+        "y": 123,
+        "face": "front",
+        "rgba": [
+          83,
+          176,
+          64,
+          255
+        ],
+        "actual": [
+          83,
+          176,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "right_lambert_zero",
+        "x": 146,
+        "y": 118,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "top_lambert_zero",
+        "x": 96,
+        "y": 56,
+        "face": "top",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "occluded_late_draw",
+        "x": 124,
+        "y": 78,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    ]
+  },
+  "mirrored_comparison": {
+    "passed": true,
+    "exact_probes": true,
+    "different_pixels": 0,
+    "different_fraction": 0.0,
+    "max_channel_error": 0,
+    "probes": [
+      {
+        "name": "background",
+        "x": 10,
+        "y": 10,
+        "face": "background",
+        "rgba": [
+          32,
+          48,
+          64,
+          255
+        ],
+        "actual": [
+          32,
+          48,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "front_srgb",
+        "x": 54,
+        "y": 123,
+        "face": "front",
+        "rgba": [
+          83,
+          176,
+          64,
+          255
+        ],
+        "actual": [
+          83,
+          176,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "right_lambert_zero",
+        "x": 146,
+        "y": 118,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "top_lambert_zero",
+        "x": 96,
+        "y": 56,
+        "face": "top",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "occluded_late_draw",
+        "x": 124,
+        "y": 78,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    ],
+    "reference_probes": [
+      {
+        "name": "background",
+        "x": 10,
+        "y": 10,
+        "face": "background",
+        "rgba": [
+          32,
+          48,
+          64,
+          255
+        ],
+        "actual": [
+          32,
+          48,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "front_srgb",
+        "x": 54,
+        "y": 123,
+        "face": "front",
+        "rgba": [
+          83,
+          176,
+          64,
+          255
+        ],
+        "actual": [
+          83,
+          176,
+          64,
+          255
+        ]
+      },
+      {
+        "name": "right_lambert_zero",
+        "x": 146,
+        "y": 118,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "top_lambert_zero",
+        "x": 96,
+        "y": 56,
+        "face": "top",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "occluded_late_draw",
+        "x": 124,
+        "y": 78,
+        "face": "right",
+        "rgba": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    ]
+  },
+  "mirrored_image_sha256": "dedd7662f51f2b6baeee2fa3f41c1d1e3a2cedfd6eb7d0c1a3b657a40be22af5",
+  "capture_complete": true,
+  "device": {
+    "backend": "vulkan",
+    "debug": true,
+    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 14,
+    "driver_version": "25.2.8",
+    "output_encoding": "shader sRGB into RGBA8 UNORM",
+    "resource_checks": "passed"
+  },
+  "validation_enabled": true,
+  "reason": "Image, exact witnesses, resource lifetime and validation passed"
+}

@@ -10,7 +10,9 @@ namespace somnium::scene {
 using Json = nlohmann::json;
 class DeserializeContext final {
   public:
-    explicit DeserializeContext(World& world) : m_world(world) {}
+    using IdentityRemap = std::map<std::string, std::string, std::less<>>;
+    explicit DeserializeContext(World& world, const IdentityRemap* remap = nullptr)
+        : m_world(world), m_remap(remap) {}
     using EntitySetter = std::function<Result<void>(World&, entt::entity, entt::entity)>;
     // Capture IDs/values, never component addresses: EnTT may move storage while loading.
     SOMNIUM_ENGINE_API void deferEntity(entt::entity owner, std::string field, std::string id,
@@ -22,6 +24,12 @@ class DeserializeContext final {
     [[nodiscard]] Result<assets::SoundHandle> requestSound(std::string_view path) {
         return m_world.requestSound(path);
     }
+    [[nodiscard]] Result<assets::FontHandle> requestFont(std::string_view path) {
+        return m_world.requestFont(path);
+    }
+    [[nodiscard]] Result<assets::AssetHandle<assets::Image>> requestImage(std::string_view path) {
+        return m_world.requestImage(path);
+    }
 
   private:
     struct Reference {
@@ -30,6 +38,7 @@ class DeserializeContext final {
         EntitySetter setter;
     };
     World& m_world;
+    const IdentityRemap* m_remap;
     std::vector<Reference> m_references;
 };
 #if defined(SOMNIUM_ENABLE_ITERATION)
@@ -96,6 +105,8 @@ load(const core::ByteReader& reader, std::string_view path, const CodecRegistry&
                                                            std::string_view field);
 [[nodiscard]] SOMNIUM_ENGINE_API Result<std::uint32_t> readUnsigned(const Json& object,
                                                                     std::string_view field);
+[[nodiscard]] SOMNIUM_ENGINE_API Result<std::uint64_t> readUnsigned64(const Json& object,
+                                                                      std::string_view field);
 [[nodiscard]] SOMNIUM_ENGINE_API Result<bool> readBoolean(const Json& object,
                                                           std::string_view field);
 [[nodiscard]] SOMNIUM_ENGINE_API Result<glm::vec3> readVector3(const Json& object,

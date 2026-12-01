@@ -50,6 +50,16 @@ class Boundaries(unittest.TestCase):
             self.check_source("input/src/mapping.cpp", source, False)
         self.check_source("input/include/input.hpp", '#include <somnium/core/input_event.hpp>', True)
 
+    def test_game_ui_produces_neutral_data_only(self):
+        for dependency in ["core", "input", "assets"]:
+            self.check_source("ui/include/context.hpp", f'#include <somnium/{dependency}/api.hpp>', True)
+        for source in ['#include <somnium/gpu/device.hpp>', '#include <somnium/renderer/api.hpp>',
+                       '#include <somnium/scene/world.hpp>', '#include <SDL3/SDL_mouse.h>',
+                       '#include <imgui.h>']:
+            self.check_source("ui/src/leak.cpp", source, False)
+        self.check_source("renderer/src/leak.cpp", '#include <somnium/ui/context.hpp>', False)
+        self.check_source("renderer/src/quads.cpp", '#include <somnium/core/quad_list.hpp>', True)
+
     def test_audio_is_confined_and_renderer_stays_scene_free(self):
         self.check_source("audio/src/device.cpp", '#include <SDL3/SDL_audio.h>', True)
         for module in ["assets", "platform", "gpu", "renderer", "scene", "input", "runtime"]:

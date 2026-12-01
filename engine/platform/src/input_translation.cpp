@@ -4,6 +4,34 @@
 #include <SDL3/SDL_mouse.h>
 
 namespace somnium::platform::detail {
+std::optional<core::InputEvent> translatePointer(const SDL_Event& event, std::uint64_t step,
+                                                 core::Extent2D logicalExtent) {
+    core::InputEvent result{.kind = core::InputEventKind::PointerPosition, .step = step};
+    result.pointer.extent = logicalExtent;
+    result.pointer.present = logicalExtent.width != 0 && logicalExtent.height != 0;
+    switch (event.type) {
+    case SDL_EVENT_MOUSE_MOTION:
+        result.pointer.x = event.motion.x;
+        result.pointer.y = event.motion.y;
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+        result.pointer.x = event.button.x;
+        result.pointer.y = event.button.y;
+        break;
+    case SDL_EVENT_MOUSE_WHEEL:
+        result.pointer.x = event.wheel.mouse_x;
+        result.pointer.y = event.wheel.mouse_y;
+        break;
+    case SDL_EVENT_WINDOW_MOUSE_LEAVE:
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+        result.pointer.present = false;
+        break;
+    default:
+        return {};
+    }
+    return result;
+}
 std::optional<core::InputEvent> translateInput(const SDL_Event& event, std::uint64_t step) {
     core::InputEvent result;
     result.step = step;

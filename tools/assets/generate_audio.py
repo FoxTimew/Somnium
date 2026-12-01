@@ -52,10 +52,26 @@ def ambience():
     return result
 
 
+def chime(count, notes):
+    result, phase = [], 0
+    duration = count // len(notes)
+    for index in range(count):
+        note = min(len(notes) - 1, index // duration)
+        local = index % duration
+        phase += notes[note]
+        envelope = min(local, 96) * (duration - 1 - local)
+        result.append(triangle(phase) * envelope // (4 * 96 * duration))
+    return result
+
+
 def generated():
     sounds = {"courtyard-step.wav": impact(5760, 0x53544550),
               "courtyard-door.wav": impact(28800, 0x444f4f52, door=True),
-              "courtyard-ambience.wav": ambience()}
+              "courtyard-ambience.wav": ambience(),
+              "ui-navigate.wav": chime(2400, [660]),
+              "ui-confirm.wav": chime(5760, [660, 880]),
+              "ui-refuse.wav": chime(5760, [165]),
+              "key-pickup.wav": chime(11520, [660, 880, 1320])}
     files, descriptions = {}, []
     for name, samples in sounds.items():
         assert samples and all(-32768 <= sample <= 32767 for sample in samples)
@@ -88,7 +104,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print("Three original CC0 mono PCM sounds verified" if args.verify else "Original sounds regenerated")
+    print("Original CC0 mono PCM sounds verified" if args.verify else "Original sounds regenerated")
 
 
 if __name__ == "__main__":

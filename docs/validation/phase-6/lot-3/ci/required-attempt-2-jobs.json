@@ -1,0 +1,203 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 142686406504,
+      "run_id": 46648366984,
+      "workflow_name": "CI self-hosted",
+      "head_branch": "phase/6-premier-jouable",
+      "run_url": "https://api.github.com/repos/FoxTimew/Somnium/actions/runs/46648366984",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVQupbc8AAAAhOMXHaA",
+      "head_sha": "990e0e79756633b797090359e3550e84965de9b8",
+      "url": "https://api.github.com/repos/FoxTimew/Somnium/actions/jobs/142686406504",
+      "html_url": "https://github.com/FoxTimew/Somnium/actions/runs/46648366984/job/142686406504",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T13:46:31Z",
+      "started_at": "2026-12-01T13:46:34Z",
+      "completed_at": "2026-12-01T14:29:05Z",
+      "name": "windows",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-01T13:46:35Z",
+          "completed_at": "2026-12-01T13:46:37Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-01T13:46:37Z",
+          "completed_at": "2026-12-01T13:46:47Z"
+        },
+        {
+          "name": "Required Windows presets, window test, Radeon proofs and composed frame captures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-01T13:46:47Z",
+          "completed_at": "2026-12-01T14:28:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-01T14:28:59Z",
+          "completed_at": "2026-12-01T14:29:02Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-01T14:29:02Z",
+          "completed_at": "2026-12-01T14:29:02Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/FoxTimew/Somnium/check-runs/142686406504",
+      "labels": [
+        "self-hosted",
+        "Windows",
+        "X64"
+      ],
+      "runner_id": 23,
+      "runner_name": "FOXTIMEW-LAPTOP",
+      "runner_group_id": 1,
+      "runner_group_name": "Default"
+    },
+    {
+      "id": 142686408497,
+      "run_id": 46648366984,
+      "workflow_name": "CI self-hosted",
+      "head_branch": "phase/6-premier-jouable",
+      "run_url": "https://api.github.com/repos/FoxTimew/Somnium/actions/runs/46648366984",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVQupbc8AAAAhOMXPMQ",
+      "head_sha": "990e0e79756633b797090359e3550e84965de9b8",
+      "url": "https://api.github.com/repos/FoxTimew/Somnium/actions/jobs/142686408497",
+      "html_url": "https://github.com/FoxTimew/Somnium/actions/runs/46648366984/job/142686408497",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T13:46:31Z",
+      "started_at": "2026-12-01T12:40:00Z",
+      "completed_at": "2026-12-01T13:45:30Z",
+      "name": "linux",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-01T12:40:02Z",
+          "completed_at": "2026-12-01T12:40:03Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-01T12:40:03Z",
+          "completed_at": "2026-12-01T12:40:05Z"
+        },
+        {
+          "name": "Required Linux presets, lavapipe, analysis and sanitizers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-01T12:40:05Z",
+          "completed_at": "2026-12-01T13:45:25Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-01T13:45:25Z",
+          "completed_at": "2026-12-01T13:45:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-01T13:45:25Z",
+          "completed_at": "2026-12-01T13:45:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/FoxTimew/Somnium/check-runs/142686408497",
+      "labels": [
+        "self-hosted",
+        "Linux",
+        "X64"
+      ],
+      "runner_id": 24,
+      "runner_name": "FOXTIMEW-WSL",
+      "runner_group_id": 1,
+      "runner_group_name": "Default"
+    },
+    {
+      "id": 142686409382,
+      "run_id": 46648366984,
+      "workflow_name": "CI self-hosted",
+      "head_branch": "phase/6-premier-jouable",
+      "run_url": "https://api.github.com/repos/FoxTimew/Somnium/actions/runs/46648366984",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVQupbc8AAAAhOMXSpg",
+      "head_sha": "990e0e79756633b797090359e3550e84965de9b8",
+      "url": "https://api.github.com/repos/FoxTimew/Somnium/actions/jobs/142686409382",
+      "html_url": "https://github.com/FoxTimew/Somnium/actions/runs/46648366984/job/142686409382",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-01T13:46:31Z",
+      "started_at": "2026-12-01T13:46:31Z",
+      "completed_at": "2026-12-01T12:39:58Z",
+      "name": "iteration-profiling-windows",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/FoxTimew/Somnium/check-runs/142686409382",
+      "labels": [
+        "self-hosted",
+        "Windows",
+        "X64"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 142686480987,
+      "run_id": 46648366984,
+      "workflow_name": "CI self-hosted",
+      "head_branch": "phase/6-premier-jouable",
+      "run_url": "https://api.github.com/repos/FoxTimew/Somnium/actions/runs/46648366984",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOVQupbc8AAAAhOMbqWw",
+      "head_sha": "990e0e79756633b797090359e3550e84965de9b8",
+      "url": "https://api.github.com/repos/FoxTimew/Somnium/actions/jobs/142686480987",
+      "html_url": "https://github.com/FoxTimew/Somnium/actions/runs/46648366984/job/142686480987",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-01T13:46:38Z",
+      "started_at": "2026-12-01T13:46:38Z",
+      "completed_at": "2026-12-01T12:39:58Z",
+      "name": "iteration-profiling-linux",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/FoxTimew/Somnium/check-runs/142686480987",
+      "labels": [
+        "self-hosted",
+        "Linux",
+        "X64"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

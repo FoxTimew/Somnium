@@ -1,0 +1,360 @@
+{
+  "owner": "somnium-ci",
+  "operation": "pipeline",
+  "status": "success",
+  "source": "b3cccbd4c2823d0c00555925fe0027db5a1bc133",
+  "source_dirty": false,
+  "os": "Linux",
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.004,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.002,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.005,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.008,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 0.01,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-lfs.log"
+    },
+    {
+      "step": "version-clang",
+      "seconds": 0.037,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-clang.log"
+    },
+    {
+      "step": "version-tidy",
+      "seconds": 0.023,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/version-tidy.log"
+    },
+    {
+      "step": "platform-packages",
+      "seconds": 0.011,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/platform-packages.log"
+    },
+    {
+      "step": "format",
+      "seconds": 0.758,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/format.log"
+    },
+    {
+      "step": "architecture",
+      "seconds": 0.071,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/architecture.log"
+    },
+    {
+      "step": "architecture-rules",
+      "seconds": 1.676,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/architecture-rules.log"
+    },
+    {
+      "step": "shipping-rules",
+      "seconds": 0.053,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/shipping-rules.log"
+    },
+    {
+      "step": "ci-contract",
+      "seconds": 0.195,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/ci-contract.log"
+    },
+    {
+      "step": "tidy-selection-contract",
+      "seconds": 0.176,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/tidy-selection-contract.log"
+    },
+    {
+      "step": "capture-replay-contract",
+      "seconds": 0.065,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/capture-replay-contract.log"
+    },
+    {
+      "step": "character-source",
+      "seconds": 0.035,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/character-source.log"
+    },
+    {
+      "step": "skin-fixture-source",
+      "seconds": 0.03,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/skin-fixture-source.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.009,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/sccache-start.log"
+    },
+    {
+      "step": "compiler-cache-dependencies",
+      "seconds": 6.201,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/compiler-cache-dependencies.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 0.192,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/shader-toolchain.log"
+    },
+    {
+      "step": "configure-debug",
+      "seconds": 25.755,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-debug.log"
+    },
+    {
+      "step": "build-debug",
+      "seconds": 107.115,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/build-debug.log"
+    },
+    {
+      "step": "test-debug",
+      "seconds": 61.501,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/test-debug.log"
+    },
+    {
+      "step": "d5-vulkan",
+      "seconds": 0.664,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/d5-vulkan.log"
+    },
+    {
+      "step": "cube-vulkan",
+      "seconds": 1.618,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/cube-vulkan.log"
+    },
+    {
+      "step": "scene-vulkan",
+      "seconds": 2.135,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/scene-vulkan.log"
+    },
+    {
+      "step": "ui-vulkan",
+      "seconds": 11.672,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/ui-vulkan.log"
+    },
+    {
+      "step": "game-ui-vulkan",
+      "seconds": 11.672,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/game-ui-vulkan.log"
+    },
+    {
+      "step": "skinning-vulkan",
+      "seconds": 5.295,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/skinning-vulkan.log"
+    },
+    {
+      "step": "third-party-vulkan",
+      "seconds": 0.469,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/third-party-vulkan.log"
+    },
+    {
+      "step": "composition-vulkan",
+      "seconds": 0.234,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/composition-vulkan.log"
+    },
+    {
+      "step": "capture-vulkan",
+      "seconds": 40.962,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/capture-vulkan.log"
+    },
+    {
+      "step": "animation-capture-vulkan",
+      "seconds": 17.411,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/animation-capture-vulkan.log"
+    },
+    {
+      "step": "title-debug-vulkan",
+      "seconds": 1.553,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/title-debug-vulkan.log"
+    },
+    {
+      "step": "configure-iteration",
+      "seconds": 26.248,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-iteration.log"
+    },
+    {
+      "step": "build-iteration",
+      "seconds": 119.723,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/build-iteration.log"
+    },
+    {
+      "step": "test-iteration",
+      "seconds": 121.134,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/test-iteration.log"
+    },
+    {
+      "step": "shader-reload-vulkan",
+      "seconds": 1.016,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/shader-reload-vulkan.log"
+    },
+    {
+      "step": "ui-shader-reload-vulkan",
+      "seconds": 0.316,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/ui-shader-reload-vulkan.log"
+    },
+    {
+      "step": "iteration-vulkan",
+      "seconds": 37.4,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/iteration-vulkan.log"
+    },
+    {
+      "step": "gameplay-vulkan",
+      "seconds": 10.001,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/gameplay-vulkan.log"
+    },
+    {
+      "step": "title-iteration-vulkan",
+      "seconds": 1.824,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/title-iteration-vulkan.log"
+    },
+    {
+      "step": "playable-authoring-vulkan",
+      "seconds": 2.319,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/playable-authoring-vulkan.log"
+    },
+    {
+      "step": "tidy-changed",
+      "seconds": 996.596,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/tidy-changed.log"
+    },
+    {
+      "step": "configure-release",
+      "seconds": 32.941,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-release.log"
+    },
+    {
+      "step": "build-release",
+      "seconds": 126.799,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/build-release.log"
+    },
+    {
+      "step": "test-release",
+      "seconds": 45.881,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/test-release.log"
+    },
+    {
+      "step": "configure-shipping",
+      "seconds": 29.691,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-shipping.log"
+    },
+    {
+      "step": "shipping-graph",
+      "seconds": 0.102,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/shipping-graph.log"
+    },
+    {
+      "step": "build-shipping",
+      "seconds": 114.278,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/build-shipping.log"
+    },
+    {
+      "step": "shipping-binary",
+      "seconds": 0.175,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/shipping-binary.log"
+    },
+    {
+      "step": "test-shipping",
+      "seconds": 46.546,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/test-shipping.log"
+    },
+    {
+      "step": "title-shipping-vulkan",
+      "seconds": 8.43,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/title-shipping-vulkan.log"
+    },
+    {
+      "step": "playable-shipping-vulkan",
+      "seconds": 222.479,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/playable-shipping-vulkan.log"
+    },
+    {
+      "step": "configure-asan-ubsan",
+      "seconds": 33.33,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/configure-asan-ubsan.log"
+    },
+    {
+      "step": "build-asan-ubsan",
+      "seconds": 240.515,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/build-asan-ubsan.log"
+    },
+    {
+      "step": "sanitizers",
+      "seconds": 112.929,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/sanitizers.log"
+    },
+    {
+      "step": "sccache-statistics",
+      "seconds": 0.024,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/46689494311-1/logs/sccache-statistics.log"
+    }
+  ],
+  "elapsed_seconds": 2630.812,
+  "finished": "2026-12-01T17:02:16.859707+00:00"
+}

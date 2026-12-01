@@ -3,7 +3,7 @@
 
 Windows et Linux/WSL2 sont requis. Le workflow macOS manuel reste best effort.
 La politique est fixée par l'[ADR-0006](adr/0006-ci-auto-hebergee.md), amendé le
-26 novembre 2026. Exploitation quotidienne : [Démarrer les runners Somnium](DEMARRER_RUNNERS.md).
+1 décembre 2026. Exploitation quotidienne : [Démarrer les runners Somnium](DEMARRER_RUNNERS.md).
 
 ## Installation Windows
 
@@ -108,10 +108,11 @@ suivies d'une opération et des mêmes options. Exemples :
 ```
 
 Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`,
-`iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`.
+`iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`,
+`checkpoint-validation`, `title-captures`, `playable-authoring` et `playable-captures`.
 `pipeline` ordonne version/format/architecture → shaders → debug/tests/GPU hors
-écran/captures moteur → iteration/tests/édition/shaders/gameplay → tidy Linux →
-release/shipping/profiling → sanitizers
+écran/captures moteur → iteration/tests/édition/shaders/gameplay → tidy ciblé Linux →
+release/shipping (dont parcours complet du jeu) → sanitizers
 Linux. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
 Xvfb Linux : aucun pixel n'est lu sur le bureau. Un échec interrompt la suite.
 Garder le même `--run-id` pour reprendre un configure/build/test. Aucun accès
@@ -123,7 +124,7 @@ Les preuves d’édition et de rechargement utilisent le build iteration du mêm
 & tools/ci/windows.ps1 iteration-proof --backend direct3d12 --run-id manuel
 & tools/ci/windows.ps1 shader-reload-proof --backend vulkan --run-id manuel
 & tools/ci/windows.ps1 gameplay-proof --backend direct3d12 --run-id manuel
-& tools/ci/windows.ps1 iteration-profiling --jobs 2 --window-mode interactive
+& tools/ci/windows.ps1 checkpoint-validation --jobs 2 --window-mode interactive
 ```
 
 Sous Linux, remplacer le lanceur par `bash tools/ci/linux.sh` et le backend par
@@ -135,32 +136,88 @@ puis par inspection des imports et d’une installation temporaire neuve dans le
 Tracy, aucun SDK de dépendance n’est installé implicitement avec le sandbox.
 
 Le workflow manuel `CI self-hosted`, avec `iteration_profiling=true`, lance les
-deux jobs de profilage exigés aux points de contrôle. Ils compilent/testent
-iteration-profiling, mesurent capture **et restauration** des instantanés et
+deux jobs exigés aux points de contrôle **et aux fins de phase**. L'entrée conserve
+son nom pour les commandes existantes ; elle appelle `checkpoint-validation`.
+Ils compilent/testent **profiling statique et iteration-profiling**, mesurent
+capture **et restauration** des instantanés et
 connectent un collecteur Tracy au test du module. L’export CSV doit contenir les
 zones de gameplay avant et après échange. Les outils headless Tracy 0.14.1 sont
 installés dans `cache/tracy-tools/<hash>` ; leur build temporaire sous le run est
 jetable. Le hash couvre dépendances, recette et versions d’outils. Ni outils ni
 collecteur ne sont liés au jeu. Trace, CSV, rapport et journaux vivent sous
 `runs/<id>/gameplay-tracy/` ; pas d’upload d’artefacts GitHub.
+Le job Linux ajoute clang-tidy **complet** sur la base de compilation
+iteration-profiling, toutes unités et variantes du moteur/jeu/outils comprises.
+L'opération `iteration-profiling` seule reste disponible localement, mais ne
+remplace pas ce contrôle complet de jalon.
+
+### Analyse clang-tidy par dépendances
+
+À chaque push, `pipeline` compare les fichiers à `origin/main` et sélectionne
+les sources modifiées ainsi que les unités qui incluent un en-tête modifié,
+transitivement. Les depfiles du build iteration sont lus dans leur base Ninja
+(`ninja -t deps`), après compilation ; aucune déduction par recherche de `#include`.
+Les variantes d'une même source contribuent toutes à la sélection et restent
+présentes dans la base fournie à clang-tidy. Le checkout requis récupère l'historique
+complet ; sur main, si origin/main désigne HEAD, la comparaison vise son premier
+parent, afin de contrôler aussi la fusion de phase.
+
+Un changement de `.clang-tidy`, de version épinglée/effective de l'outil, ou la
+suppression d'un en-tête force l'analyse complète (l'ancien graphe d'includes
+n'est plus disponible). Une référence Git absente, un objet absent ou des
+dépendances manquantes/périmées font échouer le contrôle. Un changement purement
+documentaire peut sélectionner zéro unité, explicitement consigné dans
+`tidy-changed-selection.json` : base Git, version, causes et liste des unités,
+statut `validated` uniquement après analyse. Le contrôle complet manuel écrit
+`tidy-full-selection.json`. Les tests couvrent chemins avec espaces, includes
+transitifs, variantes, MSVC/Clang et cache miss/hit réels.
+
+```sh
+bash tools/ci/linux.sh tidy --run-id manuel --tidy-scope changed --tidy-base origin/main
+bash tools/ci/linux.sh tidy --run-id manuel --tidy-scope full
+bash tools/ci/linux.sh checkpoint-validation --run-id jalon --jobs 2
+```
+
+Les deux premières commandes supposent iteration déjà construit dans ce run.
+L'équivalent Windows emploie `tools/ci/windows.ps1` et les mêmes arguments.
 
 Chaque opération écrit ses durées dans `run.json` et `SUMMARY.md`. Objectif à
-cache chaud : moins de 60 minutes par push et par runner ; les plafonds d’arrêt
+cache chaud : chaque job requis sous **50 minutes** ; les plafonds d’arrêt
 restent 120 minutes Windows, 150 Linux et 90 pour les jobs manuels de profilage.
 Les mesures finales distinguent durée d’exécution et attente dans la file du
 runner unique. Les captures du rechargement utilisent toujours la relecture
 du moteur et ne touchent ni souris ni clavier système.
 
+Mesures de clôture de phase 6, 1 décembre 2026, commit `993dd43`, caches
+persistants déjà alimentés et répertoires de build neufs :
+
+| Job | Durée GitHub hors attente |
+| --- | --- |
+| Windows requis | **34 min 34 s** |
+| Linux requis | **43 min 48 s** |
+| Windows manuel : deux presets de profilage | 13 min 08 s |
+| Linux manuel : deux presets et tidy complet | 24 min 49 s |
+
+Les deux jobs requis respectent l’objectif. Tidy ciblé : 114/134 sources depuis
+main ; tidy complet : 134/134. Les configurations et charges concurrentes
+diffèrent, donc leurs durées ne suffisent pas à isoler le gain du filtrage.
+[Résultats, trois étapes les plus longues et rapports](validation/phase-6/closure/README.md).
+
 Racines par défaut : `C:\SomniumCI` et `$HOME/somnium-ci` sous Linux ; override
 `--root`/`SOMNIUM_CI_ROOT`. `tools/` contient les installations ; `cache/cpm/<hash>`,
 `cache/shaders/<hash>` et `cache/sccache/<hash>` sont persistants. Le hash shader
 inclut le lock, son bootstrap et les versions hôtes. Le CLI installé est revalidé
-à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB/OS.
+à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB
+par espace de cache (OS/outils, et checkout sous Windows).
 Les ports des serveurs sccache diffèrent entre Windows et WSL.
 Le serveur est relancé sous verrou avant un build pour prendre le répertoire
 du hash courant. Un probe compile un en-tête modifié deux fois pour vérifier
 que Ninja recompile effectivement à travers sccache, y compris après retour au cache.
-Le hash sccache Windows inclut VSLANG=1033 : les sorties françaises de l'ancien
+Le hash sccache Windows inclut le chemin résolu du checkout et VSLANG=1033 :
+les sorties `/showIncludes` cachées contiennent des chemins absolus, qui ne
+doivent pas être réutilisés par un autre arbre de travail. Après chaque build,
+le contrôle Ninja refuse un en-tête Somnium extérieur au checkout courant,
+même si le nombre de dépendances est non nul. Les sorties françaises de l'ancien
 cache ne sont pas réutilisées. Après chaque build Windows, la CI refuse tout
 objet du projet dont Ninja n'a enregistré aucune dépendance d'en-tête.
 
@@ -282,6 +339,13 @@ avec une swapchain utilisable. Metal emploie le même chemin dans son workflow
 manuel non bloquant. Voir [INPUT.md](INPUT.md).
 
 ### Audio (phase 5)
+
+Le preset ASan/UBSan garde les assertions et symboles Debug, avec `-O1`,
+`-fno-omit-frame-pointer` et `-fno-optimize-sibling-calls`, conformément aux
+[recommandations Clang](https://clang.llvm.org/docs/AddressSanitizer.html#usage).
+L'instrumentation mémoire/UB et tous les tests restent actifs. Cela évite de
+faire dépendre la preuve audio temps réel du surcoût des helpers non optimisés
+de `-O0` ; aucun seuil, préremplissage ni contrôle d'underrun n'est augmenté.
 
 Le pipeline requis utilise `SDL_AUDIO_DRIVER=dummy`, y compris pour les fenêtres
 et captures ; il ne joue aucun son sur le périphérique de la session Windows.

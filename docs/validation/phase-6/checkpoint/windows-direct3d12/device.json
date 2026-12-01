@@ -1,0 +1,79 @@
+{
+  "backend": "direct3d12",
+  "device": "AMD Radeon RX 6600M",
+  "images": [
+    {
+      "height": 270,
+      "intermediate": false,
+      "name": "480-linear",
+      "required": true,
+      "srgb": false,
+      "width": 480
+    },
+    {
+      "height": 270,
+      "intermediate": false,
+      "name": "480-srgb",
+      "required": false,
+      "srgb": true,
+      "width": 480
+    },
+    {
+      "height": 270,
+      "intermediate": true,
+      "name": "480-float-srgb",
+      "required": true,
+      "srgb": true,
+      "width": 480
+    },
+    {
+      "height": 405,
+      "intermediate": false,
+      "name": "720-linear",
+      "required": true,
+      "srgb": false,
+      "width": 720
+    },
+    {
+      "height": 405,
+      "intermediate": false,
+      "name": "720-srgb",
+      "required": false,
+      "srgb": true,
+      "width": 720
+    },
+    {
+      "height": 405,
+      "intermediate": true,
+      "name": "720-float-srgb",
+      "required": true,
+      "srgb": true,
+      "width": 720
+    },
+    {
+      "height": 540,
+      "intermediate": false,
+      "name": "960-linear",
+      "required": true,
+      "srgb": false,
+      "width": 960
+    },
+    {
+      "height": 540,
+      "intermediate": false,
+      "name": "960-srgb",
+      "required": false,
+      "srgb": true,
+      "width": 960
+    },
+    {
+      "height": 540,
+      "intermediate": true,
+      "name": "960-float-srgb",
+      "required": true,
+      "srgb": true,
+      "width": 960
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-side-west",
+        "name": "room side west",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-side-west",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            -10.2,
+            1.5,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-side-west",
+        "component": "game.AabbCollider",
+        "data": {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtent": [
+            0.2,
+            1.5,
+            8.2
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-side-west-visual",
+        "name": "room side west visual",
+        "parent": "room-side-west"
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-side-west-visual",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.4,
+            3.0,
+            16.4
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-side-west-visual",
+        "component": "somnium.MeshRenderer",
+        "data": {
+          "model": "models/courtyard-wall.glb"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-side-east",
+        "name": "room side east",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-side-east",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            10.2,
+            1.5,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-side-east",
+        "component": "game.AabbCollider",
+        "data": {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtent": [
+            0.2,
+            1.5,
+            8.2
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-side-east-visual",
+        "name": "room side east visual",
+        "parent": "room-side-east"
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-side-east-visual",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.4,
+            3.0,
+            16.4
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-side-east-visual",
+        "component": "somnium.MeshRenderer",
+        "data": {
+          "model": "models/courtyard-wall.glb"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-front",
+        "name": "room front",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-front",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            1.5,
+            8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-front",
+        "component": "game.AabbCollider",
+        "data": {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtent": [
+            10,
+            1.5,
+            0.2
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-front-visual",
+        "name": "room front visual",
+        "parent": "room-front"
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-front-visual",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            20,
+            3.0,
+            0.4
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-front-visual",
+        "component": "somnium.MeshRenderer",
+        "data": {
+          "model": "models/courtyard-wall.glb"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-divider",
+        "name": "room divider",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-divider",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            2.5,
+            1.5,
+            -5
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-divider",
+        "component": "game.AabbCollider",
+        "data": {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "halfExtent": [
+            0.2,
+            1.5,
+            2.8
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "room-divider-visual",
+        "name": "room divider visual",
+        "parent": "room-divider"
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "room-divider-visual",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.4,
+            3.0,
+            5.6
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "room-divider-visual",
+        "component": "somnium.MeshRenderer",
+        "data": {
+          "model": "models/courtyard-wall.glb"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "door-east",
+        "component": "game.LockedDoor",
+        "data": {
+          "requiresKey": true
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "key",
+        "name": "key",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "key",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            1,
+            -5.3
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "key-visual",
+        "name": "key visual",
+        "parent": "key"
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "key-visual",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "key-visual",
+        "component": "somnium.MeshRenderer",
+        "data": {
+          "model": "models/playable-key.glb"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "key",
+        "component": "game.KeyPickup",
+        "data": {
+          "trigger": {
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "halfExtent": [
+              1,
+              1,
+              1
+            ]
+          },
+          "visual": "key-visual",
+          "collected": false,
+          "pickupSound": {
+            "sound": "audio/key-pickup.wav",
+            "gain": 0.55,
+            "minDistance": 2,
+            "maxDistance": 24
+          }
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "exit",
+        "name": "exit",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "exit",
+        "component": "somnium.Transform",
+        "data": {
+          "position": [
+            5,
+            1,
+            -6.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "exit",
+        "component": "somnium.MeshRenderer",
+        "data": {
+          "model": "models/playable-exit.glb"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "exit",
+        "component": "game.ExitTrigger",
+        "data": {
+          "trigger": {
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "halfExtent": [
+              0.8,
+              1,
+              1
+            ]
+          },
+          "door": "door-east"
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "create",
+        "id": "game-session",
+        "name": "game session",
+        "parent": ""
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "add",
+        "id": "game-session",
+        "component": "game.GameSession",
+        "data": {
+          "screen": "title",
+          "font": "fonts/noto/font.json",
+          "controls": {
+            "selected": 1,
+            "armed": 0,
+            "cancellation": 0,
+            "repeatDirection": 0,
+            "repeatSteps": 0
+          },
+          "elapsedSteps": 0,
+          "keyOwned": false,
+          "navigationSound": {
+            "sound": "audio/ui-navigate.wav",
+            "gain": 0.5,
+            "minDistance": 2,
+            "maxDistance": 24
+          },
+          "activationSound": {
+            "sound": "audio/ui-confirm.wav",
+            "gain": 0.5,
+            "minDistance": 2,
+            "maxDistance": 24
+          },
+          "refusalSound": {
+            "sound": "audio/ui-refuse.wav",
+            "gain": 0.5,
+            "minDistance": 2,
+            "maxDistance": 24
+          }
+        }
+      }
+    },
+    {
+      "step": 0,
+      "command": {
+        "op": "set",
+        "id": "camera",
+        "component": "game.FollowCamera",
+        "data": {
+          "offset": [
+            0.0,
+            1.100000023841858,
+            0.0
+          ],
+          "orbit": {
+            "distance": 10.0,
+            "pitchRadians": 0.75,
+            "yawRadians": 0
+          },
+          "posed": false,
+          "resetOrbit": {
+            "distance": 10.0,
+            "pitchRadians": 0.75,
+            "yawRadians": 0
+          },
+          "target": "character"
+        }
+      }
+    },
+    {
+      "step": 1,
+      "command": {
+        "op": "save"
+      }
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 // Defines game-owned collision, door and third-person camera state.
 // References use scene entities in memory and persistent IDs in the game codecs.
 #pragma once
+#include <somnium/assets/font.hpp>
 #include <somnium/assets/sound.hpp>
 #include <somnium/game/generation.hpp>
 #include <somnium/game/orbit_camera.hpp>
+#include <somnium/ui/interaction.hpp>
 namespace somnium::game::SOMNIUM_GAME_GENERATION {
 struct CollisionBounds {
     glm::vec3 minimum, maximum;
@@ -15,6 +17,28 @@ struct AabbCollider {
 struct SoundCue {
     assets::SoundHandle sound{}; // Empty means disabled, including migrated silent scenes.
     float gain = 1, minDistance = 2, maxDistance = 24;
+};
+enum class Screen : std::uint8_t { Title, Playing, Paused, Finished };
+struct GameSession {
+    assets::FontHandle font{};
+    Screen screen = Screen::Title;
+    ui::ControlState controls{1};
+    std::uint64_t elapsedSteps = 0;
+    bool keyOwned = false;
+    SoundCue navigationSound, activationSound, refusalSound;
+};
+struct KeyPickup {
+    AabbCollider trigger{{0, 0, 0}, {1, 1, 1}};
+    entt::entity visual = entt::null;
+    bool collected = false;
+    SoundCue pickupSound;
+};
+struct LockedDoor {
+    bool requiresKey = true;
+};
+struct ExitTrigger {
+    AabbCollider trigger{{0, 0, 0}, {1, 1, 1}};
+    entt::entity door = entt::null;
 };
 struct Character {
 #if defined(SOMNIUM_GAME_LAYOUT_V2)

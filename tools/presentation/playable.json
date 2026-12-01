@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "input": "keyboard",
+      "extent": [1280, 720],
+      "cases": [
+        {"name": "title", "steps": 1, "screen": "title", "key": false},
+        {"name": "locked", "steps": 211, "screen": "playing", "key": false},
+        {"name": "key-prompt", "steps": 536, "screen": "playing", "key": false},
+        {"name": "inventory", "steps": 541, "screen": "playing", "key": true},
+        {"name": "pause", "steps": 552, "screen": "paused", "key": true},
+        {"name": "unlock", "steps": 896, "screen": "playing", "key": true},
+        {"name": "finished", "steps": 1081, "screen": "finished", "key": true},
+        {"name": "replayed", "steps": 1091, "screen": "playing", "key": false},
+        {"name": "return-title", "steps": 1102, "screen": "title", "key": false}
+      ]
+    },
+    {
+      "input": "gamepad",
+      "extent": [1920, 1080],
+      "cases": [
+        {"name": "title", "steps": 1, "screen": "title", "key": false},
+        {"name": "pause", "steps": 552, "screen": "paused", "key": true},
+        {"name": "finished", "steps": 1081, "screen": "finished", "key": true},
+        {"name": "replayed", "steps": 1091, "screen": "playing", "key": false}
+      ]
+    }
+  ]
+}

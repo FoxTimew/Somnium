@@ -1,0 +1,287 @@
+{
+  "version": 2,
+  "actions": [
+    {
+      "name": "Orbit"
+    },
+    {
+      "name": "Reset"
+    },
+    {
+      "name": "Interact"
+    },
+    {
+      "name": "UiPrevious"
+    },
+    {
+      "name": "UiNext"
+    },
+    {
+      "name": "UiClick"
+    },
+    {
+      "name": "Pause"
+    }
+  ],
+  "axes": [
+    {
+      "name": "MouseYaw",
+      "mode": "delta"
+    },
+    {
+      "name": "MousePitch",
+      "mode": "delta"
+    },
+    {
+      "name": "WheelZoom",
+      "mode": "delta"
+    },
+    {
+      "name": "StickYaw",
+      "mode": "rate"
+    },
+    {
+      "name": "StickPitch",
+      "mode": "rate"
+    },
+    {
+      "name": "TriggerZoom",
+      "mode": "rate"
+    },
+    {
+      "name": "MoveX",
+      "mode": "rate"
+    },
+    {
+      "name": "MoveZ",
+      "mode": "rate"
+    }
+  ],
+  "contexts": [
+    {
+      "name": "Menu",
+      "actions": [
+        {
+          "name": "Interact",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "Return"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "South"
+            }
+          ]
+        },
+        {
+          "name": "UiPrevious",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "Up"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "Up"
+            }
+          ]
+        },
+        {
+          "name": "UiNext",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "Down"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "Down"
+            }
+          ]
+        },
+        {
+          "name": "UiClick",
+          "bindings": [
+            {
+              "source": "mouseButton",
+              "control": "Left"
+            }
+          ]
+        },
+        {
+          "name": "Pause",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "Escape"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "Start"
+            }
+          ]
+        }
+      ],
+      "axes": []
+    },
+    {
+      "name": "Game",
+      "actions": [
+        {
+          "name": "Orbit",
+          "bindings": [
+            {
+              "source": "mouseButton",
+              "control": "Right"
+            }
+          ]
+        },
+        {
+          "name": "Reset",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "R"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "North"
+            }
+          ]
+        },
+        {
+          "name": "Interact",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "E"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "South"
+            }
+          ]
+        },
+        {
+          "name": "Pause",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "Escape"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "Start"
+            }
+          ]
+        }
+      ],
+      "axes": [
+        {
+          "name": "MouseYaw",
+          "bindings": [
+            {
+              "source": "mouseX",
+              "scale": 0.01,
+              "held": "Orbit"
+            }
+          ]
+        },
+        {
+          "name": "MousePitch",
+          "bindings": [
+            {
+              "source": "mouseY",
+              "scale": 0.01,
+              "held": "Orbit"
+            }
+          ]
+        },
+        {
+          "name": "WheelZoom",
+          "bindings": [
+            {
+              "source": "wheelY",
+              "scale": 0.2
+            }
+          ]
+        },
+        {
+          "name": "StickYaw",
+          "bindings": [
+            {
+              "source": "gamepadAxis",
+              "scale": 1,
+              "control": "RightX",
+              "deadzone": 0.15
+            }
+          ]
+        },
+        {
+          "name": "StickPitch",
+          "bindings": [
+            {
+              "source": "gamepadAxis",
+              "scale": 1,
+              "control": "RightY",
+              "deadzone": 0.15
+            }
+          ]
+        },
+        {
+          "name": "TriggerZoom",
+          "bindings": [
+            {
+              "source": "gamepadAxis",
+              "control": "RightTrigger"
+            },
+            {
+              "source": "gamepadAxis",
+              "control": "LeftTrigger",
+              "invert": true
+            }
+          ]
+        },
+        {
+          "name": "MoveX",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "A",
+              "scale": -1
+            },
+            {
+              "source": "key",
+              "control": "D"
+            },
+            {
+              "source": "gamepadAxis",
+              "control": "LeftX",
+              "deadzone": 0.15
+            }
+          ]
+        },
+        {
+          "name": "MoveZ",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "W",
+              "scale": -1
+            },
+            {
+              "source": "key",
+              "control": "S"
+            },
+            {
+              "source": "gamepadAxis",
+              "control": "LeftY",
+              "deadzone": 0.15
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

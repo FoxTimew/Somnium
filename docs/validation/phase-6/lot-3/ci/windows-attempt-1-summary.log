@@ -1,0 +1,286 @@
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build`: 14.33 GiB (minimum 12 GiB)
+
+Windows session: 1; window mode: interactive
+
+version-cmake: OK — 0.328 s — `C:\SomniumCI\runs\46648366984-1\logs\version-cmake.log`
+
+version-ninja: OK — 0.172 s — `C:\SomniumCI\runs\46648366984-1\logs\version-ninja.log`
+
+version-format: OK — 0.25 s — `C:\SomniumCI\runs\46648366984-1\logs\version-format.log`
+
+version-sccache: OK — 0.187 s — `C:\SomniumCI\runs\46648366984-1\logs\version-sccache.log`
+
+version-lfs: OK — 1.047 s — `C:\SomniumCI\runs\46648366984-1\logs\version-lfs.log`
+
+Host: Windows-11-10.0.26300-SP0; free disk: 14 GiB
+
+Run evidence: `C:\SomniumCI\runs\46648366984-1`; shader cache: `C:\SomniumCI\cache\shaders\79064eaeb25e17cf6b4d2ebd`
+
+format: OK — 3.765 s — `C:\SomniumCI\runs\46648366984-1\logs\format.log`
+
+architecture: OK — 0.25 s — `C:\SomniumCI\runs\46648366984-1\logs\architecture.log`
+
+architecture-rules: OK — 4.688 s — `C:\SomniumCI\runs\46648366984-1\logs\architecture-rules.log`
+
+shipping-rules: OK — 0.219 s — `C:\SomniumCI\runs\46648366984-1\logs\shipping-rules.log`
+
+ci-contract: OK — 1.156 s — `C:\SomniumCI\runs\46648366984-1\logs\ci-contract.log`
+
+capture-replay-contract: OK — 0.406 s — `C:\SomniumCI\runs\46648366984-1\logs\capture-replay-contract.log`
+
+character-source: OK — 0.188 s — `C:\SomniumCI\runs\46648366984-1\logs\character-source.log`
+
+skin-fixture-source: OK — 0.125 s — `C:\SomniumCI\runs\46648366984-1\logs\skin-fixture-source.log`
+
+sccache previous server stop status: 0
+
+sccache-start: OK — 0.063 s — `C:\SomniumCI\runs\46648366984-1\logs\sccache-start.log`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1`: 14.33 GiB (minimum 12 GiB)
+
+compiler-cache-dependencies: OK — 6.5 s — `C:\SomniumCI\runs\46648366984-1\logs\compiler-cache-dependencies.log`
+
+Free space before build in `C:\SomniumCI\cache\shaders\79064eaeb25e17cf6b4d2ebd`: 14.33 GiB (minimum 12 GiB)
+
+shader-toolchain: OK — 2.078 s — `C:\SomniumCI\runs\46648366984-1\logs\shader-toolchain.log`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\ui-spike`: 14.33 GiB (minimum 12 GiB)
+
+ui-spike-configure: OK — 36.062 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-spike-configure.log`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\ui-spike`: 14.34 GiB (minimum 12 GiB)
+
+ui-spike-build: OK — 48.031 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-spike-build.log`
+
+ui-spike-direct3d12: OK — 27.735 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-spike-direct3d12.log`
+
+UI spike direct3d12: **validated** — `C:\SomniumCI\runs\46648366984-1\ui-spike-direct3d12`
+
+ui-spike-vulkan: OK — 24.61 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-spike-vulkan.log`
+
+UI spike vulkan: **validated** — `C:\SomniumCI\runs\46648366984-1\ui-spike-vulkan`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\debug`: 14.25 GiB (minimum 12 GiB)
+
+configure-debug: OK — 33.0 s — `C:\SomniumCI\runs\46648366984-1\logs\configure-debug.log`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\debug`: 14.25 GiB (minimum 12 GiB)
+
+build-debug: OK — 284.438 s — `C:\SomniumCI\runs\46648366984-1\logs\build-debug.log`
+
+debug: Ninja header dependencies belong to this checkout for 115 project objects
+
+test-debug: OK — 117.86 s — `C:\SomniumCI\runs\46648366984-1\logs\test-debug.log`
+
+Audio debug: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `C:\SomniumCI\runs\46648366984-1\build\debug\audio-output.json`
+
+d5-direct3d12: OK — 1.218 s — `C:\SomniumCI\runs\46648366984-1\logs\d5-direct3d12.log`
+
+d5 direct3d12: **validé** — `C:\SomniumCI\runs\46648366984-1\d5-direct3d12`
+
+cube-direct3d12: OK — 2.469 s — `C:\SomniumCI\runs\46648366984-1\logs\cube-direct3d12.log`
+
+cube direct3d12: **validé** — `C:\SomniumCI\runs\46648366984-1\cube-direct3d12`
+
+scene-direct3d12: OK — 2.844 s — `C:\SomniumCI\runs\46648366984-1\logs\scene-direct3d12.log`
+
+scene direct3d12: **validé** — `C:\SomniumCI\runs\46648366984-1\scene-direct3d12`
+
+ui-direct3d12: OK — 16.485 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-direct3d12.log`
+
+UI direct3d12: **validé** — `C:\SomniumCI\runs\46648366984-1\ui-direct3d12`
+
+game-ui-direct3d12: OK — 4.843 s — `C:\SomniumCI\runs\46648366984-1\logs\game-ui-direct3d12.log`
+
+Real game UI direct3d12: **validé** — zero steady C++ allocations; paired composition timings — `C:\SomniumCI\runs\46648366984-1\game-ui-direct3d12`
+
+skinning-direct3d12: OK — 6.5 s — `C:\SomniumCI\runs\46648366984-1\logs\skinning-direct3d12.log`
+
+skinning direct3d12: **validé** — `C:\SomniumCI\runs\46648366984-1\skinning-direct3d12`
+
+third-party-direct3d12: OK — 1.531 s — `C:\SomniumCI\runs\46648366984-1\logs\third-party-direct3d12.log`
+
+third-party direct3d12: **validé** — `C:\SomniumCI\runs\46648366984-1\third-party-direct3d12`
+
+composition-direct3d12: OK — 1.344 s — `C:\SomniumCI\runs\46648366984-1\logs\composition-direct3d12.log`
+
+capture-direct3d12: OK — 55.157 s — `C:\SomniumCI\runs\46648366984-1\logs\capture-direct3d12.log`
+
+animation-capture-direct3d12: OK — 28.109 s — `C:\SomniumCI\runs\46648366984-1\logs\animation-capture-direct3d12.log`
+
+title-debug-direct3d12: OK — 3.0 s — `C:\SomniumCI\runs\46648366984-1\logs\title-debug-direct3d12.log`
+
+Title debug direct3d12: **validé** — engine capture after encoding — `C:\SomniumCI\runs\46648366984-1\title-debug-direct3d12`
+
+d5-vulkan: OK — 1.141 s — `C:\SomniumCI\runs\46648366984-1\logs\d5-vulkan.log`
+
+d5 vulkan: **validé** — `C:\SomniumCI\runs\46648366984-1\d5-vulkan`
+
+cube-vulkan: OK — 2.266 s — `C:\SomniumCI\runs\46648366984-1\logs\cube-vulkan.log`
+
+cube vulkan: **validé** — `C:\SomniumCI\runs\46648366984-1\cube-vulkan`
+
+scene-vulkan: OK — 3.406 s — `C:\SomniumCI\runs\46648366984-1\logs\scene-vulkan.log`
+
+scene vulkan: **validé** — `C:\SomniumCI\runs\46648366984-1\scene-vulkan`
+
+ui-vulkan: OK — 16.406 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-vulkan.log`
+
+UI vulkan: **validé** — `C:\SomniumCI\runs\46648366984-1\ui-vulkan`
+
+game-ui-vulkan: OK — 6.437 s — `C:\SomniumCI\runs\46648366984-1\logs\game-ui-vulkan.log`
+
+Real game UI vulkan: **validé** — zero steady C++ allocations; paired composition timings — `C:\SomniumCI\runs\46648366984-1\game-ui-vulkan`
+
+skinning-vulkan: OK — 6.141 s — `C:\SomniumCI\runs\46648366984-1\logs\skinning-vulkan.log`
+
+skinning vulkan: **validé** — `C:\SomniumCI\runs\46648366984-1\skinning-vulkan`
+
+third-party-vulkan: OK — 1.016 s — `C:\SomniumCI\runs\46648366984-1\logs\third-party-vulkan.log`
+
+third-party vulkan: **validé** — `C:\SomniumCI\runs\46648366984-1\third-party-vulkan`
+
+composition-vulkan: OK — 1.375 s — `C:\SomniumCI\runs\46648366984-1\logs\composition-vulkan.log`
+
+capture-vulkan: OK — 56.328 s — `C:\SomniumCI\runs\46648366984-1\logs\capture-vulkan.log`
+
+animation-capture-vulkan: OK — 25.75 s — `C:\SomniumCI\runs\46648366984-1\logs\animation-capture-vulkan.log`
+
+title-debug-vulkan: OK — 2.672 s — `C:\SomniumCI\runs\46648366984-1\logs\title-debug-vulkan.log`
+
+Title debug vulkan: **validé** — engine capture after encoding — `C:\SomniumCI\runs\46648366984-1\title-debug-vulkan`
+
+Purged disposable build: `C:\SomniumCI\runs\phase6-lot2-local\build` (4.00 GiB); reports retained under `C:\SomniumCI\runs\phase6-lot2-local\logs\retired-builds`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\iteration`: 15.58 GiB (minimum 12 GiB)
+
+configure-iteration: OK — 19.125 s — `C:\SomniumCI\runs\46648366984-1\logs\configure-iteration.log`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\iteration`: 15.68 GiB (minimum 12 GiB)
+
+build-iteration: OK — 369.719 s — `C:\SomniumCI\runs\46648366984-1\logs\build-iteration.log`
+
+iteration: Ninja header dependencies belong to this checkout for 162 project objects
+
+test-iteration: OK — 209.0 s — `C:\SomniumCI\runs\46648366984-1\logs\test-iteration.log`
+
+Audio iteration: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-output.json`
+
+Audio iteration module-exchange: 717.858 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 653.187 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 697.337 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 705.910 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 745.772 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 664.896 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 688.377 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 685.936 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 708.188 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 696.802 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 722.847 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 1152.693 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 712.085 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 1088.644 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 1050.043 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 949.555 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 827.958 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 993.875 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 1027.501 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-exchange: 985.085 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration module-rollback: 1448.258 ms, prefill 78130 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration world-restore: 22.922 ms, prefill 12000 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Audio iteration stop-restore-before-cut: 17.620 ms, prefill 12000 frames, underruns 0, silent frames 0; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Module exchange iteration: 20 real-game samples, p95 1088.644 ms, maximum 1152.693 ms, prefill 78130 frames, 17 retained snapshots; `C:\SomniumCI\runs\46648366984-1\build\iteration\audio-lifecycle.json`
+
+Snapshot iteration: 200 samples, p95 8.221 ms, restore p95 17.623 ms, 16 retained states 552432 bytes; undo memory budget met: True
+
+shader-reload-direct3d12: OK — 4.203 s — `C:\SomniumCI\runs\46648366984-1\logs\shader-reload-direct3d12.log`
+
+Shader reload direct3d12: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `C:\SomniumCI\runs\46648366984-1\shader-reload-direct3d12`
+
+ui-shader-reload-direct3d12: OK — 1.171 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-shader-reload-direct3d12.log`
+
+UI shader reload direct3d12: **validé** — linear composition, invalid/layout rollback and recovery — `C:\SomniumCI\runs\46648366984-1\ui-shader-reload-direct3d12`
+
+iteration-direct3d12: OK — 61.172 s — `C:\SomniumCI\runs\46648366984-1\logs\iteration-direct3d12.log`
+
+Edition, atomic save, Stop and process restart direct3d12: **validé** — C:\SomniumCI\runs\46648366984-1\iteration-direct3d12
+
+gameplay-direct3d12: OK — 11.484 s — `C:\SomniumCI\runs\46648366984-1\logs\gameplay-direct3d12.log`
+
+Gameplay exchange in one sandbox process: **validated** direct3d12 — `C:\SomniumCI\runs\46648366984-1\gameplay-direct3d12`
+
+title-iteration-direct3d12: OK — 3.891 s — `C:\SomniumCI\runs\46648366984-1\logs\title-iteration-direct3d12.log`
+
+Title iteration direct3d12: **validé** — engine capture after encoding — `C:\SomniumCI\runs\46648366984-1\title-iteration-direct3d12`
+
+playable-authoring-direct3d12: OK — 6.328 s — `C:\SomniumCI\runs\46648366984-1\logs\playable-authoring-direct3d12.log`
+
+Playable level authored and saved by editor: **validated** direct3d12 — `C:\SomniumCI\runs\46648366984-1\playable-authoring-direct3d12`
+
+shader-reload-vulkan: OK — 3.063 s — `C:\SomniumCI\runs\46648366984-1\logs\shader-reload-vulkan.log`
+
+Shader reload vulkan: **validé** — 96 exact images, static/skinned, lighting/winding and UNORM/sRGB, invalid/layout/palette rollback and recovery — `C:\SomniumCI\runs\46648366984-1\shader-reload-vulkan`
+
+ui-shader-reload-vulkan: OK — 1.015 s — `C:\SomniumCI\runs\46648366984-1\logs\ui-shader-reload-vulkan.log`
+
+UI shader reload vulkan: **validé** — linear composition, invalid/layout rollback and recovery — `C:\SomniumCI\runs\46648366984-1\ui-shader-reload-vulkan`
+
+iteration-vulkan: OK — 62.0 s — `C:\SomniumCI\runs\46648366984-1\logs\iteration-vulkan.log`
+
+Edition, atomic save, Stop and process restart vulkan: **validé** — C:\SomniumCI\runs\46648366984-1\iteration-vulkan
+
+gameplay-vulkan: OK — 11.312 s — `C:\SomniumCI\runs\46648366984-1\logs\gameplay-vulkan.log`
+
+Gameplay exchange in one sandbox process: **validated** vulkan — `C:\SomniumCI\runs\46648366984-1\gameplay-vulkan`
+
+title-iteration-vulkan: OK — 3.578 s — `C:\SomniumCI\runs\46648366984-1\logs\title-iteration-vulkan.log`
+
+Title iteration vulkan: **validé** — engine capture after encoding — `C:\SomniumCI\runs\46648366984-1\title-iteration-vulkan`
+
+playable-authoring-vulkan: OK — 5.766 s — `C:\SomniumCI\runs\46648366984-1\logs\playable-authoring-vulkan.log`
+
+Playable level authored and saved by editor: **validated** vulkan — `C:\SomniumCI\runs\46648366984-1\playable-authoring-vulkan`
+
+Purged disposable build: `C:\SomniumCI\runs\phase6-order-local\build` (0.83 GiB); reports retained under `C:\SomniumCI\runs\phase6-order-local\logs\retired-builds`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\release`: 12.79 GiB (minimum 12 GiB)
+
+configure-release: OK — 18.968 s — `C:\SomniumCI\runs\46648366984-1\logs\configure-release.log`
+
+Free space before build in `C:\SomniumCI\runs\46648366984-1\build\release`: 12.78 GiB (minimum 12 GiB)
+
+build-release: OK — 280.656 s — `C:\SomniumCI\runs\46648366984-1\logs\build-release.log`
+
+release: Ninja header dependencies belong to this checkout for 115 project objects
+
+test-release: OK — 87.656 s — `C:\SomniumCI\runs\46648366984-1\logs\test-release.log`
+
+Audio release: 96000 exact mixed samples, 32 active voices, allocations C++/SDL 0/0, injected underruns 32; `C:\SomniumCI\runs\46648366984-1\build\release\audio-output.json`
+
+**failure**: pipeline. Evidence retained locally: `C:\SomniumCI\runs\46648366984-1`
+
+Total: 2009.297 seconds; warm per-push objective: < 3600 seconds per runner
+

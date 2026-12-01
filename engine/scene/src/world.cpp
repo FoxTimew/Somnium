@@ -51,6 +51,14 @@ World::~World() {
         const auto released = m_assets->sounds->release(handle);
         SOMNIUM_VERIFY(released);
     }
+    for (auto handle : m_fontRequests) {
+        const auto released = m_assets->fonts->release(handle);
+        SOMNIUM_VERIFY(released);
+    }
+    for (auto handle : m_imageRequests) {
+        const auto released = m_assets->images->release(handle);
+        SOMNIUM_VERIFY(released);
+    }
 }
 World::Traversal::Traversal(const World& world) : m_world(world) {
     world.rebuildOrder();
@@ -241,7 +249,9 @@ void World::rebuildOrder() const {
     SOMNIUM_VERIFY(m_traversals == 0);
     m_order.clear();
     m_stack.clear();
-    m_orderIndices.clear();
+    // Keep nodes for surviving entities: pickup/destruction must not allocate a new map.
+    std::erase_if(m_orderIndices,
+                  [this](const auto& entry) { return !m_registry.valid(entry.first); });
     for (auto iterator = m_ids.rbegin(); iterator != m_ids.rend(); ++iterator)
         if (m_registry.get<Hierarchy>(iterator->second).parent == entt::null)
             m_stack.push_back(iterator->second);
@@ -249,7 +259,7 @@ void World::rebuildOrder() const {
         const auto entity = m_stack.back();
         m_stack.pop_back();
         SOMNIUM_VERIFY(m_order.size() < m_ids.size());
-        m_orderIndices.emplace(entity, m_order.size());
+        m_orderIndices.insert_or_assign(entity, m_order.size());
         m_order.push_back(entity);
         for (auto child = m_registry.get<Hierarchy>(entity).lastChild; child != entt::null;
              child = m_registry.get<Hierarchy>(child).previousSibling)

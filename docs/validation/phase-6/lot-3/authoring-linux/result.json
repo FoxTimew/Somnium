@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "status": "validated",
+  "backend": "vulkan",
+  "source_commit": "ad9caa115c2c4411347ef6bbbad0f1c01b7bcca9",
+  "source_dirty": false,
+  "binary_sha256": "b9ba5160f2c3860ab61c831813ce82f97b01768c8cadce2ea3bef1ebc0661baa",
+  "commands_sha256": "dc22e7623a96c33e198fdac1a7b47bd16abc10bc148e27ea210c5a80ae9bbeb4",
+  "baseline_sha256": "96e7ea6d006179e74746e9c4459f18b6fafe2eb66b463749f6b78207482b7ac6",
+  "canonical_sha256": "113ac8ef336944f9640633889c6f70c2e79873c1abdf7a81e813e66ef7daa725",
+  "commands": 39,
+  "capture": {
+    "name": "authored-level.png",
+    "metadata": {
+      "debug_ui": true,
+      "encoding": "sRGB",
+      "format": "RGBA8",
+      "game_ui_quads": 90,
+      "height": 720,
+      "source": "engine-composed-frame",
+      "steps": 2,
+      "version": 1,
+      "width": 1280
+    },
+    "sha256": "b00e3dab3219d38f00e1f1114179ac08f4f5440cd5d99a28c8e2a72260a217b2"
+  }
+}

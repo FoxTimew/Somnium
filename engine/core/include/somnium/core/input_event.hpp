@@ -1,8 +1,9 @@
 // Carries raw device input across the platform boundary without native identifiers.
-// step is the next simulation tick at collection; motion is pixels, wheel is scroll units.
+// step is the next application tick at collection; motion is pixels, wheel is scroll units.
 #pragma once
 
 #include <somnium/core/keys.hpp>
+#include <somnium/core/screen.hpp>
 
 #include <cstdint>
 
@@ -36,7 +37,8 @@ enum class InputEventKind : std::uint8_t {
     GamepadAxis,
     GamepadConnected,
     GamepadDisconnected,
-    FocusLost
+    FocusLost,
+    PointerPosition
 };
 struct InputEvent {
     InputEventKind kind = InputEventKind::FocusLost;
@@ -50,5 +52,6 @@ struct InputEvent {
     // Relative pointer displacement or wheel units; gamepad raw signed 16-bit value.
     float x = 0, y = 0;
     std::int32_t value = 0;
+    core::PointerPosition pointer{};
 };
 } // namespace somnium::core

@@ -4,3 +4,5 @@
 #include <somnium/gpu/device.hpp>
 somnium::Result<void> checkExtensions(somnium::gpu::Device& device,
                                       const somnium::core::ByteReader& shaders);
+somnium::Result<void> checkComposition(somnium::gpu::Device& device,
+                                       const somnium::core::ByteReader& shaders);
