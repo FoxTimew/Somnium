@@ -10,10 +10,14 @@ class ShippingTests(unittest.TestCase):
     def test_game_ui_is_required_independently_of_debug_ui(self):
         commands = [{"file": "/repo/" + name} for name in ["engine/ui/src/context.cpp",
             "engine/ui/src/layout.cpp", "engine/ui/src/interaction.cpp", "engine/renderer/src/ui_renderer.cpp",
-            "engine/runtime/src/ui_rendering.cpp"]]
+            "engine/runtime/src/ui_rendering.cpp", "game/src/interface.cpp", "game/src/interface_codec.cpp"]]
         products = ["bin/assets/shaders/" + name for name in ["uiVertex.vsMain.vert.json", "uiFragment.psMain.frag.json"]]
         validate("somnium_ui: phony", commands, self.cache)
         validate_ui(commands, products)
+        validate_ui(commands, products, b"game.GameSession Explorez la cour")
+        for marker in [b"game.GameSession", b"Explorez la cour"]:
+            with self.assertRaisesRegex(ValueError, "binary"):
+                validate_ui(commands, products, marker)
         for index in range(len(commands)):
             with self.assertRaisesRegex(ValueError, "source"):
                 validate_ui(commands[:index] + commands[index + 1:])

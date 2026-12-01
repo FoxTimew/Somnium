@@ -2,6 +2,7 @@
 // An initialized game's stop hook runs on both successful and failed exits.
 #include "scene_audio.hpp"
 #include "scene_rendering.hpp"
+#include "ui_rendering.hpp"
 #if defined(SOMNIUM_ENABLE_ITERATION)
 #include "edit_session.hpp"
 #include "shader_reload.hpp"
@@ -33,29 +34,41 @@ struct Engine::Impl {
     platform::FileReader resources;
     std::unique_ptr<gpu::Device> gpu;
     std::unique_ptr<renderer::Renderer> renderer;
+    std::unique_ptr<renderer::UiRenderer> uiRenderer;
     assets::ModelLoader loader;
     assets::AssetManager<assets::Model> models;
     assets::SoundLoader soundLoader;
     audio::SoundManager sounds;
+    assets::FontLoader fontLoader;
+    assets::ImageLoader imageLoader;
+    assets::AssetManager<assets::Font> fonts;
+    assets::AssetManager<assets::Image> images;
     std::unique_ptr<audio::Device> audio;
     std::unique_ptr<SceneAudio> sceneAudio;
-    scene::AssetContext assets{models, &sounds};
+    scene::AssetContext assets{models, &sounds, &fonts, &images};
     std::unique_ptr<scene::World> world;
     std::unique_ptr<SceneRendering> scene;
+    std::unique_ptr<UiRendering> ui;
+    core::QuadList interface;
     std::string scenePath, inputPath;
     gpu::Texture depth{};
+    gpu::Texture linearColor{};
     gpu::Texture captureTarget{};
     gpu::ColorFormat presentationFormat{};
     Impl(std::unique_ptr<platform::Platform> window, platform::FileReader reader,
          std::unique_ptr<gpu::Device> device, std::unique_ptr<renderer::Renderer> rendering)
         : platform(std::move(window)), resources(std::move(reader)), gpu(std::move(device)),
-          renderer(std::move(rendering)), models(resources, loader),
-          sounds(resources, soundLoader) {}
+          renderer(std::move(rendering)), models(resources, loader), sounds(resources, soundLoader),
+          fonts(resources, fontLoader), images(resources, imageLoader) {
+        interface.quads.reserve(core::kMaxUiQuads);
+    }
     ~Impl() {
         if (captureTarget)
             (void)gpu->destroy(captureTarget);
         if (depth)
             (void)gpu->destroy(depth);
+        if (linearColor)
+            (void)gpu->destroy(linearColor);
     }
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
     std::unique_ptr<debug_ui::Overlay> overlay = nullptr;
@@ -121,12 +134,20 @@ Result<std::unique_ptr<Engine>> Engine::create(const EngineConfig& config) {
     auto format = (*device)->attachWindow(**platform, gpu::Composition::SdrLinear);
     if (!format)
         return tl::unexpected(format.error());
-    auto renderer = renderer::Renderer::create(**device, *resources, *format);
+    auto renderer = renderer::Renderer::create(**device, *resources, gpu::ColorFormat::Rgba16Float);
     if (!renderer)
         return tl::unexpected(renderer.error());
     Log::write("gpu", Log::Level::Info, (*device)->info().driver + ": " + (*device)->info().name);
     auto impl = std::make_unique<Impl>(std::move(*platform), std::move(*resources),
                                        std::move(*device), std::move(*renderer));
+    auto interfaceRenderer = renderer::UiRenderer::create(*impl->gpu, impl->resources);
+    if (!interfaceRenderer)
+        return tl::unexpected(interfaceRenderer.error());
+    impl->uiRenderer = std::move(*interfaceRenderer);
+    auto interfaceResources = UiRendering::create(*impl->gpu, impl->fonts, impl->images);
+    if (!interfaceResources)
+        return tl::unexpected(interfaceResources.error());
+    impl->ui = std::move(*interfaceResources);
     auto audio = audio::Device::create(impl->sounds, {config.gain, config.muted});
     if (!audio)
         return tl::unexpected(audio.error());
@@ -204,10 +225,14 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     EditSession editor(m_impl->world, session, codecs, *m_impl->sourceFiles, m_impl->scenePath,
                        &m_impl->assets);
     std::unique_ptr<ShaderReload> shaderReload;
+    std::unique_ptr<ShaderReload> uiShaderReload;
+    std::string sceneShaderDiagnostic, uiShaderDiagnostic;
     std::string moduleDiagnostic;
     double watchSeconds = 0;
-    if (options.watchShaders)
+    if (options.watchShaders) {
         shaderReload = std::make_unique<ShaderReload>(m_impl->resources, *m_impl->renderer);
+        uiShaderReload = std::make_unique<ShaderReload>(m_impl->resources, *m_impl->uiRenderer);
+    }
     auto baseline = editor.initialize();
     if (!baseline)
         return tl::unexpected(baseline.error());
@@ -294,6 +319,8 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
     bool captureReady = false;
     std::uint32_t frozenFrames = 0;
     gpu::FrameSize previousSize;
+    core::Extent2D inputExtent{core::kUiReferenceWidth, core::kUiReferenceHeight};
+    bool interfaceDirty = true;
     bool firstModelFrame = true;
     // Events collected after acquisition wait for the next UI capture decision.
     std::pmr::vector<core::InputEvent> deferredInput;
@@ -309,6 +336,12 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             accumulator.reset();
         }
         const auto frameSeconds = clock.sampleSeconds();
+        auto pixelExtent = m_impl->platform->pixelExtent();
+        if (!pixelExtent)
+            return tl::unexpected(pixelExtent.error());
+        // A minimized window may report zero; keep the last drawable hit-test extent.
+        if (pixelExtent->width && pixelExtent->height)
+            inputExtent = *pixelExtent;
 #if defined(SOMNIUM_ENABLE_ITERATION)
         if (shaderReload || options.watchGameplay)
             watchSeconds += frameSeconds;
@@ -356,7 +389,19 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
 #if defined(SOMNIUM_ENABLE_ITERATION)
             if (shaderReload) {
                 shaderReload->poll(watchSeconds);
-                m_impl->overlay->shaderDiagnostic(shaderReload->diagnostic());
+                uiShaderReload->poll(watchSeconds);
+                if (sceneShaderDiagnostic != shaderReload->diagnostic() ||
+                    uiShaderDiagnostic != uiShaderReload->diagnostic()) {
+                    sceneShaderDiagnostic = shaderReload->diagnostic();
+                    uiShaderDiagnostic = uiShaderReload->diagnostic();
+                    auto diagnostic = sceneShaderDiagnostic;
+                    if (!uiShaderDiagnostic.empty()) {
+                        if (!diagnostic.empty())
+                            diagnostic += '\n';
+                        diagnostic += uiShaderDiagnostic;
+                    }
+                    m_impl->overlay->shaderDiagnostic(diagnostic);
+                }
             }
             if (options.watchGameplay && m_impl->module) {
                 auto& module = *m_impl->module;
@@ -488,9 +533,9 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                 auto collecting = m_impl->sceneAudio->beginTick(stats.fixedSteps);
                 if (!collecting)
                     return tl::unexpected(collecting.error());
-                auto updated =
-                    game.fixedUpdate(*m_impl->world, {core::kFixedStepSeconds, stats.fixedSteps,
-                                                      *state, m_impl->sceneAudio.get()});
+                auto updated = game.fixedUpdate(*m_impl->world,
+                                                {core::kFixedStepSeconds, stats.fixedSteps, *state,
+                                                 m_impl->sceneAudio.get(), inputExtent});
                 if (!updated)
                     return tl::unexpected(updated.error());
                 updated = scene::advanceAnimations(*m_impl->world, core::kFixedStepSeconds);
@@ -517,6 +562,7 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
                     return tl::unexpected(completed.error());
             }
             ++stats.fixedSteps;
+            interfaceDirty = true;
         }
         const bool frozen = options.captureSteps != 0 && stats.fixedSteps >= options.captureSteps;
         if (frozen) {
@@ -530,6 +576,9 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
         if (captureReady)
             captureSeconds += frameSeconds;
         resources = m_impl->scene->prepare(*m_impl->world);
+        if (!resources)
+            return tl::unexpected(resources.error());
+        resources = m_impl->ui->prepare(*m_impl->world);
         if (!resources)
             return tl::unexpected(resources.error());
         auto begun = m_impl->gpu->beginFrame();
@@ -602,19 +651,45 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             Log::write("runtime", Log::Level::Info,
                        "Swapchain extent " + std::to_string(size->width) + "x" +
                            std::to_string(size->height));
+            auto color =
+                m_impl->gpu->createTexture({gpu::TextureKind::ColorRgba16Float, size->width,
+                                            size->height, m_impl->world->settings.clearColor});
+            if (!color)
+                return tl::unexpected(color.error());
             auto depth =
                 m_impl->gpu->createTexture({gpu::TextureKind::Depth32, size->width, size->height});
-            if (!depth)
+            if (!depth) {
+                (void)m_impl->gpu->destroy(*color);
                 return tl::unexpected(depth.error());
+            }
             if (m_impl->depth) {
                 auto retired = m_impl->gpu->destroy(m_impl->depth);
                 if (!retired) {
                     (void)m_impl->gpu->destroy(*depth);
+                    (void)m_impl->gpu->destroy(*color);
                     return tl::unexpected(retired.error());
                 }
             }
             m_impl->depth = *depth;
+            if (m_impl->linearColor) {
+                auto retired = m_impl->gpu->destroy(m_impl->linearColor);
+                if (!retired) {
+                    (void)m_impl->gpu->destroy(*color);
+                    return tl::unexpected(retired.error());
+                }
+            }
+            m_impl->linearColor = *color;
             previousSize = *size;
+            interfaceDirty = true;
+        }
+        if (interfaceDirty) {
+            m_impl->interface.extent = {size->width, size->height};
+            m_impl->interface.quads.clear();
+            ui::Context context(m_impl->interface, *m_impl->ui);
+            auto emitted = game.emitInterface(*m_impl->world, context);
+            if (!emitted)
+                return tl::unexpected(emitted.error());
+            interfaceDirty = false;
         }
         const SceneView* view = nullptr;
 #if defined(SOMNIUM_ENABLE_ITERATION)
@@ -664,8 +739,16 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
         if (!prepared)
             return tl::unexpected(prepared.error());
 #endif
-        auto rendered = m_impl->renderer->record({{}, m_impl->depth, sceneFrame.clearColor},
-                                                 sceneFrame.uniforms, sceneFrame.draws);
+        auto rendered =
+            m_impl->renderer->record({m_impl->linearColor, m_impl->depth, sceneFrame.clearColor},
+                                     sceneFrame.uniforms, sceneFrame.draws);
+        if (!rendered)
+            return tl::unexpected(rendered.error());
+        rendered = m_impl->uiRenderer->record({m_impl->linearColor, {}, {}, 1, true},
+                                              m_impl->interface, m_impl->ui->bindings());
+        if (!rendered)
+            return tl::unexpected(rendered.error());
+        rendered = m_impl->gpu->resolveColor({.linear = m_impl->linearColor});
         if (!rendered)
             return tl::unexpected(rendered.error());
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
@@ -687,7 +770,9 @@ Result<RunStats> Engine::run(Gameplay& game, const scene::CodecRegistry& codecs,
             auto pixels = m_impl->gpu->readback(m_impl->captureTarget);
             if (!pixels)
                 return tl::unexpected(pixels.error());
-            stats.capture = FrameCapture{size->width, size->height, false, std::move(*pixels)};
+            stats.capture = FrameCapture{size->width, size->height, false,
+                                         static_cast<std::uint32_t>(m_impl->interface.quads.size()),
+                                         std::move(*pixels)};
 #if defined(SOMNIUM_ENABLE_DEBUG_UI)
             stats.capture->debugUi = true;
 #endif

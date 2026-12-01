@@ -17,6 +17,8 @@ class SOMNIUM_ENGINE_TYPE ReloadableGame final : public Gameplay {
                                                         const StartContext&) override;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> fixedUpdate(scene::World&,
                                                               const FixedUpdate&) override;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> emitInterface(const scene::World&,
+                                                                ui::Context&) const override;
     SOMNIUM_ENGINE_API void stop(scene::World&) override;
     [[nodiscard]] SOMNIUM_ENGINE_API const scene::CodecRegistry& codecs() const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<bool> changed(double seconds);

@@ -172,6 +172,9 @@ Result<void> ReloadableGame::start(scene::World& world, const StartContext& cont
 Result<void> ReloadableGame::fixedUpdate(scene::World& world, const FixedUpdate& update) {
     return m_impl->active->game->fixedUpdate(world, update);
 }
+Result<void> ReloadableGame::emitInterface(const scene::World& world, ui::Context& context) const {
+    return m_impl->active->game->emitInterface(world, context);
+}
 void ReloadableGame::stop(scene::World& world) {
     m_impl->active->game->stop(world);
     detach(*m_impl->active, world);

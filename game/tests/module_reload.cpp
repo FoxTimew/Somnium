@@ -94,13 +94,16 @@ int main(int argc, char** argv) {
 #endif
     }
     auto game = must(runtime::ReloadableGame::create({argv[1]}));
-    auto reader = must(platform::FileReader::create(argv[2]));
+    const std::array<std::string_view, 2> roots{SOMNIUM_BUILT_ASSETS, argv[2]};
+    auto reader = must(platform::FileReader::createOrdered(roots));
     CountingLoader loader;
     assets::AssetManager<assets::Model> models(reader, loader);
     assets::SoundLoader soundLoader;
     assets::AssetManager<assets::Sound> sounds(reader, soundLoader);
+    assets::FontLoader fontLoader;
+    assets::AssetManager<assets::Font> fonts(reader, fontLoader);
     testing::AudioRecorder audio(sounds);
-    scene::AssetContext assets{models, &sounds};
+    scene::AssetContext assets{models, &sounds, &fonts};
     auto world = must(scene::load(reader, "scenes/courtyard.json", game->codecs(), &assets));
     input::Input inputs(must(input::Configuration::load(reader, "input/courtyard.json")));
     auto replay = must(platform::InputReplay::load(reader, "replays/courtyard.json"));
@@ -223,6 +226,46 @@ int main(int argc, char** argv) {
     must(game->replace(world, {inputs.configuration(), tick, &audio}, false, &assets, preserved,
                        "v2.json"));
     equal(editing, *world, *game);
+    // Reconstruct the title through the real module's codec, then exchange an armed click.
+    // No game type crosses the host boundary; only persistent IDs and serialized fields do.
+    world = must(scene::load(reader, "scenes/title.json", game->codecs(), &assets));
+    input::Input titleInputs(must(input::Configuration::load(reader, "input/title.json")));
+    must(game->start(*world, {titleInputs.configuration(), 0, &audio}));
+    core::InputEvent pointer;
+    pointer.kind = core::InputEventKind::PointerPosition;
+    pointer.pointer = {480, 350, {960, 540}, true};
+    core::InputEvent click;
+    click.kind = core::InputEventKind::MouseButton;
+    click.mouseButton = core::MouseButton::Left;
+    click.down = true;
+    const std::array events{pointer, click};
+    must(titleInputs.enqueue(events));
+    auto titleState = must(titleInputs.advance(0));
+    must(game->fixedUpdate(*world, {1. / 60., 0, titleState, &audio}));
+    const auto sessionData = [&] {
+        const auto* codec = game->codecs().find("game.GameSession");
+        check(codec != nullptr, "GameSession codec disappeared");
+        return must(codec->serialize(*world, must(world->find("game-session"))));
+    };
+    check(sessionData()["controls"]["armed"] == 1, "title click was not armed");
+    check(world->requestedFonts().size() == 1, "title font request is missing");
+    const auto fontHandle = world->requestedFonts().front();
+    const auto titleBefore = must(scene::snapshot(*world, game->codecs()));
+    const scene::WorldSnapshot* titlePreserved[] = {&titleBefore};
+    must(game->replace(world, {titleInputs.configuration(), 1, &audio}, true, &assets,
+                       titlePreserved, "v2.json"));
+    equal(titleBefore, *world, *game);
+    check(world->requestedFonts().front() == fontHandle && bool(fonts.get(fontHandle)),
+          "module exchange did not retain the title font lease");
+    click.down = false;
+    click.step = 1;
+    must(titleInputs.enqueue(std::span(&click, 1)));
+    titleState = must(titleInputs.advance(1));
+    must(game->fixedUpdate(*world, {1. / 60., 1, titleState, &audio}));
+    check(sessionData()["screen"] == "playing", "armed click did not survive module exchange");
+    game->stop(*world);
+    world = must(scene::restore(editing, game->codecs(), &assets));
+    check(!fonts.state(fontHandle), "title font request leaked after scene unload");
     must(game->start(*world, {inputs.configuration(), tick, &audio}));
     while (game->imageCount() < 64)
         reject("missing_symbol.json", ErrorCode::Io);
@@ -243,6 +286,7 @@ int main(int argc, char** argv) {
                        {"v2_type", v2.id},
                        {"partial_door", progress},
                        {"animation_fade_preserved", true},
+                       {"title_click_and_font_lease_preserved", true},
                        {"v2_step_distance", distance},
                        {"cycles", 8},
                        {"retained_images", imageCount},

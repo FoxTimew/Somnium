@@ -11,9 +11,15 @@ class SandboxGame final : public runtime::Gameplay {
                                      const runtime::StartContext& context) override;
     [[nodiscard]] Result<void> fixedUpdate(scene::World& world,
                                            const runtime::FixedUpdate& update) override;
+    [[nodiscard]] Result<void> emitInterface(const scene::World& world,
+                                             ui::Context& context) const override;
     void stop(scene::World& world) override;
 
   private:
+    [[nodiscard]] Result<void> prepareInterface(const scene::World& world,
+                                                const input::Configuration& mapping);
+    [[nodiscard]] Result<bool> updateInterface(scene::World& world,
+                                               const runtime::FixedUpdate& update);
     void updateOrbit(scene::World& world, const runtime::FixedUpdate& update);
     [[nodiscard]] Result<void> updateDoors(scene::World& world, const runtime::FixedUpdate& update);
     [[nodiscard]] Result<void> moveCharacter(scene::World& world,
@@ -26,6 +32,8 @@ class SandboxGame final : public runtime::Gameplay {
     // Scratch is reserved once from the loaded scene; no per-tick container allocation.
     std::pmr::vector<CollisionBounds> m_blocks;
     std::string m_character, m_camera;
+    std::string m_session;
+    ui::Controls m_uiControls;
     OrbitControls m_orbit;
     input::ActionId m_interact;
     input::AxisId m_moveX, m_moveZ;

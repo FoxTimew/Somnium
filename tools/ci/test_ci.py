@@ -292,6 +292,7 @@ class InfrastructureTests(unittest.TestCase):
         presets = []
         runner.configure = presets.append
         runner.ui_spike = Mock()
+        runner.title_captures = Mock()
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
@@ -300,6 +301,9 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(iteration, ["direct3d12", "vulkan"])
         self.assertEqual(shaders, ["direct3d12", "vulkan"])
         self.assertEqual(gameplay, ["direct3d12", "vulkan"])
+        self.assertEqual(runner.title_captures.call_args_list, [
+            unittest.mock.call("direct3d12", "iteration"), unittest.mock.call("vulkan", "iteration"),
+            unittest.mock.call("direct3d12", "shipping"), unittest.mock.call("vulkan", "shipping")])
         self.assertIn("iteration", presets)
         self.assertNotIn("iteration-profiling", presets)
         self.assertFalse(hasattr(run.Runner, "content_spikes"))

@@ -20,7 +20,7 @@ struct GameModuleApi {
     Result<Gameplay*> (*create)(ModuleRegistration& registration) = nullptr;
     void (*destroy)(Gameplay*) = nullptr;
 };
-inline constexpr std::uint32_t kGameModuleVersion = 1;
+inline constexpr std::uint32_t kGameModuleVersion = 2;
 using GameModuleQuery = bool (*)(std::uint32_t version, std::size_t apiSize,
                                  const char* fingerprint, GameModuleApi* output);
 } // namespace somnium::runtime

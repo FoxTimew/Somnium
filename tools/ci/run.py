@@ -382,6 +382,11 @@ class Runner:
             if SYSTEM == "Windows" and "6600M" not in report.get("device", {}).get("device", ""):
                 raise RuntimeError("UI proof did not use Radeon RX 6600M")
             self.summary(f"UI {backend}: **{report['status']}** — `{output}`")
+            output = self.run / ("game-ui-" + backend)
+            self.py("game-ui-" + backend, "tools/gpu/run_game_ui.py", "--executable",
+                    self.build_dir(preset) / "bin" / ("somnium_game_ui_proof" + self.suffix),
+                    "--backend", backend, "--output", output, env=env, window=True)
+            self.summary(f"Real game UI {backend}: **validé** — zero steady C++ allocations; paired composition timings — `{output}`")
             output = self.run / ("skinning-" + backend)
             self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
                     self.build_dir(preset) / "bin" / ("somnium_skinning_offscreen" + self.suffix),
@@ -408,6 +413,9 @@ class Runner:
             raise RuntimeError("Composition probe missing or native validation diagnostic")
 
     def captures(self, backend, preset="debug"):
+        if preset == "shipping":
+            self.title_captures(backend, preset)
+            return
         output = self.run / ("presentation-" + backend)
         if SYSTEM == "Windows" and self.args.window_mode == "service":
             output.mkdir(exist_ok=True)
@@ -424,6 +432,7 @@ class Runner:
                         "--output", self.run / ("animation-" + backend), "--backend", backend,
                         "--scenario", ROOT / "tools/presentation/animation.json",
                         env=self.gpu_environment(backend), window=True)
+                self.title_captures(backend, preset)
         finally:
             # Hosted disks are ephemeral. Retain produced frames even if comparison fails.
             if SYSTEM == "Darwin":
@@ -434,6 +443,19 @@ class Runner:
                     print("SOMNIUM_PRESENTATION_IMAGE " + json.dumps({"name": path.name,
                           "sha256": hashlib.sha256(data).hexdigest(),
                           "base64": base64.b64encode(data).decode("ascii")}), flush=True)
+
+    def title_captures(self, backend, preset="shipping"):
+        if SYSTEM == "Windows" and self.args.window_mode == "service":
+            self.summary("Title captures: **non validé** (session 0/service)")
+            return
+        output = self.run / ("title-" + preset + "-" + backend)
+        arguments = ["--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
+                     "--output", output, "--backend", backend]
+        arguments += ["--shipping"] if preset == "shipping" else ["--single-size"]
+        arguments += ["--gpu-debug", "on" if preset in ["debug", "iteration"] else "off"]
+        self.py("title-" + preset + "-" + backend, "tools/presentation/title.py", *arguments,
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Title {preset} {backend}: **validé** — engine capture after encoding — `{output}`")
 
     def iteration_proof(self, backend=None):
         backend = backend or self.args.backend
@@ -500,12 +522,16 @@ class Runner:
             self.iteration_proof(backend)
             if SYSTEM in ["Windows", "Linux"]:
                 self.gameplay_proof(backend)
+                self.title_captures(backend, "iteration")
         if SYSTEM == "Linux":
             self.tidy()
         for preset in ["release", "shipping", "profiling"]:
             self.configure(preset)
             self.build(preset)
             self.test(preset)
+            if preset == "shipping" and SYSTEM in ["Windows", "Linux"]:
+                for backend in backends:
+                    self.title_captures(backend, preset)
         if SYSTEM == "Linux":
             self.sanitizers()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
@@ -589,7 +615,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["ui-spike", "doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["ui-spike", "doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -613,7 +639,9 @@ def main():
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)
-            elif args.operation in ["gpu", "captures", "gameplay-proof"]:
+            elif args.operation in ["gpu", "captures", "title-captures"]:
+                getattr(runner, args.operation.replace("-", "_"))(args.backend, args.preset)
+            elif args.operation == "gameplay-proof":
                 getattr(runner, args.operation.replace("-", "_"))(args.backend)
             elif args.operation != "cleanup":
                 getattr(runner, args.operation.replace("-", "_"))()

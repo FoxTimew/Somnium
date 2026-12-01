@@ -1,6 +1,8 @@
 # Configures the game consumer and its actual sources.
 # No empty executable or dummy implementation is introduced.
-add_library(somnium_game STATIC src/sandbox_game.cpp src/orbit_camera.cpp src/collision.cpp src/codecs.cpp)
+set(game_sources src/sandbox_game.cpp src/orbit_camera.cpp src/collision.cpp src/codecs.cpp
+    src/interface.cpp src/interface_codec.cpp)
+add_library(somnium_game STATIC ${game_sources})
 add_library(somnium::game ALIAS somnium_game)
 target_include_directories(somnium_game PUBLIC include)
 target_link_libraries(somnium_game PUBLIC somnium::runtime)
@@ -20,8 +22,7 @@ if(SOMNIUM_ENABLE_ITERATION)
         string(APPEND game_generation_input "${hash};")
     endforeach()
     string(SHA256 game_generation "${game_generation_input}")
-    add_library(somnium_game_module MODULE src/sandbox_game.cpp src/orbit_camera.cpp
-        src/collision.cpp src/codecs.cpp src/module_entry.cpp)
+    add_library(somnium_game_module MODULE ${game_sources} src/module_entry.cpp)
     target_include_directories(somnium_game_module PRIVATE include "${CMAKE_BINARY_DIR}/generated")
     target_link_libraries(somnium_game_module PRIVATE somnium::runtime)
     target_compile_definitions(somnium_game_module PRIVATE SOMNIUM_GAME_GENERATION=g_${game_generation})
@@ -41,8 +42,7 @@ if(SOMNIUM_ENABLE_ITERATION)
     endfunction()
     somnium_publish_game(somnium_game_module game)
     if(BUILD_TESTING)
-        add_library(somnium_game_v2_objects OBJECT src/sandbox_game.cpp src/orbit_camera.cpp
-            src/collision.cpp src/codecs.cpp)
+        add_library(somnium_game_v2_objects OBJECT ${game_sources})
         target_include_directories(somnium_game_v2_objects PRIVATE include)
         target_link_libraries(somnium_game_v2_objects PRIVATE somnium::runtime)
         target_compile_definitions(somnium_game_v2_objects PRIVATE
@@ -81,6 +81,9 @@ if(SOMNIUM_ENABLE_ITERATION)
         somnium_publish_game(somnium_game_missing_symbol missing_symbol)
         add_executable(somnium_game_module_tests tests/module_reload.cpp)
         target_link_libraries(somnium_game_module_tests PRIVATE somnium::runtime somnium::platform)
+        target_compile_definitions(somnium_game_module_tests PRIVATE
+            SOMNIUM_BUILT_ASSETS="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets")
+        add_dependencies(somnium_game_module_tests somnium_font_noto)
         somnium_configure_target(somnium_game_module_tests)
         add_dependencies(somnium_game_module_tests somnium_game_module_publication
             somnium_game_v2_publication somnium_game_bad_start_publication
@@ -99,6 +102,7 @@ if(BUILD_TESTING)
     somnium_add_test(somnium_game_scene_tests tests/scene_codec_tests.cpp scene)
     somnium_add_test(somnium_gameplay_tests tests/gameplay_tests.cpp game)
     target_sources(somnium_gameplay_tests PRIVATE tests/audio_gameplay_tests.cpp
+        tests/interface_tests.cpp
         "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
     target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/testing")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -108,7 +112,13 @@ if(BUILD_TESTING)
     endif()
     target_compile_definitions(somnium_gameplay_tests PRIVATE
         SOMNIUM_GAME_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/courtyard.json"
-        SOMNIUM_GAME_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/courtyard.json")
+        SOMNIUM_GAME_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/courtyard.json"
+        SOMNIUM_TITLE_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/title.json"
+        SOMNIUM_GAME_CHARSET="${PROJECT_SOURCE_DIR}/assets/fonts/noto/charset.json"
+        SOMNIUM_FONT_PRODUCTS="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
+    add_dependencies(somnium_gameplay_tests somnium_font_noto)
+    add_test(NAME somnium_title_sources COMMAND "${Python3_EXECUTABLE}"
+        "${PROJECT_SOURCE_DIR}/tools/assets/generate_title.py" --verify)
     if(SOMNIUM_ENABLE_ITERATION)
         target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/engine/runtime/src")
         somnium_add_test(somnium_editor_tests tests/editor_tests.cpp game)

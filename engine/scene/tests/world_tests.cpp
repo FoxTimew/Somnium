@@ -334,6 +334,18 @@ TEST_CASE("Quaternion threshold rejects rather than normalizing and keeps signed
     CHECK_FALSE(readQuaternion(Json{{"q", {0, 0, 0, 1.000006F}}}, "q"));
     CHECK_FALSE(readQuaternion(Json{{"q", {0, 0, 0, .999994F}}}, "q"));
 }
+TEST_CASE("Unsigned cancellation epochs retain all 64 bits and reject lossy JSON numbers") {
+    const auto maximum = std::numeric_limits<std::uint64_t>::max();
+    const auto decoded = readUnsigned64(Json{{"epoch", maximum}}, "epoch");
+    REQUIRE(decoded);
+    CHECK(*decoded == maximum);
+    CHECK(readUnsigned64(Json{{"epoch", 0}}, "epoch") == 0);
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", -1}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", 1.0}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", 1.5}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json{{"epoch", "1"}}, "epoch"));
+    CHECK_FALSE(readUnsigned64(Json::object(), "epoch"));
+}
 TEST_CASE("Snapshots reacquire models and balance requests on success and failure") {
     FixtureReader reader;
     assets::ModelLoader loader;

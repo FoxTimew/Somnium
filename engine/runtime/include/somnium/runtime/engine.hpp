@@ -51,6 +51,7 @@ struct RunOptions {
 struct FrameCapture {
     std::uint32_t width = 0, height = 0;
     bool debugUi = false;
+    std::uint32_t gameUiQuads = 0;
     // Composed frame in display-encoded RGBA8, copied unchanged to the swapchain.
     std::vector<std::byte> rgba;
 };

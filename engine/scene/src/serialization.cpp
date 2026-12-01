@@ -73,6 +73,18 @@ Result<std::uint32_t> readUnsigned(const Json& object, std::string_view field) {
         return tl::unexpected(invalid(std::string(field) + ": uint32 required"));
     return static_cast<std::uint32_t>(*value);
 }
+Result<std::uint64_t> readUnsigned64(const Json& object, std::string_view field) {
+    if (!object.is_object())
+        return tl::unexpected(invalid("Object required"));
+    const auto found = object.find(std::string(field));
+    if (found != object.end()) {
+        if (found->is_number_unsigned())
+            return found->get<std::uint64_t>();
+        if (found->is_number_integer() && found->get<std::int64_t>() >= 0)
+            return static_cast<std::uint64_t>(found->get<std::int64_t>());
+    }
+    return tl::unexpected(invalid(std::string(field) + ": uint64 integer required"));
+}
 Result<bool> readBoolean(const Json& object, std::string_view field) {
     if (!object.is_object())
         return tl::unexpected(invalid("Object required"));

@@ -52,6 +52,9 @@ class Game final : public runtime::Gameplay {
         SOMNIUM_VERIFY(registry.ctx().get<Audit>().updates == before + 1);
         return m_game.fixedUpdate(world, update);
     }
+    Result<void> emitInterface(const scene::World& world, ui::Context& context) const override {
+        return m_game.emitInterface(world, context);
+    }
     void stop(scene::World& world) override {
         m_game.stop(world);
     }

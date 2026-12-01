@@ -69,6 +69,9 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
     m_interact = *interact;
     m_moveX = *moveX;
     m_moveZ = *moveZ;
+    auto preparedInterface = prepareInterface(world, mapping);
+    if (!preparedInterface)
+        return preparedInterface;
     m_colliders.clear();
     m_doors.clear();
     m_blocks.clear();
@@ -375,6 +378,13 @@ Result<void> SandboxGame::fixedUpdate(scene::World& world, const runtime::FixedU
 #else
     SOMNIUM_PROFILE_SCOPE("game.fixed_update");
 #endif
+    auto interfaceStep = updateInterface(world, update);
+    if (!interfaceStep)
+        return tl::unexpected(interfaceStep.error());
+    if (*interfaceStep) {
+        ++m_tick;
+        return {};
+    }
     auto doors = updateDoors(world, update);
     if (!doors)
         return doors;

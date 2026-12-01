@@ -1,10 +1,18 @@
 // Defines game-owned collision, door and third-person camera state.
 // References use scene entities in memory and persistent IDs in the game codecs.
 #pragma once
+#include <somnium/assets/font.hpp>
 #include <somnium/assets/sound.hpp>
 #include <somnium/game/generation.hpp>
 #include <somnium/game/orbit_camera.hpp>
+#include <somnium/ui/interaction.hpp>
 namespace somnium::game::SOMNIUM_GAME_GENERATION {
+enum class Screen : std::uint8_t { Title, Playing };
+struct GameSession {
+    assets::FontHandle font{};
+    Screen screen = Screen::Title;
+    ui::ControlState controls{1};
+};
 struct CollisionBounds {
     glm::vec3 minimum, maximum;
 };

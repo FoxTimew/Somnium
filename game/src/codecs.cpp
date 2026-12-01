@@ -1,5 +1,6 @@
 // Serializes only authored/persistent game state, never native entity values.
 // All references are resolved by the same second pass used by scene hierarchy.
+#include "interface_codec.hpp"
 #include <glm/common.hpp>
 #include <numbers>
 #include <somnium/game/codecs.hpp>
@@ -342,7 +343,8 @@ Result<void> registerCodecs(scene::CodecRegistry& table) {
                                 readCharacter, migrateCharacter},
           scene::ComponentCodec{"game.Door", 3, contains<Door>, writeDoor, readDoor, migrateDoor},
           scene::ComponentCodec{"game.FollowCamera", 2, contains<FollowCamera>, writeCamera,
-                                readCamera, migrateCamera}}) {
+                                readCamera, migrateCamera},
+          interfaceCodec()}) {
 #if defined(SOMNIUM_ENABLE_ITERATION)
         if (codec.name == "game.AabbCollider")
             codec.editor.initial = {{"center", {0, 0, 0}}, {"halfExtent", {.5, .5, .5}}};

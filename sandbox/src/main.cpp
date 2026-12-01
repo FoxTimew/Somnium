@@ -35,10 +35,10 @@ int main(int argc, char** argv) {
             continue;
         }
         if (index >= argc) {
-            std::fputs(
-                "Usage: sandbox [--frames N] [--backend vulkan|direct3d12|metal] [--replay "
-                "path] [--capture-step N] [--capture-output prefix] [--gain 0..4] [--mute]\n",
-                stderr);
+            std::fputs("Usage: sandbox [--frames N] [--backend vulkan|direct3d12|metal] [--replay "
+                       "path] [--scene path] [--input path] [--width N] [--height N] "
+                       "[--capture-step N] [--capture-output prefix] [--gain 0..4] [--mute]\n",
+                       stderr);
             return 2;
         }
         const char* argument = argv[index++];
@@ -82,7 +82,17 @@ int main(int argc, char** argv) {
 #endif
         else if (key == "--scene")
             config.scenePath = value;
-        else if (key == "--replay")
+        else if (key == "--input")
+            config.inputPath = value;
+        else if (key == "--width" || key == "--height") {
+            auto& extent = key == "--width" ? config.width : config.height;
+            const auto parsed = std::from_chars(value.data(), value.data() + value.size(), extent);
+            const auto minimum = key == "--width" ? somnium::core::kUiReferenceWidth
+                                                  : somnium::core::kUiReferenceHeight;
+            if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() ||
+                extent < static_cast<int>(minimum) || extent > 16384)
+                return 2;
+        } else if (key == "--replay")
             config.replayPath = value;
         else if (key == "--capture-output") {
             captureOutput = value;
@@ -160,6 +170,7 @@ int main(int argc, char** argv) {
                                                   {"encoding", "sRGB"},
                                                   {"steps", result->fixedSteps},
                                                   {"debug_ui", capture.debugUi},
+                                                  {"game_ui_quads", capture.gameUiQuads},
                                                   {"source", "engine-composed-frame"}};
         metadata << description.dump(2) << '\n';
         metadata.close();

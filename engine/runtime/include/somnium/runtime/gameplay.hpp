@@ -5,6 +5,7 @@
 #include <somnium/input/input.hpp>
 #include <somnium/runtime/audio_commands.hpp>
 #include <somnium/scene/world.hpp>
+#include <somnium/ui/context.hpp>
 
 namespace somnium::runtime {
 struct StartContext {
@@ -17,6 +18,7 @@ struct FixedUpdate {
     std::uint64_t tick;
     const input::State& inputs;
     AudioCommands* audio = nullptr;
+    core::Extent2D extent{core::kUiReferenceWidth, core::kUiReferenceHeight};
 };
 class Gameplay {
   public:
@@ -25,6 +27,9 @@ class Gameplay {
     [[nodiscard]] virtual Result<void> start(scene::World& world, const StartContext& context) = 0;
     [[nodiscard]] virtual Result<void> fixedUpdate(scene::World& world,
                                                    const FixedUpdate& update) = 0;
+    // Pure extraction of game-owned UI state; no simulation or widget state is advanced here.
+    [[nodiscard]] virtual Result<void> emitInterface(const scene::World& world,
+                                                     ui::Context& context) const = 0;
     virtual void stop(scene::World& world) = 0;
 };
 } // namespace somnium::runtime
