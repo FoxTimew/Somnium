@@ -1,0 +1,23 @@
+-- Install configuration: "Release"
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_cgltf.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_stb.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/SDL3-static.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/spdlog.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_core.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_platform.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_gpu.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_renderer.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_assets.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_audio.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_scene.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_input.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_ui.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/somnium_runtime.lib
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/EngineTargets.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/EngineTargets-release.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/./nlohmann_json.natvis
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/SomniumConfig.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/Project.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/host.cpp
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/module.cpp
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-installation/lib/cmake/Somnium/publish.py

@@ -233,6 +233,7 @@ class Runner:
         self.py("architecture-rules", "tools/test_architecture.py")
         self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
+        self.py("project-spike-contract", "tools/project_spike/test_spike.py")
         self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
         self.py("character-source", "tools/assets/generate_character.py", "--verify")
@@ -564,7 +565,31 @@ class Runner:
                     self.playable_captures(backend)
         if SYSTEM == "Linux":
             self.sanitizers()
+        if SYSTEM in ["Windows", "Linux"]:
+            self.project_spike()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
+
+    def project_spike(self):
+        if self.args.operation == "project-spike":
+            self.doctor()
+            self.cache_server()
+            self.shader_toolchain()
+        self.check_space(self.build_dir("project-spike"))
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        output = self.run / "project-spike"
+        extra = ["--no-compiler-cache"] if getattr(self.args, "spike_no_compiler_cache", False) else []
+        self.py("project-spike", "tools/project_spike/run.py", "--engine", ROOT,
+                "--sha", source, "--work", self.build_dir("project-spike"),
+                "--output", output, "--cmake", self.cmake,
+                "--shadercross", self.compiler, "--jobs", self.args.jobs,
+                "--ci-root", self.root, "--ci-run", self.run, *extra)
+        result = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        if result["status"] != "success" or len(result["cases"]) != 4:
+            raise RuntimeError("External project comparison was not validated")
+        for case in result["cases"]:
+            self.summary(f"Project spike {case['preset']}/{case['provider']}: "
+                         f"{json.dumps(case['steps'])}")
+        self.summary(f"Pinned sources and relocated installed engine: four external project cases validated; `{output}`")
 
     def audio_latency(self):
         if os.getenv("GITHUB_ACTIONS") == "true":
@@ -656,7 +681,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "project-spike", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -665,6 +690,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--tidy-scope", choices=["changed", "full"], default="changed")
     parser.add_argument("--tidy-base", default="origin/main")
+    parser.add_argument("--spike-no-compiler-cache", action="store_true",
+                        help="Measure project spike builds without CMake compiler launchers")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", args.run_id) or args.jobs < 1:
         parser.error("Unsafe run id or invalid job count")

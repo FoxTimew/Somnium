@@ -1,0 +1,21 @@
+Microsoft (R) COFF/PE Dumper Version 14.51.36260.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/shipping-source-build/bin/counter_proof.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    KERNEL32.dll
+
+  Summary
+
+        6000 .data
+        1000 .fptable
+        9000 .pdata
+       47000 .rdata
+        2000 .reloc
+        1000 .rsrc
+       A0000 .text

@@ -98,3 +98,25 @@ preuves et ASan/UBSan. Elle précède le second correctif de prétraitement et d
 dépendances : elle ne démontre pas à elle seule son gain. Une partie de sa fin
 Windows a coïncidé avec l'alimentation du nouveau cache Linux ; la mesure finale
 de pipeline doit être faite sans cette activité supplémentaire.
+
+## CI après correction complète
+
+[Run requis 46741859193](https://github.com/FoxTimew/Somnium/actions/runs/46741859193),
+commit `4c78aee` : deux runners verts, toutes preuves conservées, ASan/UBSan vert.
+Aucun autre build local n'a tourné pendant cette mesure. Les outils du spike
+n'étaient pas encore dans ce push. Tidy incrémental sélectionne zéro unité
+(changement d'outillage), donc cette durée ne représente pas un changement de
+tous les en-têtes moteur. Le tidy complet reste exigé au point de contrôle.
+
+| OS | Script complet (s) | Trois étapes les plus longues |
+| --- | ---: | --- |
+| windows | 2147.390 | `build-iteration` 245.734 s ; `playable-shipping-direct3d12` 239.562 s ; `playable-shipping-vulkan` 239.438 s |
+| linux | 1383.662 | `playable-shipping-vulkan` 221.026 s ; `test-iteration` 122.182 s ; `build-asan-ubsan` 121.679 s |
+
+Les compteurs et durées exacts par preset sont dans [final-ci](final-ci).
+Ces copies publiques anonymisent les chemins locaux ; leur provenance conserve
+les SHA256 originaux et publiés. Les originaux restent sur les runners sous rétention.
+Durées des jobs GitHub, checkout compris : **36 min 23 s Windows** et
+**23 min 11 s Linux** (20:48:43–21:25:06 / 20:48:43–21:11:54 UTC).
+Le budget de 50 minutes porte sur le job requis, y compris les futures preuves
+de projet ; il sera contrôlé de nouveau après ajout du spike.

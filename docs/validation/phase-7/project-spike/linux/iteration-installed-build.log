@@ -1,0 +1,5 @@
+[1/5] Building CXX object CMakeFiles/counter_game.dir<CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-relocated-sdk/lib/cmake/Somnium/module.cpp.o
+[2/5] Building CXX object CMakeFiles/counter_game.dir/game.cpp.o
+[3/5] Building CXX object CMakeFiles/counter_proof.dir<CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-relocated-sdk/lib/cmake/Somnium/host.cpp.o
+[4/5] Linking CXX shared module bin/libcounter_game.so
+[5/5] Linking CXX executable bin/counter_proof

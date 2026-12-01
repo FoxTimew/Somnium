@@ -331,6 +331,7 @@ class InfrastructureTests(unittest.TestCase):
         runner.title_captures = Mock()
         runner.playable_authoring = Mock()
         runner.playable_captures = Mock()
+        runner.project_spike = Mock()
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
@@ -347,6 +348,7 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(runner.playable_captures.call_args_list, [
             unittest.mock.call("direct3d12"), unittest.mock.call("vulkan")])
         self.assertNotIn("iteration-profiling", presets)
+        runner.project_spike.assert_called_once_with()
         self.assertFalse(hasattr(run.Runner, "content_spikes"))
         self.assertFalse(hasattr(run.Runner, "ui_spike"))
         workflow = (run.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -359,7 +361,7 @@ class InfrastructureTests(unittest.TestCase):
         for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain",
                      "configure", "build", "test", "gpu", "call", "summary", "captures",
                      "iteration_proof", "shader_reload_proof", "gameplay_proof", "title_captures",
-                     "playable_authoring", "playable_captures", "tidy", "sanitizers"]:
+                     "playable_authoring", "playable_captures", "tidy", "sanitizers", "project_spike"]:
             setattr(runner, name, Mock())
         with patch.object(run, "SYSTEM", "Linux"):
             runner.pipeline()
@@ -369,6 +371,7 @@ class InfrastructureTests(unittest.TestCase):
         runner.sanitizers.assert_called_once_with()
         runner.gpu.assert_called_once_with("vulkan")
         runner.playable_captures.assert_called_once_with("vulkan")
+        runner.project_spike.assert_called_once_with()
 
     def test_checkpoint_retains_static_and_shared_profiling_and_complete_tidy(self):
         for system in ["Windows", "Linux"]:

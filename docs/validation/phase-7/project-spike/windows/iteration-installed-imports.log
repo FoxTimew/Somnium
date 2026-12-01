@@ -1,0 +1,28 @@
+Microsoft (R) COFF/PE Dumper Version 14.51.36260.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installed-build/bin/counter_proof.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    somnium_engine_shared.dll
+    MSVCP140D.dll
+    MSVCP140_1D.dll
+    VCRUNTIME140D.dll
+    ucrtbased.dll
+    KERNEL32.dll
+
+  Summary
+
+        1000 .00cfg
+        1000 .data
+        3000 .idata
+        8000 .pdata
+       16000 .rdata
+        1000 .reloc
+        1000 .rsrc
+       4E000 .text
+        1000 .tls

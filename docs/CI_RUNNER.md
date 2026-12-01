@@ -109,11 +109,12 @@ suivies d'une opération et des mêmes options. Exemples :
 
 Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`,
 `iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`,
-`checkpoint-validation`, `title-captures`, `playable-authoring` et `playable-captures`.
+`checkpoint-validation`, `title-captures`, `playable-authoring`, `playable-captures`
+et `project-spike` (expérience temporaire de phase 7).
 `pipeline` ordonne version/format/architecture → shaders → debug/tests/GPU hors
 écran/captures moteur → iteration/tests/édition/shaders/gameplay → tidy ciblé Linux →
 release/shipping (dont parcours complet du jeu) → sanitizers
-Linux. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
+Linux → spike des projets externes sur les deux OS. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
 Xvfb Linux : aucun pixel n'est lu sur le bureau. Un échec interrompt la suite.
 Garder le même `--run-id` pour reprendre un configure/build/test. Aucun accès
 GitHub n'est requis hors acquisition des dépendances publiques au premier passage.
@@ -124,7 +125,7 @@ Les preuves d’édition et de rechargement utilisent le build iteration du mêm
 & tools/ci/windows.ps1 iteration-proof --backend direct3d12 --run-id manuel
 & tools/ci/windows.ps1 shader-reload-proof --backend vulkan --run-id manuel
 & tools/ci/windows.ps1 gameplay-proof --backend direct3d12 --run-id manuel
-& tools/ci/windows.ps1 checkpoint-validation --jobs 2 --window-mode interactive
+& tools/ci/windows.ps1 checkpoint-validation --jobs 4 --window-mode interactive
 ```
 
 Sous Linux, remplacer le lanceur par `bash tools/ci/linux.sh` et le backend par
@@ -175,11 +176,26 @@ transitifs, variantes, MSVC/Clang et cache miss/hit réels.
 ```sh
 bash tools/ci/linux.sh tidy --run-id manuel --tidy-scope changed --tidy-base origin/main
 bash tools/ci/linux.sh tidy --run-id manuel --tidy-scope full
-bash tools/ci/linux.sh checkpoint-validation --run-id jalon --jobs 2
+bash tools/ci/linux.sh checkpoint-validation --run-id jalon --jobs 4
 ```
 
 Les deux premières commandes supposent iteration déjà construit dans ce run.
 L'équivalent Windows emploie `tools/ci/windows.ps1` et les mêmes arguments.
+
+Le [spike de projets](PROJECT_SPIKE.md) compare sources et installation CMake,
+avec les mêmes scripts en local et en CI :
+
+```sh
+bash tools/ci/linux.sh project-spike --run-id projet-neuf --jobs 4
+bash tools/ci/linux.sh project-spike --run-id projet-sans-cache --jobs 4 --spike-no-compiler-cache
+```
+
+Chaque invocation requiert un identifiant neuf : les quatre builds et le SDK
+déplacé sont créés hors du checkout, sous `runs/<id>/build/project-spike`.
+L'option de mesure retire explicitement les launchers CMake, sans vider le cache
+du runner. Résultats, imports, empreintes et journaux restent dans
+`runs/<id>/project-spike`, hors des builds jetables. Cette preuve CPU ne remplace
+aucune preuve GPU ou export ; elle est retirée à la fin de la phase 7.
 
 Chaque opération écrit ses durées dans `run.json` et `SUMMARY.md`. Objectif à
 cache chaud : chaque job requis sous **50 minutes** ; les plafonds d’arrêt

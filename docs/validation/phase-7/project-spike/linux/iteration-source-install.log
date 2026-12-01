@@ -1,0 +1,32 @@
+-- Install configuration: "Debug"
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_cgltf.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_stb.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_imgui.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_engine_shared.so
+-- Set non-toolchain portion of runtime path of "<CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_engine_shared.so" to "$ORIGIN"
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libSDL3.so.0.4.18
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libSDL3.so.0
+-- Set non-toolchain portion of runtime path of "<CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libSDL3.so.0.4.18" to "$ORIGIN"
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libSDL3.so
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libSDL_uclibc.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libspdlogd.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_core.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_platform.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_gpu.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_renderer.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_assets.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_audio.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_scene.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_input.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_ui.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_platform_imgui.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_gpu_imgui.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_debug_ui.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/libsomnium_runtime.a
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/EngineTargets.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/EngineTargets-debug.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/SomniumConfig.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/Project.cmake
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/host.cpp
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/module.cpp
+-- Installing: <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/iteration-installation/lib/cmake/Somnium/publish.py

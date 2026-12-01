@@ -1,0 +1,78 @@
+{
+  "owner": "somnium-ci",
+  "status": "success",
+  "operation": "project-spike",
+  "source": "4c78aeee8b6f80ff3ad5fc084e338a96b94df4c1",
+  "source_dirty": false,
+  "os": "Linux",
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.006,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.002,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.004,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.003,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 0.023,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-lfs.log"
+    },
+    {
+      "step": "version-clang",
+      "seconds": 0.044,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-clang.log"
+    },
+    {
+      "step": "version-tidy",
+      "seconds": 0.032,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/version-tidy.log"
+    },
+    {
+      "step": "platform-packages",
+      "seconds": 0.011,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/platform-packages.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.01,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/sccache-start.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 0.236,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/shader-toolchain.log"
+    },
+    {
+      "step": "project-spike",
+      "seconds": 329.577,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/phase7-project-no-launcher/logs/project-spike.log"
+    }
+  ],
+  "elapsed_seconds": 332.287,
+  "finished": "2026-12-01T21:49:45.118426+00:00"
+}

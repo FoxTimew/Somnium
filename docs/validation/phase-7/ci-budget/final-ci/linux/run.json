@@ -1,0 +1,360 @@
+{
+  "owner": "somnium-ci",
+  "operation": "pipeline",
+  "status": "success",
+  "source": "4c78aeee8b6f80ff3ad5fc084e338a96b94df4c1",
+  "source_dirty": false,
+  "os": "Linux",
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.005,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.002,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.007,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.003,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 0.011,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-lfs.log"
+    },
+    {
+      "step": "version-clang",
+      "seconds": 0.03,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-clang.log"
+    },
+    {
+      "step": "version-tidy",
+      "seconds": 0.067,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/version-tidy.log"
+    },
+    {
+      "step": "platform-packages",
+      "seconds": 0.01,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/platform-packages.log"
+    },
+    {
+      "step": "format",
+      "seconds": 0.807,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/format.log"
+    },
+    {
+      "step": "architecture",
+      "seconds": 0.082,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/architecture.log"
+    },
+    {
+      "step": "architecture-rules",
+      "seconds": 1.772,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/architecture-rules.log"
+    },
+    {
+      "step": "shipping-rules",
+      "seconds": 0.055,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/shipping-rules.log"
+    },
+    {
+      "step": "ci-contract",
+      "seconds": 0.22,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/ci-contract.log"
+    },
+    {
+      "step": "tidy-selection-contract",
+      "seconds": 0.179,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/tidy-selection-contract.log"
+    },
+    {
+      "step": "capture-replay-contract",
+      "seconds": 0.065,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/capture-replay-contract.log"
+    },
+    {
+      "step": "character-source",
+      "seconds": 0.036,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/character-source.log"
+    },
+    {
+      "step": "skin-fixture-source",
+      "seconds": 0.029,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/skin-fixture-source.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.008,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/sccache-start.log"
+    },
+    {
+      "step": "compiler-cache-dependencies",
+      "seconds": 8.213,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/compiler-cache-dependencies.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 0.268,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/shader-toolchain.log"
+    },
+    {
+      "step": "configure-debug",
+      "seconds": 28.55,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/configure-debug.log"
+    },
+    {
+      "step": "build-debug",
+      "seconds": 66.943,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/build-debug.log"
+    },
+    {
+      "step": "test-debug",
+      "seconds": 72.827,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/test-debug.log"
+    },
+    {
+      "step": "d5-vulkan",
+      "seconds": 0.671,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/d5-vulkan.log"
+    },
+    {
+      "step": "cube-vulkan",
+      "seconds": 1.424,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/cube-vulkan.log"
+    },
+    {
+      "step": "scene-vulkan",
+      "seconds": 1.89,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/scene-vulkan.log"
+    },
+    {
+      "step": "ui-vulkan",
+      "seconds": 12.759,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/ui-vulkan.log"
+    },
+    {
+      "step": "game-ui-vulkan",
+      "seconds": 14.121,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/game-ui-vulkan.log"
+    },
+    {
+      "step": "skinning-vulkan",
+      "seconds": 5.469,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/skinning-vulkan.log"
+    },
+    {
+      "step": "third-party-vulkan",
+      "seconds": 0.505,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/third-party-vulkan.log"
+    },
+    {
+      "step": "composition-vulkan",
+      "seconds": 0.259,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/composition-vulkan.log"
+    },
+    {
+      "step": "capture-vulkan",
+      "seconds": 42.713,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/capture-vulkan.log"
+    },
+    {
+      "step": "animation-capture-vulkan",
+      "seconds": 19.947,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/animation-capture-vulkan.log"
+    },
+    {
+      "step": "title-debug-vulkan",
+      "seconds": 1.593,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/title-debug-vulkan.log"
+    },
+    {
+      "step": "configure-iteration",
+      "seconds": 28.271,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/configure-iteration.log"
+    },
+    {
+      "step": "build-iteration",
+      "seconds": 60.836,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/build-iteration.log"
+    },
+    {
+      "step": "test-iteration",
+      "seconds": 122.182,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/test-iteration.log"
+    },
+    {
+      "step": "shader-reload-vulkan",
+      "seconds": 1.077,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/shader-reload-vulkan.log"
+    },
+    {
+      "step": "ui-shader-reload-vulkan",
+      "seconds": 0.345,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/ui-shader-reload-vulkan.log"
+    },
+    {
+      "step": "iteration-vulkan",
+      "seconds": 37.119,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/iteration-vulkan.log"
+    },
+    {
+      "step": "gameplay-vulkan",
+      "seconds": 9.937,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/gameplay-vulkan.log"
+    },
+    {
+      "step": "title-iteration-vulkan",
+      "seconds": 1.791,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/title-iteration-vulkan.log"
+    },
+    {
+      "step": "playable-authoring-vulkan",
+      "seconds": 2.395,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/playable-authoring-vulkan.log"
+    },
+    {
+      "step": "tidy-changed",
+      "seconds": 7.829,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/tidy-changed.log"
+    },
+    {
+      "step": "configure-release",
+      "seconds": 37.698,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/configure-release.log"
+    },
+    {
+      "step": "build-release",
+      "seconds": 79.146,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/build-release.log"
+    },
+    {
+      "step": "test-release",
+      "seconds": 57.141,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/test-release.log"
+    },
+    {
+      "step": "configure-shipping",
+      "seconds": 39.139,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/configure-shipping.log"
+    },
+    {
+      "step": "shipping-graph",
+      "seconds": 0.121,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/shipping-graph.log"
+    },
+    {
+      "step": "build-shipping",
+      "seconds": 67.855,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/build-shipping.log"
+    },
+    {
+      "step": "shipping-binary",
+      "seconds": 0.17,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/shipping-binary.log"
+    },
+    {
+      "step": "test-shipping",
+      "seconds": 45.877,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/test-shipping.log"
+    },
+    {
+      "step": "title-shipping-vulkan",
+      "seconds": 8.307,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/title-shipping-vulkan.log"
+    },
+    {
+      "step": "playable-shipping-vulkan",
+      "seconds": 221.026,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/playable-shipping-vulkan.log"
+    },
+    {
+      "step": "configure-asan-ubsan",
+      "seconds": 27.525,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/configure-asan-ubsan.log"
+    },
+    {
+      "step": "build-asan-ubsan",
+      "seconds": 121.679,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/build-asan-ubsan.log"
+    },
+    {
+      "step": "sanitizers",
+      "seconds": 119.931,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/sanitizers.log"
+    },
+    {
+      "step": "sccache-statistics",
+      "seconds": 0.01,
+      "exit_code": 0,
+      "log": "<CI_ROOT>/runs/46741859193-1/logs/sccache-statistics.log"
+    }
+  ],
+  "elapsed_seconds": 1383.662,
+  "finished": "2026-12-01T21:11:46.936183+00:00"
+}

@@ -1,0 +1,8 @@
+[1/3] Processing file <CI_ROOT>/runs/phase7-project-no-launcher/build/project-spike/External project with spaces/game.cpp.
+43459 warnings generated.
+[2/3] Processing file <WORKSPACE>/tools/project_spike/provider/host.cpp.
+86904 warnings generated.
+[3/3] Processing file <WORKSPACE>/tools/project_spike/provider/module.cpp.
+130262 warnings generated.
+Suppressed 130310 warnings (130262 in non-user code, 48 NOLINT).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.

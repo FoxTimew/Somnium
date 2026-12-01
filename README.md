@@ -4,11 +4,20 @@ Les résultats de rendu et les limites de l'environnement restent explicitement 
 -->
 # Somnium
 
-Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox ouvre le titre
+Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le moteur est le produit ;
+les jeux d'exemple servent à éprouver ses capacités. Le sandbox ouvre le titre
 d'un jeu : personnage animé, clé à ramasser, portes sur pivot et sortie à atteindre
 dans une scène JSON. Déplacement clavier/souris et manette, caméra troisième
 personne, simulation fixe à 60 Hz et rendu interpolé. L'inspecteur ImGui est
 disponible hors shipping ; l'interface du jeu fonctionne dans tous les presets.
+
+La phase 7 prépare la création, l'édition et l'export de projets hors du dépôt.
+Son point de contrôle rassemble le [budget CI mesuré](docs/validation/phase-7/ci-budget/README.md),
+le [spike des deux fournisseurs CMake](docs/PROJECT_SPIKE.md), les propositions
+[projet et API](docs/adr/0017-projets-manifeste-interface.md) et
+[outils et export](docs/adr/0018-outils-export-projet.md), ainsi que le
+[plan de tests, déplacement de la cour et extensions](docs/PHASE_7_PLAN.md).
+Les outils de projet définitifs attendent la validation de ce point de contrôle.
 
 Les phases 0 à 6 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.

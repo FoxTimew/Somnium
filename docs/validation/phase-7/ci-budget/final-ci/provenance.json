@@ -1,0 +1,29 @@
+{
+  "publication": "Paths anonymized (<ENGINE>, <WORKSPACE>, <CI_ROOT>); separators normalized. Raw files retained on runners under normal retention.",
+  "raw_files": {
+    "linux/asan-ubsan.json": "48e2146726844122c063774fb578fd7b66ea26d35fba58fabd66258d0b036a83",
+    "linux/debug.json": "a55070bedfdea7c992a4b9929694b7fe464cd893f3d1f5c049630c5ff0320c38",
+    "linux/iteration.json": "4348118c0bf0819bae07d2b81de5308c0083adce02faf5d4dd13f93e8060a366",
+    "linux/release.json": "1f2b728ce49956b94cd4ff5a9ded515eed962538636e91a9ec8fccfb5b1159a8",
+    "linux/run.json": "77b8af2f68f97eb7c8f3c3c4c5d1c483a8f752a7a69a99e188acc0b475da5ac9",
+    "linux/shipping.json": "9223b8c44d8879c028672103a6c10457509e7443c9dfa9491b8923513641478a",
+    "windows/debug.json": "f5ff1cbe6e78031ae15476af17051d20cb8823f818775bc56a87d697806b0ab3",
+    "windows/iteration.json": "7c82440564d582e30efd6dbabd4f13820663da269a11a78d805afef604c772e7",
+    "windows/release.json": "462f517f3b57660839143f2e5c4a0d342f71b6182dad98c62763cf1de10c0367",
+    "windows/run.json": "ec052ea325710db5418853849a16b5e064232fbab97225cb26b94880e4f80eb1",
+    "windows/shipping.json": "94185bedf157a06bab551a103b9363bc757eff6fb58eb43c513851e3cb28bcd0"
+  },
+  "files": {
+    "linux/asan-ubsan.json": "ca53c73ab797729434e841fd4645a42521ce3c77a5f6bf556a1b2438f142643e",
+    "linux/debug.json": "06d679456459daab338cc89332164058e225e845fbab160f64126146be21e7fc",
+    "linux/iteration.json": "d1a5699565035f59ee019d00c5899dce33ca1640c9da63920dd8890d328f2756",
+    "linux/release.json": "605e1b7398b62f54d2105ffb48cf791243ddb94c17190fb13da854d285277d87",
+    "linux/run.json": "877708ca5b7f5ae25c91568da624f8f09e7207c3441d271f9d8a174e5b694680",
+    "linux/shipping.json": "13966d4ff0e9178d13843e99d467ad35c9dafc3a2f8c6fc6cd048e0dfac3bfe5",
+    "windows/debug.json": "02735ea2259f39a304faa3eec6645f37d99bb4999c4cdf010e17065544e42ca8",
+    "windows/iteration.json": "3dd759331d14a4b607810996d9ead359360bdd2addc701b583be41f6b2e46be2",
+    "windows/release.json": "f51c0af0b5967339d0a8245306d22080612351aa001ad2b2b3ac01941f3048af",
+    "windows/run.json": "e3f4cb1ad83eaa7f70023ed0bd1972c8957dc9c9e81daea9f760abb01f3a26f5",
+    "windows/shipping.json": "253c953ccfe9153d6f98e67a062d681d00ce114b52839ec2d589a2bdf9fe5f3e"
+  }
+}
