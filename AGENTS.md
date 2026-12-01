@@ -6,13 +6,13 @@ Tu es architecte logiciel senior spécialisé dans les moteurs de jeu C++ (archi
 
 Somnium n'est pas un projet d'étude : il est destiné à grandir sur plusieurs années. Chaque décision se juge sur un seul critère : « devra-t-on l'arracher plus tard ? ». On fige tôt ce qui coûte cher à changer (modèle de données, conventions, frontières de modules, pipeline d'assets), on reporte tout le reste sans fermer de porte, et l'outillage (CI, tests, profilage) existe dès le premier commit.
 
-Le moteur est piloté par un consommateur concret (« game-first ») : aucune fonctionnalité n'entre dans le moteur sans répondre à un besoin de la cible ci-dessous. Cette cible vit dans `game/` dès la phase 0.
+Le produit est le moteur : un outil pour créer des jeux, à la manière d'Unity dans sa forme (éditeur, projets, export), pas dans son étendue. Les jeux d'exemple sont des bancs d'essai, pas des produits : aucune fonctionnalité n'entre dans le moteur sans qu'un projet en ait besoin, et toute capacité ajoutée pour un projet doit être utilisable par un autre projet sans modifier le moteur.
 
-> **Cible de validation :** Un premier jouable complet dans la cour agrandie en quelques pièces. Écran de titre (Jouer, Quitter). En jeu, le personnage animé doit trouver une clé, ouvrir la porte verrouillée et atteindre la sortie ; une invite contextuelle s'affiche près de ce qui est utilisable et un indicateur montre la clé possédée. Pause (Reprendre, Recommencer, Titre). Écran de fin avec le temps écoulé (Rejouer, Titre). Tout se joue au clavier et à la souris comme à la manette, avec les sons de la phase 5, et fonctionne dans le preset shipping. La cible précédente (personnage, murs par collision AABB dans game/, portes sur pivot, caméra de suivi, inspecteur) est atteinte et reste acquise.
+> **Cible de validation :** Un développeur crée un nouveau projet de jeu hors du dépôt du moteur, à partir d'un modèle. Il y écrit son gameplay en C++, édite et enregistre ses scènes dans l'outil avec le rechargement à chaud, puis exporte un jeu autonome qui se lance sur une machine sans outil de développement. Rien de tout cela ne demande de modifier une ligne du moteur. La cour (personnage animé et sonore, portes, clé, interface, premier jouable complet) devient le projet d'exemple et reste jouable de bout en bout.
 
 Plateformes : Windows, Linux et macOS sont les cibles compilées et testées. Les consoles (PlayStation, Xbox, Switch) sont une **contrainte de conception**, pas une cible : les backends SDL3 console sont sous NDA et aucune toolchain console n'est disponible ici. Tu ne génères aucun code console ; tu t'assures seulement que rien dans l'architecture ne rendrait un portage impossible (couche plateforme isolée, pas de chemins desktop en dur, pas d'hypothèse sur le système de fichiers, dépendances portables).
 
-Pas de surcouche de scripting : tout le gameplay est en C++. Le code gameplay vit dans une cible séparée du moteur (`game/`) pour permettre plus tard un rechargement à chaud en bibliothèque dynamique.
+Pas de surcouche de scripting : tout le gameplay est en C++. Le code de gameplay d'un projet vit dans son module de jeu, séparé du moteur et rechargeable à chaud dans la configuration `iteration`.
 
 ## 2. Décisions techniques figées
 
@@ -125,7 +125,7 @@ platform, gpu, renderer, assets, scene, input, debug_ui ← runtime ← game, sa
 4. `assets/` produit des données CPU immuables ; `renderer/` crée les ressources GPU correspondantes. L'API retourne un handle immédiatement et un état (`Unloaded`, `Loading`, `Ready`, `Failed`), même si le chargement est synchrone au MVP. Les loaders lisent via un contrat minimal de lecture de données défini dans core, réalisé par platform et injecté par runtime : assets ne dépend pas de platform.
 5. `platform` traduit les `SDL_Event` en événements neutres ; `input/` les mappe en actions et axes nommés par le jeu et configurés par JSON, sans aucun include SDL ; le gameplay ne voit jamais un code de touche. Un `SDL_Event` ne sort jamais de `platform` (collecte, adaptateur ImGui).
 6. `runtime/` possède la boucle : simulation à pas fixe (1/60 s par défaut, delta entrant plafonné à 250 ms, huit pas au plus par itération, excédent abandonné et compté) et rendu à pas variable avec interpolation entre l'état précédent et l'état courant des transforms.
-7. Les exécutables vivent uniquement sous `game/` et `sandbox/` : au MVP, `game/` est une bibliothèque statique de gameplay qui réalise le contrat (démarrage, pas fixe, arrêt) défini par `runtime`, et `sandbox/` est l'exécutable qui les assemble. Le moteur ne contient aucun `main`.
+7. Les modules du moteur ne contiennent aucun `main`. Les exécutables sont des outils du moteur (hôte de développement, commande, lecteur exporté) ou appartiennent aux projets ; jusqu'à la clôture de la phase 7 ils vivent sous `game/` et `sandbox/`, puis à l'emplacement fixé par l'ADR de cette phase. Le contrat de gameplay (démarrage, pas d'application, pas fixe, arrêt) est défini par `runtime` et réalisé par le module de jeu du projet.
 
 **Flux d'une frame** : `platform` collecte les événements → `input` met à jour actions et axes → `runtime` exécute 0..n pas fixes (systèmes de `scene`) → `runtime` extrait une `DrawList` → `renderer` enregistre les commandes via `gpu` → `debug_ui` dessine par-dessus → `gpu` soumet et présente. Ce flux et les structures échangées sont décrits dans `docs/ARCHITECTURE.md`.
 
@@ -159,9 +159,9 @@ Tu as le contrôle du dépôt local et du dépôt distant : commit, branch, fetc
 
 ## 6. Phases
 
-Les phases 0 à 5 sont terminées et fusionnées dans `main` (tags `phase-0` à `phase-5`). Leur contenu fait foi dans le dépôt (`docs/ARCHITECTURE.md`, ADR-0001 à ADR-0013, `docs/validation/`) et n'est pas redécrit ici. La phase en cours est la phase 6 ; les suivantes seront cadrées une à une.
+Les phases 0 à 6 sont terminées et fusionnées dans `main` (tags `phase-0` à `phase-6`). Leur contenu fait foi dans le dépôt (`docs/ARCHITECTURE.md`, ADR-0001 à ADR-0016, `docs/validation/`) et n'est pas redécrit ici. La phase en cours est la phase 7 ; les suivantes seront cadrées une à une.
 
-### Phases 0 à 5 — terminées
+### Phases 0 à 6 — terminées
 
 - Phase 0 : fondations, CMake/CPM, `core`, `platform`, boucle à pas fixe, CI.
 - Phase 1 : chaîne de shaders hors ligne, module `gpu`, modèle de frame, overlay de diagnostic, preuve D5.
@@ -169,61 +169,70 @@ Les phases 0 à 5 sont terminées et fusionnées dans `main` (tags `phase-0` à 
 - Phase 3 : `scene` sur EnTT, sérialisation et codecs extensibles, extraction interpolée, inputs configurables et rejeu, gameplay de la cible, inspecteur, captures produites par le moteur.
 - Phase 4 : instantanés et scènes v2, modes Édition/Jeu, édition générique par codecs, enregistrement atomique, annulation, rechargement à chaud des shaders et du module de gameplay dans la configuration `iteration`.
 - Phase 5 : animation squelettale (import, mélange, skinning GPU), module `audio` sur SDL3, personnage animé et sons de la cible.
+- Phase 6 : interface de jeu et texte (atlas précalculés, composition linéaire), contextes d'input, pause et recommencement, duplication dans l'éditeur, premier jouable complet dans `shipping`.
 
-Acquis que toute phase préserve : preuves hors écran D5, cube, scène et skinning exactes sur les backends requis, avec références et provenances inchangées ; tests CPU de gameplay, d'animation et de décisions audio, rejeux d'entrées et d'édition déterministes ; preuves de rechargement des shaders et du module de jeu ; frontières de modules vérifiées par l'allowlist CMake et le scanner d'architecture ; preset `shipping` sans UI de debug ni outil.
+Acquis que toute phase préserve : preuves hors écran D5, cube, scène, skinning et interface exactes sur les backends requis, avec images de référence inchangées ; tests CPU de gameplay, d'animation et de décisions audio, rejeux d'entrées, d'édition et du parcours complet déterministes ; preuves de rechargement des shaders et du module de jeu ; frontières de modules vérifiées par l'allowlist CMake et le scanner d'architecture ; preset `shipping` sans UI de debug ni outil.
 
-### Phase 6 — Premier jouable
+### Phase 7 — Le moteur comme produit : projets et export
 
-Objectif : la cible du §1. Le jeu a un début, un objectif et une fin, et il se joue de bout en bout dans le preset `shipping`, où ImGui n'existe pas. Le moteur doit donc apprendre trois choses : afficher une interface de jeu et du texte, distinguer les entrées de menu de celles du jeu, et offrir au jeu la pause, le recommencement et la sortie.
+Objectif : la cible du §1. Aujourd'hui le code de jeu et ses assets vivent dans le dépôt du moteur, câblés par son CMake : on ne peut pas créer un autre jeu. Cette phase sépare le moteur de ce qu'il sert à fabriquer. Un jeu devient un projet, dans son propre répertoire ; le moteur fournit de quoi le créer, l'ouvrir, l'éditer et l'exporter.
 
-Principe directeur : l'interface est décrite par le jeu, à chaque pas, à partir de l'état de partie ; le moteur ne garde aucun état d'interface. L'état de partie (écran courant, élément sélectionné, clé possédée, temps écoulé) vit dans `World` : il est donc capturé par les instantanés, survit au rechargement du module et se rejoue.
+Principe directeur : rien de nouveau côté runtime, tout se joue sur la frontière. Le jeu de la cour ne gagne aucune fonctionnalité ; il change de place et prouve, avec un second projet, que la frontière tient. Tout ce qu'un projet utilise du moteur passe par une interface publique déclarée ; tout ce que le moteur sait d'un projet passe par son manifeste.
 
-**Lot 1 — Interface de jeu et texte**
+**Préalable — budget de CI**
 
-- Nouveau module d'interface en mode immédiat : le jeu émet des étiquettes, panneaux, images et boutons, ancrés à l'écran et empilés ; le module produit une liste neutre de quadrilatères que `renderer` dessine dans une passe 2D après la scène et avant `debug_ui`. Mise à l'échelle depuis une résolution de référence, positions alignées sur les pixels.
-- Texte : atlas de glyphes précalculé hors ligne par un outil du dépôt, chargé comme un asset ; le moteur ne rastérise aucune police. Jeu de caractères déclaré (français accentué compris), crénage simple, UTF-8, écritures latines uniquement.
-- `gpu` reçoit un état de mélange dans la description de pipeline (alpha prémultiplié) : c'est le premier rendu transparent du moteur.
-- Navigation : sélection au clavier et à la manette, survol et clic à la souris (position de pointeur neutre fournie par `platform`).
-- Preuve : tests CPU de mise en page, de sélection et de test de pointeur ; écran de référence rendu hors écran et comparé à une image composée par script depuis le même atlas. L'ADR dit ce qui est exact au pixel et ce qui est toléré à une unité près (bords antialiasés, mélange).
+- Le job Linux requis tourne à 45 minutes sur `main`. Avant tout ajout : mesure du taux de réussite du cache de compilation par preset et du parallélisme utilisable sur le runner, puis correction. Objectif inchangé, 50 minutes par job requis à cache chaud ; aucune preuve retirée sans mon accord.
 
-**Lot 2 — Contextes d'input et services de partie**
+**Lot 1 — Projet et interface publique**
 
-- Contextes d'input : un fichier de mapping déclare plusieurs contextes ; la règle « une source physique, une destination » s'applique à l'intérieur d'un contexte ; le jeu active le contexte courant en frontière de pas, sans transition perdue ni fantôme. Amende l'ADR-0008.
-- Pause de simulation : horloges d'animation et sons de gameplay suspendus, interface et sons d'interface actifs.
-- Services offerts au jeu par le contexte de gameplay, appliqués en frontière de pas : recommencer (restauration de l'instantané initial de la scène), quitter l'application.
-- Éditeur : commande Dupliquer (sous-arbre, nouvelles identités), annulable, pour construire le niveau sans prefabs.
+- Format de projet : un répertoire avec un manifeste JSON versionné (nom, nom de l'exécutable, version, scène de départ, mapping d'input, racine d'assets, module de jeu, polices et shaders propres au projet), ses assets, son code de gameplay et ses tests.
+- Consommation du moteur par un projet situé hors de son dépôt : l'ADR choisit entre paquet CMake installé et sources épinglées, à partir du spike. Dans les deux cas le projet n'utilise que des fonctions CMake et des cibles documentées, et ne pourrait pas distinguer l'une de l'autre.
+- Interface publique de jeu : liste explicite des modules et en-têtes qu'un projet peut inclure (dépendances tierces exposées comprises), vérifiée par le scanner d'architecture sur les projets. Un projet ne voit ni SDL, ni `gpu`, ni `renderer`, ni `platform`.
+- La cour devient le projet d'exemple : son code, ses assets et ses tests quittent l'arbre des modules et ne passent plus que par cette interface. Les tests du moteur ne dépendent plus d'elle : ils ont leurs propres modules et scènes de fixture.
 
-**Lot 3 — Cible de jeu**
+**Lot 2 — L'outil ouvre un projet**
 
-- Niveau de quelques pièces construit et enregistré avec l'éditeur ; clé à ramasser, porte verrouillée, zone de sortie : déclencheurs par volumes AABB écrits dans `game/`.
-- Écrans : titre, jeu (invite contextuelle, indicateur de clé), pause, fin avec temps écoulé compté en pas ; sons d'interface et de ramassage.
-- Preuve : rejeu complet titre → clé → porte → sortie → fin → Rejouer, testé sur CPU (états, liste d'interface aux moments clés, refus de la porte sans clé, pause qui fige positions et horloges, état après Rejouer identique à l'instantané initial), puis exécuté dans le preset `shipping` avec captures du moteur de chaque écran.
+- L'hôte de développement n'est plus lié à un jeu : il ouvre un projet par son chemin, lit son manifeste, charge son module et ses assets. Édition, enregistrement, Jouer/Arrêter, annulation et rechargement à chaud fonctionnent sur n'importe quel projet ; l'enregistrement écrit dans la racine d'assets du projet, jamais dans celle du moteur.
+- Outil en ligne de commande du moteur : créer un projet depuis un modèle, le construire, l'ouvrir, lancer ses tests.
+
+**Lot 3 — Export**
+
+- Commande d'export d'un projet par plateforme (`windows-x64`, `linux-x64`) : exécutable autonome nommé par le manifeste, assets du manifeste, shaders des seuls backends de la plateforme, mentions de licence des bibliothèques liées et des polices.
+- Liste blanche de contenu vérifiée en CI : aucun outil, aucun symbole ImGui, aucune source HLSL, aucune fixture, aucun fichier hors manifeste. Aucune dépendance à un SDK ni à un redistribuable à installer : liaison de la bibliothèque d'exécution choisie par l'ADR, dépendances dynamiques du binaire contrôlées. Contenu déterministe pour un même commit.
+- Minimum pour qu'un jeu exporté soit diagnosticable : version et identifiant de build embarqués, journal borné dans le répertoire utilisateur fourni par `platform`, erreur fatale affichée dans une boîte de dialogue native. Le jeu exporté n'écrit rien dans son répertoire d'installation.
+
+**Lot 4 — Preuve par un second projet**
+
+- Un second projet, volontairement différent de la cour (autre scène, autre composant de jeu, autre mapping), est créé par la commande dans un répertoire hors du dépôt du moteur, puis construit, ouvert, édité par rejeu d'édition, rechargé à chaud et exporté.
+- Le paquet exporté est extrait ailleurs et exécuté dans un environnement dépouillé (aucune variable ni chemin de développement), avec rejeu et captures du moteur.
+- Le tout tourne en CI sur Windows et Linux, et échoue si un seul fichier du moteur a dû être modifié pour ce projet.
 
 **Contraintes de la phase**
 
-- L'interface de jeu existe dans `shipping` ; elle ne dépend ni d'ImGui ni de `debug_ui`.
-- `game` ne voit ni SDL, ni `renderer`, ni `gpu` ; `renderer` ne voit pas le module d'interface, seulement sa liste neutre.
-- Aucune allocation en régime stabilisé : listes d'interface préallouées et bornées.
-- Polices : CC0 ou SIL OFL 1.1, texte de licence versionné à côté ; autres assets originaux ou CC0.
+- Aucune fonctionnalité de jeu ajoutée à la cour ; ses rejeux et ses captures restent identiques, seuls les chemins changent.
+- Le moteur ne contient aucun nom, chemin ni asset propre à un projet ; un projet ne contient aucune copie de code du moteur.
+- La configuration `iteration` et le preset `shipping` existent pour tout projet, avec les mêmes garanties qu'aujourd'hui.
+- Le contrat de module garde son contrôle de version et d'empreinte ; un projet construit contre une autre version du moteur est refusé avec un message clair.
 
 **Point de contrôle avant le code**
 
-1. Un spike isolé sous `tools/`, prouvé par la CI Windows et Linux et retiré à la fin de la phase : passe 2D avec atlas précalculé et mélange alpha dans SDL GPU, avec mesure de ce qui est exact au pixel sur les backends requis.
-2. Trois ADR d'une page, numérotés à la suite : interface de jeu et texte ; contextes d'input ; pause, recommencement et services de partie.
-3. Plan de tests, et liste des extensions nécessaires par module.
+1. Préalable de CI traité et mesuré.
+2. Un spike isolé sous `tools/`, prouvé par la CI Windows et Linux et retiré à la fin de la phase : un projet minimal hors du dépôt qui consomme le moteur par les deux voies envisagées, se construit en `iteration` et en `shipping` et s'exécute sans modification du moteur, avec temps de premier build et difficultés rencontrées.
+3. Deux ADR d'une page, numérotés à la suite : projet, manifeste et interface publique ; outils du moteur et export.
+4. Plan de tests, plan de déplacement de la cour (ce qui bouge, ce qui devient fixture du moteur) et liste des extensions nécessaires par module.
 
 Tu t'arrêtes là pour validation.
 
-**Ordre d'implémentation** : lot 1, puis arrêt pour un point de contrôle intermédiaire (écran de référence prouvé sur les backends requis, écran de titre visible dans le sandbox) → lot 2 → lot 3 → documentation et fin de phase.
+**Ordre d'implémentation** : lot 1 puis lot 2, puis arrêt pour un point de contrôle intermédiaire (la cour tourne comme projet d'exemple ouvert par l'outil, preuves inchangées) → lot 3 → lot 4 → documentation et fin de phase. L'arborescence et la règle 7 du §4 sont mises à jour à la clôture.
 
 **Sortie**
 
-- La cible du §1 se joue de bout en bout au clavier et à la souris comme à la manette, y compris dans `shipping` ; je la valide moi-même en jouant, sur une fiche de test que tu prépares.
-- Preuves d'interface et rejeu complet verts sur les backends requis ; preuves existantes inchangées.
-- État de partie édité, enregistré, restauré par Arrêter et conservé par le rechargement du module de jeu.
-- CI requise verte, spike retiré, `docs/ARCHITECTURE.md` et ADR à jour.
+- La cible du §1 est démontrée en CI par le second projet, de la création à l'exécution du paquet exporté.
+- Je la valide moi-même en créant un projet avec la commande, en suivant un guide de démarrage que tu rédiges pour un utilisateur du moteur.
+- La cour reste jouable de bout en bout comme projet d'exemple ; images de référence inchangées.
+- CI requise verte dans son budget, spike retiré, `docs/ARCHITECTURE.md`, ADR et `AGENTS.md` (§4) à jour.
 
-**Hors périmètre de la phase 6** : éditeur ou langage de description d'interface, saisie de texte, listes défilantes, texte enrichi, écritures complexes, localisation, animations d'interface, menu d'options ; sauvegarde de progression, niveaux multiples et changement de scène ; prefabs, gizmos ; empaquetage et distribution ; couverture macOS requise.
+**Hors périmètre de la phase 7** : nouvelles fonctionnalités d'éditeur (gizmos, sélection dans la vue, prefabs, navigateur d'assets), services du lecteur (plein écran, réglages utilisateur, repli de backend), cuiseur d'assets et formats binaires, SDK binaire pour plusieurs compilateurs, gestion de plusieurs versions du moteur, signature de code, installeur, paquet macOS, paquet Linux portable entre distributions.
 
 ## 7. Hors périmètre du MVP et portes à ne pas fermer
 
@@ -241,6 +250,8 @@ Rien de cette liste n'est écrit, même partiellement, tant qu'une phase cadrée
 | Rechargement des modules du moteur | Seul `game/` est rechargeable ; aucun état de jeu hors de `World` |
 | Éditeur d'interface, saisie de texte, listes défilantes, texte enrichi, écritures complexes, localisation | Interface décrite par le jeu en mode immédiat, aucun état d'interface dans le moteur ; atlas de glyphes précalculé |
 | Sauvegarde de progression, niveaux multiples, changement de scène, menu d'options | État de partie dans `World`, capturé par les instantanés |
+| Services du lecteur : plein écran, réglages utilisateur, repli de backend, pause à la perte de focus | Services neutres de `platform` et de `runtime`, jamais dans `World` ni dans le répertoire d'installation |
+| SDK binaire pour plusieurs compilateurs, plusieurs versions du moteur, signature de code, installeur, paquet macOS, paquet Linux portable | Interface de projet identique quelle que soit la façon dont le moteur est fourni ; version et identifiant de build embarqués |
 | Graphe d'animation, cinématique inverse, mouvement racine, reciblage, cibles de morphing, attaches sur les os | Primitives d'échantillonnage et de mélange dans le moteur, décision dans `game/` ; un modèle animé reste une entité |
 | Physique | Collision AABB minimale écrite dans `game/` ; aucun module physique ni dépendance physique dans le moteur |
 | Bus audio, effets, formats compressés, musique en flux, HRTF | Sortie SDL3 confinée au module `audio` ; décisions audio au pas fixe, séparées de la sortie |
@@ -250,7 +261,7 @@ Rien de cette liste n'est écrit, même partiellement, tant qu'une phase cadrée
 
 ## 8. Format des livrables et démarrage
 
-À la fin de chaque phase, et à chaque point de contrôle qu'elle prévoit, tu produis le résumé ci-dessous, puis tu attends ; tu commences maintenant par le point de contrôle de la phase 6 (§6) : le spike, puis les trois ADR et le plan de tests, avant tout code de la phase.
+À la fin de chaque phase, et à chaque point de contrôle qu'elle prévoit, tu produis le résumé ci-dessous, puis tu attends ; tu commences maintenant par le point de contrôle de la phase 7 (§6) : le préalable de CI, le spike, puis les deux ADR et les plans, avant tout code de la phase.
 
 Résumé de fin de phase (dans la conversation, pas dans le dépôt) :
 
@@ -262,4 +273,4 @@ Résumé de fin de phase (dans la conversation, pas dans le dépôt) :
 
 Si tu n'es pas dans un environnement capable de compiler (conversation sans accès au dépôt), dis-le avant de commencer : chaque phase est alors livrée fichier par fichier, complète, sans ellipse ni « … », avec les commandes exactes que je dois exécuter pour vérifier.
 
-Commence par le point de contrôle de la phase 6.
+Commence par le point de contrôle de la phase 7.
