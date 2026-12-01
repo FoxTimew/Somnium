@@ -13,7 +13,8 @@ Les 39 commandes de `assets/replays/build-playable.json` construisent les pièce
 ajoutent clé, verrou, sortie et session, puis enregistrent avec l’éditeur réel.
 Le [rapport](authoring/result.json) contrôle chaque commande acceptée et l’égalité
 des octets enregistrés avec le World canonique et `assets/scenes/playable.json`.
-[Capture de l’éditeur](authoring/authored-level.png). Modèles et sons ajoutés
+[Capture de l’éditeur](authoring/authored-level.png),
+[preuve Linux/lavapipe](authoring-linux/result.json). Modèles et sons ajoutés
 originaux CC0 ; générateurs et licences versionnés, binaires sous LFS.
 
 `GameSession` v2 porte écrans, clé, sélection et temps ; KeyPickup et ExitTrigger
@@ -71,23 +72,78 @@ de stockage, sans changer les données de scène.
 
 ## Captures
 
-| État | D3D12 / Radeon | Vulkan / Radeon |
-| --- | --- | --- |
-| Titre 720p | [image](windows-direct3d12/keyboard-1280x720-title.png) | [image](windows-vulkan/keyboard-1280x720-title.png) |
-| Porte verrouillée | [image](windows-direct3d12/keyboard-1280x720-locked.png) | [image](windows-vulkan/keyboard-1280x720-locked.png) |
-| Invite de ramassage | [image](windows-direct3d12/keyboard-1280x720-key-prompt.png) | [image](windows-vulkan/keyboard-1280x720-key-prompt.png) |
-| Clé acquise | [image](windows-direct3d12/keyboard-1280x720-inventory.png) | [image](windows-vulkan/keyboard-1280x720-inventory.png) |
-| Pause 720p | [image](windows-direct3d12/keyboard-1280x720-pause.png) | [image](windows-vulkan/keyboard-1280x720-pause.png) |
-| Fin 720p | [image](windows-direct3d12/keyboard-1280x720-finished.png) | [image](windows-vulkan/keyboard-1280x720-finished.png) |
-| Fin 1080p/manette | [image](windows-direct3d12/gamepad-1920x1080-finished.png) | [image](windows-vulkan/gamepad-1920x1080-finished.png) |
+Les images ci-dessous emploient le cadrage final : pitch initial et de reset
+**0,75 rad** au lieu de 0,45, pour montrer le personnage entier au-dessus du mur
+d'entrée. Seuls ces deux champs du nouveau niveau changent, via les mêmes
+39 commandes et un enregistrement par l'éditeur réel. Aucun changement de yaw,
+déplacement, temps du parcours, scène historique ou oracle analytique.
+Le [rapport d'édition Windows](final-camera/authoring-windows/result.json) et
+[celui de Linux](final-camera/authoring-linux/result.json) vérifient le fichier
+canonique publié. Les premières captures, avant cette correction visuelle,
+restent archivées dans `windows-direct3d12/`, `windows-vulkan/` et `linux-vulkan/`.
 
-Rapports détaillés : [D3D12](windows-direct3d12/result.json),
-[Vulkan](windows-vulkan/result.json). Ils incluent Rejouer, Titre, Quitter,
+| État | D3D12 / Radeon | Vulkan / Radeon | Vulkan / lavapipe |
+| --- | --- | --- | --- |
+| Titre 720p | [image](final-camera/windows-direct3d12/keyboard-1280x720-title.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-title.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-title.png) |
+| Porte verrouillée | [image](final-camera/windows-direct3d12/keyboard-1280x720-locked.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-locked.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-locked.png) |
+| Invite de ramassage | [image](final-camera/windows-direct3d12/keyboard-1280x720-key-prompt.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-key-prompt.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-key-prompt.png) |
+| Clé acquise | [image](final-camera/windows-direct3d12/keyboard-1280x720-inventory.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-inventory.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-inventory.png) |
+| Pause 720p | [image](final-camera/windows-direct3d12/keyboard-1280x720-pause.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-pause.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-pause.png) |
+| Fin 720p | [image](final-camera/windows-direct3d12/keyboard-1280x720-finished.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-finished.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-finished.png) |
+| Fin 1080p/manette | [image](final-camera/windows-direct3d12/gamepad-1920x1080-finished.png) | [image](final-camera/windows-vulkan/gamepad-1920x1080-finished.png) | [image](final-camera/linux-vulkan/gamepad-1920x1080-finished.png) |
+| Après Rejouer | [image](final-camera/windows-direct3d12/keyboard-1280x720-replayed.png) | [image](final-camera/windows-vulkan/keyboard-1280x720-replayed.png) | [image](final-camera/linux-vulkan/keyboard-1280x720-replayed.png) |
+
+Rapports détaillés : [D3D12](final-camera/windows-direct3d12/result.json),
+[Vulkan Radeon](final-camera/windows-vulkan/result.json), [lavapipe](final-camera/linux-vulkan/result.json).
+Ils incluent Rejouer, Titre, Quitter,
 extent, nombre de quads, témoins du titre et empreintes des images.
+Les 13 images finales D3D12 et Vulkan/Radeon sont identiques octet pour octet.
+
+Les binaires de cette vérification locale sont ceux de la CI `990e0e7`, sans
+modification de code ; seule la scène existante a été mise à jour dans une copie
+privée du paquet shipping. Provenances explicites :
+[Windows](final-camera/windows-content-provenance.json),
+[Linux](final-camera/linux-content-provenance.json). La CI du commit de clôture
+reconstruit et prépare ce contenu normalement ; son résultat et la comparaison
+avec ces captures sont consignés dans la PR et le résumé de fin de phase.
 
 ## CI et durées
 
-Le bilan de CI du lot est complété après l’exécution du commit, avec la durée
-de chaque job et ses trois étapes internes les plus longues. Aucune preuve
-requise n’est déplacée sans accord ; iteration-profiling reste manuel exigé
-à la clôture. L’essai humain et l’écoute finale ne sont pas déclarés validés.
+Code du lot : `ce91d63`, puis correction d’allocations `990e0e7`.
+[CI requise](https://github.com/FoxTimew/Somnium/actions/runs/46648366984) et
+[profilage manuel](https://github.com/FoxTimew/Somnium/actions/runs/46649896605).
+Le run de PR utilise le commit de fusion virtuel `ad9caa1` ; le profilage utilise
+directement `990e0e7`, avec le même code moteur/jeu.
+
+| Job | Durée GitHub, hors attente | Trois étapes internes les plus longues |
+| --- | --- | --- |
+| Windows requis | 42 min 31 s | captures shipping Vulkan 240,766 s ; captures shipping D3D12 239,938 s ; build profiling 232,953 s |
+| Linux requis | 65 min 30 s | clang-tidy 1 252,540 s ; build ASan/UBSan 472,066 s ; build iteration 296,572 s |
+| Windows iteration-profiling | 11 min 7 s | build 463,157 s ; tests 137,735 s ; configure 20,453 s |
+| Linux iteration-profiling | 9 min 30 s | build 425,667 s ; tests 95,789 s ; configure 24,952 s |
+
+Sources : [jobs requis, première tentative](ci/required-attempt-1-jobs.json),
+[relance Windows et résultat global vert](ci/required-attempt-2-jobs.json),
+[jobs manuels](ci/iteration-profiling-jobs.json), [mesures Linux](ci/linux-run.json),
+[mesures Windows](ci/windows-run.json),
+[profilage Windows](ci/windows-iteration-profiling-run.json) et
+[profilage Linux](ci/linux-iteration-profiling-run.json).
+Les mesures des scripts excluent le checkout ; les durées GitHub mesurent le job.
+
+Windows et Linux : 44/44 CTest en debug/release/profiling, 43/43 en shipping, 51/51 en
+iteration. [ASan/LSan/UBSan](ci/linux-sanitizers.log) : 49/49 tests hors fenêtre
+et 2/2 fenêtrés, aucun diagnostic. Les deux jobs iteration-profiling passent
+51/51 tests et exportent les zones Tracy des deux générations du jeu, avec
+64 images de module retenues. Les rapports GPU et de rechargement sont dans `ci/`.
+
+La première tentative Windows s’est arrêtée **avant** shipping : 11,94 Gio libres
+pour le seuil de 12 Gio, après des tests verts. [Diagnostic](ci/windows-attempt-1-diagnostic.json)
+et [journal](ci/windows-attempt-1-summary.log). Le propriétaire a libéré de l’espace ;
+seul ce job a été relancé, avec succès. L’ADR-0006, le seuil et la protection du run actif restent
+inchangés ; aucune preuve sous rétention n’a été supprimée.
+
+Linux dépasse 50 minutes et l’objectif chaud de 60 minutes. Proposition conservée :
+profilage statique manuel exigé aux points de contrôle, en plus de celui d’iteration.
+**Aucune preuve requise n’est déplacée sans accord** ; tous les presets et contrôles
+restent requis. Le spike exploratoire est retiré, remplacé par les preuves intégrées.
+L’essai humain et l’écoute finale restent à valider avec la fiche de jeu.

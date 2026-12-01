@@ -108,10 +108,11 @@ suivies d'une opération et des mêmes options. Exemples :
 ```
 
 Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`,
-`iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`.
+`iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`,
+`title-captures`, `playable-authoring` et `playable-captures`.
 `pipeline` ordonne version/format/architecture → shaders → debug/tests/GPU hors
 écran/captures moteur → iteration/tests/édition/shaders/gameplay → tidy Linux →
-release/shipping/profiling → sanitizers
+release/shipping (dont parcours complet du jeu)/profiling → sanitizers
 Linux. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
 Xvfb Linux : aucun pixel n'est lu sur le bureau. Un échec interrompt la suite.
 Garder le même `--run-id` pour reprendre un configure/build/test. Aucun accès

@@ -258,24 +258,6 @@ class Runner:
         if preset == "shipping":
             self.py("shipping-graph", "tools/check_shipping.py", self.build_dir(preset))
 
-    def ui_spike(self):
-        directory = self.build_dir("ui-spike")
-        self.check_space(directory)
-        if not self.compiler.is_file():
-            raise RuntimeError("Shader CLI missing; run shader-toolchain first")
-        self.call("ui-spike-configure", [self.cmake, "-S", ROOT / "tools/ui_spike", "-B", directory,
-                  "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DSOMNIUM_WARNINGS_AS_ERRORS=ON",
-                  "-DSDL_WAYLAND=OFF", f"-DPython3_EXECUTABLE={sys.executable}",
-                  f"-DSOMNIUM_SHADERCROSS_EXECUTABLE={self.compiler}",
-                  "-DCMAKE_C_COMPILER_LAUNCHER=sccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"])
-        self.check_space(directory)
-        self.call("ui-spike-build", [self.cmake, "--build", directory, "--parallel", self.args.jobs])
-        for backend in (["direct3d12", "vulkan"] if SYSTEM == "Windows" else ["vulkan"]):
-            output = self.run / ("ui-spike-" + backend)
-            self.py("ui-spike-" + backend, "tools/ui_spike/prove.py", "--build", directory,
-                    "--output", output, "--backend", backend, env=self.gpu_environment(backend), window=True)
-            self.summary(f"UI spike {backend}: **validated** — `{output}`")
-
     def build(self, preset):
         self.check_space(self.build_dir(preset))
         self.call("build-" + preset, [self.cmake, "--build", self.build_dir(preset), "--parallel", self.args.jobs])
@@ -518,8 +500,6 @@ class Runner:
         self.compiler_cache()
         # The actual game-module CPU proof now replaces the isolated spike here.
         self.shader_toolchain()
-        if SYSTEM in ["Windows", "Linux"]:
-            self.ui_spike()
         self.configure("debug")
         self.build("debug")
         self.test("debug")
@@ -635,7 +615,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["ui-spike", "doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -655,7 +635,7 @@ def main():
                          minimum_free=MIN_FREE_BYTES if args.operation == "cleanup" else 0,
                          summary=runner.summary)
             (runner.run / "run.json").write_text(json.dumps({"owner": "somnium-ci", "status": "running", "operation": args.operation}), encoding="utf-8")
-            if args.operation in ["build", "sanitizers", "compiler-cache", "audio-latency", "ui-spike"]:
+            if args.operation in ["build", "sanitizers", "compiler-cache", "audio-latency"]:
                 runner.cache_server()
             if args.operation in ["configure", "build", "test"]:
                 getattr(runner, args.operation)(args.preset)

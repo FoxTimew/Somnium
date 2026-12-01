@@ -291,7 +291,6 @@ class InfrastructureTests(unittest.TestCase):
         runner.gameplay_proof = gameplay.append
         presets = []
         runner.configure = presets.append
-        runner.ui_spike = Mock()
         runner.title_captures = Mock()
         runner.playable_authoring = Mock()
         runner.playable_captures = Mock()
@@ -299,20 +298,20 @@ class InfrastructureTests(unittest.TestCase):
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
         self.assertEqual(captures, ["direct3d12", "vulkan"])
-        runner.ui_spike.assert_called_once_with()
         self.assertEqual(iteration, ["direct3d12", "vulkan"])
         self.assertEqual(shaders, ["direct3d12", "vulkan"])
         self.assertEqual(gameplay, ["direct3d12", "vulkan"])
         self.assertEqual(runner.title_captures.call_args_list, [
             unittest.mock.call("direct3d12", "iteration"), unittest.mock.call("vulkan", "iteration"),
             unittest.mock.call("direct3d12", "shipping"), unittest.mock.call("vulkan", "shipping")])
-        self.assertIn("iteration", presets)
+        self.assertEqual(presets, ["debug", "iteration", "release", "shipping", "profiling"])
         self.assertEqual(runner.playable_authoring.call_args_list, [
             unittest.mock.call("direct3d12"), unittest.mock.call("vulkan")])
         self.assertEqual(runner.playable_captures.call_args_list, [
             unittest.mock.call("direct3d12"), unittest.mock.call("vulkan")])
         self.assertNotIn("iteration-profiling", presets)
         self.assertFalse(hasattr(run.Runner, "content_spikes"))
+        self.assertFalse(hasattr(run.Runner, "ui_spike"))
         workflow = (run.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertNotIn("windows-presentation:", workflow)
 

@@ -160,13 +160,13 @@
             ],
             "orbit": {
               "distance": 10.0,
-              "pitchRadians": 0.44999998807907104,
+              "pitchRadians": 0.75,
               "yawRadians": 0.0
             },
             "posed": false,
             "resetOrbit": {
               "distance": 10.0,
-              "pitchRadians": 0.44999998807907104,
+              "pitchRadians": 0.75,
               "yawRadians": 0.0
             },
             "target": "character"

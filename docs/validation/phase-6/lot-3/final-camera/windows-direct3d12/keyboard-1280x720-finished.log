@@ -1,0 +1,25 @@
+[2026-12-01 15:30:21.818] [gpu] [info] direct3d12: AMD Radeon RX 6600M
+[2026-12-01 15:30:21.832] [audio] [info] dummy: System audio playback device (48000 Hz, 2 channels, 1024 frames)
+[2026-12-01 15:30:21.849] [game] [info] Third-person scene started: 11 colliders, 2 doors
+[2026-12-01 15:30:21.934] [runtime] [info] Swapchain extent 1280x720
+[2026-12-01 15:30:21.951] [runtime] [info] First model frame presented
+[2026-12-01 15:30:39.955] [runtime] [info] CAPTURE_READY steps=1081
+[2026-12-01 15:30:39.967] [runtime] [info] Close during frame: acquired command buffer submitted
+[2026-12-01 15:30:39.967] [game] [info] GAMEPLAY_SESSION screen=finished elapsed_steps=922 key=true
+[2026-12-01 15:30:39.967] [game] [info] GAMEPLAY_PLAYER position=(5.00000,0.00000,-5.15000) steps=922
+[2026-12-01 15:30:39.967] [game] [info] GAMEPLAY_ANIMATION clip=1 time=1.38333 target=4294967295 fade=0.00000 speed=1.00000
+[2026-12-01 15:30:39.967] [game] [info] GAMEPLAY_DOOR id=door-east degrees=90.00000 open=true
+[2026-12-01 15:30:39.967] [game] [info] GAMEPLAY_DOOR id=door-west degrees=90.00000 open=true
+[2026-12-01 15:30:39.967] [game] [info] GAMEPLAY_CAMERA yaw=0.00000 pitch=0.75000 distance=10.00000
+frames=2972 fixed_steps=1081 alpha=1.000000 dropped_seconds=0.000000
+App name: sandbox.exe
+App version: <unspecified>
+App ID: <unspecified>
+SDL revision: SDL-3.4.18-HEAD-HASH-NOTFOUND
+SDL chose video backend 'windows'
+SDL chose gpu backend 'direct3d12'
+WARNING: WinPixEventRuntime.dll is not available. It is required for SDL_Push/PopGPUDebugGroup and SDL_InsertGPUDebugLabel to function correctly. See here for instructions on how to obtain it: https://devblogs.microsoft.com/pix/winpixeventruntime/
+SDL_GPU Driver: D3D12
+D3D12 Adapter: AMD Radeon RX 6600M
+D3D12 Driver: 32.0.21037.1004
+SDL chose audio backend 'dummy'

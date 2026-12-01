@@ -2,9 +2,10 @@
      La preuve de composition ne prétend pas démontrer un système UI complet. -->
 # Phase 6 — Atlas et composition 2D
 
-Le projet autonome [tools/ui_spike](../tools/ui_spike/README.md) compile SDL GPU
-et le baker offline, sans objet de engine/ ou game/. Il sera retiré à la fin
-de la phase, ses résultats restant archivés. Versions : SDL **3.4.18**,
+Le projet autonome [tools/ui_spike, source archivée](https://github.com/FoxTimew/Somnium/tree/990e0e79756633b797090359e3550e84965de9b8/tools/ui_spike)
+compilait SDL GPU et le baker offline, sans objet de engine/ ou game/. Il est
+retiré à la clôture : les preuves intégrées UI, fonts et shipping le remplacent
+dans la CI ; les résultats ci-dessous restent archivés. Versions : SDL **3.4.18**,
 json **3.12.0**, stb **a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d** ; HLSL
 compilé par la chaîne shadercross/DXC/SPIRV-Cross déjà épinglée du projet.
 

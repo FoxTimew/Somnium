@@ -79,6 +79,8 @@ def editor_commands():
     camera = copy.deepcopy(next(entity for entity in source["entities"] if entity["id"] == "camera")
                            ["components"]["game.FollowCamera"]["data"])
     camera["orbit"]["yawRadians"] = camera["resetOrbit"]["yawRadians"] = 0
+    # The initial view must clear the entrance wall and show the whole character.
+    camera["orbit"]["pitchRadians"] = camera["resetOrbit"]["pitchRadians"] = .75
     camera["posed"] = False
     component("camera", "game.FollowCamera", camera, "set")
     commands.append({"step": 1, "command": {"op": "save"}})

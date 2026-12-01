@@ -5,7 +5,8 @@
 Branche `phase/6-premier-jouable`, [PR #10](https://github.com/FoxTimew/Somnium/pull/10).
 Le premier commit `a5851d4` contient uniquement le nouveau cadrage AGENTS.md.
 Le spike livré est au commit `296f50bb1f676e353dd5be8291ae1833c015304e` ; il
-ne compile aucun objet de engine/ ou game/ et sera retiré en fin de phase.
+ne compile aucun objet de engine/ ou game/. Retiré à la clôture de phase, il reste
+consultable dans ce commit ; les preuves intégrées le remplacent en CI.
 
 ## Preuve UI
 

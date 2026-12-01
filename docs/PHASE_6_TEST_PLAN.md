@@ -43,9 +43,10 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
 ## Lot 1 — UI, puis point de contrôle intermédiaire
 
 Implémentation et preuves détaillées : [bilan du lot 1](validation/phase-6/lot-1/README.md).
-Le contrat Gameplay porte désormais l'ABI à 5. UI, polices, liste passive, composition,
-titre, codecs et captures sont présents dans tous les presets ; les contextes,
-pause/restart/quit, duplication et contenu complet restent dans les lots suivants.
+Le contrat Gameplay porte désormais l'ABI à 5 après les trois lots. UI, polices,
+liste passive, composition, titre, codecs et captures sont présents dans tous les
+presets ; contextes, pause/restart/quit, duplication et contenu complet sont
+livrés par les lots 2 et 3 décrits ci-dessous.
 
 1. **Polices/assets** : SHA source, OFL, charset exhaustif, glyphe absent, UTF-8
    tronqué/surrogates/overlong, caractère hors charset, métriques non finies,
@@ -191,6 +192,10 @@ Les bornes UI et nearest sont livrés au lot 1. Une seule instance de contexte,
 neutralité après bascule, pause par streams et capture explicite du départ sont
 livrées au lot 2 ; le parcours complet, les écrans de pause/fin et la fiche de jeu
 sont implémentés au lot 3. Les preuves locales, puis la CI depuis le commit,
-sont consignées dans [son rapport](validation/phase-6/lot-3/README.md).
+sont consignées dans [son rapport](validation/phase-6/lot-3/README.md). Le spike
+exploratoire est retiré ; son rapport et ses provenances restent archivés. Le
+pitch initial et de reset du nouveau niveau vaut 0,75 rad pour garder le
+personnage visible au-dessus du mur d'entrée ; le niveau est réenregistré par
+l'éditeur et les captures régénérées, sans changement des preuves historiques.
 Chaque bilan de lot consigne la durée par job et ses trois étapes les plus longues ;
 aucune preuve requise n'est déplacée sans accord. L'essai humain reste requis.

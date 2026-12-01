@@ -4,10 +4,11 @@ Les résultats de rendu et les limites de l'environnement restent explicitement 
 -->
 # Somnium
 
-Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox
-charge une scène JSON : personnage animé, sol, murs bloquants, deux portes
-sur pivot, caméra troisième personne et inspecteur ImGui. Déplacement clavier/
-souris et manette, mapping JSON, simulation fixe à 60 Hz et rendu interpolé.
+Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le sandbox ouvre le titre
+d'un jeu : personnage animé, clé à ramasser, portes sur pivot et sortie à atteindre
+dans une scène JSON. Déplacement clavier/souris et manette, caméra troisième
+personne, simulation fixe à 60 Hz et rendu interpolé. L'inspecteur ImGui est
+disponible hors shipping ; l'interface du jeu fonctionne dans tous les presets.
 
 Les phases 0 à 5 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
@@ -23,6 +24,8 @@ Sans argument, le sandbox ouvre le titre : trouver la clé, ouvrir la porte
 verrouillée et atteindre la sortie. Pause, Recommencer, Rejouer, Titre et Quitter
 fonctionnent aussi en shipping. La [fiche de jeu](docs/PLAYTEST.md) décrit le
 contrôle humain de clôture ; les preuves automatisées ne remplacent pas cet essai.
+Le spike UI est retiré ; les preuves intégrées de police, composition, navigation,
+rejeu et shipping restent dans le pipeline requis.
 [Plan de tests](docs/PHASE_6_TEST_PLAN.md),
 [lot 1 validé](docs/validation/phase-6/lot-1/README.md),
 [services et duplication du lot 2](docs/validation/phase-6/lot-2/README.md),

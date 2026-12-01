@@ -55,4 +55,4 @@ Le jeu reste indépendant des touches. Un contrôle tenu pendant un changement
 doit revenir au neutre avant de réagir ; comportement visible et testé, commun
 au clavier, à la souris et à la manette. Contextes simultanés reportés.
 
-Preuves : rejeu complet de partie à démontrer au lot 3 ; migration, conflits, neutralité et projection depuis World couverts par les tests CPU et de module.
+Preuves : prise en main au clavier/souris et sur manette physique selon la fiche de jeu.

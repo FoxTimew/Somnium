@@ -490,7 +490,8 @@ La CI automatique couvre configure, build, CTest et clang-format sur Windows/Lin
 en debug/release/shipping/profiling ; le workflow macOS manuel exécute les mêmes
 presets. ASan/UBSan et clang-tidy 18 sont requis sur Linux. La fenêtre Linux est testée sur X11
 avec Xvfb ; Wayland n'est pas exercé par ces jobs. Les presets sont `debug`,
-`release`, `profiling`, `shipping` sans UI et `asan-ubsan` sur Linux/macOS.
+`release`, `profiling`, `shipping` sans UI de debug ni outils (mais avec l'UI de jeu)
+et `asan-ubsan` sur Linux/macOS.
 Le README décrit les commandes de build et les prérequis
 shadercross/DXC/SPIRV-Cross. Le CLI de shaders lié à DXC et sa validation
 appartiennent à la phase 1 ; phase 0 compile l'archive shadercross hors moteur.
@@ -831,6 +832,12 @@ sa disponibilité sans la dupliquer dans World ; le retour Titre puis Jouer rest
 ce départ immuable. Recommencer/Rejouer remettent le tick simulé à zéro. Un écran
 Jeu/Pause chargé pour l’édition capture son propre départ à la première reprise.
 Le module ABI **5** couvre cette révision du contrat public.
+
+Le retrait du mesh de la clé ne réalloue pas l'index de parcours : World conserve
+les entrées des entités vivantes. Name/PersistentId utilisent la suppression sur
+place d'EnTT pour éviter aussi les allocations des déplacements de chaînes en
+Debug MSVC ; les cases libérées sont réutilisées. Les tests statiques mesurent
+chaque pas stabilisé, y compris le ramassage, sans allocation.
 
 Les tests CPU exécutent les deux rejeux à 720p et 1080p, vérifient les glyphes émis,
 le refus sans clé, la pause, les décisions audio et la restauration exacte. Le même

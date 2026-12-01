@@ -1,0 +1,96 @@
+{
+  "status": "valid\u00e9",
+  "backend": "direct3d12",
+  "binary_sha256": "886e5ac3c2145dcd4c0ace76ed255912c0253b92292edaa253b56406dea7541a",
+  "source_commit": "ad9caa115c2c4411347ef6bbbad0f1c01b7bcca9",
+  "events": [
+    {
+      "device": "AMD Radeon RX 6600M",
+      "event": "ready",
+      "generation": "3f9544e51dc34b688cb4c67f27dd7041c0902b4e40ac211250ec113269e231b2"
+    },
+    {
+      "event": "render",
+      "name": "initial"
+    },
+    {
+      "diagnostic": "",
+      "event": "watch",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4"
+    },
+    {
+      "event": "render",
+      "name": "green"
+    },
+    {
+      "changed": false,
+      "event": "reload",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4",
+      "message": "Invalid shader manifest or artifact",
+      "ok": false,
+      "restart_required": false
+    },
+    {
+      "diagnostic": "Invalid shader manifest or artifact",
+      "event": "watch",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4"
+    },
+    {
+      "diagnostic": "Invalid shader manifest or artifact",
+      "event": "watch",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4"
+    },
+    {
+      "event": "render",
+      "name": "invalid-preserved"
+    },
+    {
+      "changed": false,
+      "event": "reload",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4",
+      "message": "UI shader layout changed: red\u00e9marrage requis",
+      "ok": false,
+      "restart_required": true
+    },
+    {
+      "diagnostic": "UI shader layout changed: red\u00e9marrage requis",
+      "event": "watch",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4"
+    },
+    {
+      "diagnostic": "UI shader layout changed: red\u00e9marrage requis",
+      "event": "watch",
+      "generation": "22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4"
+    },
+    {
+      "event": "render",
+      "name": "layout-preserved"
+    },
+    {
+      "diagnostic": "",
+      "event": "watch",
+      "generation": "3f9544e51dc34b688cb4c67f27dd7041c0902b4e40ac211250ec113269e231b2"
+    },
+    {
+      "event": "render",
+      "name": "recovered"
+    },
+    {
+      "changed": false,
+      "event": "reload",
+      "generation": "3f9544e51dc34b688cb4c67f27dd7041c0902b4e40ac211250ec113269e231b2",
+      "message": "",
+      "ok": true,
+      "restart_required": false
+    }
+  ],
+  "device": "AMD Radeon RX 6600M",
+  "engine_log": [
+    "[2026-12-01 15:04:28.517] [shader_reload] [info] Activated program 22655f75e8286fad71979ffddd50f40ec71acdb32d24a98bc59b2f1c122532a4",
+    "[2026-12-01 15:04:28.582] [shader_reload] [warning] Publication 09d5e36d217b9008f76f5b443ad1999053c145b7fff1afd4abd881a401c423c8 rejected: Invalid shader manifest or artifact",
+    "[2026-12-01 15:04:28.642] [shader_reload] [warning] Publication af141faa4010e5f35b1516c0c25033ad0da66a58e256a7030d038eaf48ac9a2d rejected: UI shader layout changed: red\u00e9marrage requis",
+    "[2026-12-01 15:04:28.664] [shader_reload] [info] Activated program 3f9544e51dc34b688cb4c67f27dd7041c0902b4e40ac211250ec113269e231b2"
+  ],
+  "images": 5,
+  "linear_composition": true
+}

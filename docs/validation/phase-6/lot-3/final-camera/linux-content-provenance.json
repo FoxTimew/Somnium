@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "scope": "Local camera-content validation; unchanged shipping binary from CI 46648366984 attempt 1; only the existing scene file is updated in a private package. Final CI must build/stage this scene and match captures.",
+  "binary_sha256": "25bade4398a41f64a60cc693b3dbe567b7dc66441ddbd509007f5110b787961c",
+  "scene_sha256": "70b1614e0233837e453d39ff2e0c203e2bd5214e1a1adf47fdbbb971510a36c6"
+}

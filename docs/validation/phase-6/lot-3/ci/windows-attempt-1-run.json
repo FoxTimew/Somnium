@@ -1,0 +1,390 @@
+{
+  "owner": "somnium-ci",
+  "operation": "pipeline",
+  "status": "failure",
+  "source": "ad9caa115c2c4411347ef6bbbad0f1c01b7bcca9",
+  "source_dirty": false,
+  "os": "Windows",
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.328,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.172,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.25,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.187,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 1.047,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\version-lfs.log"
+    },
+    {
+      "step": "format",
+      "seconds": 3.765,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\format.log"
+    },
+    {
+      "step": "architecture",
+      "seconds": 0.25,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\architecture.log"
+    },
+    {
+      "step": "architecture-rules",
+      "seconds": 4.688,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\architecture-rules.log"
+    },
+    {
+      "step": "shipping-rules",
+      "seconds": 0.219,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\shipping-rules.log"
+    },
+    {
+      "step": "ci-contract",
+      "seconds": 1.156,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ci-contract.log"
+    },
+    {
+      "step": "capture-replay-contract",
+      "seconds": 0.406,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\capture-replay-contract.log"
+    },
+    {
+      "step": "character-source",
+      "seconds": 0.188,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\character-source.log"
+    },
+    {
+      "step": "skin-fixture-source",
+      "seconds": 0.125,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\skin-fixture-source.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\sccache-start.log"
+    },
+    {
+      "step": "compiler-cache-dependencies",
+      "seconds": 6.5,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\compiler-cache-dependencies.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 2.078,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\shader-toolchain.log"
+    },
+    {
+      "step": "ui-spike-configure",
+      "seconds": 36.062,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-spike-configure.log"
+    },
+    {
+      "step": "ui-spike-build",
+      "seconds": 48.031,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-spike-build.log"
+    },
+    {
+      "step": "ui-spike-direct3d12",
+      "seconds": 27.735,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-spike-direct3d12.log"
+    },
+    {
+      "step": "ui-spike-vulkan",
+      "seconds": 24.61,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-spike-vulkan.log"
+    },
+    {
+      "step": "configure-debug",
+      "seconds": 33.0,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\configure-debug.log"
+    },
+    {
+      "step": "build-debug",
+      "seconds": 284.438,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\build-debug.log"
+    },
+    {
+      "step": "test-debug",
+      "seconds": 117.86,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\test-debug.log"
+    },
+    {
+      "step": "d5-direct3d12",
+      "seconds": 1.218,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\d5-direct3d12.log"
+    },
+    {
+      "step": "cube-direct3d12",
+      "seconds": 2.469,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\cube-direct3d12.log"
+    },
+    {
+      "step": "scene-direct3d12",
+      "seconds": 2.844,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\scene-direct3d12.log"
+    },
+    {
+      "step": "ui-direct3d12",
+      "seconds": 16.485,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-direct3d12.log"
+    },
+    {
+      "step": "game-ui-direct3d12",
+      "seconds": 4.843,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\game-ui-direct3d12.log"
+    },
+    {
+      "step": "skinning-direct3d12",
+      "seconds": 6.5,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\skinning-direct3d12.log"
+    },
+    {
+      "step": "third-party-direct3d12",
+      "seconds": 1.531,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\third-party-direct3d12.log"
+    },
+    {
+      "step": "composition-direct3d12",
+      "seconds": 1.344,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\composition-direct3d12.log"
+    },
+    {
+      "step": "capture-direct3d12",
+      "seconds": 55.157,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\capture-direct3d12.log"
+    },
+    {
+      "step": "animation-capture-direct3d12",
+      "seconds": 28.109,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\animation-capture-direct3d12.log"
+    },
+    {
+      "step": "title-debug-direct3d12",
+      "seconds": 3.0,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\title-debug-direct3d12.log"
+    },
+    {
+      "step": "d5-vulkan",
+      "seconds": 1.141,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\d5-vulkan.log"
+    },
+    {
+      "step": "cube-vulkan",
+      "seconds": 2.266,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\cube-vulkan.log"
+    },
+    {
+      "step": "scene-vulkan",
+      "seconds": 3.406,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\scene-vulkan.log"
+    },
+    {
+      "step": "ui-vulkan",
+      "seconds": 16.406,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-vulkan.log"
+    },
+    {
+      "step": "game-ui-vulkan",
+      "seconds": 6.437,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\game-ui-vulkan.log"
+    },
+    {
+      "step": "skinning-vulkan",
+      "seconds": 6.141,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\skinning-vulkan.log"
+    },
+    {
+      "step": "third-party-vulkan",
+      "seconds": 1.016,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\third-party-vulkan.log"
+    },
+    {
+      "step": "composition-vulkan",
+      "seconds": 1.375,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\composition-vulkan.log"
+    },
+    {
+      "step": "capture-vulkan",
+      "seconds": 56.328,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\capture-vulkan.log"
+    },
+    {
+      "step": "animation-capture-vulkan",
+      "seconds": 25.75,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\animation-capture-vulkan.log"
+    },
+    {
+      "step": "title-debug-vulkan",
+      "seconds": 2.672,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\title-debug-vulkan.log"
+    },
+    {
+      "step": "configure-iteration",
+      "seconds": 19.125,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\configure-iteration.log"
+    },
+    {
+      "step": "build-iteration",
+      "seconds": 369.719,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\build-iteration.log"
+    },
+    {
+      "step": "test-iteration",
+      "seconds": 209.0,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\test-iteration.log"
+    },
+    {
+      "step": "shader-reload-direct3d12",
+      "seconds": 4.203,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\shader-reload-direct3d12.log"
+    },
+    {
+      "step": "ui-shader-reload-direct3d12",
+      "seconds": 1.171,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-shader-reload-direct3d12.log"
+    },
+    {
+      "step": "iteration-direct3d12",
+      "seconds": 61.172,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\iteration-direct3d12.log"
+    },
+    {
+      "step": "gameplay-direct3d12",
+      "seconds": 11.484,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\gameplay-direct3d12.log"
+    },
+    {
+      "step": "title-iteration-direct3d12",
+      "seconds": 3.891,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\title-iteration-direct3d12.log"
+    },
+    {
+      "step": "playable-authoring-direct3d12",
+      "seconds": 6.328,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\playable-authoring-direct3d12.log"
+    },
+    {
+      "step": "shader-reload-vulkan",
+      "seconds": 3.063,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\shader-reload-vulkan.log"
+    },
+    {
+      "step": "ui-shader-reload-vulkan",
+      "seconds": 1.015,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\ui-shader-reload-vulkan.log"
+    },
+    {
+      "step": "iteration-vulkan",
+      "seconds": 62.0,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\iteration-vulkan.log"
+    },
+    {
+      "step": "gameplay-vulkan",
+      "seconds": 11.312,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\gameplay-vulkan.log"
+    },
+    {
+      "step": "title-iteration-vulkan",
+      "seconds": 3.578,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\title-iteration-vulkan.log"
+    },
+    {
+      "step": "playable-authoring-vulkan",
+      "seconds": 5.766,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\playable-authoring-vulkan.log"
+    },
+    {
+      "step": "configure-release",
+      "seconds": 18.968,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\configure-release.log"
+    },
+    {
+      "step": "build-release",
+      "seconds": 280.656,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\build-release.log"
+    },
+    {
+      "step": "test-release",
+      "seconds": 87.656,
+      "exit_code": 0,
+      "log": "C:\\SomniumCI\\runs\\46648366984-1\\logs\\test-release.log"
+    }
+  ],
+  "elapsed_seconds": 2009.297,
+  "finished": "2026-12-01T13:14:03.441820+00:00"
+}

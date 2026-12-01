@@ -1,0 +1,11 @@
+{
+  "debug_ui": false,
+  "encoding": "sRGB",
+  "format": "RGBA8",
+  "game_ui_quads": 58,
+  "height": 720,
+  "source": "engine-composed-frame",
+  "steps": 1081,
+  "version": 1,
+  "width": 1280
+}

@@ -42,8 +42,9 @@ pas une porte et qu’un stick tenu ne déplace pas immédiatement le personnage
 
 ## Parcours à cocher quatre fois
 
-Les directions suivantes supposent la caméra initiale : deux portes devant le
-personnage ; celle du centre mène à la clé, celle à droite est verrouillée.
+Les directions suivantes supposent la caméra initiale : le personnage entier
+est visible, avec deux portes devant lui ; celle du centre mène à la clé,
+celle à droite est verrouillée. R/Y restaure cette vue après une orbite.
 
 | Étape | Action et résultat visible | Résultat audible |
 | --- | --- | --- |

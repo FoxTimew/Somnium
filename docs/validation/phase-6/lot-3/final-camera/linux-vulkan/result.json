@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "status": "validated",
+  "backend": "vulkan",
+  "preset": "shipping",
+  "source_commit": "990e0e79756633b797090359e3550e84965de9b8",
+  "source_dirty": true,
+  "binary_sha256": "25bade4398a41f64a60cc693b3dbe567b7dc66441ddbd509007f5110b787961c",
+  "capture_source": "engine-composed-frame after encoding; no desktop pixels or OS input",
+  "default_scene_and_mapping": true,
+  "captures": [
+    {
+      "name": "keyboard-1280x720-title.png",
+      "steps": 1,
+      "state": [
+        "title",
+        "0",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 90,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {
+        "title_pixels": 632,
+        "button_rgba": [
+          237,
+          196,
+          129,
+          255
+        ],
+        "scale": 1
+      },
+      "sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c"
+    },
+    {
+      "name": "keyboard-1280x720-locked.png",
+      "steps": 211,
+      "state": [
+        "playing",
+        "205",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 92,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 211,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "993e9b5063ec2b3881482b3b2bf8d1a65ec45a16950a0376cc50cd87250515f6"
+    },
+    {
+      "name": "keyboard-1280x720-key-prompt.png",
+      "steps": 536,
+      "state": [
+        "playing",
+        "530",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 80,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 536,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "c92b79c3ee2faa504163de785aa8e46b910138fb17acbdc79292568b1304bb05"
+    },
+    {
+      "name": "keyboard-1280x720-inventory.png",
+      "steps": 541,
+      "state": [
+        "playing",
+        "535",
+        "true"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 84,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 541,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "d8ea88e509733e2303f6e7cb019dc925b64efef86aebc48c2e8b6d7c97e8e232"
+    },
+    {
+      "name": "keyboard-1280x720-pause.png",
+      "steps": 552,
+      "state": [
+        "paused",
+        "539",
+        "true"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 78,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 552,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "050954b4cdd48e1c20522ed8fd0cefe4c2f896bd1c8758429e58d21e3beeebdf"
+    },
+    {
+      "name": "keyboard-1280x720-unlock.png",
+      "steps": 896,
+      "state": [
+        "playing",
+        "770",
+        "true"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 86,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 896,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "faa9a2640579ad86fe2ed7a8de3969bd232c5723a99a48bbce4b7ad3b2c12eda"
+    },
+    {
+      "name": "keyboard-1280x720-finished.png",
+      "steps": 1081,
+      "state": [
+        "finished",
+        "922",
+        "true"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 58,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1081,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "6e3b519b5d5464385156c0650b0c8836f0b12c94b0f7bfc3db55297850c8f7df"
+    },
+    {
+      "name": "keyboard-1280x720-replayed.png",
+      "steps": 1091,
+      "state": [
+        "playing",
+        "0",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 62,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1091,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {},
+      "sha256": "1520188f3a8850a26140cacdb2cff2c7ef7aa72ad92ca213c7c6a1fa2f34c119"
+    },
+    {
+      "name": "keyboard-1280x720-return-title.png",
+      "steps": 1102,
+      "state": [
+        "title",
+        "0",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 90,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1102,
+        "version": 1,
+        "width": 1280
+      },
+      "witnesses": {
+        "title_pixels": 632,
+        "button_rgba": [
+          237,
+          196,
+          129,
+          255
+        ],
+        "scale": 1
+      },
+      "sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c"
+    },
+    {
+      "name": "gamepad-1920x1080-title.png",
+      "steps": 1,
+      "state": [
+        "title",
+        "0",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 90,
+        "height": 1080,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1920
+      },
+      "witnesses": {
+        "title_pixels": 2424,
+        "button_rgba": [
+          237,
+          196,
+          129,
+          255
+        ],
+        "scale": 2
+      },
+      "sha256": "9a3f189800b6daa273230a53d8020ef2bdd174a2818f607f000aa70350ba9ccd"
+    },
+    {
+      "name": "gamepad-1920x1080-pause.png",
+      "steps": 552,
+      "state": [
+        "paused",
+        "539",
+        "true"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 78,
+        "height": 1080,
+        "source": "engine-composed-frame",
+        "steps": 552,
+        "version": 1,
+        "width": 1920
+      },
+      "witnesses": {},
+      "sha256": "22d60c42966ff43cd00a54adea074d408db0b0e9bb5ad7a56531a78d11618d74"
+    },
+    {
+      "name": "gamepad-1920x1080-finished.png",
+      "steps": 1081,
+      "state": [
+        "finished",
+        "922",
+        "true"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 58,
+        "height": 1080,
+        "source": "engine-composed-frame",
+        "steps": 1081,
+        "version": 1,
+        "width": 1920
+      },
+      "witnesses": {},
+      "sha256": "f4303307bb00d3f689ff62f47d97c6c158b7c2e6c7393675197e6b1e9fdbc302"
+    },
+    {
+      "name": "gamepad-1920x1080-replayed.png",
+      "steps": 1091,
+      "state": [
+        "playing",
+        "0",
+        "false"
+      ],
+      "metadata": {
+        "debug_ui": false,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 62,
+        "height": 1080,
+        "source": "engine-composed-frame",
+        "steps": 1091,
+        "version": 1,
+        "width": 1920
+      },
+      "witnesses": {},
+      "sha256": "d9a5bdf320bd1e5795b7cf4d1d9ca33924637aa2430898af66cff4f2c004ce05"
+    }
+  ],
+  "completed_replays": [
+    {
+      "input": "keyboard",
+      "extent": [
+        1280,
+        720
+      ],
+      "steps": 1122,
+      "state": [
+        "title",
+        "0",
+        "false"
+      ]
+    },
+    {
+      "input": "gamepad",
+      "extent": [
+        1920,
+        1080
+      ],
+      "steps": 1122,
+      "state": [
+        "title",
+        "0",
+        "false"
+      ]
+    }
+  ]
+}

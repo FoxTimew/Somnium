@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "job_id": 142645637076,
+  "status": "failure",
+  "reason": "Insufficient free space before build in C:/SomniumCI/runs/46648366984-1/build/shipping: 11.94 GiB; at least 12 GiB required.",
+  "action": "User freed space; no retention policy or threshold changed; only the failed Windows job rerun."
+}
