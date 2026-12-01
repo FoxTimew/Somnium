@@ -304,7 +304,7 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(runner.title_captures.call_args_list, [
             unittest.mock.call("direct3d12", "iteration"), unittest.mock.call("vulkan", "iteration"),
             unittest.mock.call("direct3d12", "shipping"), unittest.mock.call("vulkan", "shipping")])
-        self.assertEqual(presets, ["debug", "iteration", "release", "shipping", "profiling"])
+        self.assertEqual(presets, ["debug", "iteration", "release", "shipping"])
         self.assertEqual(runner.playable_authoring.call_args_list, [
             unittest.mock.call("direct3d12"), unittest.mock.call("vulkan")])
         self.assertEqual(runner.playable_captures.call_args_list, [
@@ -314,6 +314,60 @@ class InfrastructureTests(unittest.TestCase):
         self.assertFalse(hasattr(run.Runner, "ui_spike"))
         workflow = (run.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertNotIn("windows-presentation:", workflow)
+        self.assertEqual(workflow.count("fetch-depth: 0"), 2)
+        self.assertEqual(workflow.count("checkpoint-validation --jobs"), 2)
+
+    def test_linux_pipeline_retains_gpu_and_sanitizers_with_changed_tidy(self):
+        runner = object.__new__(run.Runner)
+        for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain",
+                     "configure", "build", "test", "gpu", "call", "summary", "captures",
+                     "iteration_proof", "shader_reload_proof", "gameplay_proof", "title_captures",
+                     "playable_authoring", "playable_captures", "tidy", "sanitizers"]:
+            setattr(runner, name, Mock())
+        with patch.object(run, "SYSTEM", "Linux"):
+            runner.pipeline()
+        self.assertEqual(runner.configure.call_args_list, [unittest.mock.call(preset)
+                         for preset in ["debug", "iteration", "release", "shipping"]])
+        runner.tidy.assert_called_once_with("changed")
+        runner.sanitizers.assert_called_once_with()
+        runner.gpu.assert_called_once_with("vulkan")
+        runner.playable_captures.assert_called_once_with("vulkan")
+
+    def test_checkpoint_retains_static_and_shared_profiling_and_complete_tidy(self):
+        for system in ["Windows", "Linux"]:
+            runner = object.__new__(run.Runner)
+            for name in ["iteration_profiling", "configure", "build", "test", "tidy", "summary"]:
+                setattr(runner, name, Mock())
+            with patch.object(run, "SYSTEM", system):
+                runner.checkpoint_validation()
+            runner.iteration_profiling.assert_called_once_with()
+            for name in ["configure", "build", "test"]:
+                getattr(runner, name).assert_called_once_with("profiling")
+            if system == "Linux":
+                runner.tidy.assert_called_once_with("full", "iteration-profiling")
+            else:
+                runner.tidy.assert_not_called()
+
+    def test_tidy_cannot_report_success_from_selection_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            runner = object.__new__(run.Runner)
+            runner.run = Path(folder)
+            runner.args = SimpleNamespace(tidy_scope="changed", tidy_base="main", jobs=2)
+            runner.tidy_tool = "clang-tidy-18"
+            runner.summary = Mock()
+            for status in ["selected", "validated"]:
+                report = runner.run / "tidy-changed-selection.json"
+                report.write_text(json.dumps({"status": status, "scope": "changed", "selected_count": 0,
+                                             "source_count": 3, "base_commit": "base"}), encoding="utf-8")
+                runner.py = Mock()
+                if status == "selected":
+                    with self.assertRaisesRegex(RuntimeError, "not analyzed"):
+                        runner.tidy()
+                else:
+                    runner.tidy()
+                arguments = runner.py.call_args.args
+                self.assertEqual(arguments[arguments.index("--base-ref") + 1], "main")
+                self.assertEqual(arguments[arguments.index("--scope") + 1], "changed")
 
 
 class AudioLatencyTests(unittest.TestCase):

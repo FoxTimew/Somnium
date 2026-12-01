@@ -4,8 +4,11 @@
 
 Branche `phase/6-premier-jouable`, [PR #10](https://github.com/FoxTimew/Somnium/pull/10).
 Le niveau est désormais le scénario par défaut de tous les presets, shipping compris.
-La [fiche de jeu](../../../PLAYTEST.md) reste à valider par Matthieu : clavier/souris
-puis manette, chacun en 1280×720 et 1920×1080, puis shipping sans aucun argument.
+La [fiche de jeu](../../../PLAYTEST.md) est **validée par Matthieu le 1 décembre
+2026** sur le contenu final `4d0c180` : clavier/souris 1080p complet, manette 720p
+complet, passages rapides dans les deux autres combinaisons, puis lancement
+shipping sans argument. Casque et Xbox Wireless Controller ; backend non précisé.
+Les passages rapides ne sont pas assimilés à deux parcours complets supplémentaires.
 
 ## Contenu et preuve d’édition
 
@@ -142,8 +145,10 @@ et [journal](ci/windows-attempt-1-summary.log). Le propriétaire a libéré de l
 seul ce job a été relancé, avec succès. L’ADR-0006, le seuil et la protection du run actif restent
 inchangés ; aucune preuve sous rétention n’a été supprimée.
 
-Linux dépasse 50 minutes et l’objectif chaud de 60 minutes. Proposition conservée :
-profilage statique manuel exigé aux points de contrôle, en plus de celui d’iteration.
-**Aucune preuve requise n’est déplacée sans accord** ; tous les presets et contrôles
-restent requis. Le spike exploratoire est retiré, remplacé par les preuves intégrées.
-L’essai humain et l’écoute finale restent à valider avec la fiche de jeu.
+Ce premier run Linux dépassait 50 minutes. À la clôture, le propriétaire a accepté
+le profilage statique en manuel exigé aux points de contrôle et fins de phase,
+ainsi que tidy limité aux unités touchées depuis main, via les depfiles, à chaque
+push ; tidy complet reste exigé dans le job manuel. Les autres preuves restent
+requises. Objectif inchangé : chaque job requis sous 50 minutes à cache chaud.
+Le spike exploratoire est retiré, remplacé par les preuves intégrées. L’essai
+humain et l’écoute finale sont validés selon la couverture détaillée en tête.

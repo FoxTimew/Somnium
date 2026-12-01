@@ -487,8 +487,12 @@ l'exécution ASan doit couvrir les chemins réellement exercés, sans prétendre
 valider un backend non exécuté.
 
 La CI automatique couvre configure, build, CTest et clang-format sur Windows/Linux,
-en debug/release/shipping/profiling ; le workflow macOS manuel exécute les mêmes
-presets. ASan/UBSan et clang-tidy 18 sont requis sur Linux. La fenêtre Linux est testée sur X11
+en debug/iteration/release/shipping ; profiling statique et iteration-profiling
+sont manuels, exigés aux points de contrôle et fins de phase. ASan/UBSan et
+clang-tidy 18 sont requis sur Linux : tidy sélectionne les unités touchées depuis
+main via les depfiles du build ; le job manuel analyse tout. Configuration/version
+tidy modifiée ou en-tête supprimé force l'analyse complète (ADR-0006).
+Le workflow macOS reste manuel, best effort. La fenêtre Linux est testée sur X11
 avec Xvfb ; Wayland n'est pas exercé par ces jobs. Les presets sont `debug`,
 `release`, `profiling`, `shipping` sans UI de debug ni outils (mais avec l'UI de jeu)
 et `asan-ubsan` sur Linux/macOS.

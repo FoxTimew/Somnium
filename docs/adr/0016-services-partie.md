@@ -68,4 +68,4 @@ Services et UI disponibles en shipping, duplication réservée à iteration.
 Chaque révision du contrat Gameplay incrémente la version ABI du module ; état
 logique intégralement dans World.
 
-Preuves : essai humain et écoute de la fiche de jeu.
+Preuves : aucune restante en phase 6 ; essai humain et écoute au casque validés le 1 décembre 2026 (PLAYTEST.md).

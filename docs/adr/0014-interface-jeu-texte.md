@@ -65,4 +65,4 @@ rendu devra unifier les chemins. Références UI : 960×540, 1280×720 et 1920×
 Exception validée : seules les empreintes des sources HLSL modifiées sont mises
 à jour dans les provenances du cube et de la scène ; images, sondes et oracles inchangés.
 
-Preuves : validation humaine du premier jouable, de la lisibilité et des quatre parcours de la fiche de jeu.
+Preuves : aucune restante en phase 6 ; essai humain validé le 1 décembre 2026, couverture exacte dans PLAYTEST.md (deux parcours complets, deux passages rapides).

@@ -225,6 +225,7 @@ class Runner:
         self.py("architecture-rules", "tools/test_architecture.py")
         self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
+        self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
         self.py("character-source", "tools/assets/generate_character.py", "--verify")
         self.py("skin-fixture-source", "tools/assets/generate_skin_fixture.py", "--verify")
@@ -302,8 +303,17 @@ class Runner:
                          f"16 retained states {measurement['retained_16_bytes']} bytes; "
                          f"undo memory budget met: {measurement['undo_memory_budget_met']}")
 
-    def tidy(self):
-        self.py("tidy", "tools/run_clang_tidy.py", "--build", self.build_dir("iteration"), "--tool", self.tidy_tool, "--jobs", self.args.jobs)
+    def tidy(self, scope=None, preset="iteration"):
+        scope = scope or self.args.tidy_scope
+        report = self.run / ("tidy-" + scope + "-selection.json")
+        self.py("tidy-" + scope, "tools/run_clang_tidy.py", "--build", self.build_dir(preset),
+                "--tool", self.tidy_tool, "--jobs", self.args.jobs, "--scope", scope,
+                "--base-ref", self.args.tidy_base, "--report", report)
+        result = json.loads(report.read_text(encoding="utf-8"))
+        if result["status"] != "validated":
+            raise RuntimeError("clang-tidy selection was not analyzed")
+        self.summary(f"clang-tidy {result['scope']}: {result['selected_count']}/{result['source_count']} sources; "
+                     f"base {result.get('base_commit', 'full checkpoint')}; reason {result.get('reason')}; `{report}`")
 
     def sanitizers(self):
         if SYSTEM != "Linux":
@@ -493,7 +503,7 @@ class Runner:
             self.summary(f"UI shader reload {backend}: **validé** — linear composition, invalid/layout rollback and recovery — `{output}`")
 
     def pipeline(self):
-        # One job per OS: cheap checks first, GPU smoke before four full build variants.
+        # One job per OS: cheap checks first; profiling belongs to checkpoint_validation.
         self.doctor()
         self.format()
         self.cache_server()
@@ -523,8 +533,8 @@ class Runner:
                 self.title_captures(backend, "iteration")
                 self.playable_authoring(backend)
         if SYSTEM == "Linux":
-            self.tidy()
-        for preset in ["release", "shipping", "profiling"]:
+            self.tidy("changed")
+        for preset in ["release", "shipping"]:
             self.configure(preset)
             self.build(preset)
             self.test(preset)
@@ -575,6 +585,17 @@ class Runner:
         self.tracy_module_proof()
         self.summary("Iteration + Tracy: CPU contracts, Play/Edit windows and connected real module exchange; GPU validation remains in the required Debug jobs")
 
+    def checkpoint_validation(self):
+        # The existing shared-engine proof remains usable on its own. This checkpoint
+        # also covers the static profiling configuration and complete Linux analysis.
+        self.iteration_profiling()
+        self.configure("profiling")
+        self.build("profiling")
+        self.test("profiling")
+        if SYSTEM == "Linux":
+            self.tidy("full", "iteration-profiling")
+        self.summary("Checkpoint: static/shared profiling and complete Linux clang-tidy validated")
+
     def gameplay_proof(self, backend):
         if SYSTEM == "Windows" and self.args.window_mode == "service":
             self.summary("Gameplay presentation: **non validé** in session 0; interactive proof required")
@@ -615,13 +636,15 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
     parser.add_argument("--backend", choices=["vulkan", "direct3d12", "metal"], default="direct3d12" if SYSTEM == "Windows" else "metal" if SYSTEM == "Darwin" else "vulkan")
     parser.add_argument("--window-mode", choices=["interactive", "service"], default="interactive")
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--tidy-scope", choices=["changed", "full"], default="changed")
+    parser.add_argument("--tidy-base", default="origin/main")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", args.run_id) or args.jobs < 1:
         parser.error("Unsafe run id or invalid job count")
@@ -654,7 +677,7 @@ def main():
                     "finished": datetime.now(timezone.utc).isoformat()}
             (runner.run / "run.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             runner.summary(f"**{status}**: {args.operation}. Evidence retained locally: `{runner.run}`")
-            runner.summary(f"Total: {data['elapsed_seconds']:.3f} seconds; warm per-push objective: < 3600 seconds per runner")
+            runner.summary(f"Total: {data['elapsed_seconds']:.3f} seconds; required warm per-push objective: < 3000 seconds per runner")
 
 
 if __name__ == "__main__":

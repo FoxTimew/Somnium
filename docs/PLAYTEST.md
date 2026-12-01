@@ -2,9 +2,21 @@
      Les observations visuelles et l’écoute physique complètent les rejeux automatisés. -->
 # Premier jouable — fiche de jeu
 
-Statut : **à valider par Matthieu**. Les rejeux CPU/GPU ne valent pas validation
-de la prise en main ni de l’écoute. Noter date, commit, backend, périphérique
-audio et modèle de manette ; reporter tout défaut avec l’étape ci-dessous.
+Statut : **validé par Matthieu le 1 décembre 2026**, sur le contenu final de
+`4d0c180`. Périphérique audio : **casque** ; manette : **Xbox Wireless Controller**.
+Backend non précisé dans le retour utilisateur. Couverture déclarée :
+
+| Essai | Résultat |
+| --- | --- |
+| Clavier/souris, 1920×1080 | Parcours complet validé |
+| Manette, 1280×720 | Parcours complet validé |
+| Clavier/souris, 1280×720 | Passage rapide validé |
+| Manette, 1920×1080 | Passage rapide validé |
+| Shipping sans argument | Lancement validé |
+
+Les deux passages rapides ne sont pas déclarés comme des parcours complets.
+La procédure ci-dessous reste reproductible ; les rejeux CPU/GPU ne remplacent
+pas cette validation de la prise en main et de l’écoute.
 
 ## Préparation
 

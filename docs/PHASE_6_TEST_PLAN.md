@@ -175,8 +175,10 @@ livrés par les lots 2 et 3 décrits ci-dessous.
   binaire/installation. Rejeter baker, TTF runtime, compilateur et sources du
   spike ; ne pas interdire le mot UI génériquement. Garde du spike déjà étendue
   au checkpoint, garde positive du module ajoutée seulement avec son code.
-- Pipeline Windows/Linux requis, format/tidy18/sanitizers et tous presets ;
-  iteration-profiling manuel aux checkpoints ; objectif chaud <60 min/runner,
+- Pipeline Windows/Linux requis, debug/iteration/release/shipping,
+  format/tidy18 ciblé par depfiles/sanitizers ; profiling statique,
+  iteration-profiling et tidy complet manuels aux checkpoints et fins de phase
+  (allègement accepté à la clôture) ; objectif chaud <50 min/job requis,
   durées consignées. Captures moteur requises, sans input OS. Mac best effort
   non requis, WARP non couvert. Preuves sur disque runner et extraits archivés.
 - Fin : retirer le spike, conserver son rapport/provenance ; README,
@@ -198,4 +200,6 @@ pitch initial et de reset du nouveau niveau vaut 0,75 rad pour garder le
 personnage visible au-dessus du mur d'entrée ; le niveau est réenregistré par
 l'éditeur et les captures régénérées, sans changement des preuves historiques.
 Chaque bilan de lot consigne la durée par job et ses trois étapes les plus longues ;
-aucune preuve requise n'est déplacée sans accord. L'essai humain reste requis.
+aucune preuve requise n'est déplacée sans accord. L'essai humain est validé le
+1 décembre 2026 : deux parcours complets, deux passages rapides et shipping
+sans argument, couverture exacte dans [PLAYTEST.md](PLAYTEST.md).

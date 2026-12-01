@@ -10,7 +10,7 @@ dans une scène JSON. Déplacement clavier/souris et manette, caméra troisième
 personne, simulation fixe à 60 Hz et rendu interpolé. L'inspecteur ImGui est
 disponible hors shipping ; l'interface du jeu fonctionne dans tous les presets.
 
-Les phases 0 à 5 sont validées. La clôture d’« Itération » retire son spike :
+Les phases 0 à 6 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
 La phase 5 intègre animation et audio, après validation des deux
 [spikes isolés](docs/PHASE_5_SPIKES.md) et des décisions
@@ -23,7 +23,8 @@ La phase 6 « Premier jouable » réunit l’[interface de jeu](docs/UI.md), les
 Sans argument, le sandbox ouvre le titre : trouver la clé, ouvrir la porte
 verrouillée et atteindre la sortie. Pause, Recommencer, Rejouer, Titre et Quitter
 fonctionnent aussi en shipping. La [fiche de jeu](docs/PLAYTEST.md) décrit le
-contrôle humain de clôture ; les preuves automatisées ne remplacent pas cet essai.
+contrôle humain de clôture, validé le 1 décembre 2026 avec casque et Xbox Wireless
+Controller ; elle distingue les deux parcours complets des deux passages rapides.
 Le spike UI est retiré ; les preuves intégrées de police, composition, navigation,
 rejeu et shipping restent dans le pipeline requis.
 [Plan de tests](docs/PHASE_6_TEST_PLAN.md),
@@ -303,11 +304,15 @@ l’ambiant y reste nul, référence et provenance inchangées. Le sandbox ajout
 ambiant de 0,15 dans une variante shader et utilise SDR_LINEAR : un seul encodage
 sRGB à la sortie. Les tests input/caméra sont entièrement CPU.
 
-La CI requise configure, construit et teste **debug, iteration, release, shipping
-et profiling sur Windows et Linux**. Elle vérifie D5/cube/scène/skinning, fenêtre,
+La CI requise configure, construit et teste **debug, iteration, release et shipping
+sur Windows et Linux**. Elle vérifie D5/cube/scène/skinning, fenêtre,
 édition/enregistrement et rechargements ; clang-tidy **18** et ASan/LSan/UBSan
-couvrent aussi le moteur partagé et le module sous Linux. Iteration-profiling
-est manuel, exigé aux jalons avec collecteur Tracy connecté. macOS reste best effort.
+couvrent aussi le moteur partagé et le module sous Linux. Tidy analyse à chaque
+push les unités touchées depuis main d'après les depfiles. Profiling statique,
+iteration-profiling avec collecteur Tracy et tidy complet sont manuels, exigés
+aux points de contrôle et fins de phase. Objectif : chaque job requis sous
+50 minutes à cache chaud. [Règles et commandes](docs/CI_RUNNER.md).
+macOS reste best effort.
 Les captures utilisent le rejeu neutre et la relecture GPU de la frame scène + UI,
 sans injection système ni lecture du bureau. Elles sont requises sous Windows
 interactif et Linux/Xvfb ; Metal reste manuel. [Démarrer les runners](docs/DEMARRER_RUNNERS.md).

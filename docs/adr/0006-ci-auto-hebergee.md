@@ -1,7 +1,7 @@
 <!-- Infrastructure et compromis de sécurité du poste personnel ; exploitation dans CI_RUNNER.md. -->
 # ADR-0006 — CI auto-hébergée
 
-Date : 5 novembre 2026, amendé le 28 novembre 2026. Statut : **accepté**.
+Date : 5 novembre 2026, amendé le 1 décembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -26,9 +26,14 @@ la CI, ou l'ouverture d'un dépôt public acceptant des PR. Il faudra alors revo
 aussi les ACL et l'accès aux disques Windows depuis WSL.
 
 Windows/D3D12/Vulkan matériel et Linux/lavapipe sont requis : debug, release,
-shipping, profiling et iteration ; format, architecture, fenêtre, D5/cube/scène,
-édition/rechargements ; tidy 18 et ASan/UBSan Linux. Iteration-profiling est manuel
-et exigé aux jalons, avec collecteur Tracy connecté au module réel.
+shipping et iteration ; format, architecture, fenêtre, D5/cube/scène/skinning/UI,
+édition/rechargements ; ASan/UBSan Linux. Tidy 18 analyse à chaque push les unités
+touchées depuis main, via les depfiles conservés par Ninja, variantes comprises.
+Configuration tidy, version de l'outil ou suppression d'en-tête imposent l'analyse
+complète ; dépendances manquantes/périmées = échec. Profiling statique,
+iteration-profiling avec Tracy connecté au module réel et tidy complet Linux sont
+**manuels, exigés aux points de contrôle et fins de phase**. Objectif requis :
+chaque job sous **50 minutes à cache chaud**, sans déplacement d'autre preuve.
 Les captures utilisent un rejeu neutre dans platform et une relecture GPU de la
 frame composée scène + UI, copiée vers la swapchain. Sans injection système ni
 lecture du bureau, elles redeviennent **requises** sous Windows interactif et

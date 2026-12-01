@@ -55,4 +55,4 @@ Le jeu reste indépendant des touches. Un contrôle tenu pendant un changement
 doit revenir au neutre avant de réagir ; comportement visible et testé, commun
 au clavier, à la souris et à la manette. Contextes simultanés reportés.
 
-Preuves : prise en main au clavier/souris et sur manette physique selon la fiche de jeu.
+Preuves : aucune restante en phase 6 ; prise en main validée au clavier/souris et sur Xbox Wireless Controller le 1 décembre 2026 (PLAYTEST.md).

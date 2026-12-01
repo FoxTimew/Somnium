@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       iteration_profiling:
-        description: 'Run iteration + Tracy validation (required at checkpoints)'
+        description: 'Run static/shared profiling and full tidy (required at checkpoints and phase closure)'
         type: boolean
         default: false
 permissions:
@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # main and its first parent are required by dependency-based tidy
           lfs: true
           persist-credentials: false
       - name: Required Windows presets, window test, Radeon proofs and composed frame captures
@@ -36,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # compare compiler dependencies against origin/main
           lfs: true
           persist-credentials: false
       - name: Required Linux presets, lavapipe, analysis and sanitizers
@@ -49,9 +51,9 @@ jobs:
         with:
           lfs: true
           persist-credentials: false
-      - name: Iteration and Tracy checkpoint validation
+      - name: Static and shared profiling checkpoint validation
         shell: powershell
-        run: tools/ci/windows.ps1 iteration-profiling --jobs 2 --window-mode interactive
+        run: tools/ci/windows.ps1 checkpoint-validation --jobs 2 --window-mode interactive
   iteration-profiling-linux:
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.event_name == 'workflow_dispatch' && inputs.iteration_profiling
     runs-on: [self-hosted, Linux, X64]
@@ -61,5 +63,5 @@ jobs:
         with:
           lfs: true
           persist-credentials: false
-      - name: Iteration and Tracy checkpoint validation
-        run: bash tools/ci/linux.sh iteration-profiling --jobs 2
+      - name: Static and shared profiling with complete clang-tidy
+        run: bash tools/ci/linux.sh checkpoint-validation --jobs 2
