@@ -29,11 +29,20 @@ Le taux affiché couvre **toutes** les requêtes, y compris les non cachables.
 | linux | shipping | 115.867 | 102/389 | 26.22 % | 0 |
 
 Sous MSVC, les motifs `/Fp` et `/Yc` viennent des PCH de SDL ; ils interdisent
-la mise en cache de ces compilations. Sous Clang, le PCH lié au chemin de build
-éphémère empêche sa réutilisation entre runs. Correction dans le pilote CI :
-`CMAKE_DISABLE_PRECOMPILE_HEADERS=ON`. Aucun drapeau du moteur ni niveau de
-diagnostic n'est affaibli. Le serveur sccache reste actif entre les preuves
-longues (`SCCACHE_IDLE_TIMEOUT=0`) et chaque build archive ses compteurs bruts.
+la mise en cache de ces compilations. La première correction (`72ed62c`) retire
+les PCH sur les deux OS ; le passage suivant révèle que le mode direct Clang
+continue à hacher les chemins des en-têtes générés. La sonde SDL release/shipping
+donne deux misses en mode direct et un miss/un hit en prétraitement complet,
+à contenu prétraité identique. Linux retient donc PCH désactivés et
+`SCCACHE_DIRECT=false`.
+
+La sonde d'invalidation révèle aussi que MSVC conserve l'ancien chemin généré
+dans les sorties `/showIncludes` d'un objet réutilisé. Windows garde ses PCH et
+isole par build les seules unités avec includes générés ; les autres gardent
+leurs hits entre builds. Un test prouve les deux cas et modifie l'en-tête généré
+du second build pour vérifier sa recompilation. Aucun diagnostic n'est affaibli.
+Le serveur sccache reste actif entre les preuves longues
+(`SCCACHE_IDLE_TIMEOUT=0`) et chaque build archive ses compteurs bruts.
 
 ## Parallélisme
 
@@ -56,3 +65,36 @@ des tests ou des captures. Les durées de jobs restent la mesure de sortie.
 Les rapports bruts et leurs SHA sont dans [before](before/provenance.json).
 Le premier passage corrigé peut remplir de nouvelles entrées sans PCH ; le
 contrôle à cache chaud doit être distingué de cette initialisation.
+
+## Politique complète : mesures à cache chaud
+
+Sources moteur inchangées (`72ed62c`, uniquement outils/mesures différents du
+cadrage). Répertoires neufs ; quatre compilateurs par runner. Windows conserve
+son cache des unités ordinaires déjà alimenté ; PCH et unités générées isolées
+restent volontairement recompilés. Linux a d'abord alimenté les nouvelles clés
+dans `phase7-cache-prime`, puis recommencé dans `phase7-cache-warm`.
+
+| OS | Preset | Build (s) | Hits/requêtes | Taux | Non cachables |
+| --- | --- | ---: | ---: | ---: | ---: |
+| windows | debug | 94.078 | 94/397 | 23.68 % | 267 |
+| windows | iteration | 213.656 | 71/446 | 15.92 % | 242 |
+| windows | release | 108.672 | 94/397 | 23.68 % | 267 |
+| windows | shipping | 106.578 | 87/386 | 22.54 % | 267 |
+| linux | asan-ubsan | 115.698 | 431/448 | 96.21 % | 0 |
+| linux | debug | 51.260 | 383/399 | 95.99 % | 0 |
+| linux | iteration | 56.971 | 431/448 | 96.21 % | 0 |
+| linux | release | 45.385 | 383/399 | 95.99 % | 0 |
+| linux | shipping | 51.143 | 372/388 | 95.88 % | 0 |
+
+Les mesures brutes distinguent [première CI](first-ci), [alimentation](prime)
+et [cache chaud Linux](warm/linux), avec [empreintes](after-provenance.json).
+Le [contrôle de dépendances](header-dependencies/provenance.json) prouve le hit
+des unités ordinaires sur les deux OS et la recompilation d'un en-tête généré
+modifié dans le nouveau build. Les compteurs ne masquent pas les PCH MSVC.
+
+La première CI (`72ed62c`) est verte : Windows **34 min 37 s**, Linux
+**25 min 28 s** côté GitHub (scripts : 2042,093 / 1519,389 s), avec les mêmes
+preuves et ASan/UBSan. Elle précède le second correctif de prétraitement et de
+dépendances : elle ne démontre pas à elle seule son gain. Une partie de sa fin
+Windows a coïncidé avec l'alimentation du nouveau cache Linux ; la mesure finale
+de pipeline doit être faite sans cette activité supplémentaire.

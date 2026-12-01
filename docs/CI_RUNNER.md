@@ -210,12 +210,18 @@ inclut le lock, son bootstrap et les versions hôtes. Le CLI installé est reval
 à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB
 par espace de cache (OS/outils, et checkout sous Windows).
 Les ports des serveurs sccache diffèrent entre Windows et WSL.
-Les PCH sont désactivés dans les builds CI par
-`CMAKE_DISABLE_PRECOMPILE_HEADERS=ON` : ceux de SDL produisaient des requêtes
-MSVC non cachables (`/Yc`, `/Fp`) et une précompilation Clang liée au répertoire
-éphémère du run. Les sources et les options de diagnostic du moteur restent les
-mêmes. Le serveur a `SCCACHE_IDLE_TIMEOUT=0` pendant le job : les longues preuves
-GPU ne doivent pas effacer les compteurs entre deux compilations.
+Sous Linux, les PCH sont désactivés par `CMAKE_DISABLE_PRECOMPILE_HEADERS=ON`
+et sccache utilise `SCCACHE_DIRECT=false` : le mode direct hachait les chemins
+éphémères des en-têtes SDL générés. Le prétraitement complet permet la réutilisation
+du contenu tout en produisant les dépendances Ninja du build courant.
+Sous MSVC, les sorties `/showIncludes` cachées peuvent conserver un ancien chemin
+d'en-tête généré. Le lanceur `msvc_cache.py` isole ces unités par chemin de build
+dans leur clé de cache ; les unités sans include généré restent partagées entre
+runs. Les fichiers de réponse sont isolés par prudence. Windows conserve donc
+les PCH de SDL, déjà non cachables (`/Yc`, `/Fp`), sans leur imposer le coût d'un
+prétraitement ordinaire inutile. Aucun diagnostic du moteur n'est affaibli.
+Le serveur a `SCCACHE_IDLE_TIMEOUT=0` pendant le job : les longues preuves GPU
+ne doivent pas effacer les compteurs entre deux compilations.
 
 Chaque build écrit `compilation/<preset>.json` avec les compteurs bruts avant/après,
 les hits/misses, les requêtes non cachables et leurs causes, le parallélisme et la
@@ -234,12 +240,19 @@ Sur les deux OS actifs simultanément, les deux passes à 4 processus donnent
 ne prédit pas la durée de tidy ou d'un job complet ; celles-ci restent mesurées.
 
 `tools/ci/measure_compilation.py --source <checkout> --root <racine-CI>
---run-id <nouvel-id> --pch on --jobs 2` reproduit le relevé de référence par
-preset sans les tests GPU. `--pch off --jobs 4` mesure la politique corrigée.
+--run-id <nouvel-id> --pch off --jobs 4` mesure la politique Linux corrigée par
+preset sans les tests GPU ; Windows emploie `--pch on --jobs 4`. Le relevé avant
+correction est archivé dans `docs/validation/phase-7/ci-budget/before` ; son pilote
+est celui du commit `72ed62c`, avec `--pch on --jobs 2` sur les deux OS.
 `--presets debug iteration release shipping asan-ubsan` inclut les sanitizers
 sous Linux. Le shell doit avoir les outils épinglés et l'environnement du
 compilateur, comme les wrappers CI ; le checkout reste inchangé. Utiliser un
 nouvel identifiant à chaque mesure, jamais celui d'une preuve à conserver.
+
+Le contrôle de cache vérifie aussi un second répertoire de build : hit conservé
+pour une unité ordinaire, dépendances générées appartenant au nouveau build,
+et recompilation effective après modification de cet en-tête. Une unité générée
+doit être un hit sous Linux, un miss isolé sous Windows.
 
 Le serveur est relancé sous verrou avant un build pour prendre le répertoire
 du hash courant. Un probe compile un en-tête modifié deux fois pour vérifier

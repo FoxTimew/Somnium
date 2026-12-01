@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import compilation_metrics
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_clang_tidy as tidy
@@ -32,20 +33,26 @@ project(CacheDependencyProbe LANGUAGES CXX)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_executable(probe engine/probe.cpp)
 add_library(unrelated STATIC game/unrelated.cpp)
+file(WRITE "${CMAKE_BINARY_DIR}/generated.hpp" "constexpr int offset = 0;\\n")
+target_include_directories(probe PRIVATE "${CMAKE_BINARY_DIR}")
 target_compile_definitions(probe PRIVATE SOMNIUM_CACHE_PROBE_ID=${PROBE_ID})
 target_compile_definitions(unrelated PRIVATE SOMNIUM_CACHE_PROBE_ID=${PROBE_ID})
 ''')
-        (source / "engine/probe.cpp").write_text('#include "wrapper.hpp"\nstatic_assert(SOMNIUM_CACHE_PROBE_ID != 0);\nint main() { return value; }\n')
+        (source / "engine/probe.cpp").write_text('#include "wrapper.hpp"\n#include "generated.hpp"\nstatic_assert(SOMNIUM_CACHE_PROBE_ID != 0);\nint main() { return value + offset; }\n')
         (source / "engine/wrapper.hpp").write_text('#include "value with space.hpp"\n')
         (source / "game/unrelated.cpp").write_text('static_assert(SOMNIUM_CACHE_PROBE_ID != 0);\nint unrelated() { return 7; }\n')
         header = source / "engine/value with space.hpp"
         header.write_text("constexpr int value = 1;\n")
         build = source / "build"
-        subprocess.run([args.cmake, "-S", str(source), "-B", str(build), "-G", "Ninja",
+        configure = [args.cmake, "-S", str(source), "-B", str(build), "-G", "Ninja",
                         "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache",
                         # Cached MSVC /showIncludes embeds absolute paths. Separate
                         # temporary fixtures while retaining the 1 -> 2 -> 1 cache hit.
-                        "-DPROBE_ID=0x" + hashlib.sha256(str(source).encode()).hexdigest()[:16]], check=True)
+                        "-DPROBE_ID=0x" + hashlib.sha256(str(source).encode()).hexdigest()[:16]]
+        if os.name == "nt":
+            launcher = f"{sys.executable};{Path(__file__).with_name('msvc_cache.py').resolve()};{build}"
+            configure[configure.index("-DCMAKE_CXX_COMPILER_LAUNCHER=sccache")] = "-DCMAKE_CXX_COMPILER_LAUNCHER=" + launcher
+        subprocess.run(configure, check=True)
         for value in [1, 2, 1]:
             header.write_text(f"constexpr int value = {value};\n")
             # WSL can adjust its wall clock backwards after resuming. Establish
@@ -69,6 +76,44 @@ target_compile_definitions(unrelated PRIVATE SOMNIUM_CACHE_PROBE_ID=${PROBE_ID})
                 raise RuntimeError("Documentation-only change unexpectedly selected compilation units")
         print("Compiler-cache header invalidation: passed (1 -> 2 -> 1)")
         print("Tidy dependency selection: transitive header with spaces selected exactly one of two units, on cache misses and hits")
+        # Same source/content, different generated-header path, as between CI runs.
+        # Retire the deliberately future source-header timestamp: the later
+        # rebuild must be caused by generated.hpp alone, not that earlier probe.
+        stamp = min(path.stat().st_mtime_ns for path in build.rglob("*") if path.is_file()) - 1_000_000_000
+        os.utime(header, ns=(stamp, stamp))
+        relocated = source / "another build"
+        configure[configure.index("-B") + 1] = str(relocated)
+        if os.name == "nt":
+            configure = [item.replace(str(build), str(relocated)) if item.startswith("-DCMAKE_CXX_COMPILER_LAUNCHER=") else item for item in configure]
+        subprocess.run(configure, check=True)
+        before = compilation_metrics.snapshot(os.environ)
+        subprocess.run([args.cmake, "--build", str(relocated), "--target", "probe"], check=True)
+        delta = compilation_metrics.difference(before, compilation_metrics.snapshot(os.environ))
+        expected_hits = 0 if os.name == "nt" else 1
+        if delta["hits"] != expected_hits or delta["requests"] != 1:
+            raise RuntimeError(f"Fresh build violated the generated-header cache policy: {delta}")
+        generated = relocated / "generated.hpp"
+        records = subprocess.check_output(["ninja", "-C", str(relocated), "-t", "deps"], text=True, encoding="utf-8")
+        database = json.loads((relocated / "compile_commands.json").read_text(encoding="utf-8"))
+        database = [entry for entry in database if Path(entry["file"]).name == "probe.cpp"]
+        dependencies = tidy.source_dependencies(tidy.owned_entries(database, source),
+                                                tidy.ninja_dependencies(records, relocated))
+        if set(tidy.affected_sources(dependencies, {generated})) != {source / "engine/probe.cpp"}:
+            raise RuntimeError("Cache hit retained the previous build's generated-header dependency")
+        generated.write_text("constexpr int offset = 5;\n")
+        latest = max(path.stat().st_mtime_ns for path in relocated.rglob("*") if path.is_file())
+        os.utime(generated, ns=(latest + 1_000_000_000, latest + 1_000_000_000))
+        subprocess.run([args.cmake, "--build", str(relocated), "--target", "probe"], check=True)
+        executable = relocated / ("probe.exe" if os.name == "nt" else "probe")
+        if subprocess.run([str(executable)]).returncode != 6:
+            raise RuntimeError("Cache hit lost invalidation after editing the current generated header")
+        before = compilation_metrics.snapshot(os.environ)
+        subprocess.run([args.cmake, "--build", str(relocated), "--target", "unrelated"], check=True)
+        ordinary = compilation_metrics.difference(before, compilation_metrics.snapshot(os.environ))
+        if ordinary["hits"] != 1 or ordinary["requests"] != 1:
+            raise RuntimeError(f"Source-only unit lost cross-build cache reuse: {ordinary}")
+        print(f"Fresh build cache hits={expected_hits}: generated header belongs to the new build and invalidates correctly")
+        print("Source-only unit: cross-build cache hit retained")
 
 
 if __name__ == "__main__":

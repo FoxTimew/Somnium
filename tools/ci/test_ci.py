@@ -21,11 +21,23 @@ import provision
 import storage
 import compilation_metrics
 import benchmark_compilation
+import msvc_cache
 sys.path.insert(0, str(run.ROOT / "tools/gameplay"))
 import tracy_proof
 
 
 class CompilerDependencyTests(unittest.TestCase):
+    def test_msvc_generated_includes_are_isolated_but_source_headers_share_cache(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            build = root / "build"
+            self.assertTrue(msvc_cache.generated_includes(["/I" + str(build / "generated")], build))
+            self.assertTrue(msvc_cache.generated_includes(["-external:I" + str(build / "revision")], build))
+            self.assertTrue(msvc_cache.generated_includes(["/I", str(build / "with space")], build))
+            self.assertTrue(msvc_cache.generated_includes(["@arguments.rsp"], build))
+            self.assertFalse(msvc_cache.generated_includes(["/I" + str(root / "source"), "/Fo" + str(build / "obj")], build))
+            self.assertFalse(msvc_cache.generated_includes(["-I" + str(root / "build-other")], build))
+
     def test_preset_cache_delta_distinguishes_empty_build_and_restart(self):
         def sample(hits, misses, requests):
             return {"stats": {"compile_requests": requests, "requests_not_cacheable": 0,

@@ -1,0 +1,13 @@
+{
+  "source": "72ed62c25eb6eb9aa260edbeccda70cf29fd3ff6",
+  "scope": "isolated servers/objects; SDL release/shipping command comparison; fresh-build header invalidation",
+  "tool_sha256": {
+    "tools/ci/msvc_cache.py": "a055b0f35e1e51ba45129936eda26af1923bba90c8637c536f3f63413f73c1c5",
+    "tools/ci/test_compiler_cache.py": "80eb20d94568f1f468922789598b492d04f0cb60ae41c4e83e186090eb0ea44e"
+  },
+  "files": {
+    "linux.log": "9e1b4e174341ec7fcbc991377528285025668d93a3b738be64e67db61d4ee642",
+    "sdl-preprocessor.json": "4cae9367edd343845e1aeec7fc4cee913f40f39908eaa28b352c3fe307f2277e",
+    "windows.log": "16612645134f807b69e89e5eae1f8e8bf89b6ca95e1a6dd3aa5a2be42e1c669c"
+  }
+}

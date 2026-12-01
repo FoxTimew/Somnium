@@ -1,0 +1,36 @@
+-- The CXX compiler identification is MSVC 19.51.36260.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/SomniumCI/runs/local-phase7-cache-probe/build/compiler-cache-40hvnpjt/build
+[1/4] Building CXX object CMakeFiles\unrelated.dir\game\unrelated.cpp.obj
+[2/4] Building CXX object CMakeFiles\probe.dir\engine\probe.cpp.obj
+[3/4] Linking CXX static library unrelated.lib
+[4/4] Linking CXX executable probe.exe
+[1/2] Building CXX object CMakeFiles\probe.dir\engine\probe.cpp.obj
+[2/2] Linking CXX executable probe.exe
+[1/2] Building CXX object CMakeFiles\probe.dir\engine\probe.cpp.obj
+[2/2] Linking CXX executable probe.exe
+-- The CXX compiler identification is MSVC 19.51.36260.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/SomniumCI/runs/local-phase7-cache-probe/build/compiler-cache-40hvnpjt/another build
+[1/2] Building CXX object CMakeFiles\probe.dir\engine\probe.cpp.obj
+[2/2] Linking CXX executable probe.exe
+[1/2] Building CXX object CMakeFiles\probe.dir\engine\probe.cpp.obj
+[2/2] Linking CXX executable probe.exe
+[1/2] Building CXX object CMakeFiles\unrelated.dir\game\unrelated.cpp.obj
+[2/2] Linking CXX static library unrelated.lib
+Compiler-cache header invalidation: passed (1 -> 2 -> 1)
+Tidy dependency selection: transitive header with spaces selected exactly one of two units, on cache misses and hits
+Fresh build cache hits=0: generated header belongs to the new build and invalidates correctly
+Source-only unit: cross-build cache hit retained

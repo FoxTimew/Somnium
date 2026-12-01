@@ -47,10 +47,11 @@ caches CPM/shaders/sccache/outils Tracy par hash, preuves par run, rétention 14
 résumé dans le journal et GITHUB_STEP_SUMMARY. Aucun cache/artefact GitHub ni
 transfert de chaîne entre jobs. WSL construit sur ext4 ; le test shader utilise
 CMake/Ninja natifs et garde son timeout de 120 s.
-PCH désactivés en CI pour rendre la compilation SDL cachable ; compteurs sccache
-avant/après chaque preset, causes non cachables et parallélisme mesurés. Le serveur
-reste actif entre les preuves longues. Les temps de tidy et de compilation sont
-rapportés séparément ; le taux de cache n'est pas déduit de la durée du job.
+Linux : PCH désactivés et prétraitement sccache complet pour réutiliser SDL entre
+runs. Windows : PCH conservés, unités avec includes générés isolées par build dans
+la clé de cache pour ne pas réutiliser d'anciens chemins `/showIncludes` ; autres
+unités partagées. Test d'invalidation après déplacement. Compteurs par preset,
+serveur actif entre preuves longues ; tidy et compilation chronométrés séparément.
 Quatre compilateurs par runner sont retenus après comparaison à deux/trois/quatre
 sur huit unités réelles, avec les deux OS actifs simultanément.
 

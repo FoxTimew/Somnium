@@ -114,6 +114,10 @@ class Runner:
         # GPU/replay proofs can exceed sccache's idle timeout between builds.
         # Keep this job's server/counters alive; cache_server rebinds under the root lock.
         self.env["SCCACHE_IDLE_TIMEOUT"] = "0"
+        # Clang's direct mode hashes fresh SDL generated-header paths. Its normal
+        # preprocessing shares objects while regenerating the current Ninja depfile.
+        if SYSTEM != "Windows":
+            self.env["SCCACHE_DIRECT"] = "false"
         self.env["SCCACHE_SERVER_PORT"] = {"Windows": "43260", "Linux": "43261", "Darwin": "43262"}[SYSTEM]
         self.env["PYTHONUTF8"] = "1"
         # Stable /showIncludes language is required by Ninja and sccache on French Windows.
@@ -250,12 +254,15 @@ class Runner:
             raise RuntimeError("Shader CLI missing; run the shader-toolchain command first")
         command = [self.cmake, "--preset", preset, "-B", self.build_dir(preset),
                    "-DSOMNIUM_WARNINGS_AS_ERRORS=ON", "-DSDL_WAYLAND=OFF",
-                   # SDL PCH is not cacheable with MSVC (/Yc,/Fp); Clang's PCH
-                   # changes with the run directory. Ordinary headers cache safely.
-                   "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON",
+                   # Clang's SDL PCH changes with the run directory. MSVC cannot
+                   # share generated-header dependencies across runs, so keeps PCH.
+                   "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=" + ("OFF" if SYSTEM == "Windows" else "ON"),
                    f"-DSOMNIUM_SHADERCROSS_EXECUTABLE={self.compiler}",
                    f"-DPython3_EXECUTABLE={sys.executable}",
                    "-DCMAKE_C_COMPILER_LAUNCHER=sccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"]
+        if SYSTEM == "Windows":
+            launcher = f"{sys.executable};{Path(__file__).with_name('msvc_cache.py').resolve()};{self.build_dir(preset)}"
+            command += [f"-DCMAKE_C_COMPILER_LAUNCHER={launcher}", f"-DCMAKE_CXX_COMPILER_LAUNCHER={launcher}"]
         if SYSTEM == "Linux":
             command += ["-DCMAKE_C_COMPILER=clang-18", "-DCMAKE_CXX_COMPILER=clang++-18"]
         if SYSTEM == "Windows":
