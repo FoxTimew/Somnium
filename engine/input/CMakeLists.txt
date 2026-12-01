@@ -7,4 +7,5 @@ target_link_libraries(somnium_input PUBLIC somnium::core PRIVATE nlohmann_json::
 somnium_configure_target(somnium_input)
 if(BUILD_TESTING)
     somnium_add_test(somnium_input_tests tests/input_tests.cpp input)
+    target_sources(somnium_input_tests PRIVATE tests/context_tests.cpp)
 endif()

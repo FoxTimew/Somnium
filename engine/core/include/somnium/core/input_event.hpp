@@ -1,5 +1,5 @@
 // Carries raw device input across the platform boundary without native identifiers.
-// step is the next simulation tick at collection; motion is pixels, wheel is scroll units.
+// step is the next application tick at collection; motion is pixels, wheel is scroll units.
 #pragma once
 
 #include <somnium/core/keys.hpp>

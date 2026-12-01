@@ -92,6 +92,8 @@ void Inspector::draw(const scene::World& world, const input::Configuration& mapp
         ImGui::EndDisabled();
         ImGui::Separator();
         ImGui::Text("Inputs / step %llu", static_cast<unsigned long long>(inputs.step));
+        if (inputs.context.value < mapping.contexts().size())
+            ImGui::Text("Context: %s", mapping.contexts()[inputs.context.value].name.c_str());
         for (std::size_t i = 0; i < mapping.actions().size(); ++i) {
             const auto& value = inputs.action({static_cast<std::uint32_t>(i)});
             ImGui::Text("[%zu] %s: %s%s%s", i, mapping.actions()[i].name.c_str(),

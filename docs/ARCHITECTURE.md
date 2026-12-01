@@ -102,7 +102,8 @@ il ne lie pas la bibliothèque statique du jeu. Les tests CPU statiques subsiste
 Le contrat Gameplay emprunte World, les inputs et l’extent pendant fixedUpdate ;
 `emitInterface(const World&, ui::Context&) const` extrait l’interface sans avancer
 la simulation. Aucun type renderer n’est visible du jeu. Cette révision porte
-l’ABI du module à **2** : un module construit avec l’ancienne vtable est refusé.
+l’ABI du module à 2 ; le contexte actif ajouté à `input::State` la porte à **3**.
+Un module construit avec l’ancien contrat est refusé avant ses factories.
 Runtime → renderer est PRIVATE, vérifié au configure et par le scanner.
 
 ### Gameplay de référence
@@ -803,5 +804,8 @@ dans la même scène et consomme sa transition avant les interactions de porte.
 L’animation et l’audio ne sont pas encore suspendus : cette sémantique appartient
 au lot 2, comme Quitter ; les écrans complets et l’objectif appartiennent au lot 3.
 Le scénario historique de la cour reste le défaut pour préserver ses rejeux.
+Le mapping v2 compile désormais des liaisons par contexte avec IDs globaux,
+migration v1 explicite et neutralité des contrôles maintenus à chaque bascule.
+Le raccordement des demandes de contexte depuis World accompagne les services du lot 2.
 Contrats et commandes : [UI.md](UI.md), [polices](FONTS.md) ;
 [preuves intégrées du lot 1](validation/phase-6/lot-1/README.md).

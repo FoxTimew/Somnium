@@ -9,7 +9,8 @@ neutres. Aucun ImGui, SDL ou handle GPU dans le jeu ou le module ui.
 ## Émission et état
 
 `Gameplay::emitInterface(const World&, ui::Context&) const` décrit panneaux,
-images, labels et boutons depuis World. Le contrat porte l’ABI du module à 2.
+images, labels et boutons depuis World. L’ajout de l’UI portait l’ABI à 2 ;
+le contexte actif dans `input::State` la porte ensuite à 3.
 `fixedUpdate` reçoit aussi l’extent pour employer les mêmes rectangles au hit-test.
 Runtime réémet après les pas fixes ou un changement d’extent ; la liste précédente
 reste utilisable entre deux pas. Émission et rendu ne modifient aucun état de jeu.

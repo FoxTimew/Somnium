@@ -35,8 +35,9 @@ Input::Input(Configuration configuration, std::pmr::memory_resource* memory,
       m_actions(m_configuration.actions().size(), memory),
       m_axes(m_configuration.axes().size(), memory), m_transitions(memory), m_pending(memory),
       m_nextStep(firstStep) {
+    SOMNIUM_ASSERT(!m_configuration.contexts().empty());
     m_pending.reserve(128);
-    m_transitions.reserve(128);
+    m_transitions.reserve(std::max(std::size_t{128}, m_actions.size() * 2));
 }
 State Input::state() const {
     return {m_nextStep == 0 ? 0 : m_nextStep - 1,
@@ -44,7 +45,46 @@ State Input::state() const {
             m_axes,
             m_transitions,
             m_pointer,
-            m_pointerChanged};
+            m_pointerChanged,
+            m_context};
+}
+Result<void> Input::requestContext(ContextId context, bool reapplyNeutrality) {
+    if (m_contextRequestFailed || context.value >= m_configuration.contexts().size() ||
+        (m_requestedContext && *m_requestedContext != context)) {
+        m_requestedContext.reset();
+        m_reapplyNeutrality = false;
+        m_contextRequestFailed = true;
+        return tl::unexpected(
+            Error{ErrorCode::InvalidArgument, "Invalid or conflicting input context requests"});
+    }
+    m_requestedContext = context;
+    m_reapplyNeutrality |= reapplyNeutrality;
+    return {};
+}
+void Input::changeContext(ContextId context) {
+    m_context = context;
+    for (auto& button : m_keys)
+        button.blocked |= button.down;
+    for (auto& button : m_mouse)
+        button.blocked |= button.down;
+    for (std::size_t slot = 0; slot < m_pads.size(); ++slot) {
+        auto& pad = m_pads[slot];
+        for (auto& button : pad.buttons)
+            button.blocked |= button.down;
+        pad.neutralThresholds.fill(0);
+        for (const auto& axis : m_configuration.contexts()[context.value].axes)
+            for (const auto& binding : axis)
+                if (binding.source.kind == SourceKind::GamepadAxis &&
+                    (binding.source.slot == -1 || binding.source.slot == static_cast<int>(slot)))
+                    pad.neutralThresholds[binding.source.control] = binding.deadzone;
+        for (std::size_t i = 0; i < pad.axes.size(); ++i)
+            pad.blockedAxes[i] = std::abs(pad.axes[i]) > pad.neutralThresholds[i];
+    }
+    SOMNIUM_VERIFY(m_pointer.cancellation != std::numeric_limits<std::uint64_t>::max());
+    ++m_pointer.cancellation;
+    m_pointerChanged = true;
+    // All held physical sources are blocked: this emits only outgoing logical releases.
+    updateActions();
 }
 Result<void> Input::enqueue(std::span<const core::InputEvent> events) {
     auto previous =
@@ -98,7 +138,7 @@ float Input::physical(const Binding& binding) const {
             continue;
         if (source.kind == SourceKind::GamepadButton)
             value += held(pad.buttons[source.control]);
-        else if (source.kind == SourceKind::GamepadAxis) {
+        else if (source.kind == SourceKind::GamepadAxis && !pad.blockedAxes[source.control]) {
             const auto raw = pad.axes[source.control];
             value += std::abs(raw) <= binding.deadzone
                          ? 0.F
@@ -111,7 +151,7 @@ float Input::physical(const Binding& binding) const {
 void Input::updateActions() {
     for (std::size_t i = 0; i < m_actions.size(); ++i) {
         const bool held =
-            std::ranges::any_of(m_configuration.actions()[i].bindings,
+            std::ranges::any_of(m_configuration.contexts()[m_context.value].actions[i],
                                 [&](const Binding& binding) { return physical(binding) != 0; });
         auto& button = m_actions[i];
         if (held != button.held) {
@@ -141,6 +181,7 @@ void Input::apply(const core::InputEvent& event) {
         for (auto& pad : m_pads) {
             pad.buttons.fill({});
             pad.axes.fill(0);
+            pad.blockedAxes.fill(false);
         }
         // Previously accumulated impulses happened before focus loss and remain delivered.
     } else if (event.kind == InputEventKind::PointerPosition) {
@@ -160,7 +201,7 @@ void Input::apply(const core::InputEvent& event) {
             const auto& axis = m_configuration.axes()[i];
             if (axis.mode != AxisMode::Delta)
                 continue;
-            for (const auto& binding : axis.bindings) {
+            for (const auto& binding : m_configuration.contexts()[m_context.value].axes[i]) {
                 if (binding.held && !m_actions[binding.held->value].held)
                     continue;
                 const auto kind = binding.source.kind;
@@ -194,10 +235,12 @@ void Input::apply(const core::InputEvent& event) {
                       false);
             else if (event.kind == InputEventKind::GamepadAxis) {
                 const auto value = static_cast<float>(event.value);
-                pad->axes[static_cast<std::size_t>(event.gamepadAxis)] =
-                    event.gamepadAxis >= core::GamepadAxis::LeftTrigger
-                        ? std::max(value / 32767.F, 0.F)
-                        : value / (value < 0 ? 32768.F : 32767.F);
+                const auto index = static_cast<std::size_t>(event.gamepadAxis);
+                pad->axes[index] = event.gamepadAxis >= core::GamepadAxis::LeftTrigger
+                                       ? std::max(value / 32767.F, 0.F)
+                                       : value / (value < 0 ? 32768.F : 32767.F);
+                if (std::abs(pad->axes[index]) <= pad->neutralThresholds[index])
+                    pad->blockedAxes[index] = false;
             }
         }
     }
@@ -212,10 +255,15 @@ Result<State> Input::advance(std::uint64_t step) {
     m_pointerChanged = false;
     for (auto& button : m_actions)
         button.pressed = button.released = false;
+    if (m_requestedContext && (*m_requestedContext != m_context || m_reapplyNeutrality))
+        changeContext(*m_requestedContext);
+    m_requestedContext.reset();
+    m_reapplyNeutrality = m_contextRequestFailed = false;
     auto end = m_pending.begin();
     while (end != m_pending.end() && end->event.step == step) {
-        if (end->capture)
-            capture(*end->capture);
+        const auto requestedCapture = end->capture;
+        if (requestedCapture)
+            capture(*requestedCapture);
         else
             apply(end->event);
         ++end;
@@ -226,7 +274,7 @@ Result<State> Input::advance(std::uint64_t step) {
         if (axis.mode != AxisMode::Rate)
             continue;
         double value = 0;
-        for (const auto& binding : axis.bindings)
+        for (const auto& binding : m_configuration.contexts()[m_context.value].axes[i])
             value += static_cast<double>(physical(binding)) * binding.scale;
         m_axes[i] = static_cast<float>(std::clamp(value, -1., 1.));
     }
