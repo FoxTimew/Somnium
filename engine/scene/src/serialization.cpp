@@ -134,7 +134,13 @@ void DeserializeContext::deferEntity(entt::entity owner, std::string field, std:
 }
 Result<void> DeserializeContext::resolveEntities() {
     for (const auto& reference : m_references) {
-        auto target = m_world.find(reference.id);
+        std::string_view identity = reference.id;
+        if (m_remap) {
+            const auto mapped = m_remap->find(identity);
+            if (mapped != m_remap->end())
+                identity = mapped->second;
+        }
+        auto target = m_world.find(identity);
         if (!target)
             return tl::unexpected(
                 contextual(m_world, reference.owner, reference.field, target.error()));

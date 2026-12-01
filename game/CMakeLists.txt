@@ -104,7 +104,8 @@ if(BUILD_TESTING)
     target_sources(somnium_gameplay_tests PRIVATE tests/audio_gameplay_tests.cpp
         tests/interface_tests.cpp
         "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
-    target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/testing")
+    target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/testing"
+        "${PROJECT_SOURCE_DIR}/engine/runtime/src")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(game_allocation_map "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.map")
         target_link_options(somnium_gameplay_tests PRIVATE "LINKER:--version-script=${game_allocation_map}")
@@ -125,6 +126,7 @@ if(BUILD_TESTING)
         target_include_directories(somnium_editor_tests PRIVATE "${PROJECT_SOURCE_DIR}/engine/runtime/src")
         target_link_libraries(somnium_editor_tests PRIVATE somnium::platform)
         target_compile_definitions(somnium_editor_tests PRIVATE
+            SOMNIUM_GAME_ASSETS="${PROJECT_SOURCE_DIR}/assets"
             SOMNIUM_GAME_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/courtyard.json"
             SOMNIUM_GAME_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/courtyard.json")
         add_executable(somnium_iteration_benchmark tests/iteration_benchmark.cpp)

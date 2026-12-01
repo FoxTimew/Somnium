@@ -1,6 +1,7 @@
 // Drives the real game title with CPU input and baked font products, without a device/window.
 // Persistence proofs keep click/repeat state and asset ownership across World reconstruction.
 #include "gameplay_fixture.hpp"
+#include "play_session.hpp"
 #include <algorithm>
 #include <limits>
 #include <somnium/game/ui_strings.hpp>
@@ -41,8 +42,9 @@ struct Fixture {
     FontReader reader;
     assets::FontLoader loader;
     assets::AssetManager<assets::Font> fonts{reader, loader};
-    game::testing::Fixture gameplay;
+    game::testing::Fixture gameplay{true};
     std::unique_ptr<input::Input> inputs;
+    std::unique_ptr<runtime::PlaySession> play;
     Fixture() {
         gameplay.game.stop(*gameplay.world);
         gameplay.assets.fonts = &fonts;
@@ -56,6 +58,10 @@ struct Fixture {
         gameplay.mapping = std::move(*mapping);
         inputs = std::make_unique<input::Input>(gameplay.mapping);
         REQUIRE(gameplay.game.start(*gameplay.world, {gameplay.mapping, 0, &gameplay.audio}));
+        play =
+            std::make_unique<runtime::PlaySession>(gameplay.world, gameplay.game, gameplay.codecs,
+                                                   *inputs, &gameplay.assets, &gameplay.audio);
+        REQUIRE(play->reset(0));
     }
     GameSession& session() {
         return gameplay.get<GameSession>("session");
@@ -68,9 +74,8 @@ struct Fixture {
         REQUIRE(inputs->enqueue(queued));
         auto state = inputs->advance(gameplay.tick);
         REQUIRE(state);
-        gameplay.world->beginStep();
-        REQUIRE(gameplay.game.fixedUpdate(*gameplay.world, {core::kFixedStepSeconds, gameplay.tick,
-                                                            *state, &gameplay.audio, extent}));
+        REQUIRE(
+            play->step({core::kFixedStepSeconds, gameplay.tick, *state, &gameplay.audio, extent}));
         REQUIRE(gameplay.world->propagate());
         ++gameplay.tick;
     }
@@ -157,6 +162,34 @@ TEST_CASE("Title confirmation consumes its step and game movement starts on the 
     CHECK(glm::length(fixture.gameplay.position() - original) ==
           doctest::Approx(.05).epsilon(.0001));
 }
+TEST_CASE("Paused application steps freeze complete animation history without completing a fade") {
+    Fixture fixture;
+    fixture.step({key(core::Key::Return)});
+    fixture.step({key(core::Key::Return, false)});
+    auto& animation = fixture.gameplay.get<AnimationPlayer>("character-visual");
+    animation.targetClip = fixture.gameplay.clip("walk");
+    animation.targetTime = .3;
+    animation.fade = animation.fadeDuration = .2;
+    fixture.session().screen = Screen::Title;
+    fixture.step();
+    REQUIRE(fixture.play->paused());
+    CHECK(animation.targetClip == fixture.gameplay.clip("walk"));
+    CHECK(animation.previousTargetTime == .3);
+    CHECK(animation.previousFade == .2);
+    const auto frozen = *scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs);
+    const auto tick = fixture.play->simulationTick();
+    for (unsigned index = 0; index < 120; ++index)
+        fixture.step();
+    const auto after = *scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs);
+    CHECK(after.canonical == frozen.canonical);
+    CHECK(after.temporal == frozen.temporal);
+    CHECK(fixture.play->simulationTick() == tick);
+    fixture.session().screen = Screen::Playing;
+    fixture.step();
+    CHECK(fixture.play->simulationTick() == tick + 1);
+    CHECK(animation.clip == fixture.gameplay.clip("walk"));
+    CHECK(animation.targetClip == fixture.gameplay.clip("idle"));
+}
 TEST_CASE("Title click survives a snapshot at a non-reference extent") {
     Fixture fixture;
     fixture.step({pointer(640, 440, {1280, 720}), click(true)}, {1280, 720});
@@ -170,7 +203,7 @@ TEST_CASE("Title click survives a snapshot at a non-reference extent") {
     fixture.gameplay.world = std::move(*restored);
     REQUIRE(fixture.gameplay.game.start(
         *fixture.gameplay.world,
-        {fixture.gameplay.mapping, fixture.gameplay.tick, &fixture.gameplay.audio}));
+        {fixture.gameplay.mapping, fixture.play->simulationTick(), &fixture.gameplay.audio}));
     CHECK(fixture.session().font == handle);
     CHECK(fixture.session().controls.armed == 1);
     CHECK(scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs)->canonical ==

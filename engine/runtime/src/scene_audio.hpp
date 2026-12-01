@@ -15,11 +15,16 @@ class SOMNIUM_ENGINE_TYPE SceneAudio final : public AudioCommands {
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prepareSound(assets::SoundHandle sound) override;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> playOneShot(const SoundEvent& event) override;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prepare(const scene::World& world);
-    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> start(const scene::World& world);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> start(const scene::World& world,
+                                                        bool gameplayPaused = false);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> restart(const scene::World& world,
+                                                          bool gameplayPaused);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> pauseGameplay(bool paused);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stop();
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> beginTick(std::uint64_t tick);
-    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> completeStep(const scene::World& world,
-                                                               double seconds);
+    SOMNIUM_ENGINE_API void cancelTick();
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void>
+    completeStep(const scene::World& world, double seconds, bool simulate = true);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> synchronize(const scene::World& world);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> refill(const scene::World& world);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> prefill(const scene::World& world,
@@ -42,6 +47,7 @@ class SOMNIUM_ENGINE_TYPE SceneAudio final : public AudioCommands {
         assets::SoundHandle sound{};
         std::uint32_t ordinal = 0;
         audio::Source source{};
+        core::AudioUsage usage = core::AudioUsage::Gameplay;
     };
     audio::Device& m_device;
     audio::SoundManager& m_sounds;

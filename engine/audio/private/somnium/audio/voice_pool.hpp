@@ -12,7 +12,8 @@ class VoicePool final {
     [[nodiscard]] SOMNIUM_ENGINE_API Result<Voice> play(const VoiceState& state);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> stop(Voice voice);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> update(Voice voice, const Source& source);
-    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> advance(double seconds,
+                                                          bool gameplayPaused = false);
     [[nodiscard]] SOMNIUM_ENGINE_API bool contains(Voice voice) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<VoiceState> state(Voice voice) const;
     [[nodiscard]] SOMNIUM_ENGINE_API std::uint32_t active() const;

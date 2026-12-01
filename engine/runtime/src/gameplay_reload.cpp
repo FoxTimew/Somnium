@@ -172,6 +172,17 @@ Result<void> ReloadableGame::start(scene::World& world, const StartContext& cont
 Result<void> ReloadableGame::fixedUpdate(scene::World& world, const FixedUpdate& update) {
     return m_impl->active->game->fixedUpdate(world, update);
 }
+Result<void> ReloadableGame::applicationUpdate(scene::World& world, const FixedUpdate& update,
+                                               GameCommands& commands) {
+    return m_impl->active->game->applicationUpdate(world, update, commands);
+}
+Result<ServiceState> ReloadableGame::serviceState(const scene::World& world) const {
+    return m_impl->active->game->serviceState(world);
+}
+Result<void> ReloadableGame::afterRestart(scene::World& world, std::uint32_t reason,
+                                          GameCommands& commands) {
+    return m_impl->active->game->afterRestart(world, reason, commands);
+}
 Result<void> ReloadableGame::emitInterface(const scene::World& world, ui::Context& context) const {
     return m_impl->active->game->emitInterface(world, context);
 }
@@ -201,7 +212,7 @@ Result<void> ReloadableGame::replace(std::unique_ptr<scene::World>& world,
                                      const StartContext& context, bool playing,
                                      scene::AssetContext* assets,
                                      std::span<const scene::WorldSnapshot* const> preserved,
-                                     std::string_view publication) {
+                                     std::string_view publication, scene::WorldSnapshot* initial) {
     if (!usable() || !world)
         return invalid("No active game/World to replace");
     if (playing)
@@ -225,6 +236,7 @@ Result<void> ReloadableGame::replace(std::unique_ptr<scene::World>& world,
     m_impl->codecs = {};
     retire(*previous, *world);
     auto retired = std::move(world);
+    scene::WorldSnapshot migratedInitial;
     auto restoreInstance = [&](GameModuleApi api) -> Result<std::unique_ptr<Instance>> {
         auto instance = construct(api);
         if (!instance)
@@ -234,6 +246,15 @@ Result<void> ReloadableGame::replace(std::unique_ptr<scene::World>& world,
             auto checked = scene::restore(*snapshot, value.registration.codecs, assets);
             if (!checked)
                 return tl::unexpected(checked.error());
+        }
+        if (initial) {
+            auto restored = scene::restore(*initial, value.registration.codecs, assets);
+            if (!restored)
+                return tl::unexpected(restored.error());
+            auto migrated = scene::snapshot(**restored, value.registration.codecs);
+            if (!migrated)
+                return tl::unexpected(migrated.error());
+            migratedInitial = std::move(*migrated);
         }
         auto candidate = scene::restore(*saved, value.registration.codecs, assets);
         if (!candidate)
@@ -272,6 +293,8 @@ Result<void> ReloadableGame::replace(std::unique_ptr<scene::World>& world,
     previous.reset();
     if (rejected)
         return tl::unexpected(*rejected);
+    if (initial)
+        *initial = std::move(migratedInitial);
     return {};
 }
 } // namespace somnium::runtime

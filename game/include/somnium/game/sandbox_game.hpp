@@ -11,6 +11,13 @@ class SandboxGame final : public runtime::Gameplay {
                                      const runtime::StartContext& context) override;
     [[nodiscard]] Result<void> fixedUpdate(scene::World& world,
                                            const runtime::FixedUpdate& update) override;
+    [[nodiscard]] Result<void> applicationUpdate(scene::World& world,
+                                                 const runtime::FixedUpdate& update,
+                                                 runtime::GameCommands& commands) override;
+    [[nodiscard]] Result<runtime::ServiceState>
+    serviceState(const scene::World& world) const override;
+    [[nodiscard]] Result<void> afterRestart(scene::World& world, std::uint32_t reason,
+                                            runtime::GameCommands& commands) override;
     [[nodiscard]] Result<void> emitInterface(const scene::World& world,
                                              ui::Context& context) const override;
     void stop(scene::World& world) override;
@@ -34,6 +41,7 @@ class SandboxGame final : public runtime::Gameplay {
     std::string m_character, m_camera;
     std::string m_session;
     ui::Controls m_uiControls;
+    input::ContextId m_menuContext{0}, m_gameContext{0};
     OrbitControls m_orbit;
     input::ActionId m_interact;
     input::AxisId m_moveX, m_moveZ;

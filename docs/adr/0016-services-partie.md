@@ -65,4 +65,4 @@ Services et UI disponibles en shipping, duplication réservée à iteration.
 Chaque révision du contrat Gameplay incrémente la version ABI du module ; état
 logique intégralement dans World.
 
-Preuves : files audio suspendues sans underrun, restauration atomique, duplication/codecs, continuité du module et rejeu complet à démontrer aux lots 2–3.
+Preuves : rejeu complet à démontrer au lot 3 ; tests CPU de pause/restauration, duplication réelle de porte avec undo/redo, migration du départ et mesure audio réelle couvrent le lot 2 (bilan CI et captures associés).

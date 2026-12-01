@@ -1,6 +1,6 @@
 # Wires the active subsystems and owns the fixed-step loop.
 # Scene extraction supplies interpolated draws and the active camera.
-add_library(somnium_runtime STATIC src/engine.cpp src/fixed_step.cpp src/model_rendering.cpp src/scene_rendering.cpp src/scene_audio.cpp src/ui_rendering.cpp)
+add_library(somnium_runtime STATIC src/engine.cpp src/fixed_step.cpp src/model_rendering.cpp src/scene_rendering.cpp src/scene_audio.cpp src/ui_rendering.cpp src/game_commands.cpp src/play_session.cpp)
 add_library(somnium::runtime ALIAS somnium_runtime)
 target_include_directories(somnium_runtime PUBLIC include)
 target_link_libraries(somnium_runtime PUBLIC somnium::core somnium::input somnium::scene somnium::ui PRIVATE somnium::renderer somnium::platform somnium::gpu somnium::assets somnium::audio)
@@ -14,6 +14,8 @@ if(SOMNIUM_ENABLE_DEBUG_UI)
     target_compile_definitions(somnium_runtime PRIVATE SOMNIUM_ENABLE_DEBUG_UI=1)
 endif()
 if(BUILD_TESTING)
+    somnium_add_test(somnium_play_session_tests tests/play_session_tests.cpp runtime)
+    target_include_directories(somnium_play_session_tests PRIVATE src)
     add_executable(somnium_ui_offscreen tests/ui_offscreen.cpp "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
     target_include_directories(somnium_ui_offscreen PRIVATE src "${PROJECT_SOURCE_DIR}/tools/testing")
     target_link_libraries(somnium_ui_offscreen PRIVATE somnium::runtime somnium::renderer somnium::platform SDL3::SDL3 nlohmann_json::nlohmann_json)

@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "status": "validé",
+  "backend": "vulkan",
+  "origin": "local Windows",
+  "source_commit": "1170100067929e486fb9c9d8a84c120d51f0f93f",
+  "source_dirty": true,
+  "binary_sha256": "2198fdaaa9eeb8dce1188c9ea1daf57f3564530e1229b076cf62640ca287cd38",
+  "scenario_sha256": "5a39ef98101ead4d1511cce5e74cd324a8f43657a64f7611c0fb00d1b0d9aaa9",
+  "source": "engine-composed-frame; fixed-step editor commands and neutral input; no OS injection",
+  "captures": [
+    {
+      "name": "initial.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 1,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1260
+        }
+      ],
+      "canonical_sha256": "853f0c6d446e6159ff53aaac85ea619b12d436ecf466b39f5d52416d20c49af7",
+      "sha256": "d8e7bb78fa138a1aa546bca32ce56bd00ef81c3b4a877bcaa0d46f100d6d16e8"
+    },
+    {
+      "name": "edited-saved.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 20,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1330
+        }
+      ],
+      "canonical_sha256": "3e1b93d5a2257b6fbf6881574d5f556dcc5a3192e2f8903e9152cd2f6710a919",
+      "sha256": "bcadaf36b5c1249be0c4a653a8d931a89bac068e46f2b13196e2375e9cded72a"
+    },
+    {
+      "name": "stopped-restored.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 92,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1330
+        }
+      ],
+      "canonical_sha256": "3e1b93d5a2257b6fbf6881574d5f556dcc5a3192e2f8903e9152cd2f6710a919",
+      "sha256": "e1fafa6a3800b150ac5b03ff40dc94d92de2f5bda804e5df6eccf7d7b3d430ba"
+    },
+    {
+      "name": "reloaded.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 2,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1260
+        }
+      ],
+      "canonical_sha256": "3e1b93d5a2257b6fbf6881574d5f556dcc5a3192e2f8903e9152cd2f6710a919",
+      "sha256": "c5ca1b3aedffeabb0a6aba292f35897edf54ecd87599e60ab4cdf576ff75aeb1"
+    },
+    {
+      "name": "door-duplicated.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 2,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1424
+        }
+      ],
+      "canonical_sha256": "ce47054430f33345671e4f8ead5c20534669db4e3706d4f63d6721dbe7c2c099",
+      "sha256": "a98690d4c21459cc2ab35ed4bd97de37e4ace13e2a694df7990c22ab708a7266"
+    },
+    {
+      "name": "door-undone.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 4,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 2819
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1327
+        }
+      ],
+      "canonical_sha256": "853f0c6d446e6159ff53aaac85ea619b12d436ecf466b39f5d52416d20c49af7",
+      "sha256": "ef7e494bbfbb0a0bdf98c69d799a6e72db46f5081ba32662de3ce45e47c34984"
+    },
+    {
+      "name": "door-redone.png",
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 7,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "generic inspector",
+          "pixels": 256
+        },
+        {
+          "name": "iteration toolbar",
+          "pixels": 1330
+        }
+      ],
+      "canonical_sha256": "ce47054430f33345671e4f8ead5c20534669db4e3706d4f63d6721dbe7c2c099",
+      "sha256": "c051748db11225885ccfe2a6c42e6b67f0eb4e8a657521855caf8d0e10caf2e5"
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "initial",
+      "b": "edited-saved",
+      "different_pixels": 10839
+    },
+    {
+      "a": "edited-saved",
+      "b": "stopped-restored",
+      "different_pixels": 0
+    },
+    {
+      "a": "edited-saved",
+      "b": "reloaded",
+      "different_pixels": 0
+    }
+  ],
+  "saved_sha256": "3e1b93d5a2257b6fbf6881574d5f556dcc5a3192e2f8903e9152cd2f6710a919",
+  "duplicate": {
+    "door": "runtime:0000000000000001",
+    "pivot": "runtime:0000000000000002",
+    "mesh": "runtime:0000000000000003",
+    "redo_different_pixels": 0,
+    "undo_different_pixels": 6678,
+    "canonical_sha256": "ce47054430f33345671e4f8ead5c20534669db4e3706d4f63d6721dbe7c2c099"
+  }
+}

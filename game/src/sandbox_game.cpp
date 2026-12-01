@@ -368,8 +368,8 @@ Result<void> SandboxGame::follow(scene::World& world, const runtime::FixedUpdate
                  : world.setLocal(resolve(world, m_camera), pose);
 }
 Result<void> SandboxGame::fixedUpdate(scene::World& world, const runtime::FixedUpdate& update) {
-    if (!m_running || update.tick != m_tick || update.inputs.step != update.tick ||
-        !std::isfinite(update.seconds) || update.seconds <= 0)
+    if (!m_running || update.tick != m_tick || !std::isfinite(update.seconds) ||
+        update.seconds <= 0)
         return invalid("Invalid gameplay lifecycle, tick or duration");
     if (!world.find(m_character) || !world.find(m_camera))
         return invalid("Gameplay character or camera was destroyed");
@@ -378,13 +378,6 @@ Result<void> SandboxGame::fixedUpdate(scene::World& world, const runtime::FixedU
 #else
     SOMNIUM_PROFILE_SCOPE("game.fixed_update");
 #endif
-    auto interfaceStep = updateInterface(world, update);
-    if (!interfaceStep)
-        return tl::unexpected(interfaceStep.error());
-    if (*interfaceStep) {
-        ++m_tick;
-        return {};
-    }
     auto doors = updateDoors(world, update);
     if (!doors)
         return doors;

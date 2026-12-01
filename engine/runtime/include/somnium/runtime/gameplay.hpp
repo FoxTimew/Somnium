@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <somnium/input/input.hpp>
 #include <somnium/runtime/audio_commands.hpp>
+#include <somnium/runtime/game_commands.hpp>
 #include <somnium/scene/world.hpp>
 #include <somnium/ui/context.hpp>
 
@@ -25,6 +26,13 @@ class Gameplay {
     virtual ~Gameplay() = default;
     // A failed start may be followed by stop for partial initialization cleanup.
     [[nodiscard]] virtual Result<void> start(scene::World& world, const StartContext& context) = 0;
+    // Application ticks continue while simulation is paused; input.step uses that clock.
+    [[nodiscard]] virtual Result<void>
+    applicationUpdate(scene::World& world, const FixedUpdate& update, GameCommands& commands) = 0;
+    [[nodiscard]] virtual Result<ServiceState> serviceState(const scene::World& world) const = 0;
+    // Called on the prepared candidate before publication; reason belongs solely to the game.
+    [[nodiscard]] virtual Result<void> afterRestart(scene::World& world, std::uint32_t reason,
+                                                    GameCommands& commands) = 0;
     [[nodiscard]] virtual Result<void> fixedUpdate(scene::World& world,
                                                    const FixedUpdate& update) = 0;
     // Pure extraction of game-owned UI state; no simulation or widget state is advanced here.

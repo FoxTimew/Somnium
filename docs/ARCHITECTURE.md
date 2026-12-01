@@ -99,10 +99,12 @@ lecture retenue de « game/ et sandbox/ sont les seuls exécutables » : aucun
 Le sandbox iteration importe le moteur partagé et charge la publication du jeu ;
 il ne lie pas la bibliothèque statique du jeu. Les tests CPU statiques subsistent.
 
-Le contrat Gameplay emprunte World, les inputs et l’extent pendant fixedUpdate ;
+Le contrat Gameplay emprunte World, les inputs et l’extent pendant applicationUpdate
+(horloge d’application monotone) et fixedUpdate (simulation suspendable) ;
 `emitInterface(const World&, ui::Context&) const` extrait l’interface sans avancer
-la simulation. Aucun type renderer n’est visible du jeu. Cette révision porte
-l’ABI du module à 2 ; le contexte actif ajouté à `input::State` la porte à **3**.
+la simulation. `serviceState` projette pause/contexte depuis World ; `afterRestart`
+reçoit un candidat et un motif propre au jeu. Aucun type renderer n’est visible
+du jeu. Les hooks, commandes et usages audio portent l’ABI du module à **4**.
 Un module construit avec l’ancien contrat est refusé avant ses factories.
 Runtime → renderer est PRIVATE, vérifié au configure et par le scanner.
 
@@ -390,13 +392,17 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    événements différés du poll précédent et ceux du poll courant, dans cet ordre.
 3. Pour chaque pas fixe : demander le rejeu éventuel à platform, `input.advance(tick)`,
    appliquer les commandes d’iteration sur un World candidat.
-   En Jeu, appeler `World::beginStep`, ouvrir la collecte audio du tick,
-   `game.fixedUpdate(world,{seconds,tick,inputs,audio,extent})`, puis avancer les horloges
-   d’animation et des sources audio ; en Édition, mettre à jour seulement la caméra
-   d’outil. Après `World::propagate`, avancer les voix logiques, réconcilier les
+   En Jeu, ouvrir la collecte audio et appeler `applicationUpdate` ; valider son
+   lot de commandes, capturer/restaurer le départ ou appliquer pause/reprise.
+   Seulement si la simulation tourne et sans capture/restauration à cette frontière,
+   appeler `World::beginStep`, `fixedUpdate` avec le tick de simulation, puis avancer
+   les horloges d’animation et des sources. En Édition, mettre à jour la caméra
+   d’outil. Après `World::propagate`, avancer les voix logiques autorisées, réconcilier les
    sources par ID et émettre les sons ponctuels avec les positions monde finales.
    Seul game exécute déplacement, collisions, portes et caméra. Chaque transition
-   et impulsion n’est consommée qu’une fois.
+   et impulsion n’est consommée qu’une fois. Le contexte final est publié au pas
+   d’application suivant ; démarrage, restauration et échange de module réappliquent
+   la neutralité. Les détails transactionnels sont dans [GAME_SERVICES.md](GAME_SERVICES.md).
 4. SceneRendering prépare les nouveaux handles de Model et retire les ressources
    inutilisées avant enregistrement ; matrices, draws et scratch renderer sont réservés.
    UiRendering réconcilie les demandes de polices/images et leurs bindings GPU.
@@ -415,7 +421,8 @@ contrat Gameplay ; modèle, lumière, ambiant et fond proviennent du JSON.
    horloges et le fondu, échantillonner la pose puis produire monde joint × inverseBind
    dans les palettes de frame ; le transform du nœud mesh skinné est ignoré.
    Buffers pmr réutilisés ; renderer
-   ne voit jamais World. Un rejeu figé pour capture utilise alpha=1.
+   ne voit jamais World. Une pause de partie ou un rejeu figé utilise alpha=1 ;
+   la frontière de pause copie courant vers précédent sans finaliser un fondu.
 8. Enregistrer renderer puis UiRenderer dans RGBA16F : textures sRGB → facteur
    × (Lambert + ambiant), sortie scène bornée à [0,1], puis UI prémultipliée.
    Résoudre une seule fois vers SDR_LINEAR, dessiner debug_ui sur cette cible

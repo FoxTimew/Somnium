@@ -10,7 +10,9 @@ namespace somnium::scene {
 using Json = nlohmann::json;
 class DeserializeContext final {
   public:
-    explicit DeserializeContext(World& world) : m_world(world) {}
+    using IdentityRemap = std::map<std::string, std::string, std::less<>>;
+    explicit DeserializeContext(World& world, const IdentityRemap* remap = nullptr)
+        : m_world(world), m_remap(remap) {}
     using EntitySetter = std::function<Result<void>(World&, entt::entity, entt::entity)>;
     // Capture IDs/values, never component addresses: EnTT may move storage while loading.
     SOMNIUM_ENGINE_API void deferEntity(entt::entity owner, std::string field, std::string id,
@@ -36,6 +38,7 @@ class DeserializeContext final {
         EntitySetter setter;
     };
     World& m_world;
+    const IdentityRemap* m_remap;
     std::vector<Reference> m_references;
 };
 #if defined(SOMNIUM_ENABLE_ITERATION)

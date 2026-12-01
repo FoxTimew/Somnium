@@ -1,6 +1,7 @@
 // Reuses scene transactions for arbitrary engine and game component edits.
 // Unchanged interpolation histories survive; changed transform branches are teleported.
 #include "scene_editor.hpp"
+#include <format>
 
 namespace somnium::runtime {
 namespace {
@@ -54,6 +55,76 @@ Result<std::unique_ptr<World>> preserveHistory(const WorldSnapshot& before, Worl
     saved->temporal = history.dump();
     return restore(*saved, codecs, assets);
 }
+Result<EditedWorld> duplicate(const World& source, const CodecRegistry& codecs, const Json& command,
+                              AssetContext* assets, WorldSnapshot before) {
+    auto fields = requireFields(command, {"op", "id"});
+    if (!fields)
+        return tl::unexpected(fields.error());
+    auto id = readString(command, "id");
+    if (!id)
+        return tl::unexpected(id.error());
+    auto root = source.find(*id);
+    if (!root)
+        return tl::unexpected(root.error());
+    auto candidate = restore(before, codecs, assets);
+    if (!candidate)
+        return tl::unexpected(candidate.error());
+    auto& world = **candidate;
+    DeserializeContext::IdentityRemap remap;
+    // Enumerate the immutable source; structural writes affect only the candidate.
+    for (auto entity : source.traverse()) {
+        auto ancestor = entity;
+        while (ancestor != entt::null && ancestor != *root)
+            ancestor = source.registry().get<Hierarchy>(ancestor).parent;
+        if (ancestor == entt::null)
+            continue;
+        auto created = world.create();
+        if (!created)
+            return tl::unexpected(created.error());
+        remap.emplace(std::string(*source.id(entity)), std::string(*world.id(*created)));
+    }
+    DeserializeContext context(world, &remap);
+    for (const auto& [originalId, copiedId] : remap) {
+        const auto original = *source.find(originalId), copied = *world.find(copiedId);
+        for (const auto& [name, codec] : codecs.codecs()) {
+            if (!codec.contains(source, original))
+                continue;
+            auto data = codec.serialize(source, original);
+            if (!data)
+                return tl::unexpected(data.error());
+            auto decoded = codec.deserialize(world, copied, *data, context);
+            if (!decoded)
+                return invalid(
+                    std::format("Duplicate {}/{}: {}", originalId, name, decoded.error().message));
+        }
+    }
+    auto resolved = context.resolveEntities();
+    if (!resolved)
+        return tl::unexpected(resolved.error());
+    for (const auto& [originalId, copiedId] : remap)
+        for (const auto& [name, codec] : codecs.codecs()) {
+            const auto original = *source.find(originalId), copied = *world.find(copiedId);
+            if (!codec.captureTemporal || !codec.contains(source, original))
+                continue;
+            auto temporal = codec.captureTemporal(source, original);
+            if (!temporal)
+                return tl::unexpected(temporal.error());
+            auto restored = codec.restoreTemporal(world, copied, *temporal);
+            if (!restored)
+                return invalid(std::format("Duplicate history {}/{}: {}", originalId, name,
+                                           restored.error().message));
+        }
+    auto propagated = world.propagate();
+    if (!propagated)
+        return tl::unexpected(propagated.error());
+    auto saved = snapshot(world, codecs);
+    if (!saved)
+        return tl::unexpected(saved.error());
+    auto final = restore(*saved, codecs, assets);
+    if (!final)
+        return tl::unexpected(final.error());
+    return EditedWorld{std::move(*final), remap.at(*id), std::move(before)};
+}
 } // namespace
 Result<EditedWorld> editWorld(const scene::World& source, const scene::CodecRegistry& codecs,
                               const scene::Json& command, scene::AssetContext* assets) {
@@ -64,6 +135,8 @@ Result<EditedWorld> editWorld(const scene::World& source, const scene::CodecRegi
     auto before = snapshot(source, codecs);
     if (!before)
         return tl::unexpected(before.error());
+    if (*operation == "duplicate")
+        return duplicate(source, codecs, command, assets, std::move(*before));
     std::string selected;
     if (*operation == "create" || *operation == "delete" || *operation == "reparent") {
         auto fields = *operation == "create"

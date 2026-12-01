@@ -190,4 +190,6 @@ et renderer → titre et preuve lot 1 → **arrêt intermédiaire** → contexte
 services/pause/duplication → contenu/rejeu complet → documentation et fiche.
 Les bornes UI et nearest sont livrés au lot 1. Une seule instance de contexte,
 neutralité après bascule, pause par streams et capture explicite du départ sont
-acceptées dans les ADR et restent à implémenter après validation intermédiaire.
+livrées au lot 2 ; le parcours complet, les écrans de pause/fin et la fiche de jeu
+restent au lot 3. Le bilan de lot 2 consigne chaque durée de job et ses trois
+étapes les plus longues ; aucune preuve requise n'est déplacée sans accord.

@@ -2,7 +2,9 @@
 // Persistent IDs, fixed clocks and bounded requests survive complete World reconstruction.
 #include "allocation_probe.hpp"
 #include "fixtures.hpp"
+#include "play_session.hpp"
 #include "scene_audio.hpp"
+#include <algorithm>
 #include <doctest/doctest.h>
 #include <somnium/audio/native.hpp>
 #include <somnium/scene/audio.hpp>
@@ -53,7 +55,118 @@ struct Fixture {
         REQUIRE(service->refill(*world));
     }
 };
+struct RestartGame final : Gameplay {
+    Result<void> start(scene::World&, const StartContext&) override {
+        return {};
+    }
+    Result<void> applicationUpdate(scene::World&, const FixedUpdate&, GameCommands&) override {
+        return tl::unexpected(Error{ErrorCode::InvalidState, "Boundary-only restart fixture"});
+    }
+    Result<ServiceState> serviceState(const scene::World&) const override {
+        return ServiceState{};
+    }
+    Result<void> afterRestart(scene::World&, std::uint32_t, GameCommands& commands) override {
+        return commands.pause(false);
+    }
+    Result<void> fixedUpdate(scene::World&, const FixedUpdate&) override {
+        return tl::unexpected(Error{ErrorCode::InvalidState, "Restart must not simulate"});
+    }
+    Result<void> emitInterface(const scene::World&, ui::Context&) const override {
+        return tl::unexpected(Error{ErrorCode::InvalidState, "No interface in audio fixture"});
+    }
+    void stop(scene::World&) override {}
+};
 } // namespace
+TEST_CASE("Failed restart asset or codec leaves World requests and scene voices intact") {
+    for (bool badAsset : {false, true}) {
+        Fixture fixture;
+        RestartGame game;
+        auto mapping = input::Configuration::parse(R"({"version":2,"actions":[],"axes":[],
+            "contexts":[{"name":"Game","actions":[],"axes":[]}]})");
+        REQUIRE(mapping);
+        input::Input input(std::move(*mapping));
+        PlaySession play(fixture.world, game, fixture.codecs, input, &fixture.assets,
+                         fixture.service.get(), fixture.service.get());
+        REQUIRE(play.reset(0));
+        GameCommands capture;
+        REQUIRE(capture.captureInitial());
+        REQUIRE(play.apply(capture));
+        auto document = scene::Json::parse(play.initial()->canonical);
+        for (auto& entity : document["entities"])
+            if (entity["id"] == "source") {
+                auto& source = entity["components"]["somnium.AudioSource"];
+                if (badAsset)
+                    source["data"]["sound"] = "missing.wav";
+                else
+                    source["version"] = 999;
+            }
+        play.initial()->canonical = document.dump();
+        const auto* address = fixture.world.get();
+        const auto before = *scene::snapshot(*fixture.world, fixture.codecs);
+        const auto voice = fixture.service->sourceVoice("source");
+        const auto started = fixture.device->statistics().started;
+        GameCommands restart;
+        REQUIRE(restart.restart());
+        CHECK_FALSE(play.apply(restart));
+        CHECK(fixture.world.get() == address);
+        CHECK(scene::snapshot(*fixture.world, fixture.codecs)->canonical == before.canonical);
+        CHECK(scene::snapshot(*fixture.world, fixture.codecs)->temporal == before.temporal);
+        CHECK(*fixture.world->soundPath(fixture.sound) == "mono.wav");
+        CHECK(fixture.service->sourceVoice("source") == voice);
+        CHECK(fixture.device->statistics().started == started);
+        CHECK(fixture.sounds.manager.get(fixture.sound));
+        REQUIRE(fixture.service->stop());
+        fixture.world.reset();
+        CHECK_FALSE(fixture.sounds.manager.state(fixture.sound));
+    }
+}
+TEST_CASE("Paused scene audio keeps queues and gameplay clocks while interface events play") {
+    Fixture fixture;
+    fixture.step(0);
+    const auto voice = fixture.service->sourceVoice("source");
+    const auto queued = *audio::detail::Access::queuedFrames(*fixture.device, voice);
+    const auto before = *scene::snapshot(*fixture.world, fixture.codecs);
+    REQUIRE(fixture.service->pauseGameplay(true));
+    for (std::uint64_t tick = 1; tick <= 120; ++tick) {
+        REQUIRE(fixture.service->beginTick(tick));
+        if (tick == 1) {
+            SoundEvent event{fixture.sound, "source"};
+            event.spatial = false;
+            CHECK_FALSE(fixture.service->playOneShot(event));
+            event.usage = core::AudioUsage::Interface;
+            REQUIRE(fixture.service->playOneShot(event));
+        }
+        REQUIRE(fixture.service->completeStep(*fixture.world, core::kFixedStepSeconds, false));
+        REQUIRE(fixture.service->refill(*fixture.world));
+        CHECK(*audio::detail::Access::queuedFrames(*fixture.device, voice) == queued);
+    }
+    CHECK(fixture.device->statistics().started == 2);
+    CHECK(fixture.service->sourceVoice("source") == voice);
+    CHECK(scene::snapshot(*fixture.world, fixture.codecs)->canonical == before.canonical);
+    REQUIRE(fixture.service->pauseGameplay(false));
+    fixture.step(121);
+    CHECK(fixture.service->sourceVoice("source") == voice);
+    CHECK(fixture.device->statistics().underruns == 0);
+}
+TEST_CASE("Scene restart preserves current interface requests and application gain mute") {
+    Fixture fixture;
+    REQUIRE(fixture.device->setSettings({.25F, true}));
+    REQUIRE(fixture.service->beginTick(0));
+    SoundEvent event{fixture.sound, "source"};
+    event.spatial = false;
+    event.usage = core::AudioUsage::Interface;
+    REQUIRE(fixture.service->playOneShot(event));
+    const auto oldVoice = fixture.service->sourceVoice("source");
+    REQUIRE(fixture.service->restart(*fixture.world, true));
+    REQUIRE(fixture.service->completeStep(*fixture.world, core::kFixedStepSeconds, false));
+    CHECK(fixture.service->sourceVoice("source") != oldVoice);
+    CHECK(fixture.device->statistics().started == 3);
+    CHECK(fixture.device->settings() == audio::Settings{.25F, true});
+    REQUIRE(fixture.service->beginTick(1));
+    fixture.service->cancelTick();
+    REQUIRE(fixture.service->beginTick(2));
+    REQUIRE(fixture.service->completeStep(*fixture.world, core::kFixedStepSeconds, false));
+}
 TEST_CASE("Scene audio retains voice generation and queue through an identical restored World") {
     Fixture fixture;
     for (std::uint64_t tick = 0; tick < 120; ++tick)

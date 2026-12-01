@@ -71,6 +71,7 @@ def main():
             prefix.with_suffix(suffix).unlink(missing_ok=True)
         command = [str(executable), "--mode", "edit", "--backend", args.backend,
                    "--source-root", str(source), "--scene", "scenes/courtyard.json",
+                   "--input", "input/courtyard.json",
                    "--editor-replay", "replays/iteration-editor.json",
                    "--replay", "replays/iteration-input.json",
                    "--capture-step", str(steps), "--capture-output", str(prefix),
@@ -141,6 +142,50 @@ def main():
                 raise RuntimeError(f"Iteration image comparison failed: {comparisons[-1]}")
         report["comparisons"] = comparisons
         report["saved_sha256"] = hashlib.sha256(scene_path.read_bytes()).hexdigest()
+        # A real authored Door owns the pivot reference; the editor has no game-specific remap.
+        scene_path.write_bytes(original)
+        original_scene = json.loads(original)
+        original_door = next(e for e in original_scene["entities"] if e["id"] == "door-west")
+        copied_id = "runtime:" + format(original_scene["nextId"], "016x")
+        moved = dict(original_door["components"]["somnium.Transform"]["data"])
+        moved["position"] = [0, 0, 2]
+        duplicate_commands = [
+            {"step": 0, "command": {"op": "duplicate", "id": "door-west"}},
+            {"step": 1, "command": {"op": "set", "id": copied_id,
+                                    "component": "somnium.Transform", "data": moved}},
+            {"step": 2, "command": {"op": "undo"}},
+            {"step": 3, "command": {"op": "undo"}},
+            {"step": 4, "command": {"op": "redo"}},
+            {"step": 5, "command": {"op": "redo"}},
+            {"step": 6, "command": {"op": "save"}}]
+        for name, steps in [("door-duplicated", 2), ("door-undone", 4), ("door-redone", 7)]:
+            scene_path.write_bytes(original)
+            capture(name, steps, duplicate_commands)
+        duplicated = traces["door-duplicated"]["final"]
+        copied_entities = {e["id"]: e for e in json.loads(duplicated)["entities"]}
+        copied = copied_entities[copied_id]
+        pivot_id = copied["components"]["game.Door"]["data"]["pivot"]
+        if pivot_id == original_door["components"]["game.Door"]["data"]["pivot"]:
+            raise RuntimeError("Duplicated Door still references the original pivot")
+        if copied_entities[pivot_id]["components"]["somnium.Hierarchy"]["data"]["parent"] != copied_id:
+            raise RuntimeError("Duplicated pivot is not parented to its Door")
+        leaves = [e for e in copied_entities.values()
+                  if e["components"]["somnium.Hierarchy"]["data"]["parent"] == pivot_id]
+        if len(leaves) != 1 or "somnium.MeshRenderer" not in leaves[0]["components"]:
+            raise RuntimeError("Duplicated pivot does not own its rendered door leaf")
+        if traces["door-undone"]["final"] != traces["door-undone"]["initial"]:
+            raise RuntimeError("Undo did not restore the courtyard before duplication")
+        if traces["door-redone"]["final"] != duplicated or traces["door-redone"]["dirty"]:
+            raise RuntimeError("Redo/save did not restore the duplicated door")
+        if scene_path.read_text(encoding="utf-8") != duplicated:
+            raise RuntimeError("Saved duplicate differs from its canonical World")
+        equal = differences(output / "door-duplicated.png", output / "door-redone.png", scenario["scene_region"])
+        changed = differences(output / "door-duplicated.png", output / "door-undone.png", scenario["scene_region"])
+        if equal != 0 or changed < scenario["minimum_edited_pixels"]:
+            raise RuntimeError("Duplicate/undo/redo did not reproduce the rendered door")
+        report["duplicate"] = {"door": copied_id, "pivot": pivot_id, "mesh": leaves[0]["id"],
+                               "redo_different_pixels": equal, "undo_different_pixels": changed,
+                               "canonical_sha256": hashlib.sha256(duplicated.encode()).hexdigest()}
         report["status"] = "validé"
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         report["reason"] = str(error)

@@ -27,6 +27,16 @@ Result<const GameSession*> session(const scene::World& world) {
 Result<void> SandboxGame::prepareInterface(const scene::World& world,
                                            const input::Configuration& mapping) {
     m_session.clear();
+    m_menuContext = m_gameContext = input::ContextId{0};
+    if (mapping.contexts().size() > 1) {
+        auto menu = mapping.context("Menu"), game = mapping.context("Game");
+        if (!menu)
+            return tl::unexpected(menu.error());
+        if (!game)
+            return tl::unexpected(game.error());
+        m_menuContext = *menu;
+        m_gameContext = *game;
+    }
     auto value = session(world);
     if (!value)
         return tl::unexpected(value.error());
@@ -57,6 +67,40 @@ Result<void> SandboxGame::prepareInterface(const scene::World& world,
         return tl::unexpected(click.error());
     m_uiControls = {*previous, *next, *activate, *click};
     return {};
+}
+Result<runtime::ServiceState> SandboxGame::serviceState(const scene::World& world) const {
+    auto value = session(world);
+    if (!value)
+        return tl::unexpected(value.error());
+    const bool paused = *value && (*value)->screen != Screen::Playing;
+    return runtime::ServiceState{paused, paused ? m_menuContext : m_gameContext};
+}
+Result<void> SandboxGame::applicationUpdate(scene::World& world, const runtime::FixedUpdate& update,
+                                            runtime::GameCommands& commands) {
+    if (!m_running || update.tick != update.inputs.step)
+        return invalid("Invalid application lifecycle or input tick");
+    auto before = serviceState(world);
+    if (!before)
+        return tl::unexpected(before.error());
+    auto updated = updateInterface(world, update);
+    if (!updated)
+        return tl::unexpected(updated.error());
+    auto after = serviceState(world);
+    if (!after)
+        return tl::unexpected(after.error());
+    if (before->paused && !after->paused)
+        return commands.captureInitial();
+    return {};
+}
+Result<void> SandboxGame::afterRestart(scene::World& world, std::uint32_t reason,
+                                       runtime::GameCommands& commands) {
+    if (reason != 0)
+        return invalid("Unknown restart reason");
+    auto state = serviceState(world);
+    if (!state)
+        return tl::unexpected(state.error());
+    auto paused = commands.pause(state->paused);
+    return paused ? commands.context(state->context) : paused;
 }
 Result<bool> SandboxGame::updateInterface(scene::World& world, const runtime::FixedUpdate& update) {
     if (m_session.empty())

@@ -17,6 +17,12 @@ class SOMNIUM_ENGINE_TYPE ReloadableGame final : public Gameplay {
                                                         const StartContext&) override;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> fixedUpdate(scene::World&,
                                                               const FixedUpdate&) override;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void>
+    applicationUpdate(scene::World&, const FixedUpdate&, GameCommands&) override;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<ServiceState>
+    serviceState(const scene::World&) const override;
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<void> afterRestart(scene::World&, std::uint32_t,
+                                                               GameCommands&) override;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> emitInterface(const scene::World&,
                                                                 ui::Context&) const override;
     SOMNIUM_ENGINE_API void stop(scene::World&) override;
@@ -26,7 +32,7 @@ class SOMNIUM_ENGINE_TYPE ReloadableGame final : public Gameplay {
     replace(std::unique_ptr<scene::World>& world, const StartContext& context, bool playing,
             scene::AssetContext* assets,
             std::span<const scene::WorldSnapshot* const> preserved = {},
-            std::string_view publication = {});
+            std::string_view publication = {}, scene::WorldSnapshot* initial = nullptr);
     [[nodiscard]] SOMNIUM_ENGINE_API bool usable() const;
     [[nodiscard]] SOMNIUM_ENGINE_API std::size_t imageCount() const;
     [[nodiscard]] SOMNIUM_ENGINE_API std::size_t retainedBytes() const;

@@ -109,6 +109,7 @@ int main(int argc, char** argv) {
     auto replay = must(platform::InputReplay::load(reader, "replays/courtyard.json"));
     must(game->start(*world, {inputs.configuration(), 0, &audio}));
     const auto initial = must(scene::snapshot(*world, game->codecs()));
+    auto restartInitial = initial;
     std::vector<assets::AssetHandle<assets::Model>> handles;
     for (auto entity : world->traverse())
         if (const auto* mesh = world->registry().try_get<MeshRenderer>(entity))
@@ -150,8 +151,14 @@ int main(int argc, char** argv) {
     check(progress > 0 && progress < 1, "replay must exchange a partially open door");
     const scene::WorldSnapshot* preserved[] = {&initial, &before};
     must(game->replace(world, {inputs.configuration(), tick, &audio}, true, &assets, preserved,
-                       "v2.json"));
+                       "v2.json", &restartInitial));
     equal(before, *world, *game);
+    {
+        auto restoredInitial = must(scene::restore(restartInitial, game->codecs(), &assets));
+        equal(initial, *restoredInitial, *game);
+        check(position(*restoredInitial) != position(*world),
+              "module exchange recaptured current progression as the initial game");
+    }
     const auto v2 = character(*game);
     std::printf("GAME_TYPES v1=%u/%zu v2=%u/%zu\n", v1.id, v1.size, v2.id, v2.size);
     check(v1.id != v2.id && v1.size != v2.size, "v2 must change type identity and layout");
@@ -167,14 +174,18 @@ int main(int argc, char** argv) {
     check(std::abs(distance - .1F) < .00002F, "v2 movement constant was not applied");
     scene::Json failures = scene::Json::array();
     auto reject = [&](std::string_view manifest, ErrorCode code) {
+        const auto initialBefore = restartInitial;
         const auto state = must(scene::snapshot(*world, game->codecs()));
         const auto inputBefore = inputs.state();
         const auto axes = std::vector<float>(inputBefore.axes.begin(), inputBefore.axes.end());
         auto result = game->replace(world, {inputs.configuration(), tick, &audio}, true, &assets,
-                                    preserved, manifest);
+                                    preserved, manifest, &restartInitial);
         check(!result && result.error().code == code, "candidate failure category was unexpected");
         check(game->usable(), "old gameplay was not resumed");
         equal(state, *world, *game);
+        check(restartInitial.canonical == initialBefore.canonical &&
+                  restartInitial.temporal == initialBefore.temporal,
+              "failed module exchange changed the initial game snapshot");
         check(inputs.state().step == inputBefore.step &&
                   std::equal(axes.begin(), axes.end(), inputs.state().axes.begin()),
               "input state changed during rejection");
@@ -241,7 +252,8 @@ int main(int argc, char** argv) {
     const std::array events{pointer, click};
     must(titleInputs.enqueue(events));
     auto titleState = must(titleInputs.advance(0));
-    must(game->fixedUpdate(*world, {1. / 60., 0, titleState, &audio}));
+    runtime::GameCommands titleCommands;
+    must(game->applicationUpdate(*world, {1. / 60., 0, titleState, &audio}, titleCommands));
     const auto sessionData = [&] {
         const auto* codec = game->codecs().find("game.GameSession");
         check(codec != nullptr, "GameSession codec disappeared");
@@ -252,17 +264,31 @@ int main(int argc, char** argv) {
     const auto fontHandle = world->requestedFonts().front();
     const auto titleBefore = must(scene::snapshot(*world, game->codecs()));
     const scene::WorldSnapshot* titlePreserved[] = {&titleBefore};
-    must(game->replace(world, {titleInputs.configuration(), 1, &audio}, true, &assets,
+    must(game->replace(world, {titleInputs.configuration(), 0, &audio}, true, &assets,
                        titlePreserved, "v2.json"));
     equal(titleBefore, *world, *game);
     check(world->requestedFonts().front() == fontHandle && bool(fonts.get(fontHandle)),
           "module exchange did not retain the title font lease");
+    must(titleInputs.requestContext(must(game->serviceState(*world)).context, true));
     click.down = false;
     click.step = 1;
     must(titleInputs.enqueue(std::span(&click, 1)));
     titleState = must(titleInputs.advance(1));
-    must(game->fixedUpdate(*world, {1. / 60., 1, titleState, &audio}));
-    check(sessionData()["screen"] == "playing", "armed click did not survive module exchange");
+    titleCommands = {};
+    must(game->applicationUpdate(*world, {1. / 60., 1, titleState, &audio}, titleCommands));
+    check(sessionData()["screen"] == "title" && sessionData()["controls"]["armed"] == 0,
+          "module projection did not neutralize the previously armed click");
+    for (std::uint64_t appStep = 2; appStep <= 3; ++appStep) {
+        click.step = appStep;
+        click.down = appStep == 2;
+        must(titleInputs.enqueue(std::span(&click, 1)));
+        titleState = must(titleInputs.advance(appStep));
+        titleCommands = {};
+        must(game->applicationUpdate(*world, {1. / 60., appStep, titleState, &audio},
+                                     titleCommands));
+    }
+    check(titleCommands.capturesInitial(), "title confirmation did not capture the departure");
+    check(sessionData()["screen"] == "playing", "fresh click failed after module neutralization");
     game->stop(*world);
     world = must(scene::restore(editing, game->codecs(), &assets));
     check(!fonts.state(fontHandle), "title font request leaked after scene unload");
@@ -287,6 +313,8 @@ int main(int argc, char** argv) {
                        {"partial_door", progress},
                        {"animation_fade_preserved", true},
                        {"title_click_and_font_lease_preserved", true},
+                       {"title_click_neutralized_on_module_projection", true},
+                       {"initial_game_snapshot_migrated_without_progression", true},
                        {"v2_step_distance", distance},
                        {"cycles", 8},
                        {"retained_images", imageCount},

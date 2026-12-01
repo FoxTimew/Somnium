@@ -2,6 +2,7 @@
 // Paired wall-time measurements include identical blocking readback, never GPU timestamps.
 #include "allocation_probe.hpp"
 #include "audio_recorder.hpp"
+#include "play_session.hpp"
 #include "scene_rendering.hpp"
 #include "ui_rendering.hpp"
 #include <algorithm>
@@ -72,6 +73,8 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
             game.stop(world);
         }
     } stop{game, **world};
+    runtime::PlaySession play(*world, game, codecs, input, &assets, &audio);
+    SOMNIUM_TEST_TRY(services, play.reset(0));
     SOMNIUM_TEST_TRY(propagated, (*world)->propagate());
     SOMNIUM_TEST_TRY(linearRenderer,
                      renderer::Renderer::create(device, *reader, gpu::ColorFormat::Rgba16Float));
@@ -121,13 +124,11 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
     };
     const auto advance = [&]() -> Result<void> {
         SOMNIUM_TEST_TRY(state, input.advance(tick));
-        (*world)->beginStep();
         audio.tick = tick;
         audio.collecting = true;
-        SOMNIUM_TEST_TRY(updated, game.fixedUpdate(**world, {core::kFixedStepSeconds, tick, *state,
-                                                             &audio, extent}));
+        SOMNIUM_TEST_TRY(updated,
+                         play.step({core::kFixedStepSeconds, tick, *state, &audio, extent}));
         audio.collecting = false;
-        SOMNIUM_TEST_TRY(animated, scene::advanceAnimations(**world, core::kFixedStepSeconds));
         SOMNIUM_TEST_TRY(transformed, (*world)->propagate());
         ++tick;
         return {};

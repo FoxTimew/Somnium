@@ -130,7 +130,10 @@ build/debug/bin/sandbox --scene scenes/title.json --input input/title.json --wid
 Entrée, E ou bouton A confirme « Jouer » ; clic gauche sur le bouton également.
 Flèches haut/bas et croix directionnelle pilotent la sélection. Fenêtre minimale
 960×540 ; échelles entières 1 à 4, atlas natifs et ancres sur la taille réelle.
-Le titre n’implémente pas encore pause, Quitter ou les autres écrans des lots 2/3.
+Les [services de partie](docs/GAME_SERVICES.md) fournissent pause sélective,
+recommencement et sortie ; les écrans complets et le scénario par défaut arrivent
+au lot 3. En iteration, **Duplicate subtree** copie une porte et ses références
+internes, avec annulation/rétablissement et enregistrement.
 
 | Commande | Clavier/souris physiques | Manette |
 | --- | --- | --- |

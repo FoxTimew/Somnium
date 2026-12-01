@@ -2,6 +2,7 @@
 // Emitters use persistent scene identities; ordinals distinguish events within one tick.
 #pragma once
 #include <somnium/assets/sound.hpp>
+#include <somnium/core/audio_usage.hpp>
 
 namespace somnium::runtime {
 struct SoundEvent {
@@ -10,6 +11,7 @@ struct SoundEvent {
     std::uint32_t ordinal = 0;
     float gain = 1, minDistance = 1, maxDistance = 20;
     bool spatial = true;
+    core::AudioUsage usage = core::AudioUsage::Gameplay;
 };
 class AudioCommands {
   public:

@@ -1,5 +1,5 @@
-<!-- Contrats de l’interface immédiate et des preuves du lot 1 de phase 6.
-     Les écrans complets et services de partie restent dans les lots suivants. -->
+<!-- Contrats de l’interface immédiate et des preuves de phase 6.
+     Les écrans complets du premier jouable sont livrés au lot 3. -->
 # Interface de jeu et composition
 
 L’interface de jeu existe dans tous les presets. `ui` dépend de core/input/assets,
@@ -9,9 +9,9 @@ neutres. Aucun ImGui, SDL ou handle GPU dans le jeu ou le module ui.
 ## Émission et état
 
 `Gameplay::emitInterface(const World&, ui::Context&) const` décrit panneaux,
-images, labels et boutons depuis World. L’ajout de l’UI portait l’ABI à 2 ;
-le contexte actif dans `input::State` la porte ensuite à 3.
-`fixedUpdate` reçoit aussi l’extent pour employer les mêmes rectangles au hit-test.
+images, labels et boutons depuis World. Les hooks de services portent l’ABI à 4.
+`applicationUpdate` reçoit l’extent pour employer les mêmes rectangles au hit-test,
+même quand la simulation et son `fixedUpdate` sont suspendus.
 Runtime réémet après les pas fixes ou un changement d’extent ; la liste précédente
 reste utilisable entre deux pas. Émission et rendu ne modifient aucun état de jeu.
 
@@ -27,8 +27,9 @@ v1, avec Entrée/E/A pour confirmer, haut/bas/croix directionnelle pour naviguer
 et clic gauche. La confirmation consomme ce pas avant les interactions de porte.
 La scène `scenes/title.json` dérive de la cour par
 `python tools/assets/generate_title.py --confirm-regeneration` ; `--verify`
-contrôle ses sources en CTest. Aucun changement de scène, pause ou Quitter n’est
-introduit avant le lot 2 ; le parcours complet appartient au lot 3.
+contrôle ses sources en CTest. Les [services du lot 2](GAME_SERVICES.md) figent la
+simulation au titre et capturent le départ avant son premier pas ; le parcours
+complet et les boutons de pause/fin appartiennent au lot 3.
 
 ## Layout, interaction et bornes
 

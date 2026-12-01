@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "preset": "iteration",
+  "binary_sha256": "eb369375ed5eeebccbfb2a1e8f26a9806e03357c72fde547958dda2c54f312f3",
+  "report_sha256": "9b85dc37d8ba2d617573e4cabbbc160ce9f91fe3ffbb6ee91fa0cd0562b80f06",
+  "scope": "SDL atomic stream binding and postmix; not acoustic output"
+}

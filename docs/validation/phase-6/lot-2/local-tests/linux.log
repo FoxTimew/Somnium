@@ -1,0 +1,256 @@
+-- Found Python3: /home/foxti/somnium-ci/tools/python/bin/python3 (found suitable version "3.12.12", minimum required is "3.12") found components: Interpreter
+-- dynamic libasound -> libasound.so.2
+-- Checking for module 'jack'
+--   Package 'jack', required by 'virtual:world', not found
+-- Checking for module 'libpipewire-0.3>=0.3.44'
+--   Package 'libpipewire-0.3', required by 'virtual:world', not found
+-- Checking for module 'libpulse>=0.9.15'
+--   Found libpulse, version 16.1
+-- dynamic libpulse -> libpulse.so.0
+-- Checking for module 'sndio'
+--   Package 'sndio', required by 'virtual:world', not found
+-- dynamic libX11 -> libX11.so.6
+-- dynamic libXext -> libXext.so.6
+-- dynamic libXcursor -> libXcursor.so.1
+-- dynamic libXi -> libXi.so.6
+-- dynamic libXfixes -> libXfixes.so.3
+-- dynamic libXrandr -> libXrandr.so.2
+-- dynamic libXrender -> libXrender.so.1
+-- dynamic libXss -> libXss.so.1
+-- dynamic libXtst -> libXtst.so.6
+-- Checking for module 'fribidi'
+--   Package 'fribidi', required by 'virtual:world', not found
+-- Checking for module 'libthai'
+--   Package 'libthai', required by 'virtual:world', not found
+-- Checking for module 'libdrm'
+--   Package 'libdrm', required by 'virtual:world', not found
+-- Checking for module 'gbm'
+--   Package 'gbm', required by 'virtual:world', not found
+-- dynamic libudev -> libudev.so.1
+-- Checking for one of the modules 'dbus-1;dbus'
+-- Checking for one of the modules 'ibus-1.0;ibus'
+-- Checking for one of the modules 'liburing-ffi'
+-- Checking for module 'libusb-1.0>=1.0.16'
+--   Package 'libusb-1.0', required by 'virtual:world', not found
+-- Could NOT find LibUSB (missing: LibUSB_LIBRARY LibUSB_INCLUDE_PATH) (found version "LibUSB_VERSION-NOTFOUND")
+-- 
+-- SDL3 was configured with the following options:
+-- 
+-- Platform: Linux-6.18.33.2-microsoft-standard-WSL2
+-- 64-bit:   TRUE
+-- Compiler: /usr/bin/clang-18
+-- Revision: SDL-3.4.18-HEAD-HASH-NOTFOUND
+-- Vendor:   
+-- 
+-- Subsystems:
+--   Audio:    ON
+--   Video:    ON
+--   GPU:      ON
+--   Render:   ON
+--   Camera:   ON
+--   Joystick: ON
+--   Haptic:   ON
+--   Hidapi:   ON
+--   Power:    ON
+--   Sensor:   ON
+--   Dialog:   ON
+--   Tray:     ON
+-- 
+-- Options:
+--   SDL_ALSA                    (Wanted: ON): ON
+--   SDL_ALSA_SHARED             (Wanted: ON): ON
+--   SDL_ALTIVEC                 (Wanted: OFF): OFF
+--   SDL_ARMNEON                 (Wanted: OFF): OFF
+--   SDL_ASAN                    (Wanted: OFF): OFF
+--   SDL_ASSEMBLY                (Wanted: ON): ON
+--   SDL_ASSERTIONS              (Wanted: auto): auto
+--   SDL_AVX                     (Wanted: ON): ON
+--   SDL_AVX2                    (Wanted: ON): ON
+--   SDL_AVX512F                 (Wanted: ON): ON
+--   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_CCACHE                  (Wanted: OFF): OFF
+--   SDL_CLANG_TIDY              (Wanted: OFF): OFF
+--   SDL_CLOCK_GETTIME           (Wanted: ON): ON
+--   SDL_COCOA                   (Wanted: OFF): OFF
+--   SDL_DBUS                    (Wanted: ON): OFF
+--   SDL_DEPS_SHARED             (Wanted: ON): OFF
+--   SDL_DIRECTX                 (Wanted: OFF): OFF
+--   SDL_DISKAUDIO               (Wanted: ON): ON
+--   SDL_DLOPEN_NOTES            (Wanted: ON): ON
+--   SDL_DUMMYAUDIO              (Wanted: ON): ON
+--   SDL_DUMMYCAMERA             (Wanted: ON): ON
+--   SDL_DUMMYVIDEO              (Wanted: ON): ON
+--   SDL_EXAMPLES                (Wanted: OFF): OFF
+--   SDL_EXAMPLES_LINK_SHARED    (Wanted: ON): OFF
+--   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_FRIBIDI                 (Wanted: ON): OFF
+--   SDL_FRIBIDI_SHARED          (Wanted: ON): OFF
+--   SDL_GCC_ATOMICS             (Wanted: ON): ON
+--   SDL_HIDAPI                  (Wanted: ON): ON
+--   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB           (Wanted: ON): OFF
+--   SDL_HIDAPI_LIBUSB_SHARED    (Wanted: ON): OFF
+--   SDL_IBUS                    (Wanted: ON): OFF
+--   SDL_INSTALL                 (Wanted: OFF): OFF
+--   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+--   SDL_JACK                    (Wanted: ON): OFF
+--   SDL_JACK_SHARED             (Wanted: ON): OFF
+--   SDL_KMSDRM                  (Wanted: ON): OFF
+--   SDL_KMSDRM_SHARED           (Wanted: ON): OFF
+--   SDL_LASX                    (Wanted: OFF): OFF
+--   SDL_LIBC                    (Wanted: ON): ON
+--   SDL_LIBICONV                (Wanted: OFF): OFF
+--   SDL_LIBTHAI                 (Wanted: ON): OFF
+--   SDL_LIBTHAI_SHARED          (Wanted: ON): OFF
+--   SDL_LIBUDEV                 (Wanted: ON): ON
+--   SDL_LIBURING                (Wanted: ON): OFF
+--   SDL_LSX                     (Wanted: OFF): OFF
+--   SDL_METAL                   (Wanted: OFF): OFF
+--   SDL_MMX                     (Wanted: ON): ON
+--   SDL_OFFSCREEN               (Wanted: ON): ON
+--   SDL_OPENGL                  (Wanted: ON): ON
+--   SDL_OPENGLES                (Wanted: ON): ON
+--   SDL_OPENVR                  (Wanted: OFF): OFF
+--   SDL_OSS                     (Wanted: OFF): OFF
+--   SDL_PIPEWIRE                (Wanted: ON): OFF
+--   SDL_PIPEWIRE_SHARED         (Wanted: ON): OFF
+--   SDL_PTHREADS                (Wanted: ON): ON
+--   SDL_PTHREADS_SEM            (Wanted: ON): ON
+--   SDL_PULSEAUDIO              (Wanted: ON): ON
+--   SDL_PULSEAUDIO_SHARED       (Wanted: ON): ON
+--   SDL_RENDER_D3D              (Wanted: OFF): OFF
+--   SDL_RENDER_D3D11            (Wanted: OFF): OFF
+--   SDL_RENDER_D3D12            (Wanted: OFF): OFF
+--   SDL_RENDER_GPU              (Wanted: ON): ON
+--   SDL_RENDER_METAL            (Wanted: OFF): OFF
+--   SDL_RENDER_VULKAN           (Wanted: ON): ON
+--   SDL_ROCKCHIP                (Wanted: OFF): OFF
+--   SDL_RPATH                   (Wanted: ON): ON
+--   SDL_RPI                     (Wanted: OFF): OFF
+--   SDL_SNDIO                   (Wanted: ON): OFF
+--   SDL_SNDIO_SHARED            (Wanted: ON): OFF
+--   SDL_SSE                     (Wanted: ON): ON
+--   SDL_SSE2                    (Wanted: ON): ON
+--   SDL_SSE3                    (Wanted: ON): ON
+--   SDL_SSE4_1                  (Wanted: ON): ON
+--   SDL_SSE4_2                  (Wanted: ON): ON
+--   SDL_SYSTEM_ICONV            (Wanted: ON): ON
+--   SDL_TESTS                   (Wanted: OFF): OFF
+--   SDL_TESTS_LINK_SHARED       (Wanted: ON): OFF
+--   SDL_UNINSTALL               (Wanted: OFF): OFF
+--   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+--   SDL_VIVANTE                 (Wanted: OFF): OFF
+--   SDL_VULKAN                  (Wanted: ON): ON
+--   SDL_WASAPI                  (Wanted: OFF): OFF
+--   SDL_WAYLAND                 (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR        (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: OFF): OFF
+--   SDL_WAYLAND_SHARED          (Wanted: OFF): OFF
+--   SDL_X11                     (Wanted: ON): ON
+--   SDL_X11_SHARED              (Wanted: ON): ON
+--   SDL_X11_XCURSOR             (Wanted: ON): ON
+--   SDL_X11_XDBE                (Wanted: ON): ON
+--   SDL_X11_XFIXES              (Wanted: ON): ON
+--   SDL_X11_XINPUT              (Wanted: ON): ON
+--   SDL_X11_XRANDR              (Wanted: ON): ON
+--   SDL_X11_XSCRNSAVER          (Wanted: ON): ON
+--   SDL_X11_XSHAPE              (Wanted: ON): ON
+--   SDL_X11_XSYNC               (Wanted: ON): ON
+--   SDL_X11_XTEST               (Wanted: ON): ON
+--   SDL_XINPUT                  (Wanted: OFF): OFF
+-- 
+--  Build Shared Library: ON
+--  Build Static Library: OFF
+-- 
+-- Enabled backends:
+--   Video drivers: dummy offscreen x11(dynamic)
+--   X11 libraries: xcursor xdbe xfixes xinput2 xrandr xscrnsaver xshape xsync xtest
+--   Render drivers: gpu ogl ogl_es2 vulkan
+--   GPU drivers: vulkan
+--   Audio drivers: alsa(dynamic) disk dummy pulseaudio(dynamic)
+--   Joystick drivers: hidapi linux virtual
+--   Camera drivers: dummy v4l2
+-- 
+-- If something was not detected, although the libraries
+-- were installed, then make sure you have set the
+-- CMAKE_C_FLAGS and CMAKE_PREFIX_PATH CMake variables correctly.
+-- 
+-- CPM: Adding package SDL@ (release-3.4.18 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/sdl/5afb)
+-- GLM: Version 1.0.3
+-- GLM: Disable -Wc++98-compat warnings
+-- GLM: Build with C++ features auto detection
+-- CPM: Adding package glm@1.0.3 (1.0.3 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/glm/cb33)
+-- CPM: Adding package EnTT@4.0.0 (v4.0.0 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/entt/3007)
+-- Using the multi-header code from /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/json/b88ca108e0b5a597e859a21658d11fa5f1feb410/include/
+-- CPM: Adding package json@3.12.0 (v3.12.0 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/json/b88ca108e0b5a597e859a21658d11fa5f1feb410)
+-- Build spdlog: 1.17.0
+-- Build type: Debug
+-- CPM: Adding package spdlog@1.17.0 (v1.17.0 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/spdlog/7d8f)
+-- CPM: Adding package expected@1.3.1 (v1.3.1 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/expected/e88a)
+-- CPM: Adding package doctest@2.5.3 (v2.5.3 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/doctest/a12c)
+-- CPM: Adding package cgltf@1.15 (v1.15 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/cgltf/3eb9)
+-- CPM: Adding package stb@0 (a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/stb/8b2b)
+-- CPM: Adding package imgui@1.93.0 (v1.93.0 at /home/foxti/somnium-ci/cache/cpm/bf5604361ceb496736beac9a/imgui/c9ff)
+-- Found Python3: /home/foxti/somnium-ci/tools/python/bin/python3 (found version "3.12.12") found components: Interpreter
+-- Configuring done (0.8s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/foxti/somnium-ci/runs/phase6-font-check/build/debug
+[0/2] Re-checking globbed directories...
+[1/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[2/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[3/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[4/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[5/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[6/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[7/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/bin/python3 /home/foxti/somnium-ci/runs/phase6-font-check/build/source/cmake/../tools/shaders/publish.py --name model --output /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders/model.program.json --stage vertex=/home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelVertex.vsMain.vert.json --stage lambert=/home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelFragment.psMain.frag.json --stage ambient=/home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelAmbient.psMain.frag.json --stage skinned=/home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/modelSkinned.vsMain.vert.json
+Published model: 6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208
+[8/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/bin/python3 /home/foxti/somnium-ci/runs/phase6-font-check/build/source/cmake/../tools/shaders/publish.py --name ui --output /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders/ui.program.json --stage vertex=/home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiVertex.vsMain.vert.json --stage fragment=/home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/uiFragment.psMain.frag.json
+Published ui: 63a83425519b89ba5ae96fa27df3ac331d2f8a1f11b669283853644c8178c84c
+[9/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiGreen.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiGreen.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiGreen.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiGreen.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiGreen.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiGreen.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[10/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiLayout.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiLayout.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiLayout.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiLayout.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiLayout.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadUiLayout.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[11/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadSkinLayout.vsMain.vert.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadSkinLayout.vsMain.vert.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadSkinLayout.vsMain.vert.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadSkinLayout.vsMain.vert.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadSkinLayout.vsMain.vert.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadSkinLayout.vsMain.vert.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[12/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRed.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRed.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRed.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRed.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRed.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRed.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[13/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRedAmbient.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRedAmbient.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRedAmbient.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRedAmbient.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRedAmbient.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadRedAmbient.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[14/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E make_directory /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadLayout.psMain.frag.spv /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadLayout.psMain.frag.dxil /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadLayout.psMain.frag.msl /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadLayout.psMain.frag.reflect.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadLayout.psMain.frag.layout.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders && /home/foxti/somnium-ci/tools/python/lib/python3.12/site-packages/cmake/data/bin/cmake -E copy_if_different /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/engine/renderer/shaders/Debug/reloadLayout.psMain.frag.json /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/assets/shaders
+[15/33] Building CXX object engine/audio/CMakeFiles/somnium_audio_tests.dir/tests/audio_tests.cpp.o
+[16/33] Building CXX object CMakeFiles/somnium_engine_shared.dir/engine/runtime/src/module_abi.cpp.o
+[17/33] Building CXX object engine/runtime/CMakeFiles/somnium_runtime.dir/src/play_session.cpp.o
+[18/33] Building CXX object engine/runtime/CMakeFiles/somnium_runtime.dir/src/engine.cpp.o
+[19/33] Building CXX object engine/runtime/CMakeFiles/somnium_runtime.dir/src/gameplay_reload.cpp.o
+[20/33] Linking CXX static library engine/runtime/libsomnium_runtime.a
+[21/33] Linking CXX shared library bin/libsomnium_engine_shared.so
+[22/33] Linking CXX executable bin/somnium_audio_tests
+[23/33] Building CXX object engine/runtime/CMakeFiles/somnium_play_session_tests.dir/tests/play_session_tests.cpp.o
+[24/33] Linking CXX executable bin/somnium_play_session_tests
+[25/33] Building CXX object game/CMakeFiles/somnium_game_module.dir/src/module_entry.cpp.o
+[26/33] Linking CXX shared module bin/libsomnium_game_module.so
+[27/33] Linking CXX executable bin/somnium_gameplay_tests
+[28/33] Linking CXX executable bin/somnium_editor_tests
+[29/33] cd /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/game && /home/foxti/somnium-ci/tools/python/bin/python3 /home/foxti/somnium-ci/runs/phase6-font-check/build/source/tools/gameplay/publish.py --binary /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/libsomnium_game_module.so --output /home/foxti/somnium-ci/runs/phase6-font-check/build/debug/bin/modules/game.json
+[30/33] Linking CXX executable bin/sandbox
+[31/33] Linking CXX executable bin/somnium_game_ui_proof
+[32/33] Building CXX object engine/runtime/CMakeFiles/somnium_scene_audio_tests.dir/tests/scene_audio_tests.cpp.o
+[33/33] Linking CXX executable bin/somnium_scene_audio_tests
+Internal ctest changing into directory: /home/foxti/somnium-ci/runs/phase6-font-check/build/debug
+Test project /home/foxti/somnium-ci/runs/phase6-font-check/build/debug
+    Start 11: somnium_audio_tests
+1/5 Test #11: somnium_audio_tests ..............   Passed    0.29 sec
+    Start 19: somnium_play_session_tests
+2/5 Test #19: somnium_play_session_tests .......   Passed    0.01 sec
+    Start 22: somnium_scene_audio_tests
+3/5 Test #22: somnium_scene_audio_tests ........   Passed    0.08 sec
+    Start 32: somnium_gameplay_tests
+4/5 Test #32: somnium_gameplay_tests ...........   Passed    4.49 sec
+    Start 34: somnium_editor_tests
+5/5 Test #34: somnium_editor_tests .............   Passed   14.00 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  18.88 sec
+37615 warnings generated.
+19961 warnings generated.
+38936 warnings generated.
+31164 warnings generated.
+62328 warnings generated.
+93492 warnings generated.
+CONTEXTS_LINUX_VALIDATED

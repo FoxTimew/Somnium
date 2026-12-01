@@ -1,0 +1,258 @@
+[
+  {
+    "path": "audio-real/output.log",
+    "sha256": "86d41df7ade5c010c2d6ed41dcdc9c1016f37dcadb09448f21a5d8446fcc691e"
+  },
+  {
+    "path": "audio-real/provenance.json",
+    "sha256": "086b54af1d4462e0f5d9e16671b46449bc5c03104d34bfab4b28fdd67beb3d18"
+  },
+  {
+    "path": "audio-real/result.json",
+    "sha256": "9b85dc37d8ba2d617573e4cabbbc160ce9f91fe3ffbb6ee91fa0cd0562b80f06"
+  },
+  {
+    "path": "local-tests/linux.log",
+    "sha256": "bf68890f1b93d144afa10c5ebded7c86e0b2baa293ad9d59570f2020d82fd68e"
+  },
+  {
+    "path": "local-tests/module-windows.json",
+    "sha256": "5cdb8852fd00f9c3d7256a557877afb248d3f797016f6dcd153e5293d4933f84"
+  },
+  {
+    "path": "local-tests/windows-iteration.log",
+    "sha256": "bd8f103f987c7e0d914620a241f36e499850a8ae55ddd6b4bb1fe1aeb2340f4a"
+  },
+  {
+    "path": "windows-direct3d12/door-duplicated.editor.json",
+    "sha256": "337abfe4b2c24806494a31a7f4109fedb2cd10eba6392db406b21978620e0269"
+  },
+  {
+    "path": "windows-direct3d12/door-duplicated.json",
+    "sha256": "c1b6a6fe833601133c877e36e25eeace552e0a00a93667045d77ea9345f68857"
+  },
+  {
+    "path": "windows-direct3d12/door-duplicated.log",
+    "sha256": "63706890f619f1243ddd7d4b04cd3ac773ad55f13ad2c32326f7e2a01c9fb7c4"
+  },
+  {
+    "path": "windows-direct3d12/door-duplicated.png",
+    "sha256": "5ad31d1667c61f6e494ecd6f14ca71e22dfdcf69bcc34b9643df345baa486b83"
+  },
+  {
+    "path": "windows-direct3d12/door-redone.editor.json",
+    "sha256": "ce534f0c30d93d8266677951aaf6f8106bd558fa335f1e5d7ea207ad8ad0c1c0"
+  },
+  {
+    "path": "windows-direct3d12/door-redone.json",
+    "sha256": "e75228bd7fee8a06e55d53ab90140aec877f285d0afaa03cefbf0d13af09e23a"
+  },
+  {
+    "path": "windows-direct3d12/door-redone.log",
+    "sha256": "e3c0dc0f4e0b45deb1823ddd5960a3535554e207529bac7d15ab3cd666e4005f"
+  },
+  {
+    "path": "windows-direct3d12/door-redone.png",
+    "sha256": "bb232eb6b9230524bd0ff05870540eec3284f24ea79ab037d9d335871aa7d4cd"
+  },
+  {
+    "path": "windows-direct3d12/door-undone.editor.json",
+    "sha256": "aee326f1e41111ca409de81b1d692e67ced32204737b90a8b0281df2a8e3865a"
+  },
+  {
+    "path": "windows-direct3d12/door-undone.json",
+    "sha256": "13e4ed02128c0aed8c78f2961dd2a8e5af7b2e35dfc515e1d4c791aefe690a8a"
+  },
+  {
+    "path": "windows-direct3d12/door-undone.log",
+    "sha256": "07dc715164c46c2e1b3c5da0905f278fc49906d4d971e077d16fc9b41f052307"
+  },
+  {
+    "path": "windows-direct3d12/door-undone.png",
+    "sha256": "14001a296fbf94bcb1362259e8f4ba3337de75c5736e6072f23b15deb96e2e23"
+  },
+  {
+    "path": "windows-direct3d12/edited-saved.editor.json",
+    "sha256": "5a540a1b3663f5484acd2d7348374598e83c1e7c262f3a7a5de3a294560b68c3"
+  },
+  {
+    "path": "windows-direct3d12/edited-saved.json",
+    "sha256": "26c2020d6c0ff3b8e2f92b8a5dd90579151bac5a816ccbd44fc4b21079a03c7b"
+  },
+  {
+    "path": "windows-direct3d12/edited-saved.log",
+    "sha256": "d77c94e59456f70db1112731afadb95980733d1a1ac9de6374f59acc974ea1b2"
+  },
+  {
+    "path": "windows-direct3d12/edited-saved.png",
+    "sha256": "3031cb149a4069a0e12b485374d220f9afb85d6f4dec35ef69955d95835c35bb"
+  },
+  {
+    "path": "windows-direct3d12/initial.editor.json",
+    "sha256": "7ba3dd5669b1d1e16a58708339c7bd2d8c979f9a2cd4833e97a144628b8d2e52"
+  },
+  {
+    "path": "windows-direct3d12/initial.json",
+    "sha256": "0f6042df7e38d5157971209dc94ec08ec35b86bf1dd6e31c9966bdd080710ae0"
+  },
+  {
+    "path": "windows-direct3d12/initial.log",
+    "sha256": "a9d9f4a08a45ea990b8e14126cc46c7a8749a0ad0ddebb4abec088ca562cdee4"
+  },
+  {
+    "path": "windows-direct3d12/initial.png",
+    "sha256": "a5b41efb7306b4321c99119c63f60eb30222e597176653eb8982fb3d8b915243"
+  },
+  {
+    "path": "windows-direct3d12/reloaded.editor.json",
+    "sha256": "135bca6bda9d8edb4fddfd96c95d64c9b1ea43ee8cf0bd31215ad7805704f8b2"
+  },
+  {
+    "path": "windows-direct3d12/reloaded.json",
+    "sha256": "c1b6a6fe833601133c877e36e25eeace552e0a00a93667045d77ea9345f68857"
+  },
+  {
+    "path": "windows-direct3d12/reloaded.log",
+    "sha256": "d437310fce957d4ac302b52d8b213dfc2e9ff05d7c559e54c33ee1cec7067a8f"
+  },
+  {
+    "path": "windows-direct3d12/reloaded.png",
+    "sha256": "2b7d5006b659b46d577537658f232cd3a995257857b2b87369e529a658d34fd1"
+  },
+  {
+    "path": "windows-direct3d12/result.json",
+    "sha256": "0094d5b2ac013504fb65a3f16e8e3d616d4a0d367c8c93849edabf6c7f9ac392"
+  },
+  {
+    "path": "windows-direct3d12/stopped-restored.editor.json",
+    "sha256": "1e77351641a054aec07d93680a5493a0c2d8b8281903c48271560809dd9a66c0"
+  },
+  {
+    "path": "windows-direct3d12/stopped-restored.json",
+    "sha256": "e36a16a20f5ad9d8fc23fa53a629f200d1c7934a3ecb2ea92965a9c04fa58fae"
+  },
+  {
+    "path": "windows-direct3d12/stopped-restored.log",
+    "sha256": "4882f6976dcc819383dff098ca3ed99853c943759e7343d62750afb91b0b4a62"
+  },
+  {
+    "path": "windows-direct3d12/stopped-restored.png",
+    "sha256": "0587c15eb1eee858c139002e09307975474fe67234718b76e1b9fbb614b6c7a5"
+  },
+  {
+    "path": "windows-vulkan/door-duplicated.editor.json",
+    "sha256": "337abfe4b2c24806494a31a7f4109fedb2cd10eba6392db406b21978620e0269"
+  },
+  {
+    "path": "windows-vulkan/door-duplicated.json",
+    "sha256": "c1b6a6fe833601133c877e36e25eeace552e0a00a93667045d77ea9345f68857"
+  },
+  {
+    "path": "windows-vulkan/door-duplicated.log",
+    "sha256": "c017621124bf4e39a5e5ed0261012d497990b1495972eb8795eebd34c120db32"
+  },
+  {
+    "path": "windows-vulkan/door-duplicated.png",
+    "sha256": "a98690d4c21459cc2ab35ed4bd97de37e4ace13e2a694df7990c22ab708a7266"
+  },
+  {
+    "path": "windows-vulkan/door-redone.editor.json",
+    "sha256": "ce534f0c30d93d8266677951aaf6f8106bd558fa335f1e5d7ea207ad8ad0c1c0"
+  },
+  {
+    "path": "windows-vulkan/door-redone.json",
+    "sha256": "e75228bd7fee8a06e55d53ab90140aec877f285d0afaa03cefbf0d13af09e23a"
+  },
+  {
+    "path": "windows-vulkan/door-redone.log",
+    "sha256": "d7357735db4f6cb61d25f6ac36e93a2e9523b30a8556a88c20c18983a8c95d72"
+  },
+  {
+    "path": "windows-vulkan/door-redone.png",
+    "sha256": "c051748db11225885ccfe2a6c42e6b67f0eb4e8a657521855caf8d0e10caf2e5"
+  },
+  {
+    "path": "windows-vulkan/door-undone.editor.json",
+    "sha256": "aee326f1e41111ca409de81b1d692e67ced32204737b90a8b0281df2a8e3865a"
+  },
+  {
+    "path": "windows-vulkan/door-undone.json",
+    "sha256": "13e4ed02128c0aed8c78f2961dd2a8e5af7b2e35dfc515e1d4c791aefe690a8a"
+  },
+  {
+    "path": "windows-vulkan/door-undone.log",
+    "sha256": "6485f6ecebf87decc00a7900d6caef543a944f29d988220dbc79184d2bb4367d"
+  },
+  {
+    "path": "windows-vulkan/door-undone.png",
+    "sha256": "ef7e494bbfbb0a0bdf98c69d799a6e72db46f5081ba32662de3ce45e47c34984"
+  },
+  {
+    "path": "windows-vulkan/edited-saved.editor.json",
+    "sha256": "5a540a1b3663f5484acd2d7348374598e83c1e7c262f3a7a5de3a294560b68c3"
+  },
+  {
+    "path": "windows-vulkan/edited-saved.json",
+    "sha256": "26c2020d6c0ff3b8e2f92b8a5dd90579151bac5a816ccbd44fc4b21079a03c7b"
+  },
+  {
+    "path": "windows-vulkan/edited-saved.log",
+    "sha256": "1542b752c0efffd5e9ad7a3d993515e236016902d6b8f8219e4d43d8438f50be"
+  },
+  {
+    "path": "windows-vulkan/edited-saved.png",
+    "sha256": "bcadaf36b5c1249be0c4a653a8d931a89bac068e46f2b13196e2375e9cded72a"
+  },
+  {
+    "path": "windows-vulkan/initial.editor.json",
+    "sha256": "7ba3dd5669b1d1e16a58708339c7bd2d8c979f9a2cd4833e97a144628b8d2e52"
+  },
+  {
+    "path": "windows-vulkan/initial.json",
+    "sha256": "0f6042df7e38d5157971209dc94ec08ec35b86bf1dd6e31c9966bdd080710ae0"
+  },
+  {
+    "path": "windows-vulkan/initial.log",
+    "sha256": "338b40e44b0f89a94f94cd6f56a35ac80bff61458e1ab291761cc2ca902d5ea7"
+  },
+  {
+    "path": "windows-vulkan/initial.png",
+    "sha256": "d8e7bb78fa138a1aa546bca32ce56bd00ef81c3b4a877bcaa0d46f100d6d16e8"
+  },
+  {
+    "path": "windows-vulkan/reloaded.editor.json",
+    "sha256": "135bca6bda9d8edb4fddfd96c95d64c9b1ea43ee8cf0bd31215ad7805704f8b2"
+  },
+  {
+    "path": "windows-vulkan/reloaded.json",
+    "sha256": "c1b6a6fe833601133c877e36e25eeace552e0a00a93667045d77ea9345f68857"
+  },
+  {
+    "path": "windows-vulkan/reloaded.log",
+    "sha256": "3d5c45e468a333e6c21b6d7353c60caa814f8485dcda8948c979c6453a19f96d"
+  },
+  {
+    "path": "windows-vulkan/reloaded.png",
+    "sha256": "c5ca1b3aedffeabb0a6aba292f35897edf54ecd87599e60ab4cdf576ff75aeb1"
+  },
+  {
+    "path": "windows-vulkan/result.json",
+    "sha256": "d25f8a9138221d180bdcf3f3cc5ec5ff0ea691445f4280a76668bd2842cb1f04"
+  },
+  {
+    "path": "windows-vulkan/stopped-restored.editor.json",
+    "sha256": "1e77351641a054aec07d93680a5493a0c2d8b8281903c48271560809dd9a66c0"
+  },
+  {
+    "path": "windows-vulkan/stopped-restored.json",
+    "sha256": "e36a16a20f5ad9d8fc23fa53a629f200d1c7934a3ecb2ea92965a9c04fa58fae"
+  },
+  {
+    "path": "windows-vulkan/stopped-restored.log",
+    "sha256": "ef43b14e51ed0cf05c9b789963639429d4baaa3ea5b671b4470e4aac8462379c"
+  },
+  {
+    "path": "windows-vulkan/stopped-restored.png",
+    "sha256": "e1fafa6a3800b150ac5b03ff40dc94d92de2f5bda804e5df6eccf7d7b3d430ba"
+  }
+]
