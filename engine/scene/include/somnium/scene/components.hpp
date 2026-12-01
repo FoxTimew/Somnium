@@ -8,9 +8,12 @@
 
 namespace somnium {
 struct PersistentId {
+    // EnTT's trait avoids moving strings (and allocating MSVC debug proxies) on destruction.
+    static constexpr bool in_place_delete = true;
     std::string value;
 };
 struct Name {
+    static constexpr bool in_place_delete = true;
     std::string value;
 };
 struct Trs {

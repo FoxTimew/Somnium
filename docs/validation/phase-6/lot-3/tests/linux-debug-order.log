@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /home/foxti/somnium-ci/runs/phase6-order-local/build/debug
+Test project /home/foxti/somnium-ci/runs/phase6-order-local/build/debug
+    Start 12: somnium_scene_tests
+1/2 Test #12: somnium_scene_tests ..............   Passed    3.49 sec
+    Start 28: somnium_gameplay_tests
+2/2 Test #28: somnium_gameplay_tests ...........   Passed   29.73 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  33.24 sec

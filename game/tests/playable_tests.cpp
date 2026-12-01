@@ -159,8 +159,11 @@ TEST_CASE("Complete playable keyboard and gamepad replays preserve objective, pa
                 if (measure)
                     somnium::testing::beginAllocationProbe();
                 auto advanced = fixture.step(*events);
-                if (measure)
-                    steadyAllocations += somnium::testing::endAllocationProbe();
+                if (measure) {
+                    const auto allocations = somnium::testing::endAllocationProbe();
+                    CHECK(allocations == 0);
+                    steadyAllocations += allocations;
+                }
                 INFO((advanced ? "advanced" : advanced.error().message));
                 REQUIRE(advanced);
                 if (step == 0) {

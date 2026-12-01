@@ -49,6 +49,26 @@ Les captures sont produites après encodage par le moteur, sans lecture du burea
 ni injection d’entrée système. L’audio des rejeux est factice ; la continuité sur
 périphérique réel à la pause/reprise est mesurée dans le [lot 2](../lot-2/README.md).
 
+La première [CI du lot](https://github.com/FoxTimew/Somnium/actions/runs/46641130445)
+a détecté **33 allocations Linux, 35 Windows Debug au ramassage** en liaison statique. La sonde de
+l’exécutable local en iteration ne couvre pas les allocations du moteur partagé.
+Cause : `World::rebuildOrder()` effaçait puis recréait tous les nœuds de son index.
+La correction conserve les entrées vivantes, retire les identités détruites et
+actualise les positions sans allocation ; le test mesure désormais chaque pas
+individuellement. Les deux allocations supplémentaires de MSVC Debug venaient
+des proxys STL créés au déplacement des chaînes par la suppression compacte EnTT.
+`Name` et `PersistentId` utilisent son trait de suppression sur place : aucun
+déplacement de chaîne à la destruction, cases réutilisées aux créations suivantes.
+Les tests scène contrôlent aussi reparentage et recyclage.
+La vérification statique complète les premières mesures locales ; aucun seuil
+n’est relâché et le ramassage reste dans la zone instrumentée.
+Contrôles scène/gameplay : [Windows Debug](tests/windows-debug-order.log) 2/2,
+[Windows shipping](tests/windows-shipping-order.log) 2/2 et
+[Linux Debug](tests/linux-debug-order.log) 2/2 ; empreintes des sources dans
+[la provenance](tests/order-provenance.json). L’empreinte ABI du moteur inclut
+ces en-têtes et refuse donc un ancien module compilé avec l’autre politique
+de stockage, sans changer les données de scène.
+
 ## Captures
 
 | État | D3D12 / Radeon | Vulkan / Radeon |

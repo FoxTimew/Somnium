@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "base_commit": "ce91d633f99d6ec5b4cf9cb79e486ce99ae6916e",
+  "source_dirty": true,
+  "scope": "static engine allocation interposition; each warmed replay tick including key pickup",
+  "source_sha256": {
+    "engine/scene/include/somnium/scene/components.hpp": "20e790e58c46d7e5150c29424acda4afb679426ff1c9690cb7bdc894611f6471",
+    "engine/scene/src/world.cpp": "99e8a2d049dbacabf17b4f37891da8b686242150a7c2aef392fb00d507df871c",
+    "engine/scene/tests/world_tests.cpp": "a67095cf9dbdf14165b0f1488964e97c6e5197c6bd5a03be7a961205723cdfb8",
+    "game/tests/playable_tests.cpp": "6dcd342a36d58f59263c47689dd1d113754b7d9a093300159af3622e40eca5be"
+  }
+}

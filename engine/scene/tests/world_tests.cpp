@@ -67,12 +67,16 @@ TEST_CASE("Persistent IDs outlive EnTT recycling and Name is not an identity") {
     const auto other = entity(world, "authored");
     world.registry().get<Name>(other).value = "duplicate label";
     CHECK_FALSE(world.find("duplicate label"));
+    CHECK(world.orderIndex(other) == 0);
+    CHECK(world.orderIndex(*first) == 1);
     REQUIRE(world.destroy(*first));
     CHECK_FALSE(world.find(saved));
     auto second = world.create();
     REQUIRE(second);
     CHECK(*world.id(*second) != saved);
     CHECK(*world.find(*world.id(*second)) == *second);
+    CHECK(world.orderIndex(other) == 0);
+    CHECK(world.orderIndex(*second) == 1);
     CHECK_FALSE(world.create("authored"));
     REQUIRE(world.create("runtime:0000000000000040"));
     CHECK(world.nextId() == 65);
@@ -108,12 +112,15 @@ TEST_CASE("Hierarchy mutations are immediate, reject cycles and maintain sibling
     REQUIRE(world.reparent(second, entt::null));
     CHECK(parent.lastChild == first);
     CHECK(world.registry().get<Hierarchy>(first).nextSibling == entt::null);
+    CHECK(world.orderIndex(second) == 3);
     REQUIRE(world.destroy(first));
     CHECK_FALSE(world.find("first"));
     CHECK_FALSE(world.find("grandchild"));
     CHECK(parent.firstChild == entt::null);
     CHECK(parent.lastChild == entt::null);
     CHECK(world.size() == 2);
+    CHECK(world.orderIndex(root) == 0);
+    CHECK(world.orderIndex(second) == 1);
 }
 TEST_CASE("Propagation composes local TRS and teleport synchronizes the subtree") {
     World world;
