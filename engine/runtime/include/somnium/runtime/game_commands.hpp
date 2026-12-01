@@ -11,6 +11,12 @@ struct ServiceState {
 };
 class GameCommands final {
   public:
+    GameCommands() = default;
+    explicit GameCommands(bool hasInitialSnapshot) : m_hasInitial(hasInitialSnapshot) {}
+    // Availability belongs to the session, not to serialized gameplay or menu state.
+    [[nodiscard]] bool hasInitialSnapshot() const {
+        return m_hasInitial;
+    }
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> pause(bool paused);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> context(input::ContextId context);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> captureInitial();
@@ -34,6 +40,7 @@ class GameCommands final {
     std::optional<input::ContextId> m_context;
     std::optional<std::uint32_t> m_restart;
     bool m_capture = false, m_quit = false;
+    bool m_hasInitial = false;
     const char* m_error = nullptr;
 };
 } // namespace somnium::runtime

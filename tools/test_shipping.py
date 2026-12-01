@@ -1,11 +1,32 @@
 # Exercises shipping guards against injected targets, sources and enabled features.
 # The production check additionally reads the real generated CMake/Ninja graph in every CI run.
 import unittest
-from check_shipping import validate, validate_animation, validate_audio, validate_fonts, validate_ui
+import json
+from pathlib import Path
+from check_shipping import validate, validate_animation, validate_audio, validate_fonts, validate_ui, validate_playable
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
+
+    def test_playable_services_defaults_codecs_and_level_data_are_required(self):
+        commands = [{"file": "/repo/" + name} for name in [
+            "engine/runtime/src/play_session.cpp", "engine/runtime/src/game_commands.cpp",
+            "game/src/objectives.cpp", "game/src/objective_codecs.cpp", "game/src/sound_cue.cpp"]]
+        markers = [b"game.KeyPickup", b"game.LockedDoor", b"game.ExitTrigger",
+                   b"scenes/playable.json", b"input/playable.json"]
+        manifest = Path(__file__).resolve().parents[1] / "assets/playable_manifest.json"
+        installed = ["bin/assets/" + name for name in json.loads(manifest.read_text(encoding="utf-8"))["files"]]
+        validate_playable(commands, installed, b" ".join(markers))
+        for index in range(len(commands)):
+            with self.assertRaisesRegex(ValueError, "source"):
+                validate_playable(commands[:index] + commands[index + 1:])
+        for index in range(len(installed)):
+            with self.assertRaisesRegex(ValueError, "level data"):
+                validate_playable(commands, installed[:index] + installed[index + 1:])
+        for marker in markers:
+            with self.assertRaisesRegex(ValueError, "codec or default"):
+                validate_playable(commands, binary=b" ".join(markers).replace(marker, b""))
 
     def test_game_ui_is_required_independently_of_debug_ui(self):
         commands = [{"file": "/repo/" + name} for name in ["engine/ui/src/context.cpp",

@@ -9,25 +9,31 @@ namespace {
 bool overlap(float amin, float amax, float bmin, float bmax) {
     return amin < bmax && amax > bmin;
 }
-bool intersects(const Bounds& a, const Bounds& b) {
-    return overlap(a.minimum.x, a.maximum.x, b.minimum.x, b.maximum.x) &&
-           overlap(a.minimum.y, a.maximum.y, b.minimum.y, b.maximum.y) &&
-           overlap(a.minimum.z, a.maximum.z, b.minimum.z, b.maximum.z);
-}
 void translate(Bounds& box, glm::vec3 delta) {
     box.minimum += delta;
     box.maximum += delta;
 }
 } // namespace
+bool intersects(const Bounds& a, const Bounds& b) {
+    return overlap(a.minimum.x, a.maximum.x, b.minimum.x, b.maximum.x) &&
+           overlap(a.minimum.y, a.maximum.y, b.minimum.y, b.maximum.y) &&
+           overlap(a.minimum.z, a.maximum.z, b.minimum.z, b.maximum.z);
+}
 Result<Bounds> bounds(const scene::World& world, entt::entity entity) {
     const auto& registry = world.registry();
     if (!registry.valid(entity) || !registry.all_of<AabbCollider, Transform, Hierarchy>(entity))
         return tl::unexpected(
             Error{ErrorCode::InvalidArgument, "Collision entity is missing components"});
+    return bounds(world, entity, registry.get<AabbCollider>(entity));
+}
+Result<Bounds> bounds(const scene::World& world, entt::entity entity,
+                      const AabbCollider& collider) {
+    const auto& registry = world.registry();
+    if (!registry.valid(entity) || !registry.all_of<Transform, Hierarchy>(entity))
+        return tl::unexpected(Error{ErrorCode::InvalidArgument, "Volume is missing its transform"});
     if (registry.get<Hierarchy>(entity).parent != entt::null)
         return tl::unexpected(Error{ErrorCode::InvalidArgument,
                                     std::string(*world.id(entity)) + ": collider must be a root"});
-    const auto& collider = registry.get<AabbCollider>(entity);
     const auto matrix = scene::localMatrix(registry.get<Transform>(entity).current);
     const auto center = glm::vec3(matrix * glm::vec4(collider.center, 1));
     const auto half = glm::abs(glm::vec3(matrix[0])) * collider.halfExtent.x +

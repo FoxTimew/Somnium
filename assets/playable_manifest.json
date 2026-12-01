@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "files": [
+    "LICENSES.md",
+    "audio/courtyard-ambience.wav",
+    "audio/courtyard-door.wav",
+    "audio/courtyard-step.wav",
+    "audio/key-pickup.wav",
+    "audio/ui-confirm.wav",
+    "audio/ui-navigate.wav",
+    "audio/ui-refuse.wav",
+    "input/playable.json",
+    "models/courtyard-animated.glb",
+    "models/courtyard-door.glb",
+    "models/courtyard-ground.glb",
+    "models/courtyard-wall.glb",
+    "models/playable-exit.glb",
+    "models/playable-key.glb",
+    "scenes/playable.json"
+  ]
+}

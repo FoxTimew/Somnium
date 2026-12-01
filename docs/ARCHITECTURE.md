@@ -28,7 +28,7 @@ sol et pièces, collisions AABB dans `game/`, portes articulées autour d'un piv
 action `Interact`, clavier/souris et manette. Le MVP final charge une scène JSON
 et affiche sa hiérarchie dans ImGui. Chaque capacité du moteur doit servir ce jeu.
 
-Le sandbox charge `assets/scenes/courtyard.json` et `assets/input/courtyard.json`.
+Le sandbox charge par défaut `assets/scenes/playable.json` et `assets/input/playable.json`.
 Le jeu pilote personnage, collisions, portes et caméra racine ; runtime extrait
 la scène interpolée et renderer présente avec profondeur, lumière et ambiant.
 L’inspecteur affiche la hiérarchie et applique les demandes de TRS au prochain pas.
@@ -104,7 +104,7 @@ Le contrat Gameplay emprunte World, les inputs et l’extent pendant application
 `emitInterface(const World&, ui::Context&) const` extrait l’interface sans avancer
 la simulation. `serviceState` projette pause/contexte depuis World ; `afterRestart`
 reçoit un candidat et un motif propre au jeu. Aucun type renderer n’est visible
-du jeu. Les hooks, commandes et usages audio portent l’ABI du module à **4**.
+du jeu. Les hooks, commandes et usages audio portent l’ABI du module à **5**.
 Un module construit avec l’ancien contrat est refusé avant ses factories.
 Runtime → renderer est PRIVATE, vérifié au configure et par le scanner.
 
@@ -291,9 +291,11 @@ handles ou les états ; aucun cuiseur ni système de montage n'est écrit au MVP
 Le `FileReader` résout dans l’ordre `<exécutable>/assets` (shaders compilés), puis
 `<dépôt>/assets` en mode DEVELOPMENT. Le preset shipping choisit COOKED : seule
 la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
-CMake ne copie aucun asset source dans le build. Un package shipping doit apporter
-la scène, le mapping, les modèles et les WAV dans cette racine ; le test de conditionnement le prépare explicitement
-dans un dossier temporaire extérieur au build, avant le futur cuiseur. Son implémentation boucle sur les lectures partielles
+DEVELOPMENT ne copie aucun asset source. En COOKED seulement, le manifeste explicite
+`assets/playable_manifest.json` fournit scène, mapping, modèles et WAV au build et
+à l’installation, octet pour octet ; aucun cuiseur ni format nouveau. Les tests de
+racine unique préparent aussi la cour historique dans un dossier temporaire.
+FileReader boucle sur les lectures partielles
 jusqu'à complétion ; erreur, zéro progression prématuré ou taille supérieure à
 256 MiB échouent explicitement. Les tests injectent un flux SDL fragmenté privé.
 
@@ -774,10 +776,10 @@ se vide après l’opération. Ce coût et le retard spatial temporaire sont doc
 dans [AUDIO.md](AUDIO.md), avec les preuves de mix exact, allocation nulle stabilisée,
 continuité du postmix et mesure logicielle de latence sur périphérique réel.
 
-## 12. Phase 6 — interface de jeu du lot 1
+## 12. Phase 6 — premier jouable
 
-Les ADR-0014/0015/0016 fixent UI, contextes et services de partie. Le lot 1
-implémente l’interface ; les lots suivants attendent la validation du point de contrôle.
+Les ADR-0014/0015/0016 fixent UI, contextes et services de partie.
+Le jeu possède ses écrans, son objectif et ses commandes ; runtime les orchestre.
 Échelles entières 1–4 avec un atlas précalculé par échelle, glyphes pixel pour
 pixel, ancres sur l’extent réel et fenêtre minimale 960×540. Mise à l’échelle
 fractionnaire et prise en compte du DPI sont explicitement reportées.
@@ -805,14 +807,34 @@ gpu résout vers la cible sRGB puis debug_ui conserve son chemin de rendu.
 Une capture relit cette cible encodée après debug_ui ; sans texture acquise,
 aucune passe n’est enregistrée et la boucle attend les événements.
 
-Le titre est une scène explicite `scenes/title.json` avec `game.GameSession` ;
-`input/title.json` utilise encore le mapping v1. Le bouton Jouer passe à la cour
-dans la même scène et consomme sa transition avant les interactions de porte.
-L’animation et l’audio ne sont pas encore suspendus : cette sémantique appartient
-au lot 2, comme Quitter ; les écrans complets et l’objectif appartiennent au lot 3.
-Le scénario historique de la cour reste le défaut pour préserver ses rejeux.
-Le mapping v2 compile désormais des liaisons par contexte avec IDs globaux,
-migration v1 explicite et neutralité des contrôles maintenus à chaque bascule.
-Le raccordement des demandes de contexte depuis World accompagne les services du lot 2.
-Contrats et commandes : [UI.md](UI.md), [polices](FONTS.md) ;
-[preuves intégrées du lot 1](validation/phase-6/lot-1/README.md).
+`scenes/playable.json` est le scénario par défaut, construit puis enregistré par
+les commandes réelles de l’éditeur (`replays/build-playable.json`). Le manifeste
+shipping contient uniquement les données nécessaires. La cour et le titre isolé
+restent des preuves explicitement sélectionnées, avec leurs références antérieures.
+
+`game.GameSession` v2 conserve écran Titre/Jeu/Pause/Fin, contrôles UI, clé, temps
+écoulé en pas et sons de menu ; le codec v1 migre explicitement. `KeyPickup`
+porte un volume et une référence au mesh enfant, détruit une fois au ramassage.
+`LockedDoor` complète Door sans changer sa collision : bloquante pendant le
+mouvement, désactivée seulement à Open. `ExitTrigger` exige clé et porte ouverte.
+Les volumes AABB, la sélection de l’interaction la plus proche et les invitations
+sont dans game ; rendu et invitation lisent la même cible. Aucun trigger générique
+ni état d’écran dans le moteur. UI non spatialisée, clé spatialisée ; sons originaux
+reproductibles par le générateur, licences CC0 consignées.
+
+Le mapping v2 `input/playable.json` déclare Menu/Game et des IDs globaux. Une source
+tenue doit revenir au neutre après bascule. `PlaySession` avance application/input
+pendant la pause, mais fige simulation, interpolation, animation et sources Gameplay ;
+les voix Interface continuent. L’instantané initial canonique et temporel est capturé
+avant simulation, après passage à Jeu. `GameCommands::hasInitialSnapshot()` expose
+sa disponibilité sans la dupliquer dans World ; le retour Titre puis Jouer restaure
+ce départ immuable. Recommencer/Rejouer remettent le tick simulé à zéro. Un écran
+Jeu/Pause chargé pour l’édition capture son propre départ à la première reprise.
+Le module ABI **5** couvre cette révision du contrat public.
+
+Les tests CPU exécutent les deux rejeux à 720p et 1080p, vérifient les glyphes émis,
+le refus sans clé, la pause, les décisions audio et la restauration exacte. Le même
+parcours est capturé en shipping par readback moteur, sans injection OS. L’édition,
+l’enregistrement et l’échange de module conservent les composants et références.
+Contrats et commandes : [UI.md](UI.md), [GAME_SERVICES.md](GAME_SERVICES.md),
+[FONTS.md](FONTS.md), [fiche humaine](PLAYTEST.md).

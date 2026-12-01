@@ -81,7 +81,7 @@ gamepadConnected/gamepadDisconnected ; focusLost. Les événements manette ont
 un `device` entier neutre. Champs inconnus, contrôles inconnus, valeurs non finies,
 axes hors [-32768,32767] et pas désordonnés sont rejetés avant installation.
 
-`sandbox --replay replays/courtyard.json` installe `platform::InputReplay` : les
+`sandbox --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json` installe `platform::InputReplay` : les
 événements physiques de gameplay sont écartés, les événements de fenêtre restent
 actifs. Runtime demande les événements à platform avant chaque pas, y compris
 pendant un rattrapage. `--capture-step N` exige un rejeu, fige la simulation après

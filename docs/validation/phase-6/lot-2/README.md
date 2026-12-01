@@ -66,4 +66,14 @@ Première étape du lot, [CI contextes](https://github.com/FoxTimew/Somnium/acti
 Linux dépasse 50 minutes. Proposition communiquée : rendre le profilage statique
 manuel, exigé aux points de contrôle comme iteration-profiling. **Aucune preuve
 n’est retirée du pipeline requis sans accord** ; le pipeline reste inchangé.
-Les durées de l’étape services seront ajoutées après lecture de sa CI avant le lot 3.
+Étape services `b62b495`, [CI complète verte](https://github.com/FoxTimew/Somnium/actions/runs/46623113436), lue avant le début du lot 3 :
+
+| Job | Durée GitHub | Trois étapes internes les plus longues |
+| --- | --- | --- |
+| Windows | 36 min 21 s | build iteration 278,531 s ; build profiling 216,453 s ; build release 196,234 s |
+| Linux | 51 min 57 s | clang-tidy 960,031 s ; build ASan/UBSan 507,936 s ; build iteration 219,661 s |
+
+Windows : Debug 43/43, iteration 50/50, Release 43/43, Shipping 42/42, Profiling vert.
+Linux : tous les presets, lavapipe, édition, échanges shaders/module et clang-tidy verts ;
+ASan/UBSan avec détection des fuites : 48 tests CPU et 2 tests de fenêtre réussis.
+Le dépassement Linux confirme la proposition ci-dessus, sans changement du pipeline requis.

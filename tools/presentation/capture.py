@@ -81,6 +81,8 @@ def main():
                 for suffix in [".rgba", ".json", ".png"]:
                     prefix.with_suffix(suffix).unlink(missing_ok=True)
                 command = [str(executable), "--backend", backend, "--replay", scenario["replay"],
+                           "--scene", scenario.get("scene", "scenes/courtyard.json"),
+                           "--input", scenario.get("input", "input/courtyard.json"),
                            "--capture-step", str(steps), "--capture-output", str(prefix)]
                 process = subprocess.Popen(command, cwd=output, env=environment, stdout=log, stderr=subprocess.STDOUT)
                 try:

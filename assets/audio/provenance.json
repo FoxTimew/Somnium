@@ -31,6 +31,42 @@
       "pcm_bits": 16,
       "peak_integer": 7346,
       "sha256": "8790180bab0493ed69e9bfd5bf64de9baa3d07b9c466600d3a0910556be2210a"
+    },
+    {
+      "name": "ui-navigate.wav",
+      "frames": 2400,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 7781,
+      "sha256": "a6b9a03f531ed473155e1320b9a57cbcdcb9f5bba84a2a21365ff68299103f68"
+    },
+    {
+      "name": "ui-confirm.wav",
+      "frames": 5760,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 7843,
+      "sha256": "c849462831f4ef4325cd3372e17fc1257907fc7c871ce42ff0deda7568686965"
+    },
+    {
+      "name": "ui-refuse.wav",
+      "frames": 5760,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 7936,
+      "sha256": "cd73c8df94f9a5968d23fa19b7fef30ae4d3b1e8106bca7763fe56a9caf88ebc"
+    },
+    {
+      "name": "key-pickup.wav",
+      "frames": 11520,
+      "sample_rate": 48000,
+      "channels": 1,
+      "pcm_bits": 16,
+      "peak_integer": 7936,
+      "sha256": "efae1ef59437dda2e9bd0981041c76545cf3dc9b37b544d412db91357c0eb10b"
     }
   ]
 }

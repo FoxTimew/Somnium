@@ -472,6 +472,24 @@ class Runner:
                 env=self.gpu_environment(backend), window=True)
         self.summary(f"Edition, atomic save, Stop and process restart {backend}: **validé** — {output}")
 
+    def playable_authoring(self, backend=None):
+        backend = backend or self.args.backend
+        output = self.run / ("playable-authoring-" + backend)
+        self.py("playable-authoring-" + backend, "tools/iteration/author_playable.py",
+                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+                "--backend", backend, "--output", output, "--verify",
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Playable level authored and saved by editor: **validated** {backend} — `{output}`")
+
+    def playable_captures(self, backend=None):
+        backend = backend or self.args.backend
+        output = self.run / ("playable-shipping-" + backend)
+        self.py("playable-shipping-" + backend, "tools/presentation/playable.py",
+                "--executable", self.build_dir("shipping") / "bin" / ("sandbox" + self.suffix),
+                "--backend", backend, "--output", output,
+                env=self.gpu_environment(backend), window=True)
+        self.summary(f"Shipping default playable, keyboard/mouse + gamepad, 720p/1080p: **validated** {backend} — `{output}`")
+
     def shader_reload_proof(self, backend=None):
         backend = backend or self.args.backend
         output = self.run / ("shader-reload-" + backend)
@@ -523,6 +541,7 @@ class Runner:
             if SYSTEM in ["Windows", "Linux"]:
                 self.gameplay_proof(backend)
                 self.title_captures(backend, "iteration")
+                self.playable_authoring(backend)
         if SYSTEM == "Linux":
             self.tidy()
         for preset in ["release", "shipping", "profiling"]:
@@ -532,6 +551,7 @@ class Runner:
             if preset == "shipping" and SYSTEM in ["Windows", "Linux"]:
                 for backend in backends:
                     self.title_captures(backend, preset)
+                    self.playable_captures(backend)
         if SYSTEM == "Linux":
             self.sanitizers()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
@@ -615,7 +635,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["ui-spike", "doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
+    parser.add_argument("operation", choices=["ui-spike", "doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "pipeline", "iteration-profiling", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")
@@ -641,7 +661,7 @@ def main():
                 getattr(runner, args.operation)(args.preset)
             elif args.operation in ["gpu", "captures", "title-captures"]:
                 getattr(runner, args.operation.replace("-", "_"))(args.backend, args.preset)
-            elif args.operation == "gameplay-proof":
+            elif args.operation in ["gameplay-proof", "playable-authoring", "playable-captures"]:
                 getattr(runner, args.operation.replace("-", "_"))(args.backend)
             elif args.operation != "cleanup":
                 getattr(runner, args.operation.replace("-", "_"))()

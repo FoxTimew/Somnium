@@ -157,7 +157,7 @@ TEST_CASE("Title confirmation consumes its step and game movement starts on the 
     fixture.step({key(core::Key::W), key(core::Key::Return)});
     CHECK(fixture.session().screen == Screen::Playing);
     CHECK(fixture.gameplay.position() == original);
-    CHECK(fixture.emit().quads.empty());
+    CHECK(fixture.emit().quads.size() > 25);
     fixture.step();
     CHECK(glm::length(fixture.gameplay.position() - original) ==
           doctest::Approx(.05).epsilon(.0001));

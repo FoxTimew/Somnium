@@ -290,6 +290,38 @@ int main(int argc, char** argv) {
     check(titleCommands.capturesInitial(), "title confirmation did not capture the departure");
     check(sessionData()["screen"] == "playing", "fresh click failed after module neutralization");
     game->stop(*world);
+    // The real playable progress has internal references and a removed key visual.
+    // Exchange it while paused, through codecs only; the host never includes game structs.
+    world = must(scene::load(reader, "scenes/playable.json", game->codecs(), &assets));
+    input::Input playableInputs(must(input::Configuration::load(reader, "input/playable.json")));
+    must(game->start(*world, {playableInputs.configuration(), 0, &audio}));
+    auto playableInitial = must(scene::snapshot(*world, game->codecs()));
+    auto progressData = scene::Json::parse(playableInitial.canonical);
+    for (auto& entity : progressData["entities"]) {
+        if (entity["id"] == "game-session") {
+            auto& data = entity["components"]["game.GameSession"]["data"];
+            data["screen"] = "paused";
+            data["elapsedSteps"] = 922;
+            data["keyOwned"] = true;
+        }
+        if (entity["id"] == "key") {
+            auto& data = entity["components"]["game.KeyPickup"]["data"];
+            data["collected"] = true;
+            data["visual"] = "";
+        }
+    }
+    std::erase_if(progressData["entities"].get_ref<scene::Json::array_t&>(),
+                  [](const auto& entity) { return entity["id"] == "key-visual"; });
+    game->stop(*world);
+    world = must(scene::deserialize(progressData.dump(), game->codecs(), &assets));
+    must(game->start(*world, {playableInputs.configuration(), 922, &audio}));
+    const auto playableBefore = must(scene::snapshot(*world, game->codecs()));
+    const scene::WorldSnapshot* playablePreserved[] = {&playableBefore};
+    must(game->replace(world, {playableInputs.configuration(), 922, &audio}, true, &assets,
+                       playablePreserved, "v2.json", &playableInitial));
+    equal(playableBefore, *world, *game);
+    check(must(game->serviceState(*world)).paused, "playable pause was lost during exchange");
+    game->stop(*world);
     world = must(scene::restore(editing, game->codecs(), &assets));
     check(!fonts.state(fontHandle), "title font request leaked after scene unload");
     must(game->start(*world, {inputs.configuration(), tick, &audio}));
@@ -315,6 +347,7 @@ int main(int argc, char** argv) {
                        {"title_click_and_font_lease_preserved", true},
                        {"title_click_neutralized_on_module_projection", true},
                        {"initial_game_snapshot_migrated_without_progression", true},
+                       {"playable_progress_and_references_preserved", true},
                        {"v2_step_distance", distance},
                        {"cycles", 8},
                        {"retained_images", imageCount},

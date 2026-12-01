@@ -293,6 +293,8 @@ class InfrastructureTests(unittest.TestCase):
         runner.configure = presets.append
         runner.ui_spike = Mock()
         runner.title_captures = Mock()
+        runner.playable_authoring = Mock()
+        runner.playable_captures = Mock()
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
             runner.pipeline()
@@ -305,6 +307,10 @@ class InfrastructureTests(unittest.TestCase):
             unittest.mock.call("direct3d12", "iteration"), unittest.mock.call("vulkan", "iteration"),
             unittest.mock.call("direct3d12", "shipping"), unittest.mock.call("vulkan", "shipping")])
         self.assertIn("iteration", presets)
+        self.assertEqual(runner.playable_authoring.call_args_list, [
+            unittest.mock.call("direct3d12"), unittest.mock.call("vulkan")])
+        self.assertEqual(runner.playable_captures.call_args_list, [
+            unittest.mock.call("direct3d12"), unittest.mock.call("vulkan")])
         self.assertNotIn("iteration-profiling", presets)
         self.assertFalse(hasattr(run.Runner, "content_spikes"))
         workflow = (run.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")

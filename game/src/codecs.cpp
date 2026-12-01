@@ -1,6 +1,8 @@
 // Serializes only authored/persistent game state, never native entity values.
 // All references are resolved by the same second pass used by scene hierarchy.
 #include "interface_codec.hpp"
+#include "objective_codecs.hpp"
+#include "sound_cue.hpp"
 #include <glm/common.hpp>
 #include <numbers>
 #include <somnium/game/codecs.hpp>
@@ -16,51 +18,6 @@ Json vector(glm::vec3 value) {
 }
 auto invalid(std::string message) {
     return tl::unexpected(Error{ErrorCode::InvalidArgument, std::move(message)});
-}
-Json cueData(const SoundCue& cue, std::string_view path = {}) {
-    return {{"sound", path},
-            {"gain", cue.gain},
-            {"minDistance", cue.minDistance},
-            {"maxDistance", cue.maxDistance}};
-}
-Result<Json> writeCue(const World& world, const SoundCue& cue) {
-    if (!cue.sound)
-        return cueData(cue);
-    auto path = world.soundPath(cue.sound);
-    if (!path)
-        return tl::unexpected(path.error());
-    return cueData(cue, *path);
-}
-Result<SoundCue> readCue(const World& world, const Json& data, DeserializeContext& context) {
-    auto fields = requireFields(data, {"sound", "gain", "minDistance", "maxDistance"});
-    if (!fields)
-        return tl::unexpected(fields.error());
-    auto path = readString(data, "sound");
-    auto gain = readNumber(data, "gain"), minimum = readNumber(data, "minDistance"),
-         maximum = readNumber(data, "maxDistance");
-    if (!path)
-        return tl::unexpected(path.error());
-    if (!gain)
-        return tl::unexpected(gain.error());
-    if (!minimum)
-        return tl::unexpected(minimum.error());
-    if (!maximum)
-        return tl::unexpected(maximum.error());
-    if (*gain < 0 || *gain > 4 || *minimum < 0 || *maximum <= *minimum)
-        return invalid("Sound cue requires gain [0,4] and 0 <= minDistance < maxDistance");
-    SoundCue cue{{}, *gain, *minimum, *maximum};
-    if (!path->empty()) {
-        auto sound = context.requestSound(*path);
-        if (!sound)
-            return tl::unexpected(sound.error());
-        auto pcm = world.soundData(*sound);
-        if (!pcm)
-            return tl::unexpected(pcm.error());
-        if (pcm->get().channels != 1)
-            return invalid("Spatial gameplay sound cue requires mono PCM");
-        cue.sound = *sound;
-    }
-    return cue;
 }
 Result<Json> writeCollider(const World& world, entt::entity entity) {
     const auto& value = world.registry().get<AabbCollider>(entity);
@@ -385,6 +342,6 @@ Result<void> registerCodecs(scene::CodecRegistry& table) {
         if (!result)
             return result;
     }
-    return {};
+    return registerObjectiveCodecs(table);
 }
 } // namespace somnium::game::SOMNIUM_GAME_GENERATION

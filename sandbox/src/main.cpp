@@ -26,8 +26,8 @@ int main(int argc, char** argv) {
     std::string moduleRoot;
 #endif
     somnium::runtime::EngineConfig config;
-    config.scenePath = "scenes/courtyard.json";
-    config.inputPath = "input/courtyard.json";
+    config.scenePath = "scenes/playable.json";
+    config.inputPath = "input/playable.json";
     for (int index = 1; index < argc;) {
         const std::string_view key(argv[index++]);
         if (key == "--mute") {

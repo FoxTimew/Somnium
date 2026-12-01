@@ -1,7 +1,8 @@
 # Configures the game consumer and its actual sources.
 # No empty executable or dummy implementation is introduced.
 set(game_sources src/sandbox_game.cpp src/orbit_camera.cpp src/collision.cpp src/codecs.cpp
-    src/interface.cpp src/interface_codec.cpp)
+    src/interface.cpp src/interface_codec.cpp src/sound_cue.cpp src/objectives.cpp
+    src/objective_codecs.cpp)
 add_library(somnium_game STATIC ${game_sources})
 add_library(somnium::game ALIAS somnium_game)
 target_include_directories(somnium_game PUBLIC include)
@@ -102,10 +103,11 @@ if(BUILD_TESTING)
     somnium_add_test(somnium_game_scene_tests tests/scene_codec_tests.cpp scene)
     somnium_add_test(somnium_gameplay_tests tests/gameplay_tests.cpp game)
     target_sources(somnium_gameplay_tests PRIVATE tests/audio_gameplay_tests.cpp
-        tests/interface_tests.cpp
+        tests/interface_tests.cpp tests/playable_tests.cpp
         "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
     target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/testing"
         "${PROJECT_SOURCE_DIR}/engine/runtime/src")
+    target_link_libraries(somnium_gameplay_tests PRIVATE somnium::platform)
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(game_allocation_map "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.map")
         target_link_options(somnium_gameplay_tests PRIVATE "LINKER:--version-script=${game_allocation_map}")
@@ -113,6 +115,7 @@ if(BUILD_TESTING)
     endif()
     target_compile_definitions(somnium_gameplay_tests PRIVATE
         SOMNIUM_GAME_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/courtyard.json"
+        SOMNIUM_GAME_ASSETS="${PROJECT_SOURCE_DIR}/assets"
         SOMNIUM_GAME_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/courtyard.json"
         SOMNIUM_TITLE_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/title.json"
         SOMNIUM_GAME_CHARSET="${PROJECT_SOURCE_DIR}/assets/fonts/noto/charset.json"
@@ -120,6 +123,8 @@ if(BUILD_TESTING)
     add_dependencies(somnium_gameplay_tests somnium_font_noto)
     add_test(NAME somnium_title_sources COMMAND "${Python3_EXECUTABLE}"
         "${PROJECT_SOURCE_DIR}/tools/assets/generate_title.py" --verify)
+    add_test(NAME somnium_playable_sources COMMAND "${Python3_EXECUTABLE}"
+        "${PROJECT_SOURCE_DIR}/tools/assets/generate_playable.py" --verify)
     if(SOMNIUM_ENABLE_ITERATION)
         target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/engine/runtime/src")
         somnium_add_test(somnium_editor_tests tests/editor_tests.cpp game)

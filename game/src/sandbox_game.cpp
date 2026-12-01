@@ -1,6 +1,7 @@
 // Updates collision, doors and the root follow camera from fixed-step input.
 // Door geometry rotates under a pivot; the closed proxy remains until fully open.
 #include "collision.hpp"
+#include "sound_cue.hpp"
 #include <algorithm>
 #include <cmath>
 #include <glm/gtc/quaternion.hpp>
@@ -22,32 +23,6 @@ entt::entity resolve(const scene::World& world, const std::string& id) {
     auto found = world.find(id);
     SOMNIUM_VERIFY(found);
     return *found;
-}
-Result<void> prepareCue(const scene::World& world, const SoundCue& cue,
-                        runtime::AudioCommands* audio) {
-    if (!std::isfinite(cue.gain) || cue.gain < 0 || cue.gain > 4 ||
-        !std::isfinite(cue.minDistance) || !std::isfinite(cue.maxDistance) || cue.minDistance < 0 ||
-        cue.maxDistance <= cue.minDistance)
-        return invalid("Sound cue requires finite gain [0,4] and 0 <= minDistance < maxDistance");
-    if (!cue.sound)
-        return {};
-    if (!audio)
-        return invalid("Configured sound cue requires AudioCommands");
-    auto sound = world.soundData(cue.sound);
-    if (!sound)
-        return tl::unexpected(sound.error());
-    if (sound->get().channels != 1)
-        return invalid("Spatial gameplay sound cue requires mono PCM");
-    return audio->prepareSound(cue.sound);
-}
-Result<void> emit(const SoundCue& cue, std::string_view emitter, std::uint32_t ordinal,
-                  runtime::AudioCommands* audio) {
-    if (!cue.sound)
-        return {};
-    if (!audio)
-        return invalid("Configured sound cue requires AudioCommands during fixedUpdate");
-    return audio->playOneShot(
-        {cue.sound, emitter, ordinal, cue.gain, cue.minDistance, cue.maxDistance, true});
 }
 } // namespace
 Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext& context) {
@@ -181,6 +156,9 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
             return posed;
         camera.posed = true;
     }
+    auto objectives = prepareObjectives(world, context.audio);
+    if (!objectives)
+        return objectives;
     m_tick = context.tick;
     m_running = true;
     Log::write("game", Log::Level::Info, "Third-person scene started: {} colliders, {} doors",
@@ -189,36 +167,9 @@ Result<void> SandboxGame::start(scene::World& world, const runtime::StartContext
 }
 Result<void> SandboxGame::updateDoors(scene::World& world, const runtime::FixedUpdate& update) {
     auto& registry = world.registry();
-    if (update.inputs.action(m_interact).pressed) {
-        entt::entity nearest = entt::null;
-        float nearestDistance = std::numeric_limits<float>::infinity();
-        const auto character =
-            registry.get<Transform>(resolve(world, m_character)).current.position;
-        for (const auto& id : m_doors) {
-            const auto found = world.find(id);
-            if (!found)
-                continue;
-            const auto entity = *found;
-            if (!registry.valid(entity))
-                continue;
-            const auto& door = registry.get<Door>(entity);
-            if (door.state != DoorState::Closed)
-                continue;
-            const auto delta = registry.get<Transform>(entity).current.position - character;
-            const auto distance = glm::dot(delta, delta);
-            if (distance <= door.reach * door.reach && distance < nearestDistance) {
-                nearest = entity;
-                nearestDistance = distance;
-            }
-        }
-        if (nearest != entt::null) {
-            auto sounded =
-                emit(registry.get<Door>(nearest).openingSound, *world.id(nearest), 0, update.audio);
-            if (!sounded)
-                return sounded;
-            registry.get<Door>(nearest).state = DoorState::Opening;
-        }
-    }
+    auto interaction = interactWithTarget(world, update);
+    if (!interaction)
+        return interaction;
     for (const auto& id : m_doors) {
         const auto found = world.find(id);
         if (!found)
@@ -341,7 +292,7 @@ Result<void> SandboxGame::footsteps(const Character& character, const AnimationP
     if (!std::isfinite(count) || count < 0 || count > core::kMaxAudioVoices)
         return invalid("Footstep crossings exceed the bounded audio step capacity");
     for (std::uint32_t ordinal = 0; ordinal < static_cast<std::uint32_t>(count); ++ordinal) {
-        auto sounded = emit(character.footstep, m_character, ordinal, update.audio);
+        auto sounded = emitCue(character.footstep, m_character, ordinal, update.audio);
         if (!sounded)
             return sounded;
     }
@@ -389,12 +340,22 @@ Result<void> SandboxGame::fixedUpdate(scene::World& world, const runtime::FixedU
     auto camera = follow(world, update);
     if (!camera)
         return camera;
+    auto objective = finishObjective(world);
+    if (!objective)
+        return objective;
     ++m_tick;
     return {};
 }
 void SandboxGame::stop(scene::World& world) {
     m_running = false;
     const auto& registry = world.registry();
+    if (const auto found = world.find(m_session); found && registry.all_of<GameSession>(*found)) {
+        const auto& session = registry.get<GameSession>(*found);
+        constexpr std::array names{"title", "playing", "paused", "finished"};
+        Log::write("game", Log::Level::Info, "GAMEPLAY_SESSION screen={} elapsed_steps={} key={}",
+                   names[static_cast<std::size_t>(session.screen)], session.elapsedSteps,
+                   session.keyOwned);
+    }
     if (world.find(m_character)) {
         const auto p = registry.get<Transform>(resolve(world, m_character)).current.position;
         Log::write("game", Log::Level::Info,

@@ -98,6 +98,24 @@ def validate_ui(commands, installed=None, binary=None):
                 raise ValueError("Shipping binary omits the real game interface or its codec")
 
 
+def validate_playable(commands, installed=None, binary=None):
+    sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
+    for source in ["engine/runtime/src/play_session.cpp", "engine/runtime/src/game_commands.cpp",
+                   "game/src/objectives.cpp", "game/src/objective_codecs.cpp", "game/src/sound_cue.cpp"]:
+        if not any(path.endswith(source) for path in sources):
+            raise ValueError(f"Shipping omits a required playable source: {source}")
+    if binary is not None:
+        for marker in [b"game.KeyPickup", b"game.LockedDoor", b"game.ExitTrigger",
+                       b"scenes/playable.json", b"input/playable.json"]:
+            if marker not in binary:
+                raise ValueError(f"Shipping omits a playable codec or default: {marker!r}")
+    if installed is not None:
+        manifest = Path(__file__).resolve().parents[1] / "assets/playable_manifest.json"
+        for name in json.loads(manifest.read_text(encoding="utf-8"))["files"]:
+            if "bin/assets/" + name not in installed:
+                raise ValueError(f"Shipping omits required level data: {name}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("build", type=Path)
@@ -114,6 +132,7 @@ def main():
         validate_audio(commands)
         validate_fonts(commands)
         validate_ui(commands)
+        validate_playable(commands)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
@@ -141,6 +160,7 @@ def main():
             validate_audio(commands, binary.read_bytes(), files)
             validate_fonts(commands, files)
             validate_ui(commands, files, binary.read_bytes())
+            validate_playable(commands, files, binary.read_bytes())
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

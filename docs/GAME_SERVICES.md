@@ -32,7 +32,10 @@ Les réglages gain/mute restent ceux de l’application, hors World.
 ## Départ et recommencement
 
 Le jeu initialise l’écran Jeu puis demande `captureInitial`, avant son premier
-pas de simulation. L’instantané canonique et temporel reste immuable jusqu’à un
+pas de simulation. `hasInitialSnapshot()` indique si ce départ existe déjà ;
+le jeu ne conserve pas une seconde copie de ce fait dans ses composants.
+Un retour Titre puis Jouer restaure le départ existant, sans recapture.
+L’instantané canonique et temporel reste immuable jusqu’à un
 nouveau chargement ou Jouer de l’éditeur. Capture et recommencement ne simulent
 pas à leur frontière. Un échange de module migre aussi cet instantané ou refuse
 l’échange ; il ne le remplace pas par une capture de la progression.

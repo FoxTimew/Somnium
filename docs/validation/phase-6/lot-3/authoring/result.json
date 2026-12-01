@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "status": "validated",
+  "backend": "direct3d12",
+  "source_commit": "b62b49573d7cfff54559799e055f6f221b376729",
+  "source_dirty": true,
+  "binary_sha256": "4981c16ac1109ecdbe602a0df53c6560c1752e95689ec46790498f0d05b23fb0",
+  "commands_sha256": "dc22e7623a96c33e198fdac1a7b47bd16abc10bc148e27ea210c5a80ae9bbeb4",
+  "baseline_sha256": "96e7ea6d006179e74746e9c4459f18b6fafe2eb66b463749f6b78207482b7ac6",
+  "canonical_sha256": "113ac8ef336944f9640633889c6f70c2e79873c1abdf7a81e813e66ef7daa725",
+  "commands": 39,
+  "capture": {
+    "name": "authored-level.png",
+    "metadata": {
+      "debug_ui": true,
+      "encoding": "sRGB",
+      "format": "RGBA8",
+      "game_ui_quads": 90,
+      "height": 720,
+      "source": "engine-composed-frame",
+      "steps": 2,
+      "version": 1,
+      "width": 1280
+    },
+    "sha256": "b48cec0761ba58d1f49272db7938921366aa91f3693c7ee8a6a6a686d1f3343a"
+  }
+}

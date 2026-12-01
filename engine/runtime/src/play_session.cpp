@@ -61,7 +61,7 @@ Result<void> PlaySession::restart(std::uint32_t reason) {
         return tl::unexpected(candidate.error());
     m_game.stop(*m_world);
     auto prepared = m_game.start(**candidate, {m_input.configuration(), 0, m_commands});
-    GameCommands after;
+    GameCommands after(true);
     if (prepared)
         prepared = m_game.afterRestart(**candidate, reason, after);
     auto state = prepared ? m_game.serviceState(**candidate)
@@ -165,7 +165,7 @@ Result<void> PlaySession::step(const FixedUpdate& update) {
         if (!collecting)
             return collecting;
     }
-    GameCommands commands;
+    GameCommands commands(m_initial.has_value());
     auto updated = m_game.applicationUpdate(*m_world, update, commands);
     if (!updated)
         return updated;

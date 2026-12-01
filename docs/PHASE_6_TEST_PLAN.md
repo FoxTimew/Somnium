@@ -1,11 +1,10 @@
 <!-- Plan accepté et suivi des preuves de phase 6.
-     Le lot 1 est implémenté ; les lots 2 et 3 restent soumis au checkpoint. -->
+     Le checkpoint du lot 1 est validé ; les lots 2 et 3 sont autorisés. -->
 # Phase 6 — Plan de tests et extensions
 
 Les ADR [0014](adr/0014-interface-jeu-texte.md),
 [0015](adr/0015-contextes-input.md) et [0016](adr/0016-services-partie.md)
-sont **acceptés**, avec les précisions du 30 novembre 2026. Le lot 1 est
-autorisé ; arrêt au point de contrôle intermédiaire avant le lot 2.
+sont **acceptés**, avec les précisions du 30 novembre 2026. Le point de contrôle du lot 1 est validé ; poursuite autorisée jusqu’à la clôture.
 Exception de provenance validée : actualiser uniquement les SHA des sources HLSL
 concernées dans les preuves existantes ; images, géométries, sondes et générateurs
 restent strictement inchangés.
@@ -44,7 +43,7 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
 ## Lot 1 — UI, puis point de contrôle intermédiaire
 
 Implémentation et preuves détaillées : [bilan du lot 1](validation/phase-6/lot-1/README.md).
-Le contrat Gameplay porte l'ABI à 2. UI, polices, liste passive, composition,
+Le contrat Gameplay porte désormais l'ABI à 5. UI, polices, liste passive, composition,
 titre, codecs et captures sont présents dans tous les presets ; les contextes,
 pause/restart/quit, duplication et contenu complet restent dans les lots suivants.
 
@@ -102,7 +101,7 @@ pause/restart/quit, duplication et contenu complet restent dans les lots suivant
    iteration-profiling manuel. Captures shipping 960×540, 1280×720, 1920×1080 ;
    coût en temps de frame de la composition et comparaison debug_ui avant/après.
    Test CI de toutes les chaînes affichées de game contre le charset déclaré.
-   Toute révision de Gameplay incrémente la version ABI. Aucun lot 2 avant validation.
+   Toute révision de Gameplay incrémente la version ABI. Le checkpoint intermédiaire est validé.
 
 ## Lot 2 — Contextes et services
 
@@ -191,5 +190,7 @@ services/pause/duplication → contenu/rejeu complet → documentation et fiche.
 Les bornes UI et nearest sont livrés au lot 1. Une seule instance de contexte,
 neutralité après bascule, pause par streams et capture explicite du départ sont
 livrées au lot 2 ; le parcours complet, les écrans de pause/fin et la fiche de jeu
-restent au lot 3. Le bilan de lot 2 consigne chaque durée de job et ses trois
-étapes les plus longues ; aucune preuve requise n'est déplacée sans accord.
+sont implémentés au lot 3. Les preuves locales, puis la CI depuis le commit,
+sont consignées dans [son rapport](validation/phase-6/lot-3/README.md).
+Chaque bilan de lot consigne la durée par job et ses trois étapes les plus longues ;
+aucune preuve requise n'est déplacée sans accord. L'essai humain reste requis.

@@ -1,0 +1,472 @@
+{
+  "version": 2,
+  "events": [
+    {
+      "step": 0,
+      "kind": "gamepadConnected",
+      "device": 1
+    },
+    {
+      "step": 5,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 6,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 10,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftX",
+      "value": 32767
+    },
+    {
+      "step": 110,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftX",
+      "value": 0
+    },
+    {
+      "step": 115,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": -32768
+    },
+    {
+      "step": 205,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 210,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 211,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 215,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": -32768
+    },
+    {
+      "step": 255,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 260,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 32767
+    },
+    {
+      "step": 280,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 285,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftX",
+      "value": -32768
+    },
+    {
+      "step": 385,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftX",
+      "value": 0
+    },
+    {
+      "step": 390,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 391,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 455,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": -32768
+    },
+    {
+      "step": 535,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 540,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 541,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 545,
+      "kind": "gamepadButton",
+      "control": "Start",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 546,
+      "kind": "gamepadButton",
+      "control": "Start",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 548,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 549,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 550,
+      "kind": "gamepadButton",
+      "control": "Up",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 551,
+      "kind": "gamepadButton",
+      "control": "Up",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 665,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 666,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 675,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 32767
+    },
+    {
+      "step": 765,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 770,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftX",
+      "value": 32767
+    },
+    {
+      "step": 870,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftX",
+      "value": 0
+    },
+    {
+      "step": 875,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": -32768
+    },
+    {
+      "step": 895,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 900,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 901,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 965,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": -32768
+    },
+    {
+      "step": 1075,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "LeftY",
+      "value": 0
+    },
+    {
+      "step": 1090,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1091,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1092,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "RightX",
+      "value": 12000
+    },
+    {
+      "step": 1093,
+      "kind": "gamepadAxis",
+      "device": 1,
+      "control": "RightX",
+      "value": 0
+    },
+    {
+      "step": 1094,
+      "kind": "gamepadButton",
+      "control": "North",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1095,
+      "kind": "gamepadButton",
+      "control": "North",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1095,
+      "kind": "gamepadButton",
+      "control": "Start",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1096,
+      "kind": "gamepadButton",
+      "control": "Start",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1097,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1098,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1099,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1100,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1101,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1102,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1105,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1106,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1110,
+      "kind": "gamepadButton",
+      "control": "Start",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1111,
+      "kind": "gamepadButton",
+      "control": "Start",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1112,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1113,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1114,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1115,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1116,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1117,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1119,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1120,
+      "kind": "gamepadButton",
+      "control": "Down",
+      "down": false,
+      "device": 1
+    },
+    {
+      "step": 1121,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": true,
+      "device": 1
+    },
+    {
+      "step": 1122,
+      "kind": "gamepadButton",
+      "control": "South",
+      "down": false,
+      "device": 1
+    }
+  ]
+}

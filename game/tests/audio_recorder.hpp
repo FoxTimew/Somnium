@@ -15,6 +15,7 @@ struct SoundDecision {
     std::uint32_t ordinal;
     float gain, minDistance, maxDistance;
     bool spatial;
+    core::AudioUsage usage;
     friend bool operator==(const SoundDecision&, const SoundDecision&) = default;
 };
 class AudioRecorder final : public runtime::AudioCommands {
@@ -46,7 +47,8 @@ class AudioRecorder final : public runtime::AudioCommands {
                                event.gain,
                                event.minDistance,
                                event.maxDistance,
-                               event.spatial};
+                               event.spatial,
+                               event.usage};
         if (event.emitter.size() >= decision.emitter.size())
             return tl::unexpected(
                 Error{ErrorCode::CapacityExceeded, "CPU event identity is too long"});

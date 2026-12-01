@@ -30,6 +30,9 @@ Rejouer restaure une partie neuve.
   `afterRestart` reçoit candidat, motif opaque et commandes différées pour
   choisir Titre/pause avant commit ; runtime ne connaît aucun écran. Départ
   immuable jusqu'à un nouveau chargement/Jouer de l'éditeur.
+  `hasInitialSnapshot()` expose sa disponibilité ; retour Titre puis Jouer ne
+  recapture pas la progression. Une scène Jeu/Pause ouverte pour édition capture
+  son départ à sa première reprise. Cette révision porte l'ABI à **5**.
 - Recommencement transactionnel : préparer World, références d'assets et
   ressources avant échange ; échec = World/voix/contextes inchangés. Succès :
   remplacer World, réconcilier par PersistentId, couper les anciennes voix et

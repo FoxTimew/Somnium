@@ -9,7 +9,7 @@ neutres. Aucun ImGui, SDL ou handle GPU dans le jeu ou le module ui.
 ## Émission et état
 
 `Gameplay::emitInterface(const World&, ui::Context&) const` décrit panneaux,
-images, labels et boutons depuis World. Les hooks de services portent l’ABI à 4.
+images, labels et boutons depuis World. Les hooks de services portent l’ABI à 5.
 `applicationUpdate` reçoit l’extent pour employer les mêmes rectangles au hit-test,
 même quand la simulation et son `fixedUpdate` sont suspendus.
 Runtime réémet après les pas fixes ou un changement d’extent ; la liste précédente
@@ -22,14 +22,14 @@ Arrêter et échange du module reconstruisent cet état ; les polices sont deman
 par chemin logique via World, avec rollback et libération comme les modèles.
 Les IDs neutres de texture et la liste de quads sont dérivés, jamais sérialisés.
 
-Le titre du lot 1 contient un bouton Jouer. `input/title.json` conserve le mapping
-v1, avec Entrée/E/A pour confirmer, haut/bas/croix directionnelle pour naviguer
-et clic gauche. La confirmation consomme ce pas avant les interactions de porte.
-La scène `scenes/title.json` dérive de la cour par
-`python tools/assets/generate_title.py --confirm-regeneration` ; `--verify`
-contrôle ses sources en CTest. Les [services du lot 2](GAME_SERVICES.md) figent la
-simulation au titre et capturent le départ avant son premier pas ; le parcours
-complet et les boutons de pause/fin appartiennent au lot 3.
+Le scénario par défaut est `scenes/playable.json` : Titre (Jouer/Quitter), HUD
+(clé, temps et invitation contextuelle), Pause (Reprendre/Recommencer/Titre), Fin
+(temps/Rejouer/Titre). `input/playable.json` v2 sépare Menu/Game. Le titre isolé
+`scenes/title.json` et son mapping v1 restent une preuve historique explicite.
+`GameSession` v2 sérialise aussi le temps, l’inventaire et les sons ; v1 migre avec
+ces données initiales. Les [services](GAME_SERVICES.md) capturent le départ avant
+simulation et restaurent exactement cette valeur après Rejouer. Les chaînes
+statiques et les chiffres du temps sont vérifiés contre le charset en CI.
 
 ## Layout, interaction et bornes
 
@@ -81,9 +81,9 @@ et DPI restent reportés.
 
 ## Exécution et preuves
 
-Après build, `sandbox --scene scenes/title.json --input input/title.json`
-affiche le titre ; `--width` et `--height` fixent la taille initiale. En shipping,
-préparer la racine unique explicitement avec le script de capture :
+Après build, `sandbox` ouvre le premier jouable ; `--width` et `--height`
+fixent la taille initiale. Shipping possède son niveau dans sa racine unique.
+Le titre isolé se choisit explicitement et garde sa preuve historique :
 
 ```sh
 python tools/presentation/title.py --executable build/shipping/bin/sandbox --backend vulkan --shipping --gpu-debug off --output .cache/title
@@ -92,7 +92,8 @@ python tools/gpu/run_game_ui.py --executable build/debug/bin/somnium_game_ui_pro
 ```
 
 Ajouter `.exe` sous Windows. Les wrappers `tools/ci/windows.ps1` et
-`tools/ci/linux.sh` proposent `gpu`, `captures` et `title-captures`, avec
+`tools/ci/linux.sh` proposent `gpu`, `captures`, `title-captures`,
+`playable-authoring` et `playable-captures`, avec
 `--preset`, `--backend`, `--run-id` identiques en local/CI. Ils règlent les couches
 natives et lavapipe. Windows exige la RX 6600M ; aucun repli silencieux.
 

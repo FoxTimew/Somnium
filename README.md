@@ -17,16 +17,16 @@ La phase 5 intègre animation et audio, après validation des deux
 [audio](docs/adr/0013-audio.md), [plan de tests et extensions par module](docs/PHASE_5_TEST_PLAN.md).
 Les spikes de phase 5 sont retirés à la clôture ; leurs preuves sont archivées,
 et les tests intégrés les remplacent dans la CI.
-Le lot 1 de la phase 6 « Premier jouable » est en cours, après validation du
-[spike atlas/blend](docs/PHASE_6_SPIKE.md),
-[trois ADR et plan de tests/extensions](docs/PHASE_6_TEST_PLAN.md).
-Le spike se vérifie avec `tools/ci/windows.ps1 ui-spike` ou
-`bash tools/ci/linux.sh ui-spike`, après le bootstrap shader habituel.
-Le GPU fournit le mélange prémultiplié et la résolution RGBA16F→sRGB ; les
-[polices précalculées](docs/FONTS.md) sont chargées par assets et retenues par
-World. L’[interface de jeu](docs/UI.md) et le titre fonctionnent dans tous les
-presets, shipping compris. Les contextes d’input et services de partie attendent
-la validation du [point de contrôle du lot 1](docs/validation/phase-6/lot-1/README.md).
+La phase 6 « Premier jouable » réunit l’[interface de jeu](docs/UI.md), les
+[contextes et services de partie](docs/GAME_SERVICES.md) et un niveau complet.
+Sans argument, le sandbox ouvre le titre : trouver la clé, ouvrir la porte
+verrouillée et atteindre la sortie. Pause, Recommencer, Rejouer, Titre et Quitter
+fonctionnent aussi en shipping. La [fiche de jeu](docs/PLAYTEST.md) décrit le
+contrôle humain de clôture ; les preuves automatisées ne remplacent pas cet essai.
+[Plan de tests](docs/PHASE_6_TEST_PLAN.md),
+[lot 1 validé](docs/validation/phase-6/lot-1/README.md),
+[services et duplication du lot 2](docs/validation/phase-6/lot-2/README.md),
+[parcours et captures du lot 3](docs/validation/phase-6/lot-3/README.md).
 `tools/ci/windows.ps1 audio-latency` (ou `bash tools/ci/linux.sh audio-latency`)
 mesure explicitement le périphérique réel en local après bootstrap ; la CI audio
 reste sur périphérique factice. Le moteur fournit des voix et composants audio
@@ -113,27 +113,28 @@ la boucle, avec deux frames en vol et aucun délai artificiel. Le pied de l’ov
 affiche le mode SDL réellement configuré ; il ne déduit pas la cadence physique
 de l’écran du temps CPU affiché.
 
-Le sandbox charge `assets/scenes/courtyard.json`, ses modèles originaux CC0
-([licences](assets/LICENSES.md)) et `assets/input/courtyard.json`.
+Le sandbox charge par défaut `assets/scenes/playable.json`, ses modèles originaux CC0
+([licences](assets/LICENSES.md)) et `assets/input/playable.json`.
 Le personnage `courtyard-animated.glb` a sept articulations et deux clips LINEAR.
 Le jeu résout les clips glTF `idle`/`walk` par nom au démarrage, puis choisit
 repos/marche selon le déplacement après collision. Fondu (0,2 s par défaut),
 vitesse de référence du cycle et vitesse de rotation sont éditables dans Character.
 
-Le titre du lot 1 se lance explicitement, en conservant la cour comme scénario
-par défaut des preuves précédentes :
+Le jeu démarre sans argument, dans tous les presets :
 
 ```sh
-build/debug/bin/sandbox --scene scenes/title.json --input input/title.json --width 1280 --height 720
+build/debug/bin/sandbox
+build/shipping/bin/sandbox
 ```
 
-Entrée, E ou bouton A confirme « Jouer » ; clic gauche sur le bouton également.
-Flèches haut/bas et croix directionnelle pilotent la sélection. Fenêtre minimale
-960×540 ; échelles entières 1 à 4, atlas natifs et ancres sur la taille réelle.
-Les [services de partie](docs/GAME_SERVICES.md) fournissent pause sélective,
-recommencement et sortie ; les écrans complets et le scénario par défaut arrivent
-au lot 3. En iteration, **Duplicate subtree** copie une porte et ses références
+Entrée ou bouton sud confirme un menu ; clic gauche également. Flèches haut/bas
+et croix directionnelle pilotent la sélection. Échap/Start suspendent la partie,
+sans couper les sons d’interface ; la scène et l’ambiance restent figées.
+Fenêtre minimale 960×540 ; échelles entières 1 à 4, atlas natifs et ancres sur
+l’extent réel. En iteration, **Duplicate subtree** copie une porte et ses références
 internes, avec annulation/rétablissement et enregistrement.
+La cour historique se lance explicitement avec
+`--scene scenes/courtyard.json --input input/courtyard.json`.
 
 | Commande | Clavier/souris physiques | Manette |
 | --- | --- | --- |
@@ -184,9 +185,9 @@ et de restauration est mesuré par action explicite, jamais par frame.
 Rejouer les mêmes événements sans injection dans le système :
 
 ```sh
-build/debug/bin/sandbox --replay replays/courtyard.json
-build/debug/bin/sandbox --backend vulkan --replay replays/courtyard.json --capture-step 345
-build/debug/bin/sandbox --backend vulkan --replay replays/courtyard.json --capture-step 345 --capture-output /tmp/door
+build/debug/bin/sandbox --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json
+build/debug/bin/sandbox --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345
+build/debug/bin/sandbox --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345 --capture-output /tmp/door
 ```
 
 Le second mode fige la pose après 345 pas, la présente trois secondes puis ferme.
@@ -201,11 +202,14 @@ source n’est copié dans le build. Shipping utilise COOKED : **une seule racin
 `<exécutable>/assets`, sans repli vers le dépôt. Un fichier absent ou invalide
 provoque un diagnostic, jamais un modèle factice.
 
-`cmake --install build/debug --prefix <dossier>` installe binaire, shaders et polices ;
-il ne conditionne pas les modèles ni les sons. Avant le futur cuiseur, constituer
-explicitement un package de démonstration hors du build : les
-`models/courtyard-*.glb`, `audio/courtyard-*.wav`, `scenes/courtyard.json` et `input/courtyard.json` sous
-`bin/assets/` ; ajouter `replays/courtyard.json` pour le rejeu.
+En shipping seulement, le build et `cmake --install build/shipping --prefix <dossier>`
+placent les fichiers explicitement listés dans `assets/playable_manifest.json`
+sous `bin/assets/`, avec les shaders et les polices produits hors ligne. Le binaire
+construit comme celui installé démarre ainsi sans argument et sans accès au dépôt.
+Il s’agit d’une copie à l’identique du niveau, sans conversion ni cuiseur et sans
+système de distribution. Les assets sources ne sont jamais copiés en DEVELOPMENT.
+Pour une preuve historique shipping, le script prépare séparément la cour,
+son mapping et son rejeu dans un dossier de test.
 `replays/animation.json` reproduit repos, marche et retour au repos ;
 `tools/presentation/capture.py --scenario tools/presentation/animation.json`
 emploie les mêmes options `--executable`, `--backend` et `--output` que les autres captures.
@@ -213,16 +217,16 @@ Le test shipping vérifie l’échec sans scène, modèle, mapping ou WAV, et en
 complet depuis un répertoire courant sans rapport.
 Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shipping macOS.
 
-Pour préparer et capturer le titre shipping avec sa racine unique :
+Pour capturer le parcours complet shipping (clavier/souris 720p, manette 1080p) :
 
 ```sh
-python tools/presentation/title.py --executable build/shipping/bin/sandbox --backend vulkan --shipping --gpu-debug off --output .cache/title-shipping
+python tools/presentation/playable.py --executable build/shipping/bin/sandbox --backend vulkan --output .cache/playable-shipping
 ```
 
-L’outil prépare explicitement `.cache/title-shipping/package/bin/` avec les seuls
-modèles/sons référencés, la scène et son mapping, les polices et shaders construits.
-Il lance le même binaire en 960×540, 1280×720 et 1920×1080 ; les PNG viennent de
-la relecture GPU après encodage, sans capture du bureau ni injection système.
+L’outil utilise les assets du build shipping, ajoute seulement les rejeux de preuve,
+et vérifie les états, les dimensions et l’absence d’ImGui. Les PNG viennent de la
+frame composée du moteur après encodage ; aucune entrée système ni image du bureau.
+La preuve historique du titre isolé reste disponible dans `tools/presentation/title.py`.
 
 La chaîne actuelle est glTF/GLB + PNG/JPEG → loaders CPU cgltf/stb_image →
 AssetManager typé (Unloaded/Loading/Ready/Failed) → préparation renderer par runtime
