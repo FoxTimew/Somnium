@@ -1,5 +1,5 @@
-<!-- Point de contrôle avant le code de phase 6.
-     Cette proposition distingue le spike livré des capacités moteur à valider. -->
+<!-- Plan accepté et suivi des preuves de phase 6.
+     Le lot 1 est implémenté ; les lots 2 et 3 restent soumis au checkpoint. -->
 # Phase 6 — Plan de tests et extensions
 
 Les ADR [0014](adr/0014-interface-jeu-texte.md),
@@ -10,9 +10,9 @@ Exception de provenance validée : actualiser uniquement les SHA des sources HLS
 concernées dans les preuves existantes ; images, géométries, sondes et générateurs
 restent strictement inchangés.
 
-## Extensions nécessaires
+## Extensions par module
 
-| Module | Extension proposée | Contrat / garde |
+| Module | Extension du plan | Contrat / garde |
 | --- | --- | --- |
 | core | QuadList passive, UiImageId à génération, bornes UI ; événement pointeur absolu et extent logique | Aucun état de widget, aucune dépendance de module |
 | platform | Fenêtre minimale 960×540 ; position absolue, présence/focus et extent ; rejeu | SDL confiné ; pas d'injection OS |
@@ -28,7 +28,7 @@ restent strictement inchangés.
 | debug_ui | Contexte input affiché, Dupliquer sous-arbre et résultat transactionnel | Iteration seulement pour édition ; absent de shipping |
 | sandbox/tools | Rejeu pointeur étendu, captures shipping, génération offline des polices, fiche de jeu | Outils exclus des binaires shipping ; spike retiré en clôture |
 
-Allowlist future : ui PUBLIC core/input/assets, runtime PUBLIC ui pour le contrat
+Allowlist du lot 1 : ui PUBLIC core/input/assets, runtime PUBLIC ui pour le contrat
 Gameplay, game transitivement ui ; renderer reste core/gpu. Scanner : imports
 ui depuis renderer, gpu depuis game/ui et ImGui depuis ui explicitement refusés.
 `core::QuadList` ne contient que des valeurs et identités neutres ; runtime
@@ -42,6 +42,11 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
 équilibré, caches GPU dérivés réconciliés par runtime.
 
 ## Lot 1 — UI, puis point de contrôle intermédiaire
+
+Implémentation et preuves détaillées : [bilan du lot 1](validation/phase-6/lot-1/README.md).
+Le contrat Gameplay porte l'ABI à 2. UI, polices, liste passive, composition,
+titre, codecs et captures sont présents dans tous les presets ; les contextes,
+pause/restart/quit, duplication et contenu complet restent dans les lots suivants.
 
 1. **Polices/assets** : SHA source, OFL, charset exhaustif, glyphe absent, UTF-8
    tronqué/surrogates/overlong, caractère hors charset, métriques non finies,
@@ -183,6 +188,6 @@ aucun pointeur d'asset. Échec de scène/font : rollback des demandes ; décharg
 Implémentation autorisée : blend GPU → assets/font → ui/layout/navigation
 et renderer → titre et preuve lot 1 → **arrêt intermédiaire** → contextes,
 services/pause/duplication → contenu/rejeu complet → documentation et fiche.
-Les bornes, nearest, une seule instance de contexte, neutralité après bascule,
-pause par streams et capture explicite du départ sont acceptés dans les ADR ;
-ils ne constituent pas encore des capacités livrées du moteur.
+Les bornes UI et nearest sont livrés au lot 1. Une seule instance de contexte,
+neutralité après bascule, pause par streams et capture explicite du départ sont
+acceptées dans les ADR et restent à implémenter après validation intermédiaire.

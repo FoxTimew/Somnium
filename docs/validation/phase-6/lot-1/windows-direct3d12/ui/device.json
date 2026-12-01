@@ -1,0 +1,22 @@
+{
+  "backend": "direct3d12",
+  "blend_probe": "passed",
+  "debug": true,
+  "device": "AMD Radeon RX 6600M",
+  "extents": [
+    [
+      960,
+      540
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "generation_retirement": "passed",
+  "steady_cpp_allocations": 0
+}

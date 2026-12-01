@@ -1,5 +1,5 @@
 <!-- Décision acceptée de phase 6 pour l’interface de jeu.
-     Le protocole détaillé et ses mesures sont dans le rapport du spike. -->
+     Le protocole détaillé et ses mesures sont dans le rapport du lot 1. -->
 # ADR-0014 — Interface de jeu et texte
 
 Date : 30 novembre 2026. Statut : **accepté**.
@@ -7,7 +7,8 @@ Date : 30 novembre 2026. Statut : **accepté**.
 ## Contexte
 
 Titre, HUD, pause et fin doivent fonctionner en shipping sans ImGui. Le
-[spike](../PHASE_6_SPIKE.md) mesure composition et texte sur les backends requis.
+[spike](../PHASE_6_SPIKE.md) motive le choix de composition ; les
+[preuves intégrées](../validation/phase-6/lot-1/README.md) couvrent le lot 1.
 
 ## Décision
 
@@ -64,4 +65,4 @@ rendu devra unifier les chemins. Références UI : 960×540, 1280×720 et 1920×
 Exception validée : seules les empreintes des sources HLSL modifiées sont mises
 à jour dans les provenances du cube et de la scène ; images, sondes et oracles inchangés.
 
-Preuves : intégration/navigation, allocation stabilisée, références 1×/2× et ancrages, titre shipping, coût de composition et capture debug_ui avant/après à démontrer au lot 1.
+Preuves : parcours complet des écrans de la cible et validation humaine du premier jouable, prévus au lot 3.

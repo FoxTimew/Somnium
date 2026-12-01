@@ -1,0 +1,40 @@
+{
+  "method": "CPU native atlas pixels, linear premultiplied composition, half quantization after each draw, single IEC sRGB encoding; never GPU readback",
+  "inputs": {
+    "engine/renderer/tests/reference/ui/scene.json": "a43c5716227f0ef361b56b2567487bcd09185bd9fc5712b8dc28adbe4926d229",
+    "tools/gpu/ui_reference.py": "fbdd7a234f1a23ad9e12a68f23dc1027d355053edc9e395f3a769e4a346b3d6c",
+    "assets/shaders/ui.vert.hlsl": "03327246cce6a723332833d8f383744e8767219606d89c0b7ae25fefec6a62a1",
+    "assets/shaders/ui.frag.hlsl": "3ccad850949f4bdf4704c798088125eff1a30fc7a8d2f8a6902121602c5598fd",
+    "assets/shaders/model.frag.hlsl": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310",
+    "assets/shaders/model_ambient.frag.hlsl": "d4c3d262c134ca5103b7e93bb85af4a438288f22bc4b3a75b8049776afc60d80",
+    "assets/shaders/conventions.hlsli": "d6bc748cc6472bd62834cad5cc0f33ab09cdf25e21fb043de11fcea92dde13c5",
+    "assets/fonts/noto/products.json": "9d778e71dbf9b02093e8554e8d45e21b0a2cbec814a44486924ccb606e26dbed"
+  },
+  "font_products": {
+    "font.json": "d31e82160de57133033b78ca8965f14bce6413d260b01673a78f2dc567a57d8a",
+    "atlas-1.r8": "62f06346e965e3c4d0dbb555008c01a5375a505926bf248fa03df3a7130b9d64",
+    "atlas-2.r8": "8ccf5d2d57122776426efa792aac3297395478642aabe0bd7e465173e2e020f5",
+    "atlas-3.r8": "1c8235342880931d130026ccf43586289890e4071f488de3596f8370841388c2",
+    "atlas-4.r8": "8f787e5cb45ddf6dbbd0cb389e7521a99ae22d50f07cee57145d711ec2dd4499"
+  },
+  "images": {
+    "960x540": {
+      "image_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "mask_sha256": "e5331e702ba7fd8c0cd6fe441b5b4b06fa89e60919a2ef86e9f47c891ec63e13",
+      "fractional_pixels": 44472,
+      "scale": 1
+    },
+    "1280x720": {
+      "image_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "mask_sha256": "994ac31893157fed6f5d30358c1548433a24f3e4920bdee6201434dd33f070ab",
+      "fractional_pixels": 44472,
+      "scale": 1
+    },
+    "1920x1080": {
+      "image_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "mask_sha256": "c5fb8c26893c20aeec6764ab2f1a92f93a923bd44b0970ef1d882c271cf5fe80",
+      "fractional_pixels": 174485,
+      "scale": 2
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "source_commit": "3e49a73c1a985bf0193b2eb79c9e53cccd58d945",
+  "source_dirty": false,
+  "recorded_utc": "2026-12-01T00:13:14.795522+00:00",
+  "preset": "shipping",
+  "debug_validation": false,
+  "extent": [
+    1280,
+    720
+  ],
+  "binary_sha256": "4b94ae1804a03c6f5bf54af91697b51b69cfd12d9479aa2cdc3367bb6e3c1374",
+  "protocol_sha256": "d0ba821afe5f1f175f5b2e3fe05d1777857f24ac0f1b176d7c513c6403e6a8d9",
+  "note": "Paired end-to-end wall time, 60 alternating batches of eight frames per path, common blocking readback amortized. Not GPU timestamp measurements. Separate native-validation proofs run in Debug.",
+  "backends": {
+    "direct3d12": {
+      "measurement_sha256": "fb77923db6a4e2d39fd576fdd5e9c5a86fafc28312172f30f0157d348e39c09c",
+      "log_sha256": "4f086b6ca3eb6c55375afb02ece01097ad696a87c24aa795f8f76ff73f2f4382"
+    },
+    "vulkan": {
+      "measurement_sha256": "8dd3e9d0c42006dcec50c63f64711e63d12b9f68c8f65d8d7aa487b7d319d27b",
+      "log_sha256": "8f6683a4fe073c975f984f5a237b9b8a5b502bda2b844d6a8827010dd22dbcd1"
+    }
+  }
+}

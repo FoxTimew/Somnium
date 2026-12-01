@@ -24,8 +24,9 @@ Le spike se vérifie avec `tools/ci/windows.ps1 ui-spike` ou
 `bash tools/ci/linux.sh ui-spike`, après le bootstrap shader habituel.
 Le GPU fournit le mélange prémultiplié et la résolution RGBA16F→sRGB ; les
 [polices précalculées](docs/FONTS.md) sont chargées par assets et retenues par
-World. L'intégration de l'interface et du titre suit dans ce lot ; les contextes
-d'input et services de partie attendent le point de contrôle suivant.
+World. L’[interface de jeu](docs/UI.md) et le titre fonctionnent dans tous les
+presets, shipping compris. Les contextes d’input et services de partie attendent
+la validation du [point de contrôle du lot 1](docs/validation/phase-6/lot-1/README.md).
 `tools/ci/windows.ps1 audio-latency` (ou `bash tools/ci/linux.sh audio-latency`)
 mesure explicitement le périphérique réel en local après bootstrap ; la CI audio
 reste sur périphérique factice. Le moteur fournit des voix et composants audio
@@ -119,6 +120,18 @@ Le jeu résout les clips glTF `idle`/`walk` par nom au démarrage, puis choisit
 repos/marche selon le déplacement après collision. Fondu (0,2 s par défaut),
 vitesse de référence du cycle et vitesse de rotation sont éditables dans Character.
 
+Le titre du lot 1 se lance explicitement, en conservant la cour comme scénario
+par défaut des preuves précédentes :
+
+```sh
+build/debug/bin/sandbox --scene scenes/title.json --input input/title.json --width 1280 --height 720
+```
+
+Entrée, E ou bouton A confirme « Jouer » ; clic gauche sur le bouton également.
+Flèches haut/bas et croix directionnelle pilotent la sélection. Fenêtre minimale
+960×540 ; échelles entières 1 à 4, atlas natifs et ancres sur la taille réelle.
+Le titre n’implémente pas encore pause, Quitter ou les autres écrans des lots 2/3.
+
 | Commande | Clavier/souris physiques | Manette |
 | --- | --- | --- |
 | Déplacement | W/A/S/D (positions Z/Q/S/D sur AZERTY) | Stick gauche |
@@ -185,7 +198,7 @@ source n’est copié dans le build. Shipping utilise COOKED : **une seule racin
 `<exécutable>/assets`, sans repli vers le dépôt. Un fichier absent ou invalide
 provoque un diagnostic, jamais un modèle factice.
 
-`cmake --install build/debug --prefix <dossier>` installe binaire et shaders ;
+`cmake --install build/debug --prefix <dossier>` installe binaire, shaders et polices ;
 il ne conditionne pas les modèles ni les sons. Avant le futur cuiseur, constituer
 explicitement un package de démonstration hors du build : les
 `models/courtyard-*.glb`, `audio/courtyard-*.wav`, `scenes/courtyard.json` et `input/courtyard.json` sous
@@ -197,6 +210,17 @@ Le test shipping vérifie l’échec sans scène, modèle, mapping ou WAV, et en
 complet depuis un répertoire courant sans rapport.
 Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shipping macOS.
 
+Pour préparer et capturer le titre shipping avec sa racine unique :
+
+```sh
+python tools/presentation/title.py --executable build/shipping/bin/sandbox --backend vulkan --shipping --gpu-debug off --output .cache/title-shipping
+```
+
+L’outil prépare explicitement `.cache/title-shipping/package/bin/` avec les seuls
+modèles/sons référencés, la scène et son mapping, les polices et shaders construits.
+Il lance le même binaire en 960×540, 1280×720 et 1920×1080 ; les PNG viennent de
+la relecture GPU après encodage, sans capture du bureau ni injection système.
+
 La chaîne actuelle est glTF/GLB + PNG/JPEG → loaders CPU cgltf/stb_image →
 AssetManager typé (Unloaded/Loading/Ready/Failed) → préparation renderer par runtime
 → World JSON → DrawList indexée interpolée. Les WAV PCM entiers mono/stéréo passent
@@ -205,7 +229,7 @@ mêmes racines et demandes comptées. Les sources restent l’autorité ; KTX2/B
 jobs et rechargement des modèles/textures sont reportés. La lecture boucle sur les retours partiels,
 limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des racines.
 
-| Preset | Build | UI | Tracy | Validation GPU / sanitizers |
+| Preset | Build | UI de debug | Tracy | Validation GPU / sanitizers |
 | --- | --- | --- | --- | --- |
 | `debug` | Debug | ON | OFF | Debug GPU |
 | `release` | Release | ON | OFF | OFF |
@@ -216,6 +240,7 @@ limite chaque fichier à 256 MiB et interdit les chemins natifs ou sortant des r
 | `iteration-profiling` | RelWithDebInfo, moteur partagé + module game | ON | CPU/mémoire | Édition et rechargements ; job manuel aux jalons |
 
 Chaque preset possède les commandes configure/build/ctest correspondantes.
+L’interface de jeu est présente dans **tous** ces presets, y compris shipping.
 L'overlay affiche FPS, temps moyen de frame et compteurs de dessins, soumissions
 et uploads. `debug_ui` pilote les deux intégrations officielles séparées
 `somnium_platform_imgui` et `somnium_gpu_imgui`. Le preset shipping ne construit
@@ -337,7 +362,7 @@ partie de l’empreinte ABI de `ComponentCodec`.
 
 Le [guide d’itération](docs/ITERATION.md) détaille ces commandes, les limites,
 les tests et les captures. `shipping` conserve snapshot/v2, sans éditeur,
-surveillance, chargeur de module, UI ni dépendance à l’image moteur partagée.
+surveillance, chargeur de module, UI de debug ni dépendance à l’image moteur partagée.
 Le [dossier de preuves de fin de phase](docs/validation/phase-4/rechargement/README.md)
 réunit les captures, rapports par backend, traces Tracy, durées CI et mesures
 de capture/restauration des instantanés.

@@ -1,0 +1,17 @@
+App name: somnium_game_ui_proof.exe
+App version: <unspecified>
+App ID: <unspecified>
+SDL revision: SDL-3.4.18-HEAD-HASH-NOTFOUND
+SDL chose video backend 'windows'
+SDL chose gpu backend 'vulkan'
+SDL_GPU Driver: Vulkan
+Vulkan Device: AMD Radeon RX 6600M
+Vulkan Driver: AMD proprietary driver 25.12.1 (AMD proprietary shader compiler)
+Vulkan Conformance: 1.4.0.0
+[2026-12-01 01:10:00.381] [game] [info] Third-person scene started: 7 colliders, 2 doors
+[2026-12-01 01:10:01.557] [game] [info] GAMEPLAY_PLAYER position=(0.00000,0.00000,4.00000) steps=126
+[2026-12-01 01:10:01.557] [game] [info] GAMEPLAY_ANIMATION clip=0 time=2.10000 target=4294967295 fade=0.00000 speed=1.00000
+[2026-12-01 01:10:01.557] [game] [info] GAMEPLAY_DOOR id=door-east degrees=0.00000 open=false
+[2026-12-01 01:10:01.557] [game] [info] GAMEPLAY_DOOR id=door-west degrees=0.00000 open=false
+[2026-12-01 01:10:01.557] [game] [info] GAMEPLAY_CAMERA yaw=0.25000 pitch=0.45000 distance=10.00000
+GAME_UI_PROOF_COMPLETE

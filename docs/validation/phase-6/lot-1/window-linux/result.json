@@ -1,0 +1,81 @@
+{
+  "status": "validé",
+  "backend": "vulkan/lavapipe",
+  "window_manager": "Openbox 3.6.1-12build5, portable, Xvfb only",
+  "input": "neutral replay; no OS keyboard/mouse events",
+  "source_commit": "3e49a73c1a985bf0193b2eb79c9e53cccd58d945",
+  "binary_sha256": "671979a7a78d791cb1f8b1f690bc0c9f36bd64c2f7b17e00cb3030e0f156d776",
+  "actions": [
+    {
+      "command": [
+        "getwindowgeometry",
+        "6291503"
+      ],
+      "output": "Window 6291503\n  Position: 621,407 (screen: 0)\n  Geometry: 960x540"
+    },
+    {
+      "command": [
+        "windowsize",
+        "--sync",
+        "6291503",
+        "1280",
+        "720"
+      ],
+      "output": ""
+    },
+    {
+      "command": [
+        "getwindowgeometry",
+        "6291503"
+      ],
+      "output": "Window 6291503\n  Position: 621,407 (screen: 0)\n  Geometry: 1280x720"
+    },
+    {
+      "command": [
+        "windowminimize",
+        "--sync",
+        "6291503"
+      ],
+      "output": ""
+    },
+    {
+      "command": [
+        "windowmap",
+        "--sync",
+        "6291503"
+      ],
+      "output": ""
+    },
+    {
+      "command": [
+        "windowsize",
+        "--sync",
+        "6291503",
+        "1920",
+        "1080"
+      ],
+      "output": ""
+    },
+    {
+      "command": [
+        "getwindowgeometry",
+        "6291503"
+      ],
+      "output": "Window 6291503\n  Position: 280,235 (screen: 0)\n  Geometry: 1920x1080"
+    }
+  ],
+  "minimized_hidden": true,
+  "null_swapchain_while_minimized": false,
+  "capture": {
+    "debug_ui": true,
+    "encoding": "sRGB",
+    "format": "RGBA8",
+    "game_ui_quads": 44,
+    "height": 1080,
+    "source": "engine-composed-frame",
+    "steps": 1200,
+    "version": 1,
+    "width": 1920
+  },
+  "image_sha256": "4a8b70c4a529517c3c917169d0f236ba538177c4f4f56bbfffe0c30806aaf7e1"
+}
