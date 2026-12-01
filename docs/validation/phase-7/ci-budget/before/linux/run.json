@@ -1,0 +1,152 @@
+{
+  "owner": "somnium-ci",
+  "status": "success",
+  "operation": "measure-compilation",
+  "source": "fed1e47e9877978da896772c4578be2d9363fba7",
+  "os": "Linux",
+  "pch": "on",
+  "jobs": 2,
+  "source_dirty": false,
+  "elapsed_seconds": 852.959,
+  "records": [
+    {
+      "step": "version-cmake",
+      "seconds": 0.011,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-cmake.log"
+    },
+    {
+      "step": "version-ninja",
+      "seconds": 0.003,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-ninja.log"
+    },
+    {
+      "step": "version-format",
+      "seconds": 0.008,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-format.log"
+    },
+    {
+      "step": "version-sccache",
+      "seconds": 0.01,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-sccache.log"
+    },
+    {
+      "step": "version-lfs",
+      "seconds": 0.029,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-lfs.log"
+    },
+    {
+      "step": "version-clang",
+      "seconds": 0.023,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-clang.log"
+    },
+    {
+      "step": "version-tidy",
+      "seconds": 0.055,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/version-tidy.log"
+    },
+    {
+      "step": "platform-packages",
+      "seconds": 0.012,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/platform-packages.log"
+    },
+    {
+      "step": "sccache-start",
+      "seconds": 0.011,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/sccache-start.log"
+    },
+    {
+      "step": "compiler-cache-dependencies",
+      "seconds": 6.518,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/compiler-cache-dependencies.log"
+    },
+    {
+      "step": "shader-toolchain",
+      "seconds": 0.264,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/shader-toolchain.log"
+    },
+    {
+      "step": "configure-debug",
+      "seconds": 28.863,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/configure-debug.log"
+    },
+    {
+      "step": "build-debug",
+      "seconds": 105.188,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/build-debug.log"
+    },
+    {
+      "step": "configure-iteration",
+      "seconds": 29.205,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/configure-iteration.log"
+    },
+    {
+      "step": "build-iteration",
+      "seconds": 137.041,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/build-iteration.log"
+    },
+    {
+      "step": "configure-release",
+      "seconds": 30.096,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/configure-release.log"
+    },
+    {
+      "step": "build-release",
+      "seconds": 128.564,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/build-release.log"
+    },
+    {
+      "step": "configure-shipping",
+      "seconds": 35.411,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/configure-shipping.log"
+    },
+    {
+      "step": "shipping-graph",
+      "seconds": 0.104,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/shipping-graph.log"
+    },
+    {
+      "step": "build-shipping",
+      "seconds": 115.867,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/build-shipping.log"
+    },
+    {
+      "step": "shipping-binary",
+      "seconds": 0.157,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/shipping-binary.log"
+    },
+    {
+      "step": "configure-asan-ubsan",
+      "seconds": 24.253,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/configure-asan-ubsan.log"
+    },
+    {
+      "step": "build-asan-ubsan",
+      "seconds": 207.188,
+      "exit_code": 0,
+      "log": "/home/foxti/somnium-ci/runs/phase7-pch-before/logs/build-asan-ubsan.log"
+    }
+  ],
+  "finished": "2026-12-01T19:49:46.359467+00:00"
+}

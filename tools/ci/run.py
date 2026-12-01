@@ -18,6 +18,7 @@ import sys
 import time
 import uuid
 from storage import clean_builds, exclusive, files, require_space, WorktreePresent, MIN_FREE_BYTES
+import compilation_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
 PINS = json.loads((ROOT / "tools/ci/toolchain.json").read_text(encoding="utf-8"))
@@ -110,6 +111,9 @@ class Runner:
         self.env["CPM_SOURCE_CACHE"] = str(self.root / "cache/cpm" / key("cmake/CPM.cmake", "cmake/Dependencies.cmake"))
         self.env["SCCACHE_DIR"] = str(self.root / "cache/sccache" / tool_key)
         self.env["SCCACHE_CACHE_SIZE"] = "20G"
+        # GPU/replay proofs can exceed sccache's idle timeout between builds.
+        # Keep this job's server/counters alive; cache_server rebinds under the root lock.
+        self.env["SCCACHE_IDLE_TIMEOUT"] = "0"
         self.env["SCCACHE_SERVER_PORT"] = {"Windows": "43260", "Linux": "43261", "Darwin": "43262"}[SYSTEM]
         self.env["PYTHONUTF8"] = "1"
         # Stable /showIncludes language is required by Ninja and sccache on French Windows.
@@ -246,6 +250,9 @@ class Runner:
             raise RuntimeError("Shader CLI missing; run the shader-toolchain command first")
         command = [self.cmake, "--preset", preset, "-B", self.build_dir(preset),
                    "-DSOMNIUM_WARNINGS_AS_ERRORS=ON", "-DSDL_WAYLAND=OFF",
+                   # SDL PCH is not cacheable with MSVC (/Yc,/Fp); Clang's PCH
+                   # changes with the run directory. Ordinary headers cache safely.
+                   "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON",
                    f"-DSOMNIUM_SHADERCROSS_EXECUTABLE={self.compiler}",
                    f"-DPython3_EXECUTABLE={sys.executable}",
                    "-DCMAKE_C_COMPILER_LAUNCHER=sccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"]
@@ -261,7 +268,13 @@ class Runner:
 
     def build(self, preset):
         self.check_space(self.build_dir(preset))
+        before = compilation_metrics.snapshot(self.env)
         self.call("build-" + preset, [self.cmake, "--build", self.build_dir(preset), "--parallel", self.args.jobs])
+        metrics = compilation_metrics.write_report(self.run / "compilation" / (preset + ".json"),
+            before, compilation_metrics.snapshot(self.env), preset=preset, jobs=self.args.jobs,
+            seconds=self.records[-1]["seconds"])
+        self.summary(f"Compilation {preset}: {metrics['delta']}; jobs={self.args.jobs}; "
+                     f"logical CPUs={metrics['logical_cpus']}; `{self.run / 'compilation' / (preset + '.json')}`")
         if preset == "shipping":
             self.py("shipping-binary", "tools/check_shipping.py", self.build_dir(preset), "--verify-binary")
         if SYSTEM == "Windows":

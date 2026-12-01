@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Required Windows presets, window test, Radeon proofs and composed frame captures
         shell: powershell
-        run: tools/ci/windows.ps1 pipeline --jobs 2 --window-mode interactive
+        run: tools/ci/windows.ps1 pipeline --jobs 4 --window-mode interactive
   linux:
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !inputs.iteration_profiling
     runs-on: [self-hosted, Linux, X64]
@@ -41,7 +41,7 @@ jobs:
           lfs: true
           persist-credentials: false
       - name: Required Linux presets, lavapipe, analysis and sanitizers
-        run: bash tools/ci/linux.sh pipeline --jobs 2
+        run: bash tools/ci/linux.sh pipeline --jobs 4
   iteration-profiling-windows:
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.event_name == 'workflow_dispatch' && inputs.iteration_profiling
     runs-on: [self-hosted, Windows, X64]
@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - name: Static and shared profiling checkpoint validation
         shell: powershell
-        run: tools/ci/windows.ps1 checkpoint-validation --jobs 2 --window-mode interactive
+        run: tools/ci/windows.ps1 checkpoint-validation --jobs 4 --window-mode interactive
   iteration-profiling-linux:
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.event_name == 'workflow_dispatch' && inputs.iteration_profiling
     runs-on: [self-hosted, Linux, X64]
@@ -64,4 +64,4 @@ jobs:
           lfs: true
           persist-credentials: false
       - name: Static and shared profiling with complete clang-tidy
-        run: bash tools/ci/linux.sh checkpoint-validation --jobs 2
+        run: bash tools/ci/linux.sh checkpoint-validation --jobs 4

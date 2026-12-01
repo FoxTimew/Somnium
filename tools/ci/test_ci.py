@@ -19,11 +19,36 @@ import urllib.error
 import run
 import provision
 import storage
+import compilation_metrics
+import benchmark_compilation
 sys.path.insert(0, str(run.ROOT / "tools/gameplay"))
 import tracy_proof
 
 
 class CompilerDependencyTests(unittest.TestCase):
+    def test_preset_cache_delta_distinguishes_empty_build_and_restart(self):
+        def sample(hits, misses, requests):
+            return {"stats": {"compile_requests": requests, "requests_not_cacheable": 0,
+                "compile_fails": 0, "cache_hits": {"counts": {"C/C++": hits}},
+                "cache_misses": {"counts": {"C/C++": misses}}}}
+        before = sample(10, 5, 15)
+        delta = compilation_metrics.difference(before, sample(13, 6, 19))
+        self.assertEqual(delta["hits"], 3)
+        self.assertEqual(delta["misses"], 1)
+        self.assertEqual(delta["hit_percent"], 75)
+        self.assertIsNone(compilation_metrics.difference(before, before)["hit_percent"])
+        with self.assertRaisesRegex(RuntimeError, "restarted"):
+            compilation_metrics.difference(before, sample(0, 0, 0))
+
+    def test_benchmark_redirects_objects_and_debug_database_only(self):
+        path = Path("isolated/object.obj")
+        self.assertEqual(benchmark_compilation.redirect(["cl", "/Foold.obj", "/Fdold.pdb", "/Iinclude", "source.cpp"], path),
+                         ["cl", "/Fo" + str(path), "/Fd" + str(path.with_suffix(".pdb")), "/Iinclude", "source.cpp"])
+        self.assertEqual(benchmark_compilation.redirect(["clang++", "-o", "old.o", "-g", "source.cpp"], path),
+                         ["clang++", "-o", str(path), "-g", "source.cpp"])
+        with self.assertRaisesRegex(RuntimeError, "no object"):
+            benchmark_compilation.redirect(["cl", "source.cpp"], path)
+
     def test_cached_header_must_belong_to_current_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

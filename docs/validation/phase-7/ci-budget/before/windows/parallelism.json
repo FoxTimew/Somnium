@@ -1,0 +1,244 @@
+{
+  "logical_cpus": 16,
+  "units": [
+    "engine/runtime/src/engine.cpp",
+    "engine/scene/src/world.cpp",
+    "engine/scene/src/serialization.cpp",
+    "engine/runtime/src/scene_rendering.cpp",
+    "game/src/sandbox_game.cpp",
+    "game/src/codecs.cpp",
+    "engine/assets/src/model_loader.cpp",
+    "engine/debug_ui/src/inspector.cpp"
+  ],
+  "scope": "real Debug units, compiler cache bypassed; original objects untouched",
+  "samples": [
+    {
+      "jobs": 2,
+      "seconds": 19.218,
+      "units": [
+        {
+          "unit": "engine/runtime/src/engine.cpp",
+          "seconds": 6.031
+        },
+        {
+          "unit": "engine/scene/src/world.cpp",
+          "seconds": 5.687
+        },
+        {
+          "unit": "engine/scene/src/serialization.cpp",
+          "seconds": 5.047
+        },
+        {
+          "unit": "engine/runtime/src/scene_rendering.cpp",
+          "seconds": 3.437
+        },
+        {
+          "unit": "game/src/sandbox_game.cpp",
+          "seconds": 6.735
+        },
+        {
+          "unit": "game/src/codecs.cpp",
+          "seconds": 5.688
+        },
+        {
+          "unit": "engine/assets/src/model_loader.cpp",
+          "seconds": 2.703
+        },
+        {
+          "unit": "engine/debug_ui/src/inspector.cpp",
+          "seconds": 2.796
+        }
+      ]
+    },
+    {
+      "jobs": 3,
+      "seconds": 14.875,
+      "units": [
+        {
+          "unit": "engine/runtime/src/engine.cpp",
+          "seconds": 5.782
+        },
+        {
+          "unit": "engine/scene/src/world.cpp",
+          "seconds": 5.172
+        },
+        {
+          "unit": "engine/scene/src/serialization.cpp",
+          "seconds": 5.422
+        },
+        {
+          "unit": "engine/runtime/src/scene_rendering.cpp",
+          "seconds": 3.844
+        },
+        {
+          "unit": "game/src/sandbox_game.cpp",
+          "seconds": 7.328
+        },
+        {
+          "unit": "game/src/codecs.cpp",
+          "seconds": 6.265
+        },
+        {
+          "unit": "engine/assets/src/model_loader.cpp",
+          "seconds": 2.828
+        },
+        {
+          "unit": "engine/debug_ui/src/inspector.cpp",
+          "seconds": 3.031
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "seconds": 12.563,
+      "units": [
+        {
+          "unit": "engine/runtime/src/engine.cpp",
+          "seconds": 6.5
+        },
+        {
+          "unit": "engine/scene/src/world.cpp",
+          "seconds": 5.563
+        },
+        {
+          "unit": "engine/scene/src/serialization.cpp",
+          "seconds": 5.969
+        },
+        {
+          "unit": "engine/runtime/src/scene_rendering.cpp",
+          "seconds": 4.172
+        },
+        {
+          "unit": "game/src/sandbox_game.cpp",
+          "seconds": 8.031
+        },
+        {
+          "unit": "game/src/codecs.cpp",
+          "seconds": 7.0
+        },
+        {
+          "unit": "engine/assets/src/model_loader.cpp",
+          "seconds": 3.453
+        },
+        {
+          "unit": "engine/debug_ui/src/inspector.cpp",
+          "seconds": 3.547
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "seconds": 12.422,
+      "units": [
+        {
+          "unit": "engine/runtime/src/engine.cpp",
+          "seconds": 7.094
+        },
+        {
+          "unit": "engine/scene/src/world.cpp",
+          "seconds": 6.297
+        },
+        {
+          "unit": "engine/scene/src/serialization.cpp",
+          "seconds": 6.734
+        },
+        {
+          "unit": "engine/runtime/src/scene_rendering.cpp",
+          "seconds": 4.641
+        },
+        {
+          "unit": "game/src/sandbox_game.cpp",
+          "seconds": 7.609
+        },
+        {
+          "unit": "game/src/codecs.cpp",
+          "seconds": 6.125
+        },
+        {
+          "unit": "engine/assets/src/model_loader.cpp",
+          "seconds": 3.0
+        },
+        {
+          "unit": "engine/debug_ui/src/inspector.cpp",
+          "seconds": 3.172
+        }
+      ]
+    },
+    {
+      "jobs": 3,
+      "seconds": 15.312,
+      "units": [
+        {
+          "unit": "engine/runtime/src/engine.cpp",
+          "seconds": 6.484
+        },
+        {
+          "unit": "engine/scene/src/world.cpp",
+          "seconds": 5.734
+        },
+        {
+          "unit": "engine/scene/src/serialization.cpp",
+          "seconds": 6.047
+        },
+        {
+          "unit": "engine/runtime/src/scene_rendering.cpp",
+          "seconds": 3.922
+        },
+        {
+          "unit": "game/src/sandbox_game.cpp",
+          "seconds": 7.203
+        },
+        {
+          "unit": "game/src/codecs.cpp",
+          "seconds": 5.906
+        },
+        {
+          "unit": "engine/assets/src/model_loader.cpp",
+          "seconds": 2.781
+        },
+        {
+          "unit": "engine/debug_ui/src/inspector.cpp",
+          "seconds": 2.922
+        }
+      ]
+    },
+    {
+      "jobs": 2,
+      "seconds": 18.516,
+      "units": [
+        {
+          "unit": "engine/runtime/src/engine.cpp",
+          "seconds": 5.75
+        },
+        {
+          "unit": "engine/scene/src/world.cpp",
+          "seconds": 4.969
+        },
+        {
+          "unit": "engine/scene/src/serialization.cpp",
+          "seconds": 5.141
+        },
+        {
+          "unit": "engine/runtime/src/scene_rendering.cpp",
+          "seconds": 3.594
+        },
+        {
+          "unit": "game/src/sandbox_game.cpp",
+          "seconds": 6.344
+        },
+        {
+          "unit": "game/src/codecs.cpp",
+          "seconds": 5.297
+        },
+        {
+          "unit": "engine/assets/src/model_loader.cpp",
+          "seconds": 2.734
+        },
+        {
+          "unit": "engine/debug_ui/src/inspector.cpp",
+          "seconds": 2.828
+        }
+      ]
+    }
+  ]
+}

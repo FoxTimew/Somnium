@@ -210,6 +210,37 @@ inclut le lock, son bootstrap et les versions hôtes. Le CLI installé est reval
 à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB
 par espace de cache (OS/outils, et checkout sous Windows).
 Les ports des serveurs sccache diffèrent entre Windows et WSL.
+Les PCH sont désactivés dans les builds CI par
+`CMAKE_DISABLE_PRECOMPILE_HEADERS=ON` : ceux de SDL produisaient des requêtes
+MSVC non cachables (`/Yc`, `/Fp`) et une précompilation Clang liée au répertoire
+éphémère du run. Les sources et les options de diagnostic du moteur restent les
+mêmes. Le serveur a `SCCACHE_IDLE_TIMEOUT=0` pendant le job : les longues preuves
+GPU ne doivent pas effacer les compteurs entre deux compilations.
+
+Chaque build écrit `compilation/<preset>.json` avec les compteurs bruts avant/après,
+les hits/misses, les requêtes non cachables et leurs causes, le parallélisme et la
+durée. Deux taux sont distingués : hits parmi les requêtes cachables et hits sur
+toutes les requêtes. Un build sans compilation n'est pas annoncé à 100 % ; une
+régression de compteur échoue au lieu d'inventer une mesure après redémarrage.
+`tools/ci/benchmark_compilation.py --build <build-debug> --output <répertoire>`
+recompile huit unités réelles sans cache, avec 2/3/4 processus puis l'ordre
+inverse. Il redirige objets et PDB dans son propre répertoire ; les objets du
+build fourni restent intacts. Le contrôle d'espace libre précède la mesure.
+Les résultats distinguent cette mesure du coût des tests, de tidy et des captures.
+Sur les deux OS actifs simultanément, les deux passes à 4 processus donnent
+12,563/12,422 s Windows et 16,038/14,212 s Linux, contre 19,218/18,516 s et
+22,171/18,944 s à 2. La CI retient **4** par runner sur ce Ryzen 5800H
+(8 cœurs, 16 threads ; WSL voit 16 CPU et 6,7 Gio de RAM). Ce microbenchmark
+ne prédit pas la durée de tidy ou d'un job complet ; celles-ci restent mesurées.
+
+`tools/ci/measure_compilation.py --source <checkout> --root <racine-CI>
+--run-id <nouvel-id> --pch on --jobs 2` reproduit le relevé de référence par
+preset sans les tests GPU. `--pch off --jobs 4` mesure la politique corrigée.
+`--presets debug iteration release shipping asan-ubsan` inclut les sanitizers
+sous Linux. Le shell doit avoir les outils épinglés et l'environnement du
+compilateur, comme les wrappers CI ; le checkout reste inchangé. Utiliser un
+nouvel identifiant à chaque mesure, jamais celui d'une preuve à conserver.
+
 Le serveur est relancé sous verrou avant un build pour prendre le répertoire
 du hash courant. Un probe compile un en-tête modifié deux fois pour vérifier
 que Ninja recompile effectivement à travers sccache, y compris après retour au cache.

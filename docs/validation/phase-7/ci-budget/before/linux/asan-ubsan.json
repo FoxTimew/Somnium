@@ -1,0 +1,140 @@
+{
+  "preset": "asan-ubsan",
+  "jobs": 2,
+  "seconds": 207.188,
+  "logical_cpus": 16,
+  "delta": {
+    "requests": 449,
+    "hits": 153,
+    "misses": 296,
+    "non_cacheable": 0,
+    "failures": 0,
+    "hit_percent": 34.08,
+    "hit_request_percent": 34.08,
+    "non_cacheable_reasons": {}
+  },
+  "before": {
+    "stats": {
+      "compile_requests": 1642,
+      "requests_unsupported_compiler": 0,
+      "requests_not_compile": 0,
+      "requests_not_cacheable": 0,
+      "requests_executed": 1642,
+      "cache_errors": {
+        "counts": {},
+        "adv_counts": {}
+      },
+      "cache_hits": {
+        "counts": {
+          "C/C++": 482
+        },
+        "adv_counts": {
+          "c [clang]": 8,
+          "c++ [clang]": 474
+        }
+      },
+      "cache_misses": {
+        "counts": {
+          "C/C++": 1160
+        },
+        "adv_counts": {
+          "cHeader [clang]": 4,
+          "c [clang]": 1080,
+          "c++ [clang]": 76
+        }
+      },
+      "cache_timeouts": 0,
+      "cache_read_errors": 0,
+      "non_cacheable_compilations": 0,
+      "forced_recaches": 0,
+      "cache_write_errors": 0,
+      "cache_writes": 1160,
+      "cache_write_duration": {
+        "secs": 0,
+        "nanos": 706895746
+      },
+      "cache_read_hit_duration": {
+        "secs": 0,
+        "nanos": 302922349
+      },
+      "compilations": 1160,
+      "compiler_write_duration": {
+        "secs": 654,
+        "nanos": 979428548
+      },
+      "compile_fails": 0,
+      "not_cached": {},
+      "dist_compiles": {},
+      "dist_errors": 0,
+      "multi_level": null
+    },
+    "cache_location": "Local disk: \"/home/foxti/somnium-ci/cache/sccache/95dd08498fdc9a0faca166fc\"",
+    "cache_size": 17445679497,
+    "max_cache_size": 21474836480,
+    "use_preprocessor_cache_mode": true,
+    "version": "0.18.0",
+    "basedirs": []
+  },
+  "after": {
+    "stats": {
+      "compile_requests": 2091,
+      "requests_unsupported_compiler": 0,
+      "requests_not_compile": 0,
+      "requests_not_cacheable": 0,
+      "requests_executed": 2091,
+      "cache_errors": {
+        "counts": {},
+        "adv_counts": {}
+      },
+      "cache_hits": {
+        "counts": {
+          "C/C++": 635
+        },
+        "adv_counts": {
+          "c++ [clang]": 625,
+          "c [clang]": 10
+        }
+      },
+      "cache_misses": {
+        "counts": {
+          "C/C++": 1456
+        },
+        "adv_counts": {
+          "cHeader [clang]": 5,
+          "c [clang]": 1350,
+          "c++ [clang]": 101
+        }
+      },
+      "cache_timeouts": 0,
+      "cache_read_errors": 0,
+      "non_cacheable_compilations": 0,
+      "forced_recaches": 0,
+      "cache_write_errors": 0,
+      "cache_writes": 1456,
+      "cache_write_duration": {
+        "secs": 0,
+        "nanos": 879723414
+      },
+      "cache_read_hit_duration": {
+        "secs": 0,
+        "nanos": 446555485
+      },
+      "compilations": 1456,
+      "compiler_write_duration": {
+        "secs": 974,
+        "nanos": 844474778
+      },
+      "compile_fails": 0,
+      "not_cached": {},
+      "dist_compiles": {},
+      "dist_errors": 0,
+      "multi_level": null
+    },
+    "cache_location": "Local disk: \"/home/foxti/somnium-ci/cache/sccache/95dd08498fdc9a0faca166fc\"",
+    "cache_size": 17473271139,
+    "max_cache_size": 21474836480,
+    "use_preprocessor_cache_mode": true,
+    "version": "0.18.0",
+    "basedirs": []
+  }
+}
