@@ -16,6 +16,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_clang_tidy as tidy
 
 
+def unicode_dependencies(parent, cmake):
+    source = parent / 'Projet été'
+    source.mkdir()
+    (source / 'CMakeLists.txt').write_text('''cmake_minimum_required(VERSION 3.28)
+project(UnicodeDependencyProbe LANGUAGES CXX)
+add_executable(probe main.cpp)
+if(MSVC)
+    target_compile_options(probe PRIVATE /utf-8)
+endif()
+''', encoding='utf-8')
+    (source / 'main.cpp').write_text('#include "valeur café.hpp"\nint main() { return value; }\n', encoding='utf-8')
+    header = source / 'valeur café.hpp'
+    header.write_text('constexpr int value = 1;\n', encoding='utf-8')
+    build = source / 'Build été'
+    launcher = (f"{sys.executable};{Path(__file__).with_name('msvc_cache.py').resolve()};{build}"
+                if os.name == 'nt' else 'sccache')
+    subprocess.run([cmake, '-S', source, '-B', build, '-G', 'Ninja',
+                    '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_CXX_COMPILER_LAUNCHER=' + launcher], check=True)
+    for value in [1, 2, 1]:
+        header.write_text(f'constexpr int value = {value};\n', encoding='utf-8')
+        stamp = max(path.stat().st_mtime_ns for path in build.rglob('*') if path.is_file()) + 1_000_000_000
+        os.utime(header, ns=(stamp, stamp))
+        subprocess.run([cmake, '--build', build], check=True)
+        executable = build / ('probe.exe' if os.name == 'nt' else 'probe')
+        if subprocess.run([executable]).returncode != value:
+            raise RuntimeError('Accented header edit did not rebuild its compilation unit')
+        # Retire the deliberately future timestamp before checking the no-op.
+        objects = {path: path.stat().st_mtime_ns for path in build.rglob('*')
+                   if path.is_file() and path.suffix in {'.obj', '.o'}}
+        stamp = min(objects.values()) - 1_000_000_000
+        os.utime(header, ns=(stamp, stamp))
+        subprocess.run([cmake, '--build', build], check=True)
+        if any(path.stat().st_mtime_ns != timestamp for path, timestamp in objects.items()):
+            raise RuntimeError('No-op build recompiles objects with accented dependency paths')
+    print('Accented source/build/header paths: edits rebuild, no-op preserves every object')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cmake", required=True)
@@ -114,6 +151,7 @@ target_compile_definitions(unrelated PRIVATE SOMNIUM_CACHE_PROBE_ID=${PROBE_ID})
             raise RuntimeError(f"Source-only unit lost cross-build cache reuse: {ordinary}")
         print(f"Fresh build cache hits={expected_hits}: generated header belongs to the new build and invalidates correctly")
         print("Source-only unit: cross-build cache hit retained")
+        unicode_dependencies(source, args.cmake)
 
 
 if __name__ == "__main__":

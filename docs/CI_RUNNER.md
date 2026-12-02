@@ -21,6 +21,12 @@ MSVC inclut les ressources anglaises (`en-US`, `VSLANG=1033`) : les diagnostics
 français non UTF-8 sont altérés par sccache 0.18 en sortie redirigée, ce qui casse
 le suivi d'en-têtes Ninja ([défaut amont](https://github.com/mozilla/sccache/issues/2864)).
 `doctor` refuse cette configuration incomplète et les sessions élevées.
+La façade MSVC détecte aussi les chemins non ASCII (projet, build, arguments et
+répertoires d'inclusion) : elle lance alors MSVC directement, avec diagnostic
+explicite, pour préserver les dépendances accentuées que sccache 0.18 altère même
+en anglais. Les builds ordinaires du runner gardent le cache. Le probe natif
+vérifie l'invalidation après modification d'un en-tête accentué et l'absence de
+recompilation sans modification ; les temps des projets externes incluent ce coût.
 
 Depuis le dépôt, dans un PowerShell **administrateur**, une fois :
 

@@ -27,6 +27,17 @@ import tracy_proof
 
 
 class CompilerDependencyTests(unittest.TestCase):
+    def test_msvc_non_ascii_paths_preserve_native_dependency_output(self):
+        self.assertTrue(msvc_cache.preserves_output(['cl', '/Iinclude', 'main.cpp'],
+                                                   'C:/build', 'C:/project', {}))
+        cases = [(['cl', '/Iinclude', 'main.cpp'], 'C:/build été', 'C:/project', {}),
+                 (['cl', '/Iinclude', 'main.cpp'], 'C:/build', 'C:/Projet été', {}),
+                 (['cl', '/IC:/Headers été', 'main.cpp'], 'C:/build', 'C:/project', {}),
+                 (['cl', 'main.cpp'], 'C:/build', 'C:/project', {'INCLUDE': 'C:/SDK été'}),
+                 (['cl', 'main.cpp'], 'C:/build', 'C:/project', {'EXTERNAL_INCLUDE': 'C:/SDK été'})]
+        for arguments, build, cwd, environment in cases:
+            self.assertFalse(msvc_cache.preserves_output(arguments, build, cwd, environment))
+
     def test_msvc_generated_includes_are_isolated_but_source_headers_share_cache(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -497,7 +508,7 @@ class TracyProofTests(unittest.TestCase):
             root = Path(temporary)
             with patch.object(tracy_proof.subprocess, "Popen") as launch:
                 with self.assertRaisesRegex(RuntimeError, "occupied"):
-                    tracy_proof.prove(root, root, root, root, root, root, port)
+                    tracy_proof.prove(root, root, root, root, root, root, root, root, port)
                 launch.assert_not_called()
 
     def test_collector_and_host_use_same_port_without_mutating_parent(self):
@@ -509,22 +520,26 @@ class TracyProofTests(unittest.TestCase):
             collector = Mock(returncode=0)
             collector.poll.return_value = 0
             calls = []
+            scenario = root / 'tracy-input.json'
+            scenario.write_text(json.dumps(dict(scenario=dict(modules={}),
+                zones=['fixture.update', 'fixture.reloaded.update'], retained_images=2)), encoding='utf-8')
 
             def execute(command, **arguments):
                 calls.append((command, arguments))
                 if command[0] == str(root / "host"):
                     self.assertEqual(arguments["env"]["TRACY_PORT"], str(port))
                     (root / "module.json").write_text(json.dumps(
-                        {"tracy_connected": True, "retained_images": 64}), encoding="utf-8")
+                        {"tracy_connected": True, "exchanges": [
+                            {"success": True, "retained_images": 2}]}), encoding="utf-8")
                     (root / "gameplay.tracy").write_bytes(b"trace")
                 else:
-                    arguments["stdout"].write("game.fixed_update\ngame.v2.fixed_update\n")
+                    arguments["stdout"].write("fixture.update\nfixture.reloaded.update\n")
 
             with patch.dict(os.environ, {"TRACY_PORT": "8086"}), \
                     patch.object(tracy_proof.subprocess, "Popen", return_value=collector) as launch, \
                     patch.object(tracy_proof.subprocess, "run", side_effect=execute):
                 tracy_proof.prove(root / "capture", root / "export", root / "host", root,
-                                  root, root, port)
+                                  root, root, scenario, root, port)
                 command = launch.call_args.args[0]
                 self.assertEqual(command[command.index("-p") + 1], str(port))
                 self.assertEqual(os.environ["TRACY_PORT"], "8086")
