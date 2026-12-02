@@ -234,6 +234,7 @@ class Runner:
         self.py("shipping-rules", "tools/test_shipping.py")
         self.py("ci-contract", "tools/ci/test_ci.py")
         self.py("project-spike-contract", "tools/project_spike/test_spike.py")
+        self.py("project-contract", "tools/projects/test_contract.py")
         self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
         self.py("character-source", "tools/assets/generate_character.py", "--verify")

@@ -9,6 +9,8 @@ endif()
 # Phase 0 compiles the full library; the DXC-linked offline CLI is a phase 1 tool.
 # No HLSL compiler is linked into any engine module or sandbox.
 if(BUILD_TESTING)
+    add_test(NAME somnium_project_contract_tests COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/projects/test_contract.py")
     add_test(NAME somnium_font_products COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/fonts/verify.py"
         --products "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
