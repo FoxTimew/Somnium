@@ -13,6 +13,7 @@ def main():
     for name in ('host', 'assets', 'products', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--iteration', choices=['ON', 'OFF'], required=True)
+    parser.add_argument('--modules', type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     assets = args.output / 'Assets été'
@@ -47,6 +48,14 @@ def main():
     assert report['allocations'] == 0
     assert report['audio'] == []
     assert report['restored'] == [7]
+    if args.iteration == 'ON':
+        assert args.modules, 'iteration tests require their built module publication'
+        exchanging = dict(base, replay='', steps=2, samples=[0, 1], measure=[],
+                          modules=dict(root=str(args.modules.resolve()), exchanges=[
+                              dict(step=1, publication='game.json', expect_error=False)]))
+        exchanging.pop('restore')
+        exchanged = run('module', exchanging)
+        assert exchanged['exchanges'][0]['success']
     for field, value in [('measure', [[8, 2]]), ('samples', [30]),
                          ('extent', [0, 720]), ('editor', [dict(step=30, command={})])]:
         invalid = args.output / 'invalid.json'

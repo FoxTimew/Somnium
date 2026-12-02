@@ -40,6 +40,27 @@ def fixture(root):
 
 
 class ManifestTests(unittest.TestCase):
+    def test_module_test_variants_are_scoped_and_do_not_override_engine_flags(self):
+        data = fixture(self.root)
+        good = dict(name='replacement', source_definitions={'BALISE_TEST_LAYOUT': 2},
+                    entry_definitions={'BALISE_TEST_FAILURE': 0})
+        data['module']['test_variants'] = [good]
+        write(self.root / 'project.json', data)
+        self.assertEqual(contract.load_project(self.root / 'project.json').data['module']['test_variants'], [good])
+        for variant in [dict(good, name='game'), dict(good, source_definitions={'SOMNIUM_ENABLE_ITERATION': 0}),
+                        dict(good, source_definitions={'BALISE_TEST_LAYOUT': True}),
+                        dict(good, source_definitions={'BALISE_TEST_LAYOUT': '2;bad'}),
+                        dict(good, source_definitions={'BALISE_TEST_LAYOUT': 2**31}),
+                        dict(good, entry_definitions={'BALISE_TEST_LAYOUT': 3})]:
+            data['module']['test_variants'] = [variant]
+            write(self.root / 'project.json', data)
+            with self.subTest(variant=variant), self.assertRaises(contract.ContractError):
+                contract.load_project(self.root / 'project.json')
+        data['module']['test_variants'] = [good, good]
+        write(self.root / 'project.json', data)
+        with self.assertRaises(contract.ContractError):
+            contract.load_project(self.root / 'project.json')
+
     def test_script_test_is_project_relative_and_cannot_mix_cpp(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

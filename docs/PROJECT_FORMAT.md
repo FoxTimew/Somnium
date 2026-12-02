@@ -18,7 +18,7 @@ Espaces et caractères accentués sont admis dans les chemins et le nom affiché
 | `assets_root` | Répertoire relatif au projet |
 | `scene`, `input` | Fichiers JSON logiques relatifs à `assets_root` |
 | `module` | `sources` : liste explicite de `.cpp` ; `include_dirs` : répertoires ; `entry` : `.cpp` de factory, distinct des sources |
-| `tests` | Liste d'objets `name`, `sources`, `include_dirs` facultatif ; noms uniques |
+| `tests` | Liste d'objets `name` et soit `sources` C++ (`include_dirs` facultatif), soit `script` Python ; noms uniques |
 | `fonts` | Liste non vide d'objets `id`, `source`, `charset`, `license` ; identifiants de sortie uniques |
 | `shaders` | Substitutions facultatives sous forme de liste, avec `role`, `source`, `stage`, `entrypoint`, `include_dirs` |
 | `export` | `assets` : liste explicite de chemins logiques incluant scène et mapping initiaux ; espaces `shaders/` et `fonts/` réservés aux produits hors ligne |
@@ -67,16 +67,31 @@ Un test déclare soit `sources` C++ (et éventuellement `include_dirs`), soit un
 du moteur : les scénarios du projet passent par les vraies sessions de jeu et
 d'édition, sans fenêtre/GPU et sans exporter leurs en-têtes privés. Le script
 copie les assets avant tout scénario d'enregistrement et vérifie le rapport JSON.
+En iteration, `--modules` donne aussi la racine des publications construites.
 Le modèle fournit un exemple de rejeu, mesure d'allocations, édition, annulation,
 rétablissement et enregistrement. Les tests C++ gardent exactement l'API jeu.
+
+`module.test_variants`, facultatif, décrit des modules réservés aux tests
+iteration : `name`, `source_definitions`, `entry_definitions`. Les deux derniers
+objets associent des macros préfixées `<ID_EN_MAJUSCULES>_TEST_` à des entiers
+signés 32 bits ; aucune définition du moteur n'est modifiable. Des définitions
+de source identiques partagent les mêmes objets et la même génération de types ;
+les factories peuvent injecter des échecs distincts. Publications réservées sous
+`<name>.json`, nom `game` interdit. Aucun de ces modules n'existe en shipping.
 
 Le protocole de scénario v1 porte `scene`, `input`, `replay` (vide si absent),
 `steps`, `extent`, les pas `samples` et les intervalles inclusifs `measure`.
 `labels` peut demander la recherche de chaînes émises avec une police logique ;
 `editor` porte des commandes d'édition horodatées, réservées à iteration.
 Hors édition, `restore` demande une reconstruction de World aux pas indiqués,
-avant leurs entrées ; l'hôte vérifie l'instantané exact et les demandes de polices/images conservées. Le
-rapport conserve les instantanés canoniques/temporels aux pas demandés, le temps
+avant leurs entrées ; l'hôte vérifie l'instantané exact et les demandes de polices/images conservées.
+`modules` sélectionne une racine de publications et des échanges horodatés
+(`step`, `publication`, `expect_error`), en iteration et sans `restore` ni `editor`.
+L'hôte vérifie l'état canonique/temporel, l'instantané de départ et les assets
+conservés, puis applique la même neutralisation d'input que l'hôte graphique.
+`benchmark` mesure séparément capture et restauration (20 échauffements,
+200 mesures, 16 instantanés retenus) ; `tracy` exige un collecteur connecté.
+Le rapport conserve les instantanés canoniques/temporels aux pas demandés, le temps
 de simulation, les décisions audio, l'état d'annulation et le nombre d'allocations
 mesurées pendant les entrées, la mise à jour et l'émission d'interface. Les noms
 de composants et les attentes restent dans les tests du projet.
@@ -86,6 +101,9 @@ L'entrée déclarée définit
 Elle inscrit ses codecs et ses types de stockage, puis fournit une instance de
 Gameplay. L'hôte en prend possession. L'adaptateur ABI appartient à l'outil ; le
 projet n'embarque aucun objet d'implémentation du moteur.
+`stop()` libère les liaisons et ressources externes du jeu sans réinitialiser
+les composants de World : l'échange capture cette progression après l'arrêt.
+Un recommencement passe par `afterRestart()` et l'instantané de départ.
 Les types privés du jeu utilisent le namespace non inline
 `SOMNIUM_PROJECT_GENERATION` fourni par la façade, comme le modèle : l'empreinte
 des sources/en-têtes de jeu change leurs identités EnTT à chaque génération,

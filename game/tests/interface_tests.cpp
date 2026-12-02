@@ -1,7 +1,6 @@
 // Drives the real game title with CPU input and baked font products, without a device/window.
 // Persistence proofs keep click/repeat state and asset ownership across World reconstruction.
 #include "gameplay_fixture.hpp"
-#include "play_session.hpp"
 #include <algorithm>
 #include <limits>
 #include <somnium/game/ui_strings.hpp>
@@ -43,8 +42,6 @@ struct Fixture {
     assets::FontLoader loader;
     assets::AssetManager<assets::Font> fonts{reader, loader};
     game::testing::Fixture gameplay{true};
-    std::unique_ptr<input::Input> inputs;
-    std::unique_ptr<runtime::PlaySession> play;
     Fixture() {
         gameplay.game.stop(*gameplay.world);
         gameplay.assets.fonts = &fonts;
@@ -56,28 +53,10 @@ struct Fixture {
         auto mapping = input::Configuration::parse(game::testing::read(SOMNIUM_TITLE_MAPPING));
         REQUIRE(mapping);
         gameplay.mapping = std::move(*mapping);
-        inputs = std::make_unique<input::Input>(gameplay.mapping);
         REQUIRE(gameplay.game.start(*gameplay.world, {gameplay.mapping, 0, &gameplay.audio}));
-        play =
-            std::make_unique<runtime::PlaySession>(gameplay.world, gameplay.game, gameplay.codecs,
-                                                   *inputs, &gameplay.assets, &gameplay.audio);
-        REQUIRE(play->reset(0));
     }
     GameSession& session() {
         return gameplay.get<GameSession>("session");
-    }
-    void step(std::initializer_list<core::InputEvent> events = {},
-              core::Extent2D extent = {960, 540}) {
-        std::vector<core::InputEvent> queued(events);
-        for (auto& event : queued)
-            event.step = gameplay.tick;
-        REQUIRE(inputs->enqueue(queued));
-        auto state = inputs->advance(gameplay.tick);
-        REQUIRE(state);
-        REQUIRE(
-            play->step({core::kFixedStepSeconds, gameplay.tick, *state, &gameplay.audio, extent}));
-        REQUIRE(gameplay.world->propagate());
-        ++gameplay.tick;
     }
     core::QuadList emit(core::Extent2D extent = {960, 540}) {
         const auto font = gameplay.world->fontData(session().font);
@@ -91,26 +70,6 @@ struct Fixture {
         return list;
     }
 };
-core::InputEvent key(core::Key code, bool down = true) {
-    core::InputEvent event;
-    event.kind = core::InputEventKind::Key;
-    event.key = code;
-    event.down = down;
-    return event;
-}
-core::InputEvent pointer(float x, float y, core::Extent2D extent = {960, 540}) {
-    core::InputEvent event;
-    event.kind = core::InputEventKind::PointerPosition;
-    event.pointer = {x, y, extent, true};
-    return event;
-}
-core::InputEvent click(bool down) {
-    core::InputEvent event;
-    event.kind = core::InputEventKind::MouseButton;
-    event.mouseButton = core::MouseButton::Left;
-    event.down = down;
-    return event;
-}
 } // namespace
 TEST_CASE("Every authored game UI string belongs to the declared charset") {
     const auto charset = scene::Json::parse(game::testing::read(SOMNIUM_GAME_CHARSET));
@@ -150,85 +109,6 @@ TEST_CASE("Title uses native font scale and real-extent anchors without mutating
         REQUIRE(after);
         CHECK(*after == *before);
     }
-}
-TEST_CASE("Title confirmation consumes its step and game movement starts on the next step") {
-    Fixture fixture;
-    const auto original = fixture.gameplay.position();
-    fixture.step({key(core::Key::W), key(core::Key::Return)});
-    CHECK(fixture.session().screen == Screen::Playing);
-    CHECK(fixture.gameplay.position() == original);
-    CHECK(fixture.emit().quads.size() > 25);
-    fixture.step();
-    CHECK(glm::length(fixture.gameplay.position() - original) ==
-          doctest::Approx(.05).epsilon(.0001));
-}
-TEST_CASE("Paused application steps freeze complete animation history without completing a fade") {
-    Fixture fixture;
-    fixture.step({key(core::Key::Return)});
-    fixture.step({key(core::Key::Return, false)});
-    auto& animation = fixture.gameplay.get<AnimationPlayer>("character-visual");
-    animation.targetClip = fixture.gameplay.clip("walk");
-    animation.targetTime = .3;
-    animation.fade = animation.fadeDuration = .2;
-    fixture.session().screen = Screen::Title;
-    fixture.step();
-    REQUIRE(fixture.play->paused());
-    CHECK(animation.targetClip == fixture.gameplay.clip("walk"));
-    CHECK(animation.previousTargetTime == .3);
-    CHECK(animation.previousFade == .2);
-    const auto frozen = *scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs);
-    const auto tick = fixture.play->simulationTick();
-    for (unsigned index = 0; index < 120; ++index)
-        fixture.step();
-    const auto after = *scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs);
-    CHECK(after.canonical == frozen.canonical);
-    CHECK(after.temporal == frozen.temporal);
-    CHECK(fixture.play->simulationTick() == tick);
-    fixture.session().screen = Screen::Playing;
-    fixture.step();
-    CHECK(fixture.play->simulationTick() == tick + 1);
-    CHECK(animation.clip == fixture.gameplay.clip("walk"));
-    CHECK(animation.targetClip == fixture.gameplay.clip("idle"));
-}
-TEST_CASE("Title click survives a snapshot at a non-reference extent") {
-    Fixture fixture;
-    fixture.step({pointer(640, 440, {1280, 720}), click(true)}, {1280, 720});
-    REQUIRE(fixture.session().controls.armed == 1);
-    auto saved = scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs);
-    REQUIRE(saved);
-    const auto handle = fixture.session().font;
-    fixture.gameplay.game.stop(*fixture.gameplay.world);
-    auto restored = scene::restore(*saved, fixture.gameplay.codecs, &fixture.gameplay.assets);
-    REQUIRE(restored);
-    fixture.gameplay.world = std::move(*restored);
-    REQUIRE(fixture.gameplay.game.start(
-        *fixture.gameplay.world,
-        {fixture.gameplay.mapping, fixture.play->simulationTick(), &fixture.gameplay.audio}));
-    CHECK(fixture.session().font == handle);
-    CHECK(fixture.session().controls.armed == 1);
-    CHECK(scene::snapshot(*fixture.gameplay.world, fixture.gameplay.codecs)->canonical ==
-          saved->canonical);
-    fixture.step({click(false)}, {1280, 720});
-    CHECK(fixture.session().screen == Screen::Playing);
-}
-TEST_CASE("Title focus loss cancels a held click and gamepad confirmation uses ordered edges") {
-    Fixture fixture;
-    fixture.step({pointer(480, 350), click(true)});
-    REQUIRE(fixture.session().controls.armed == 1);
-    core::InputEvent focus;
-    focus.kind = core::InputEventKind::FocusLost;
-    fixture.step({focus, click(false)});
-    CHECK(fixture.session().screen == Screen::Title);
-    CHECK(fixture.session().controls.armed == 0);
-    core::InputEvent added;
-    added.kind = core::InputEventKind::GamepadConnected;
-    added.device = 1;
-    auto button = added;
-    button.kind = core::InputEventKind::GamepadButton;
-    button.gamepadButton = core::GamepadButton::South;
-    button.down = true;
-    fixture.step({added, button});
-    CHECK(fixture.session().screen == Screen::Playing);
 }
 TEST_CASE("Session codecs preserve full-width cancellation and repetition; failed font is "
           "transactional") {

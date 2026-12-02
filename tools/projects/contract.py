@@ -151,7 +151,7 @@ def load_project(manifest):
         if not data[key].endswith(".json"):
             fail(f"project.{key}", "expected a JSON file")
     module = data["module"]
-    fields(module, "project.module", ("sources", "include_dirs", "entry"))
+    fields(module, "project.module", ("sources", "include_dirs", "entry"), ("test_variants",))
     path_array(root, module["sources"], "project.module.sources", nonempty=True)
     path_array(root, module["include_dirs"], "project.module.include_dirs", directory=True)
     relative_path(root, module["entry"], "project.module.entry")
@@ -160,6 +160,26 @@ def load_project(manifest):
     for name in [*module["sources"], module["entry"]]:
         if not name.endswith(".cpp"):
             fail("project.module", f"expected a .cpp translation unit: {name!r}")
+    variants = set()
+    prefix = data['id'].upper().replace('-', '_') + '_TEST_'
+    for index, variant in enumerate(array(module.get('test_variants', []), 'project.module.test_variants')):
+        field = f'project.module.test_variants[{index}]'
+        fields(variant, field, ('name', 'source_definitions', 'entry_definitions'))
+        name = identifier(variant['name'], field + '.name').casefold()
+        if name == 'game' or name in variants:
+            fail(field, 'reserved or duplicate module publication name')
+        variants.add(name)
+        for role in ('source_definitions', 'entry_definitions'):
+            definitions = variant[role]
+            if not isinstance(definitions, dict):
+                fail(field + '.' + role, 'expected a map of project test macros to integers')
+            for key, value in definitions.items():
+                if not re.fullmatch(re.escape(prefix) + r'[A-Z0-9_]+', key):
+                    fail(field + '.' + role, f'test macros must use the {prefix} namespace')
+                if type(value) is not int or not -(2**31) <= value < 2**31:
+                    fail(field + '.' + role + '.' + key, 'expected a signed 32-bit integer')
+        if set(variant['source_definitions']) & set(variant['entry_definitions']):
+            fail(field, 'a macro cannot belong to both source and entry definitions')
     test_names = set()
     for index, test in enumerate(array(data["tests"], "project.tests")):
         field = f"project.tests[{index}]"

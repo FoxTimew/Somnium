@@ -135,6 +135,12 @@ class Proof:
             assert component(samples[1], 'game-session', 'game.GameSession')['screen'] == \
                 ('finished' if opened else 'playing')
 
+        result, _ = self.run('steady-audio-allocation', dict(
+            schema=1, scene='scenes/courtyard.json', input='input/courtyard.json',
+            replay=self.replay('steady-audio', [key(0, 'D')]), steps=136, extent=[1280, 720],
+            samples=[], measure=[[8, 135]]))
+        assert any(event['emitter'] == 'character' and event['spatial'] for event in result['audio'])
+
     def playable(self):
         labels = ['SOMNIUM', 'Jouer', 'Quitter', 'Porte verrouillée : trouvez la clé',
                   'E / A : ramasser la clé', 'Clé : acquise', 'Pause', 'Reprendre',
@@ -198,10 +204,11 @@ class Proof:
                 assert all(event['interface'] for event in paused)
                 assert any(event['ordinal'] == 0 for event in paused)
 
-    def edit(self, name, commands, steps, samples, replay=''):
+    def edit(self, name, commands, steps, samples, replay='', *, scene='scenes/courtyard.json',
+             mapping='input/courtyard.json'):
         # Every proof starts with the authored scene, independent of previous Save commands.
-        shutil.copyfile(self.args.assets / 'scenes/courtyard.json', self.assets / 'scenes/courtyard.json')
-        return self.run(name, dict(schema=1, scene='scenes/courtyard.json', input='input/courtyard.json',
+        shutil.copyfile(self.args.assets / scene, self.assets / scene)
+        return self.run(name, dict(schema=1, scene=scene, input=mapping,
                                   replay=replay, steps=steps, extent=[1280, 720], samples=samples,
                                   measure=[], editor=commands))
 
@@ -239,6 +246,55 @@ class Proof:
         assert state(samples[4]) == state(samples[2]) == state(samples[5])
         assert not samples[4]['editor']['dirty'] and not samples[5]['editor']['dirty']
 
+        commands = [dict(step=1, command=dict(op='remove', id='character', component='game.Character')),
+                    dict(step=2, command=dict(op='play'), expect_error=True),
+                    dict(step=3, command=dict(op='undo')),
+                    dict(step=4, command=dict(op='remove', id='camera', component='game.FollowCamera')),
+                    dict(step=5, command=dict(op='play'), expect_error=True)]
+        _, samples = self.edit('failed-start', commands, 6, list(range(6)))
+        for before, after in [(1, 2), (4, 5)]:
+            assert state(samples[before]) == state(samples[after])
+            assert not samples[after]['editor']['playing']
+        assert state(samples[0]) == state(samples[3])
+
+        character = copy.deepcopy(component(samples[0], 'character', 'game.Character'))
+        character['speed'] = 4
+        moving = self.replay('edit-move', [dict(step=20, kind='key', control='D', down=True)])
+        commands = [dict(step=1, command=dict(op='set', id='character', component='game.Character', data=character)),
+                    dict(step=20, command=dict(op='play')),
+                    *[dict(step=30, command=dict(op=op), expect_error=True) for op in ('save', 'undo', 'redo')],
+                    dict(step=30, command=dict(op='stop')),
+                    dict(step=31, command=dict(op='save')),
+                    dict(step=32, command=dict(op='save')),
+                    dict(step=33, command=dict(op='reload', discard=False))]
+        _, samples = self.edit('edit-save-play-stop', commands, 34, [0, 1, 29, 30, 31, 32, 33], moving)
+        assert state(samples[29]) != state(samples[1])
+        assert component(samples[29], 'character-visual', 'somnium.AnimationPlayer')['time'] > 0
+        assert state(samples[30]) == state(samples[1])
+        assert samples[30]['editor']['dirty'] and samples[30]['editor']['undo'] == 1
+        for step in (31, 32, 33):
+            assert state(samples[step]) == state(samples[1])
+            assert not samples[step]['editor']['dirty']
+        saved = json.loads((self.assets / 'scenes/courtyard.json').read_text(encoding='utf-8'))
+        assert saved == samples[1]['canonical']
+
+        playable = dict(canonical=json.loads((self.args.assets / 'scenes/playable.json').read_text(encoding='utf-8')))
+        session = copy.deepcopy(component(playable, 'game-session', 'game.GameSession'))
+        session.update(screen='paused', elapsedSteps=123)
+        session['navigationSound']['gain'] = .25
+        commands = [dict(step=1, command=dict(op='set', id='game-session', component='game.GameSession', data=session)),
+                    dict(step=2, command=dict(op='play')), dict(step=5, command=dict(op='stop')),
+                    dict(step=6, command=dict(op='save')), dict(step=7, command=dict(op='reload', discard=False)),
+                    dict(step=8, command=dict(op='set', id='game-session', component='game.GameSession',
+                                              data=component(playable, 'game-session', 'game.GameSession'))),
+                    dict(step=9, command=dict(op='undo'))]
+        _, samples = self.edit('editable-session', commands, 10, [0, 1, 4, 5, 6, 7, 8, 9],
+                               scene='scenes/playable.json', mapping='input/playable.json')
+        for step in (5, 6, 7, 9):
+            assert state(samples[step]) == state(samples[1])
+            assert component(samples[step], 'game-session', 'game.GameSession')['elapsedSteps'] == 123
+        assert component(samples[8], 'game-session', 'game.GameSession')['screen'] == 'title'
+
         events = [dict(step=1, kind='key', control='D', down=True)]
         (self.assets / 'cpu-move.json').write_text(json.dumps(dict(version=1, events=events)), encoding='utf-8')
         commands = [dict(step=0, command=dict(op='stop'), expect_error=True)]
@@ -256,18 +312,76 @@ class Proof:
             assert state(samples[start+3]) == state(samples[0])
             assert not samples[start+3]['editor']['playing']
 
+        shutil.copyfile(self.args.assets / 'scenes/courtyard.json', self.assets / 'scenes/courtyard.json')
+        result, _ = self.run('snapshot-benchmark', dict(
+            schema=1, scene='scenes/courtyard.json', input='input/courtyard.json', replay='',
+            steps=1, extent=[1280, 720], samples=[], measure=[], editor=[], benchmark=True))
+        assert result['benchmark']['samples'] == 200 and result['benchmark']['undo_memory_budget_met']
+
+    def modules(self):
+        shutil.copytree(self.args.assets, self.assets, dirs_exist_ok=True)
+        def exchanges(*entries):
+            return dict(root=str(self.args.modules.resolve()), exchanges=[
+                dict(step=step, publication=name + '.json', expect_error=failed)
+                for step, name, failed in entries])
+
+        result, samples = self.run('module-progression', dict(
+            schema=1, scene='scenes/courtyard.json', input='input/courtyard.json',
+            replay='replays/courtyard.json', steps=402, extent=[1280, 720], measure=[],
+            samples=[0, 299, 300, 339, 340, 341, 342, 400, 401],
+            modules=exchanges((300, 'v2', False), (342, 'v2', False),
+                              (343, 'bad_abi', True), (344, 'bad_start', True),
+                              (345, 'bad_codec', True), (346, 'bad_asset', True))))
+        assert 0 < component(samples[299], 'door-west', 'game.Door')['progress'] < 1
+        assert component(samples[339], 'door-west', 'game.Door')['state'] == 'open'
+        first = result['exchanges'][0]
+        storage = lambda entries: next(value for value in entries if value['codec'] == 'game.Character')
+        assert storage(first['before'])['size'] != storage(first['after'])['size']
+        assert storage(first['before'])['type'] != storage(first['after'])['type']
+        assert all(exchange['error'] for exchange in result['exchanges'][2:])
+        position = lambda step: component(samples[step], 'character', 'somnium.Transform')['position']
+        assert math.isclose(math.dist(position(339), position(340)), .1, abs_tol=2e-5)
+        player = component(samples[341], 'character-visual', 'somnium.AnimationPlayer')
+        assert 0 < player['fade'] < player['fadeDuration']
+        assert position(400) == position(401)
+
+        events = [dict(step=0, kind='pointer', x=480, y=350, width=960, height=540, present=True),
+                  *[dict(step=step, kind='mouseButton', control='Left', down=down)
+                    for step, down in [(0, True), (1, False), (2, True), (3, False)]]]
+        result, samples = self.run('module-held-click', dict(
+            schema=1, scene='scenes/title.json', input='input/title.json',
+            replay=self.replay('module-click', events), steps=4, samples=[0, 1, 3],
+            extent=[960, 540], measure=[], modules=exchanges((1, 'v2', False))))
+        assert component(samples[0], 'game-session', 'game.GameSession')['controls']['armed'] == 1
+        assert component(samples[1], 'game-session', 'game.GameSession')['controls']['armed'] == 0
+        assert component(samples[1], 'game-session', 'game.GameSession')['screen'] == 'title'
+        assert component(samples[3], 'game-session', 'game.GameSession')['screen'] == 'playing'
+        assert result['exchanges'][0]['success']
+
+        result, samples = self.run('module-paused-progress', dict(
+            schema=1, scene='scenes/playable.json', input='input/playable.json',
+            replay='replays/playable-keyboard.json', steps=556, samples=[551, 555],
+            extent=[1280, 720], measure=[], modules=exchanges((554, 'v2', False))))
+        assert state(samples[551]) == state(samples[555])
+        assert component(samples[555], 'game-session', 'game.GameSession')['keyOwned']
+        assert 'key-visual' not in entities(samples[555])
+        assert samples[555]['paused'] and result['exchanges'][0]['success']
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('host', 'assets', 'products', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--iteration', choices=['ON', 'OFF'], required=True)
+    parser.add_argument('--modules', type=Path)
     args = parser.parse_args()
     proof = Proof(args)
     proof.playable()
     proof.interface()
     if args.iteration == 'ON':
         proof.editor()
+        if args.modules:
+            proof.modules()
     print('Courtyard project CPU scenarios: validated')
 
 

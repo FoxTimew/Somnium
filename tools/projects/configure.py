@@ -48,6 +48,13 @@ def generate(project, engine, output, runtime_root, iteration, isolated=False):
     set_value('P_SOURCES', *map(path, data['module']['sources']))
     set_value('P_INCLUDES', *map(path, data['module']['include_dirs']))
     set_value('P_ENTRY', path(data['module']['entry']))
+    variants = data['module'].get('test_variants', [])
+    set_value('P_VARIANTS', *range(len(variants)))
+    for index, variant in enumerate(variants):
+        set_value(f'P_VARIANT_{index}_NAME', variant['name'])
+        for role in ('source', 'entry'):
+            definitions = [f'{key}={value}' for key, value in sorted(variant[role + '_definitions'].items())]
+            set_value(f'P_VARIANT_{index}_{role.upper()}', *definitions)
     generation_files = sorted({source for source, test in contexts if not test})
     generation = hashlib.sha256()
     for source in generation_files:

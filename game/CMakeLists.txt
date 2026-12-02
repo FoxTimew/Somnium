@@ -117,24 +117,23 @@ if(BUILD_TESTING)
         set_property(TARGET somnium_courtyard_cpu APPEND PROPERTY LINK_DEPENDS "${cpu_map}")
     endif()
     add_dependencies(somnium_courtyard_cpu somnium_font_noto)
+    set(cpu_modules)
+    if(SOMNIUM_ENABLE_ITERATION)
+        list(APPEND cpu_modules --modules "${CMAKE_BINARY_DIR}/bin/modules")
+        add_dependencies(somnium_courtyard_cpu somnium_game_module_publication
+            somnium_game_v2_publication somnium_game_bad_start_publication
+            somnium_game_bad_codec_publication somnium_game_bad_asset_publication
+            somnium_game_bad_abi_publication)
+    endif()
     add_test(NAME somnium_courtyard_cpu_scenarios COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/scenarios.py" --host "$<TARGET_FILE:somnium_courtyard_cpu>"
         --assets "${PROJECT_SOURCE_DIR}/assets" --products "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets"
-        --output "${CMAKE_CURRENT_BINARY_DIR}/scenario-reports" --iteration "${SOMNIUM_ENABLE_ITERATION}")
+        --output "${CMAKE_CURRENT_BINARY_DIR}/scenario-reports" --iteration "${SOMNIUM_ENABLE_ITERATION}" ${cpu_modules})
     somnium_add_test(somnium_game_tests tests/orbit_camera_tests.cpp game)
     somnium_add_test(somnium_game_scene_tests tests/scene_codec_tests.cpp scene)
     somnium_add_test(somnium_gameplay_tests tests/gameplay_tests.cpp game)
     target_sources(somnium_gameplay_tests PRIVATE tests/audio_gameplay_tests.cpp
-        tests/interface_tests.cpp tests/playable_tests.cpp
-        "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
-    target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/tools/testing"
-        "${PROJECT_SOURCE_DIR}/engine/runtime/src")
-    target_link_libraries(somnium_gameplay_tests PRIVATE somnium::platform)
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        set(game_allocation_map "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.map")
-        target_link_options(somnium_gameplay_tests PRIVATE "LINKER:--version-script=${game_allocation_map}")
-        set_property(TARGET somnium_gameplay_tests APPEND PROPERTY LINK_DEPENDS "${game_allocation_map}")
-    endif()
+        tests/interface_tests.cpp tests/playable_tests.cpp)
     target_compile_definitions(somnium_gameplay_tests PRIVATE
         SOMNIUM_GAME_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/courtyard.json"
         SOMNIUM_GAME_ASSETS="${PROJECT_SOURCE_DIR}/assets"
@@ -148,14 +147,6 @@ if(BUILD_TESTING)
     add_test(NAME somnium_playable_sources COMMAND "${Python3_EXECUTABLE}"
         "${PROJECT_SOURCE_DIR}/tools/assets/generate_playable.py" --verify)
     if(SOMNIUM_ENABLE_ITERATION)
-        target_include_directories(somnium_gameplay_tests PRIVATE "${PROJECT_SOURCE_DIR}/engine/runtime/src")
-        somnium_add_test(somnium_editor_tests tests/editor_tests.cpp game)
-        target_include_directories(somnium_editor_tests PRIVATE "${PROJECT_SOURCE_DIR}/engine/runtime/src")
-        target_link_libraries(somnium_editor_tests PRIVATE somnium::platform)
-        target_compile_definitions(somnium_editor_tests PRIVATE
-            SOMNIUM_GAME_ASSETS="${PROJECT_SOURCE_DIR}/assets"
-            SOMNIUM_GAME_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/courtyard.json"
-            SOMNIUM_GAME_MAPPING="${PROJECT_SOURCE_DIR}/assets/input/courtyard.json")
         add_executable(somnium_iteration_benchmark tests/iteration_benchmark.cpp)
         target_link_libraries(somnium_iteration_benchmark PRIVATE somnium::game somnium::platform)
         target_compile_definitions(somnium_iteration_benchmark PRIVATE SOMNIUM_BENCHMARK_BUILD="$<CONFIG>")

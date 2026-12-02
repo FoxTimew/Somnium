@@ -1,6 +1,5 @@
 // Proves sound decisions and progressive facing from closed-form fixed-step movement.
 // A CPU recorder captures the neutral service contract; no audio device is initialized.
-#include "allocation_probe.hpp"
 #include "gameplay_fixture.hpp"
 #include <array>
 #include <cmath>
@@ -243,27 +242,5 @@ TEST_CASE("Version two game components explicitly migrate to disabled sound cues
         (*migrated)->registry().get<Character>(*(*migrated)->find("character")).footstep.sound);
     CHECK_FALSE(
         (*migrated)->registry().get<Door>(*(*migrated)->find("door-west")).openingSound.sound);
-}
-TEST_CASE("Steady gameplay with recorded sounds allocates no C++ memory") {
-    Audible f;
-    f.axis("MoveX", 1);
-    f.step(8);
-    bool succeeded = true;
-    somnium::testing::beginAllocationProbe();
-    for (unsigned step = 0; step < 128 && succeeded; ++step) {
-        const input::State state{f.tick, f.actions, f.axes, {}};
-        f.world->beginStep();
-        f.audio.tick = f.tick;
-        f.audio.collecting = true;
-        succeeded = bool(f.game.fixedUpdate(*f.world, {1. / 60., f.tick, state, &f.audio})) &&
-                    bool(scene::advanceAnimations(*f.world, 1. / 60.)) &&
-                    bool(scene::advanceAudio(*f.world, 1. / 60.)) && bool(f.world->propagate());
-        f.audio.collecting = false;
-        ++f.tick;
-    }
-    const auto allocations = somnium::testing::endAllocationProbe();
-    REQUIRE(succeeded);
-    CHECK(allocations == 0);
-    CHECK_FALSE(f.audio.events.empty());
 }
 } // namespace somnium::game

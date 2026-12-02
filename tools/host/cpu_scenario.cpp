@@ -4,10 +4,12 @@
 #include "play_session.hpp"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <somnium/core/profile.hpp>
 #include <somnium/platform/file_reader.hpp>
 #include <somnium/platform/input_replay.hpp>
 #include <somnium/runtime/game_module.hpp>
@@ -16,7 +18,9 @@
 #include <somnium/scene/serialization.hpp>
 #if defined(SOMNIUM_ENABLE_ITERATION)
 #include "edit_session.hpp"
+#include <somnium/runtime/reloadable_game.hpp>
 #endif
+#include <thread>
 
 somnium::Result<somnium::runtime::Gameplay*>
 createProject(somnium::runtime::ModuleRegistration& registration);
@@ -48,6 +52,15 @@ struct RecordedSound {
     float gain = 0;
     bool spatial = false;
     core::AudioUsage usage = core::AudioUsage::Gameplay;
+};
+struct CountedModels final : assets::Loader<assets::Model> {
+    mutable std::size_t loads = 0;
+    assets::ModelLoader loader;
+    Result<assets::Model> load(const core::ByteReader& reader,
+                               std::string_view path) const override {
+        ++loads;
+        return loader.load(reader, path);
+    }
 };
 class Decisions final : public runtime::AudioCommands {
   public:
@@ -114,7 +127,7 @@ Json captureState(const scene::World& world, const scene::CodecRegistry& codecs)
     return {{"canonical", Json::parse(value.canonical)}, {"temporal", Json::parse(value.temporal)}};
 }
 Result<void> validateScenario(const Json& spec) {
-    auto invalid = [](std::string field) -> Result<void> {
+    auto invalid = [](const std::string& field) -> Result<void> {
         return tl::unexpected(Error{ErrorCode::InvalidArgument, "Invalid CPU scenario: " + field});
     };
     auto required = spec;
@@ -122,6 +135,9 @@ Result<void> validateScenario(const Json& spec) {
         required.erase("labels");
         required.erase("editor");
         required.erase("restore");
+        required.erase("modules");
+        required.erase("tracy");
+        required.erase("benchmark");
     }
     auto fields = scene::requireFields(
         required, {"schema", "scene", "input", "replay", "steps", "extent", "samples", "measure"});
@@ -152,11 +168,33 @@ Result<void> validateScenario(const Json& spec) {
             !validStep(range[1]) || range[0] > range[1])
             return invalid("measure requires ordered inclusive step pairs");
     if (spec.contains("restore")) {
-        if (!spec["restore"].is_array() || spec.contains("editor"))
+        if (!spec["restore"].is_array() || spec.contains("editor") || spec.contains("modules"))
             return invalid("restore requires an array outside editor mode");
         for (const auto& step : spec["restore"])
             if (!validStep(step))
                 return invalid("restore step is out of range");
+    }
+    if (spec.contains("tracy") && !spec["tracy"].is_boolean())
+        return invalid("tracy must be boolean");
+    if (spec.contains("benchmark") && !spec["benchmark"].is_boolean())
+        return invalid("benchmark must be boolean");
+    if (spec.contains("modules")) {
+        const auto& modules = spec["modules"];
+        auto moduleFields = scene::requireFields(modules, {"root", "exchanges"});
+        if (!moduleFields)
+            return moduleFields;
+        if (spec.contains("editor") || !modules["root"].is_string() ||
+            !modules["exchanges"].is_array())
+            return invalid("modules requires a root and exchanges outside editor mode");
+        for (const auto& exchange : modules["exchanges"]) {
+            auto exchangeFields =
+                scene::requireFields(exchange, {"step", "publication", "expect_error"});
+            if (!exchangeFields)
+                return exchangeFields;
+            if (!validStep(exchange["step"]) || !exchange["publication"].is_string() ||
+                !exchange["expect_error"].is_boolean())
+                return invalid("invalid module exchange step or publication");
+        }
     }
     if (spec.contains("labels")) {
         if (!spec["labels"].is_array())
@@ -226,7 +264,7 @@ int execute(char** argv) {
     const auto inputPath = must(scene::readString(spec, "input"));
     const auto replayPath = must(scene::readString(spec, "replay"));
     const auto count = must(scene::readUnsigned(spec, "steps"));
-    assets::ModelLoader modelLoader;
+    CountedModels modelLoader;
     assets::SoundLoader soundLoader;
     assets::FontLoader fontLoader;
     assets::ImageLoader imageLoader;
@@ -237,9 +275,30 @@ int execute(char** argv) {
     scene::AssetContext assets{models, &sounds, &fonts, &images};
     Decisions audio(sounds);
     runtime::ModuleRegistration registration;
-    auto& codecs = registration.codecs;
-    must(scene::registerBuiltinCodecs(codecs));
-    std::unique_ptr<runtime::Gameplay> game(must(createProject(registration)));
+    std::unique_ptr<runtime::Gameplay> game;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    runtime::ReloadableGame* module = nullptr;
+    if (spec.contains("modules")) {
+        auto loaded =
+            must(runtime::ReloadableGame::create({spec["modules"]["root"].get<std::string>()}));
+        module = loaded.get();
+        game = std::move(loaded);
+    } else
+#else
+    if (spec.contains("modules")) {
+        std::cerr << "Module scenario requires iteration\n";
+        return 2;
+    }
+#endif
+    {
+        must(scene::registerBuiltinCodecs(registration.codecs));
+        game.reset(must(createProject(registration)));
+    }
+    const auto& codecs =
+#if defined(SOMNIUM_ENABLE_ITERATION)
+        module ? module->codecs() :
+#endif
+               registration.codecs;
     if (!game) {
         std::cerr << "Project factory returned null gameplay\n";
         return 1;
@@ -272,10 +331,26 @@ int execute(char** argv) {
         must(game->start(*world, {input.configuration(), 0, &audio}));
         must(play.reset(0));
     }
+    const bool tracy = spec.value("tracy", false);
+    if (tracy) {
+#if defined(SOMNIUM_ENABLE_PROFILING)
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
+        while (!tracy::GetProfiler().IsConnected() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        if (!tracy::GetProfiler().IsConnected()) {
+            std::cerr << "Tracy collector did not connect\n";
+            return 1;
+        }
+#else
+        std::cerr << "Tracy scenario requires profiling\n";
+        return 2;
+#endif
+    }
     Json report{{"schema", 1},
                 {"samples", Json::array()},
                 {"audio", Json::array()},
                 {"restored", Json::array()},
+                {"exchanges", Json::array()},
                 {"commands", Json::array()}};
     std::size_t allocations = 0;
     for (std::uint64_t step = 0; step < count; ++step) {
@@ -305,16 +380,94 @@ int execute(char** argv) {
             report["restored"].push_back(step);
         }
 #if defined(SOMNIUM_ENABLE_ITERATION)
+        if (module) {
+            for (const auto& exchange : spec["modules"]["exchanges"]) {
+                if (exchange["step"] != step)
+                    continue;
+                const auto before = must(scene::snapshot(*world, codecs));
+                const auto loadsBefore = modelLoader.loads;
+                std::vector<assets::AssetHandle<assets::Model>> modelHandles;
+                for (auto entity : world->traverse())
+                    if (const auto* mesh = world->registry().try_get<MeshRenderer>(entity))
+                        modelHandles.push_back(mesh->model);
+                const auto* initialState = play.initial();
+                const bool hadInitial = initialState != nullptr;
+                const auto initial = initialState ? *initialState : scene::WorldSnapshot{};
+                const auto fontsBefore =
+                    std::vector(world->requestedFonts().begin(), world->requestedFonts().end());
+                const scene::WorldSnapshot* preserved[] = {&before};
+                Json storagesBefore = Json::array();
+                for (const auto& storage : module->storages())
+                    storagesBefore.push_back(
+                        {{"codec", storage.codec}, {"type", storage.id}, {"size", storage.size}});
+                const auto begin = std::chrono::steady_clock::now();
+                auto result = module->replace(
+                    world, {input.configuration(), play.simulationTick(), &audio}, true, &assets,
+                    preserved, exchange["publication"].get<std::string>(), play.initial());
+                const auto elapsed = std::chrono::duration<double, std::milli>(
+                                         std::chrono::steady_clock::now() - begin)
+                                         .count();
+                if (!module->usable())
+                    must(result);
+                if (bool(result) == exchange["expect_error"].get<bool>()) {
+                    std::cerr << "Unexpected module exchange result\n";
+                    if (!result)
+                        std::cerr << result.error().message << '\n';
+                    return 1;
+                }
+                const auto after = must(scene::snapshot(*world, codecs));
+                bool initialChanged = false;
+                if (hadInitial) {
+                    const auto* currentInitial = play.initial();
+                    initialChanged = !currentInitial ||
+                                     initial.canonical != currentInitial->canonical ||
+                                     initial.temporal != currentInitial->temporal;
+                }
+                if (before.canonical != after.canonical || before.temporal != after.temporal ||
+                    !std::ranges::equal(fontsBefore, world->requestedFonts()) || initialChanged) {
+                    std::cerr
+                        << "Module exchange changed a scene, initial snapshot or font lease\n";
+                    std::cerr << "canonical differences: "
+                              << Json::diff(Json::parse(before.canonical),
+                                            Json::parse(after.canonical))
+                              << "\ntemporal differences: "
+                              << Json::diff(Json::parse(before.temporal),
+                                            Json::parse(after.temporal))
+                              << '\n';
+                    return 1;
+                }
+                if (result && (loadsBefore != modelLoader.loads ||
+                               !std::ranges::all_of(modelHandles, [&](auto handle) {
+                                   return bool(models.get(handle));
+                               }))) {
+                    std::cerr << "Module exchange reloaded live model assets\n";
+                    return 1;
+                }
+                Json storagesAfter = Json::array();
+                for (const auto& storage : module->storages())
+                    storagesAfter.push_back(
+                        {{"codec", storage.codec}, {"type", storage.id}, {"size", storage.size}});
+                report["exchanges"].push_back({{"step", step},
+                                               {"success", bool(result)},
+                                               {"milliseconds", elapsed},
+                                               {"error", result ? "" : result.error().message},
+                                               {"before", storagesBefore},
+                                               {"after", storagesAfter},
+                                               {"retained_images", module->imageCount()}});
+                if (result)
+                    must(play.reproject());
+            }
+        }
         if (editing) {
             for (const auto& command : spec["editor"]) {
                 if (command.at("step") != step)
                     continue;
                 auto result = editor->execute(command.at("command"), step);
                 Json observation{{"step", step}, {"success", bool(result)}};
-                if (result)
-                    observation["selected"] =
-                        result->selected ? Json(*result->selected) : Json(nullptr);
-                else
+                if (result) {
+                    const auto& selected = result->selected;
+                    observation["selected"] = selected ? Json(*selected) : Json(nullptr);
+                } else
                     observation["error"] = result.error().message;
                 report["commands"].push_back(std::move(observation));
                 if (!result && !command.value("expect_error", false))
@@ -362,6 +515,7 @@ int execute(char** argv) {
             allocations += testing::endAllocationProbe();
         audio.collecting = false;
         must(advanced);
+        SOMNIUM_PROFILE_FRAME();
         if (std::ranges::find(spec["samples"], Json(step)) == spec["samples"].end())
             continue;
         auto sample = captureState(*world, codecs);
@@ -391,6 +545,51 @@ int execute(char** argv) {
                                    {"interface", event.usage == core::AudioUsage::Interface}});
     report["allocations"] = allocations;
     report["quit"] = play.quits();
+    report["tracy_connected"] = tracy;
+    if (spec.value("benchmark", false)) {
+        const auto original = must(scene::snapshot(*world, codecs));
+        std::vector<double> captures, restorations;
+        std::vector<scene::WorldSnapshot> retained;
+        for (int index = -20; index < 200; ++index) {
+            const auto begin = std::chrono::steady_clock::now();
+            auto saved = must(scene::snapshot(*world, codecs));
+            const auto captured = std::chrono::steady_clock::now();
+            auto candidate = must(scene::restore(saved, codecs, &assets));
+            const auto restored = std::chrono::steady_clock::now();
+            auto again = must(scene::snapshot(*candidate, codecs));
+            if (saved.canonical != original.canonical || saved.temporal != original.temporal ||
+                again.canonical != saved.canonical || again.temporal != saved.temporal) {
+                std::cerr << "Snapshot benchmark changed scene state\n";
+                return 1;
+            }
+            if (index >= 0) {
+                captures.push_back(
+                    std::chrono::duration<double, std::milli>(captured - begin).count());
+                restorations.push_back(
+                    std::chrono::duration<double, std::milli>(restored - captured).count());
+            }
+            if (index >= 184)
+                retained.push_back(std::move(saved));
+        }
+        std::ranges::sort(captures);
+        std::ranges::sort(restorations);
+        std::size_t bytes = 0;
+        for (const auto& saved : retained)
+            bytes += saved.retainedBytes();
+        report["benchmark"] = {{"scene", scenePath},
+                               {"entities", world->size()},
+                               {"warmup", 20},
+                               {"samples", 200},
+                               {"p50_ms", captures[99]},
+                               {"p95_ms", captures[189]},
+                               {"max_ms", captures.back()},
+                               {"restore_p50_ms", restorations[99]},
+                               {"restore_p95_ms", restorations[189]},
+                               {"restore_max_ms", restorations.back()},
+                               {"retained_16_bytes", bytes},
+                               {"canonical_bytes", original.canonical.size()},
+                               {"undo_memory_budget_met", bytes <= std::size_t{16} * 1024 * 1024}};
+    }
     if (!editing)
         game->stop(*world);
 #if defined(SOMNIUM_ENABLE_ITERATION)
@@ -408,6 +607,8 @@ int execute(char** argv) {
     }
     std::cout << "CPU_SCENARIO_COMPLETE " << count << " steps, " << allocations
               << " measured allocations\n";
+    if (tracy)
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     return 0;
 }
 } // namespace
