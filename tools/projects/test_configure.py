@@ -37,18 +37,25 @@ class ConfigureTests(unittest.TestCase):
             original = project.manifest.read_bytes()
             with patch.object(configure, 'verify_lock', return_value=contract.EngineIdentity('a' * 40, 1, False)), \
                  patch.object(configure, 'scan'):
-                for iteration, isolated in [(True, False), (False, False), (True, True)]:
-                    with self.subTest(iteration=iteration, isolated=isolated):
+                for iteration, isolated, development in [
+                        (True, False, True), (False, False, False), (True, True, True),
+                        (False, True, True), (False, True, False)]:
+                    with self.subTest(iteration=iteration, isolated=isolated, development=development):
                         configure.generate(project, root / 'engine', root / 'inputs.cmake',
-                                           root / 'build', iteration, isolated)
+                                           root / 'build', iteration, isolated, development)
                         binary = root / 'build' / ('projects/balise/bin' if isolated else 'bin')
                         result = json.loads((binary / 'assets/project.json').read_text(encoding='utf-8'))
                         self.assertEqual(result['scene'], project.data['scene'])
-                        self.assertEqual(result['data_roots'], [str(project.assets)] if iteration else [])
+                        self.assertEqual(result['data_roots'], [str(project.assets)] if development else [])
                         self.assertEqual(result['source_root'], str(project.assets) if iteration else '')
                         self.assertEqual(result['module_root'], str(binary / 'modules') if iteration else '')
                         self.assertIn(configure.quote(binary), (root / 'inputs.cmake').read_text(encoding='utf-8'))
                         self.assertEqual(project.manifest.read_bytes(), original)
+                previous = (binary / 'assets/project.json').read_bytes()
+                with self.assertRaisesRegex(contract.ContractError, 'DEVELOPMENT'):
+                    configure.generate(project, root / 'engine', root / 'inputs.cmake',
+                                       root / 'build', True, isolated, False)
+                self.assertEqual((binary / 'assets/project.json').read_bytes(), previous)
 
     def test_cmake_literals_do_not_interpolate_project_values(self):
         value = 'a]===]b]=]${injected}'

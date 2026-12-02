@@ -91,6 +91,10 @@ L'hôte vérifie l'état canonique/temporel, l'instantané de départ et les ass
 conservés, puis applique la même neutralisation d'input que l'hôte graphique.
 `benchmark` mesure séparément capture et restauration (20 échauffements,
 200 mesures, 16 instantanés retenus) ; `tracy` exige un collecteur connecté.
+Le script Tracy reçoit un scénario du projet et les noms de zones attendues :
+il vérifie leur présence dans la trace ainsi qu'un échange réellement accepté.
+La limite de 64 images, les ABI refusées et les transactions de restauration
+restent prouvées séparément par les fixtures autonomes de runtime.
 Le rapport conserve les instantanés canoniques/temporels aux pas demandés, le temps
 de simulation, les décisions audio, l'état d'annulation et le nombre d'allocations
 mesurées pendant les entrées, la mise à jour et l'émission d'interface. Les noms
@@ -105,6 +109,11 @@ le protocole de mesure acquis : 120 frames sans allocation après échauffement,
 puis 60 mesures alternées des trois chemins (direct, linéaire, linéaire avec UI).
 Le script `tools/gpu/run_game_ui.py` contrôle les couches de validation et reçoit
 explicitement `--assets`, `--scenario` et `--min-quads` depuis la preuve du projet.
+
+Les racines de données dépendent de `SOMNIUM_DATA_MODE`, pas du mode de liaison :
+`DEVELOPMENT` lit produits puis sources, y compris avec le jeu statique ; seul
+`COOKED` copie les assets déclarés et interdit toute racine source au lecteur.
+Les chemins d'écriture d'éditeur et de module restent réservés à iteration.
 
 L'entrée déclarée définit
 `somnium::Result<somnium::runtime::Gameplay*> createProject(somnium::runtime::ModuleRegistration&)`.

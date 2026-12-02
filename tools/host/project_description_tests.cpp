@@ -24,7 +24,13 @@ somnium::scene::Json descriptor() {
     result["source_root"] = "/Projets été/assets";
     result["module_root"] = "/Projets été/modules";
 #endif
-    result["data_roots"].push_back(result["source_root"]);
+#endif
+#if defined(SOMNIUM_PROJECT_DEVELOPMENT)
+#if defined(_WIN32)
+    result["data_roots"].push_back("C:/Projets été/assets");
+#else
+    result["data_roots"].push_back("/Projets été/assets");
+#endif
 #endif
     return result;
 }
@@ -39,6 +45,11 @@ TEST_CASE("Host owns Unicode launch strings with the configured editing policy")
     CHECK(result->name == "Projet été");
     CHECK(result->scene == "scenes/beacon.json");
     CHECK(result->input == "input/beacon.json");
+#if defined(SOMNIUM_PROJECT_DEVELOPMENT)
+    CHECK(result->dataRoots.size() == 1);
+#else
+    CHECK(result->dataRoots.empty());
+#endif
 }
 TEST_CASE("Host refuses stale contracts, malformed paths and ambient source roots") {
     auto data = descriptor();
@@ -58,9 +69,14 @@ TEST_CASE("Host refuses stale contracts, malformed paths and ambient source root
     data = descriptor();
     data["data_roots"] = {"relative/assets"};
     CHECK_FALSE(parse(data));
-#if !defined(SOMNIUM_ENABLE_ITERATION)
+#if !defined(SOMNIUM_PROJECT_DEVELOPMENT)
     data = descriptor();
     data["data_roots"] = {"/external/assets"};
+    CHECK_FALSE(parse(data));
+#endif
+#if !defined(SOMNIUM_ENABLE_ITERATION)
+    data = descriptor();
+    data["module_root"] = "/external/modules";
     CHECK_FALSE(parse(data));
 #endif
     data = descriptor();

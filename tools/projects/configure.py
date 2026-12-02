@@ -18,7 +18,10 @@ def quote(value):
     return '[' + delimiter + '[' + value + ']' + delimiter + ']'
 
 
-def generate(project, engine, output, runtime_root, iteration, isolated=False):
+def generate(project, engine, output, runtime_root, iteration, isolated=False, development=None):
+    development = iteration if development is None else development
+    if iteration and not development:
+        raise ContractError('Iteration requires DEVELOPMENT data mode')
     identity = verify_lock(project, engine)
     contexts = scan(project, engine)
     if identity.dirty:
@@ -89,7 +92,7 @@ def generate(project, engine, output, runtime_root, iteration, isolated=False):
                   version=data['version'], scene=data['scene'], input=data['input'],
                   source_root=str(project.assets) if iteration else '',
                   module_root=str(module_root.resolve()) if iteration else '',
-                  data_roots=[str(project.assets)] if iteration else [])
+                  data_roots=[str(project.assets)] if development else [])
     descriptor.parent.mkdir(parents=True, exist_ok=True)
     atomic_json(descriptor, launch)
 
@@ -102,10 +105,12 @@ def main():
     parser.add_argument('--runtime-root', type=Path, required=True)
     parser.add_argument('--isolated-output', action='store_true')
     parser.add_argument('--iteration', choices=['ON', 'OFF'], required=True)
+    parser.add_argument('--data-mode', choices=['DEVELOPMENT', 'COOKED'], required=True)
     args = parser.parse_args()
     try:
         generate(load_project(args.manifest), args.engine.resolve(), args.output,
-                 args.runtime_root, args.iteration == 'ON', args.isolated_output)
+                 args.runtime_root, args.iteration == 'ON', args.isolated_output,
+                 args.data_mode == 'DEVELOPMENT')
     except (ContractError, OSError) as error:
         print(f'Somnium configure: {error}', file=sys.stderr)
         return 1

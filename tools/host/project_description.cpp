@@ -72,8 +72,12 @@ Result<ProjectDescription> parseProject(std::span<const std::byte> bytes) {
     if (!absolute(result.sourceRoot) || !absolute(result.moduleRoot))
         return invalid("iteration requires absolute source and module roots");
 #else
-    if (!result.sourceRoot.empty() || !result.moduleRoot.empty() || !result.dataRoots.empty())
-        return invalid("static player must not receive development roots");
+    if (!result.sourceRoot.empty() || !result.moduleRoot.empty())
+        return invalid("static host must not receive editor or module roots");
+#endif
+#if !defined(SOMNIUM_PROJECT_DEVELOPMENT)
+    if (!result.dataRoots.empty())
+        return invalid("cooked player must not receive development roots");
 #endif
     return result;
 }
