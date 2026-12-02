@@ -108,7 +108,10 @@ class Runner:
         # Cached MSVC stdout contains the localized /showIncludes prefix. Objects
         # from the old French cache must never enter an English Ninja build.
         tool_key = key("tools/ci/toolchain.json", context=f"VSLANG=1033;checkout={ROOT.resolve()}" if SYSTEM == "Windows" else "")
-        self.env["CPM_SOURCE_CACHE"] = str(self.root / "cache/cpm" / key("cmake/CPM.cmake", "cmake/Dependencies.cmake"))
+        # CPM already hashes each package's repository/revision/download arguments.
+        # A target/option edit must not relocate every source and invalidate MSVC's
+        # absolute /showIncludes entries (or download all unchanged packages again).
+        self.env["CPM_SOURCE_CACHE"] = str(self.root / "cache/cpm" / key("cmake/CPM.cmake"))
         self.env["SCCACHE_DIR"] = str(self.root / "cache/sccache" / tool_key)
         self.env["SCCACHE_CACHE_SIZE"] = "20G"
         # GPU/replay proofs can exceed sccache's idle timeout between builds.

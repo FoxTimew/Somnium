@@ -228,7 +228,12 @@ diffèrent, donc leurs durées ne suffisent pas à isoler le gain du filtrage.
 
 Racines par défaut : `C:\SomniumCI` et `$HOME/somnium-ci` sous Linux ; override
 `--root`/`SOMNIUM_CI_ROOT`. `tools/` contient les installations ; `cache/cpm/<hash>`,
-`cache/shaders/<hash>` et `cache/sccache/<hash>` sont persistants. Le hash shader
+`cache/shaders/<hash>` et `cache/sccache/<hash>` sont persistants. Le hash CPM porte
+sur son bootstrap épinglé, l'OS et l'architecture ; CPM 0.43.2 distingue ensuite
+chaque source par le dépôt, la révision et les paramètres de téléchargement.
+Modifier une option ou une cible dans `Dependencies.cmake` ne déplace donc plus
+toutes les sources et n'invalide plus leurs chemins dans le cache MSVC.
+Les options de compilation restent dans les clés de sccache. Le hash shader
 inclut le lock, son bootstrap et les versions hôtes. Le CLI installé est revalidé
 à chaque run et n'est jamais transmis entre jobs. sccache est limité à 20 GiB
 par espace de cache (OS/outils, et checkout sous Windows).

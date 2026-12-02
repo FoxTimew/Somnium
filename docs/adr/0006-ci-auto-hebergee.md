@@ -1,7 +1,7 @@
 <!-- Infrastructure et compromis de sécurité du poste personnel ; exploitation dans CI_RUNNER.md. -->
 # ADR-0006 — CI auto-hébergée
 
-Date : 5 novembre 2026, amendé le 1 décembre 2026. Statut : **accepté**.
+Date : 5 novembre 2026, amendé le 2 décembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -47,6 +47,8 @@ caches CPM/shaders/sccache/outils Tracy par hash, preuves par run, rétention 14
 résumé dans le journal et GITHUB_STEP_SUMMARY. Aucun cache/artefact GitHub ni
 transfert de chaîne entre jobs. WSL construit sur ext4 ; le test shader utilise
 CMake/Ninja natifs et garde son timeout de 120 s.
+Le cache source CPM est indexé par bootstrap/OS/architecture ; CPM indexe chaque
+révision en interne. Une option CMake ne déplace plus toutes les dépendances.
 Linux : PCH désactivés et prétraitement sccache complet pour réutiliser SDL entre
 runs. Windows : PCH conservés, unités avec includes générés isolées par build dans
 la clé de cache pour ne pas réutiliser d'anciens chemins `/showIncludes` ; autres

@@ -1,0 +1,213 @@
+{
+  "commit": "7d119450c99323533456b4fba6320eca022853cb",
+  "run": "https://github.com/FoxTimew/Somnium/actions/runs/46871809589",
+  "note": "Windows CPM root changed with Dependencies.cmake; first configure fetched sources; not a warm-cache acceptance measurement.",
+  "systems": {
+    "windows": {
+      "status": "success",
+      "seconds": 3339.656,
+      "top_three": [
+        {
+          "step": "configure-debug",
+          "seconds": 508.625
+        },
+        {
+          "step": "project-spike",
+          "seconds": 251.938
+        },
+        {
+          "step": "build-release",
+          "seconds": 247.422
+        }
+      ],
+      "presets": {
+        "debug": {
+          "seconds": 213.891,
+          "jobs": 4,
+          "delta": {
+            "requests": 397,
+            "hits": 0,
+            "misses": 130,
+            "non_cacheable": 267,
+            "failures": 0,
+            "hit_percent": 0.0,
+            "hit_request_percent": 0.0,
+            "non_cacheable_reasons": {
+              "/Fp": 265,
+              "/Yc": 2
+            }
+          }
+        },
+        "engine-only": {
+          "seconds": 195.672,
+          "jobs": 4,
+          "delta": {
+            "requests": 402,
+            "hits": 16,
+            "misses": 144,
+            "non_cacheable": 242,
+            "failures": 0,
+            "hit_percent": 10.0,
+            "hit_request_percent": 3.98,
+            "non_cacheable_reasons": {
+              "/Fp": 240,
+              "/Yc": 2
+            }
+          }
+        },
+        "iteration": {
+          "seconds": 131.672,
+          "jobs": 4,
+          "delta": {
+            "requests": 47,
+            "hits": 1,
+            "misses": 46,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 2.13,
+            "hit_request_percent": 2.13,
+            "non_cacheable_reasons": {}
+          }
+        },
+        "release": {
+          "seconds": 247.422,
+          "jobs": 4,
+          "delta": {
+            "requests": 397,
+            "hits": 0,
+            "misses": 130,
+            "non_cacheable": 267,
+            "failures": 0,
+            "hit_percent": 0.0,
+            "hit_request_percent": 0.0,
+            "non_cacheable_reasons": {
+              "/Fp": 265,
+              "/Yc": 2
+            }
+          }
+        },
+        "shipping": {
+          "seconds": 102.313,
+          "jobs": 4,
+          "delta": {
+            "requests": 386,
+            "hits": 85,
+            "misses": 34,
+            "non_cacheable": 267,
+            "failures": 0,
+            "hit_percent": 71.43,
+            "hit_request_percent": 22.02,
+            "non_cacheable_reasons": {
+              "/Fp": 265,
+              "/Yc": 2
+            }
+          }
+        }
+      }
+    },
+    "linux": {
+      "status": "success",
+      "seconds": 2359.436,
+      "top_three": [
+        {
+          "step": "build-asan-ubsan",
+          "seconds": 299.67
+        },
+        {
+          "step": "project-spike",
+          "seconds": 233.704
+        },
+        {
+          "step": "playable-shipping-vulkan",
+          "seconds": 228.68
+        }
+      ],
+      "presets": {
+        "engine-only": {
+          "seconds": 73.194,
+          "jobs": 4,
+          "delta": {
+            "requests": 404,
+            "hits": 352,
+            "misses": 52,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 87.13,
+            "hit_request_percent": 87.13,
+            "non_cacheable_reasons": {}
+          }
+        },
+        "shipping": {
+          "seconds": 88.883,
+          "jobs": 4,
+          "delta": {
+            "requests": 388,
+            "hits": 370,
+            "misses": 18,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 95.36,
+            "hit_request_percent": 95.36,
+            "non_cacheable_reasons": {}
+          }
+        },
+        "asan-ubsan": {
+          "seconds": 299.67,
+          "jobs": 4,
+          "delta": {
+            "requests": 451,
+            "hits": 374,
+            "misses": 77,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 82.93,
+            "hit_request_percent": 82.93,
+            "non_cacheable_reasons": {}
+          }
+        },
+        "debug": {
+          "seconds": 79.554,
+          "jobs": 4,
+          "delta": {
+            "requests": 399,
+            "hits": 354,
+            "misses": 45,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 88.72,
+            "hit_request_percent": 88.72,
+            "non_cacheable_reasons": {}
+          }
+        },
+        "release": {
+          "seconds": 87.278,
+          "jobs": 4,
+          "delta": {
+            "requests": 399,
+            "hits": 360,
+            "misses": 39,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 90.23,
+            "hit_request_percent": 90.23,
+            "non_cacheable_reasons": {}
+          }
+        },
+        "iteration": {
+          "seconds": 89.892,
+          "jobs": 4,
+          "delta": {
+            "requests": 47,
+            "hits": 13,
+            "misses": 34,
+            "non_cacheable": 0,
+            "failures": 0,
+            "hit_percent": 27.66,
+            "hit_request_percent": 27.66,
+            "non_cacheable_reasons": {}
+          }
+        }
+      }
+    }
+  }
+}
