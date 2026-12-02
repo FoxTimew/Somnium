@@ -235,6 +235,8 @@ class Runner:
         self.py("ci-contract", "tools/ci/test_ci.py")
         self.py("project-spike-contract", "tools/project_spike/test_spike.py")
         self.py("project-contract", "tools/projects/test_contract.py")
+        for project_test in ["api", "commands", "configure"]:
+            self.py("project-" + project_test, f"tools/projects/test_{project_test}.py")
         self.py("engine-only-contract", "tools/test_engine_only.py")
         self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
@@ -572,6 +574,7 @@ class Runner:
             self.sanitizers()
         if SYSTEM in ["Windows", "Linux"]:
             self.project_spike()
+            self.project_facade()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
 
     def engine_only(self):
@@ -612,6 +615,24 @@ class Runner:
             self.summary(f"Project spike {case['preset']}/{case['provider']}: "
                          f"{json.dumps(case['steps'])}")
         self.summary(f"Pinned sources and relocated installed engine: four external project cases validated; `{output}`")
+
+    def project_facade(self):
+        if self.args.operation == "project-facade":
+            self.doctor()
+            self.cache_server()
+            self.shader_toolchain()
+        self.check_space(self.build_dir("project-facade"))
+        backend = "direct3d12" if SYSTEM == "Windows" else "vulkan"
+        output = self.run / "project-facade"
+        self.py("project-facade", "tools/projects/prove.py", "--engine", ROOT,
+                "--work", self.build_dir("project-facade"), "--output", output,
+                "--cmake", self.cmake, "--shadercross", self.compiler,
+                "--compiler-launcher", "sccache", "--jobs", self.args.jobs,
+                "--backend", backend, env=self.gpu_environment(backend), window=True)
+        result = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        if result["status"] != "validated":
+            raise RuntimeError("Public project facade proof was not validated")
+        self.summary(f"Public project facade: create/build/test/open and IDE presets validated outside the engine; `{output}`")
 
     def audio_latency(self):
         if os.getenv("GITHUB_ACTIONS") == "true":
@@ -703,7 +724,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "engine-only", "project-spike", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "engine-only", "project-spike", "project-facade", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")

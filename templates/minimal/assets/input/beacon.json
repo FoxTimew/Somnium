@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "actions": [
+    {
+      "name": "Pulse"
+    }
+  ],
+  "axes": [],
+  "contexts": [
+    {
+      "name": "Beacon",
+      "actions": [
+        {
+          "name": "Pulse",
+          "bindings": [
+            {
+              "source": "key",
+              "control": "Space"
+            },
+            {
+              "source": "gamepadButton",
+              "control": "South"
+            }
+          ]
+        }
+      ],
+      "axes": []
+    }
+  ]
+}

@@ -44,10 +44,23 @@ def compile_shader(args):
         subprocess.run(list(map(str, command)), env=env, check=True)
 
     defines = ["-D" + item for item in args.define]
+    includes = [part for directory in args.include for part in ('-I', directory)]
+    profile = "vs_6_0" if args.stage == "vertex" else "ps_6_0"
     with tempfile.TemporaryDirectory(prefix="shader-", dir=output.parent) as folder:
         temp = Path(folder)
-        common = [args.shadercross, args.source, "-s", "HLSL", "-t", args.stage,
-                  "-e", args.entrypoint, "-I", args.include, *defines]
+        source = args.source
+        preprocess = len(args.include) > 1 or any(not str(root).isascii() for root in args.include)
+        if preprocess:
+            # The pinned CLI permits one -I and truncates UTF-8 include paths
+            # (SDL_utf8strlen passed as an iconv byte count). DXC preprocessing
+            # resolves the declared roots first; all binary generation still uses shadercross.
+            source = temp / "preprocessed.hlsl"
+            run([args.dxc, args.source, "-T", profile, "-E", args.entrypoint,
+                 *includes, *defines, "-P", "-Fi", source])
+        common = [args.shadercross, source, "-s", "HLSL", "-t", args.stage,
+                  "-e", args.entrypoint, *defines]
+        if not preprocess:
+            common += ["-I", args.include[0]]
         formats = {}
         for kind, extension in [("SPIRV", "spv"), ("DXIL", "dxil"), ("MSL", "msl")]:
             path = temp / (output.name + "." + extension)
@@ -84,8 +97,7 @@ def compile_shader(args):
                     "reflection": descriptor(structural), "layout": descriptor(layout)}
         (temp / (output.name + ".json")).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         depfile = temp / "includes.d"
-        profile = "vs_6_0" if args.stage == "vertex" else "ps_6_0"
-        run([args.dxc, args.source, "-T", profile, "-E", args.entrypoint, "-I", args.include,
+        run([args.dxc, args.source, "-T", profile, "-E", args.entrypoint, *includes,
              *defines, "-M", "-MF", depfile, "-Fo", str(output) + ".spv"])
         normalize_depfile(depfile, str(output) + ".spv")
         for extension in ["spv", "dxil", "msl", "reflect.json", "layout.json", "json"]:
@@ -95,8 +107,9 @@ def compile_shader(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    for name in ["shadercross", "dxc", "spirv-cross", "source", "include", "output", "entrypoint", "msl-version", "deployment-target"]:
+    for name in ["shadercross", "dxc", "spirv-cross", "source", "output", "entrypoint", "msl-version", "deployment-target"]:
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--include", action="append", required=True)
     parser.add_argument("--stage", choices=["vertex", "fragment"], required=True)
     parser.add_argument("--define", action="append", default=[])
     compile_shader(parser.parse_args())

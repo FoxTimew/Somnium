@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "balise",
+  "name": "Balise",
+  "executable": "Balise",
+  "version": "0.1.0",
+  "assets_root": "assets",
+  "scene": "scenes/beacon.json",
+  "input": "input/beacon.json",
+  "module": {
+    "sources": [
+      "src/game.cpp"
+    ],
+    "include_dirs": [
+      "include"
+    ],
+    "entry": "src/entry.cpp"
+  },
+  "tests": [
+    {
+      "name": "game",
+      "sources": [
+        "tests/game.cpp"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "main",
+      "source": "assets/fonts/NotoSans-Regular.ttf",
+      "charset": "assets/fonts/charset.json",
+      "license": "assets/fonts/OFL.txt"
+    }
+  ],
+  "shaders": [
+    {
+      "role": "ui.fragment",
+      "source": "assets/shaders/interface.frag.hlsl",
+      "stage": "fragment",
+      "entrypoint": "psMain",
+      "include_dirs": ["assets/shaders"]
+    }
+  ],
+  "export": {
+    "assets": [
+      "scenes/beacon.json",
+      "input/beacon.json"
+    ]
+  }
+}

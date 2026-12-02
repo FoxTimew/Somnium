@@ -1,0 +1,97 @@
+{
+  "version": 2,
+  "nextId": 1,
+  "settings": {
+    "ambient": 0.15,
+    "clearColor": [
+      0.015,
+      0.025,
+      0.06,
+      1
+    ]
+  },
+  "activeCamera": "camera",
+  "entities": [
+    {
+      "components": {
+        "somnium.Camera": {
+          "data": {
+            "far": 100.0,
+            "near": 0.10000000149011612,
+            "verticalFovRadians": 1.0471975803375244
+          },
+          "version": 2
+        },
+        "somnium.Name": {
+          "data": {
+            "value": "Camera"
+          },
+          "version": 1
+        },
+        "somnium.Transform": {
+          "data": {
+            "position": [
+              0,
+              0,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "version": 2
+        }
+      },
+      "id": "camera"
+    },
+    {
+      "id": "beacon",
+      "components": {
+        "somnium.Name": {
+          "version": 1,
+          "data": {
+            "value": "Balise"
+          }
+        },
+        "somnium.Transform": {
+          "version": 2,
+          "data": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "balise.Pulse": {
+          "version": 1,
+          "data": {
+            "period": 2,
+            "amplitude": 0.5,
+            "elapsed": 0,
+            "active": true
+          }
+        }
+      }
+    }
+  ]
+}

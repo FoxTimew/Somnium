@@ -72,11 +72,14 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--config", default="Debug")
     parser.add_argument("--program", default="model")
+    parser.add_argument("--watch-directory", type=Path,
+                        help="Generated project watch directory; defaults to <build>/shader-watch")
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z][A-Za-z0-9_]*", args.program):
         parser.error("Invalid program name")
-    config = json.loads((args.build / "shader-watch" / args.config / (args.program + ".json")).read_text())
+    directory = args.watch_directory or args.build / "shader-watch"
+    config = json.loads((directory / args.config / (args.program + ".json")).read_text(encoding="utf-8"))
     if config.get("version") != 1 or config.get("program") != args.program:
         parser.error("Unsupported generated watch configuration")
     if args.once:

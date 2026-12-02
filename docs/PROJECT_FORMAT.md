@@ -49,3 +49,69 @@ python tools/projects/contract.py <projet>/project.json --engine <moteur> --upgr
 Le chemin du moteur ne figure ni dans le manifeste ni dans le verrou. Les
 presets locaux d'IDE et le descripteur généré appartiennent à l'état local ou au
 build ; leur génération fait partie de la façade CMake et de la commande de projet.
+
+## Façade de compilation et commandes
+
+Le CMake versionné du projet déclare ses langages C/C++, appelle
+`find_package(Somnium CONFIG REQUIRED)`, puis
+`somnium_add_project(MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/project.json")`.
+Le moteur fourni est vérifié avant toute création de cible. `somnium::game_api`
+porte les définitions et dépendances publiques ; la liste explicite des en-têtes
+est `cmake/project/api.json`. Les tests ont la même frontière, plus doctest.
+Includes récursifs, dépendances du compilateur et liens CMake sont contrôlés.
+Ajouter une source ou une dépendance directement aux cibles générées est refusé.
+
+L'entrée déclarée définit
+`somnium::Result<somnium::runtime::Gameplay*> createProject(somnium::runtime::ModuleRegistration&)`.
+Elle inscrit ses codecs et ses types de stockage, puis fournit une instance de
+Gameplay. L'hôte en prend possession. L'adaptateur ABI appartient à l'outil ; le
+projet n'embarque aucun objet d'implémentation du moteur.
+Les types privés du jeu utilisent le namespace non inline
+`SOMNIUM_PROJECT_GENERATION` fourni par la façade, comme le modèle : l'empreinte
+des sources/en-têtes de jeu change leurs identités EnTT à chaque génération,
+sans modifier les noms persistants des codecs (ADR-0011).
+
+```text
+python <moteur>/tools/projects/somnium.py create <nouveau-projet> --engine <moteur> --id monjeu
+python <moteur>/tools/projects/somnium.py build <projet> --engine <moteur> --preset iteration
+python <moteur>/tools/projects/somnium.py test <projet> --engine <moteur> --preset iteration
+python <moteur>/tools/projects/somnium.py open <projet> --engine <moteur> --preset iteration
+python <moteur>/tools/projects/somnium.py upgrade <projet> --engine <nouveau-moteur>
+```
+
+`--cmake`, `--ninja`, `--c-compiler`, `--cxx-compiler`, `--shadercross` et
+`--compiler-launcher` sélectionnent les outils locaux ; `--jobs` borne le
+parallélisme. Le bootstrap de shadercross reste explicite. Sous Windows, lancer
+depuis l'environnement MSVC épinglé. `presets` régénère uniquement les presets
+locaux ; un fichier de presets étranger est préservé avec une erreur explicite.
+L'empreinte du moteur, du contrat et des outils sépare les répertoires de build.
+L'IDE peut ensuite appeler directement `cmake --preset iteration`,
+`cmake --build --preset iteration` et `ctest --preset iteration` dans le projet.
+Sous Windows, garder `CPM_SOURCE_CACHE` court et utiliser les répertoires courts
+de CPM 0.43.2. Un ancien cache de nlohmann/json nommé avec son hash de 40 caractères,
+combiné à un projet profond, a provoqué des recompilations à vide avec Ninja 1.12.1 ;
+le même commit sous le nom court ne les provoque plus. La preuve CI compare les
+dates des objets avant/après un build sans modification et échoue s'ils sont recompilés.
+
+`open` accepte après `--` les options génériques de l'hôte (backend, rejeu,
+capture, édition). Le descripteur généré fournit scène, mapping, racine source
+et module ; aucune sélection implicite d'un exemple. Les produits de police et
+de shaders précèdent les assets sources, qui ne sont pas copiés en iteration.
+L'enregistrement reste confiné à la racine source du projet.
+
+Le rechargement du module suit sa publication : reconstruire le projet dans un
+autre terminal pendant que l'hôte tourne avec `--watch-gameplay on`. Pour les
+shaders, lancer `tools/shaders/watch.py --build <build> --watch-directory
+<build>/projects/<id>/shader-watch --config Debug --program ui`, et activer
+`--watch-shaders on` sur l'hôte. Le champ `shader_watch` de
+`<build>/somnium-project.json` donne le répertoire de la configuration choisie.
+Les compilateurs restent dans ce processus d'outil séparé de l'hôte.
+
+Les polices sont rasterisées hors ligne aux quatre échelles ; leurs licences
+accompagnent les produits. Une substitution HLSL doit conserver la signature du
+rôle moteur. Le CLI shadercross épinglé n'accepte qu'un répertoire `-I` : lorsque
+plusieurs racines sont déclarées, ou qu'une racine contient des caractères non
+ASCII, DXC prétraite les includes puis shadercross
+produit les trois formats. Le depfile DXC reste calculé sur la source originale
+et tous ses includes ; le chemin à un seul include des preuves acquises reste
+inchangé. Une signature différente bloque la publication avec « Restart required ».

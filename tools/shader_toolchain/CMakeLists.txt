@@ -62,6 +62,12 @@ set(SDLSHADERCROSS_VENDORED OFF CACHE BOOL "" FORCE)
 set(SDLSHADERCROSS_INSTALL OFF CACHE BOOL "" FORCE)
 set(SDLSHADERCROSS_INSTALL_RUNTIME OFF CACHE BOOL "" FORCE)
 add_subdirectory("${SOMNIUM_SHADERCROSS_SOURCE}" shadercross EXCLUDE_FROM_ALL)
+if(MSVC)
+    # Upstream CLI main(char**) has no SDL_main conversion; SDL file APIs expect UTF-8.
+    # SPIRV-Cross also uses narrow file paths, so both offline tools share this policy.
+    target_sources(shadercross PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../host/utf8.manifest")
+    target_sources(spirv-cross PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../host/utf8.manifest")
+endif()
 if(APPLE)
     set_property(TARGET shadercross PROPERTY INSTALL_RPATH "@loader_path/../lib")
 elseif(UNIX)

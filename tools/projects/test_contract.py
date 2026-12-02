@@ -92,6 +92,13 @@ class ManifestTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(contract.ContractError):
                 self.load({**self.data, field: value})
 
+    def test_font_license_cannot_overwrite_a_generated_product(self):
+        path = self.root / 'assets/fonts/font.json'
+        path.write_text('license', encoding='utf-8')
+        self.data['fonts'][0]['license'] = 'assets/fonts/font.json'
+        with self.assertRaisesRegex(contract.ContractError, 'collides with a generated font product'):
+            self.load(self.data)
+
     def test_path_escape_case_and_duplicates(self):
         for value in ("../src/game.cpp", str(self.root / "src/game.cpp"), "src/../src/game.cpp",
                       "src\\game.cpp", "src//game.cpp", "src/GAME.cpp", "src/missing.cpp",

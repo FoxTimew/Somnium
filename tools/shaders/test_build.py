@@ -21,14 +21,17 @@ def main():
     # Work is a dedicated test output directory; do not remove a caller-supplied tree.
     args.work.mkdir(parents=True, exist_ok=True)
     import tempfile
-    with tempfile.TemporaryDirectory(prefix="shader contract ", dir=args.work) as folder:
+    with tempfile.TemporaryDirectory(prefix="shader contract été ", dir=args.work) as folder:
         root = Path(folder)
         source = root / "source"
         source.mkdir()
         (source / "nested.hlsli").write_text("#define TEST_DEPTH 0.5\n")
         (source / "common.hlsli").write_text('#include "nested.hlsli"\n')
-        (source / "probe.hlsl").write_text('#include "common.hlsli"\nfloat4 vsMain(uint id : SV_VertexID) : SV_Position { return float4(float(id) * SCALE, 0, TEST_DEPTH, 1); }\n')
-        (source / "fragment.hlsl").write_text('float4 psMain() : SV_Target0 { return float4(1, 1, 1, 1); }\n')
+        extra = root / "project includes"
+        extra.mkdir()
+        (extra / "offset.hlsli").write_text("#define TEST_OFFSET 0\n")
+        (source / "probe.hlsl").write_text('#include "common.hlsli"\n#include "offset.hlsli"\nfloat4 vsMain(uint id : SV_VertexID) : SV_Position { return float4(float(id) * SCALE + TEST_OFFSET, 0, TEST_DEPTH, 1); }\n')
+        (source / "fragment.hlsl").write_text('#include "common.hlsli"\nfloat4 psMain() : SV_Target0 { return float4(1, 1, TEST_DEPTH, 1); }\n')
         (source / "layout.txt").write_text("transfer layout version 1\n")
         script = f'''cmake_minimum_required(VERSION 3.28)
 project(ShaderContract NONE)
@@ -36,7 +39,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET 13.3)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${{CMAKE_BINARY_DIR}}/bin")
 include("{(args.root / 'cmake/Shaders.cmake').as_posix()}")
 add_custom_target(consumer ALL)
-somnium_add_shaders(TARGET consumer NAME probe SOURCE probe.hlsl STAGE vertex ENTRYPOINT ${{ENTRY}} INCLUDE_DIRECTORY "${{CMAKE_CURRENT_SOURCE_DIR}}" DEFINES SCALE=${{SCALE}} DEPENDENCIES "${{CMAKE_CURRENT_SOURCE_DIR}}/layout.txt")
+somnium_add_shaders(TARGET consumer NAME probe SOURCE probe.hlsl STAGE vertex ENTRYPOINT ${{ENTRY}} INCLUDE_DIRECTORY "${{CMAKE_CURRENT_SOURCE_DIR}}" INCLUDE_DIRECTORIES "{extra.as_posix()}" DEFINES SCALE=${{SCALE}} DEPENDENCIES "${{CMAKE_CURRENT_SOURCE_DIR}}/layout.txt")
 somnium_add_shaders(TARGET consumer NAME fragment SOURCE fragment.hlsl STAGE fragment ENTRYPOINT psMain INCLUDE_DIRECTORY "${{CMAKE_CURRENT_SOURCE_DIR}}")
 somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragment=fragment)
 '''
@@ -45,7 +48,8 @@ somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragme
 
         def run(command, fail=False):
             started = time.monotonic()
-            result = subprocess.run(list(map(str, command)), capture_output=True, text=True)
+            result = subprocess.run(list(map(str, command)), capture_output=True,
+                                    encoding="utf-8", errors="replace")
             print(f"Shader contract: {command[1]} {time.monotonic() - started:.3f}s", flush=True)
             if (result.returncode != 0) != fail:
                 raise RuntimeError(result.stdout + result.stderr)
@@ -66,6 +70,11 @@ somnium_add_shader_program(TARGET consumer NAME probe STAGES vertex=probe fragme
         initial = manifest.stat().st_mtime_ns
         no_op = compile_all()
         assert manifest.stat().st_mtime_ns == initial, "No-op rebuild changed outputs\n" + no_op
+        time.sleep(1.05)
+        (extra / "offset.hlsli").write_text("#define TEST_OFFSET 0.125\n")
+        compile_all()
+        assert manifest.stat().st_mtime_ns > initial, "Additional project include root did not rebuild"
+        initial = manifest.stat().st_mtime_ns
         time.sleep(1.05)  # Filesystem/Ninja timestamp granularity, not an engine wait.
         (source / "nested.hlsli").write_text("#define TEST_DEPTH 0.25\n")
         compile_all()

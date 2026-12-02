@@ -1,0 +1,81 @@
+"""Check IDE preset ownership, build identity and subprocess argument boundaries.
+Tool discovery is substituted; the manifest/lock validator has real Git tests.
+"""
+import argparse
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import contract
+import somnium
+from test_contract import fixture, write
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix='Somnium commandes été ')
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.engine = self.root / 'Moteur été'
+        self.project_root = self.root / 'Jeu séparé'
+        fixture(self.project_root)
+        self.project = contract.load_project(self.project_root / 'project.json')
+        write(self.engine / 'CMakePresets.json', dict(configurePresets=[
+            dict(name='base', cacheVariables=dict(SOMNIUM_ENABLE_DEBUG_UI='ON', BUILD_TESTING='ON')),
+            dict(name='iteration', inherits='base', cacheVariables=dict(CMAKE_BUILD_TYPE='Debug', SOMNIUM_ENABLE_ITERATION='ON')),
+            dict(name='shipping', inherits='base', cacheVariables=dict(CMAKE_BUILD_TYPE='Release', SOMNIUM_ENABLE_DEBUG_UI='OFF'))]))
+        write(self.engine / 'tools/ci/toolchain.json', dict(cmake='3.31.6', ninja='1.12.1'))
+        self.args = argparse.Namespace(cmake='cmake', ninja='ninja', cxx_compiler='c++',
+            c_compiler='cc', shadercross=str(self.root / 'Outils été/shadercross'), preset='iteration',
+            compiler_launcher=None)
+        self.identity = contract.EngineIdentity('a' * 40, 1, False)
+        for name, result in [('verify_lock', self.identity), ('scan', set()),
+                             ('version', 'tool 1.0'), ('executable', None)]:
+            mock = patch.object(somnium, name, return_value=result).start()
+            self.addCleanup(patch.stopall)
+            if name == 'executable':
+                mock.side_effect = lambda value: str(self.root / 'Outils été' / value)
+
+    def test_presets_are_local_and_include_both_modes(self):
+        _, directory = somnium.prepare(self.project, self.engine, self.args)
+        data = contract.read_json(self.project_root / 'CMakeUserPresets.json')
+        self.assertTrue(directory.is_relative_to(self.project_root / '.somnium/build'))
+        self.assertEqual(directory.name, 'iteration')
+        presets = {item['name']: item for item in data['configurePresets']}
+        self.assertEqual(set(presets), {'iteration', 'shipping'})
+        for name, item in presets.items():
+            self.assertEqual(item['cacheVariables']['Somnium_DIR'], str(self.engine / 'cmake/project'))
+            self.assertEqual(item['cacheVariables']['SOMNIUM_BUILD_EXAMPLES'], 'OFF')
+            self.assertEqual(item['cacheVariables']['SOMNIUM_PROJECT_TESTING'], 'ON')
+        self.assertEqual(presets['shipping']['cacheVariables']['SOMNIUM_ENABLE_DEBUG_UI'], 'OFF')
+        self.assertNotIn(str(self.engine), self.project.manifest.read_text(encoding='utf-8'))
+
+    def test_tool_or_engine_change_selects_a_different_build(self):
+        _, first = somnium.prepare(self.project, self.engine, self.args)
+        _, same = somnium.prepare(self.project, self.engine, self.args)
+        self.assertEqual(first, same)
+        with patch.object(somnium, 'version', return_value='tool 2.0'):
+            _, changed_tool = somnium.prepare(self.project, self.engine, self.args)
+        with patch.object(somnium, 'verify_lock', return_value=contract.EngineIdentity('b' * 40, 1, False)):
+            _, changed_engine = somnium.prepare(self.project, self.engine, self.args)
+        self.assertEqual(len({first, changed_tool, changed_engine}), 3)
+
+    def test_existing_user_presets_are_never_overwritten(self):
+        path = self.project_root / 'CMakeUserPresets.json'
+        original = '{"version":6,"configurePresets":[]}\n'
+        path.write_text(original, encoding='utf-8')
+        with self.assertRaisesRegex(contract.ContractError, 'not owned by Somnium'):
+            somnium.prepare(self.project, self.engine, self.args)
+        self.assertEqual(path.read_text(encoding='utf-8'), original)
+
+    def test_launch_arguments_remain_separate_without_a_shell(self):
+        command = [self.root / 'Outils été/host', '--project', self.project.manifest, '--capture-output', 'sortie été/image']
+        with patch.object(somnium.subprocess, 'run') as run:
+            somnium.invoke(command, self.project_root)
+        run.assert_called_once_with(list(map(str, command)), cwd=self.project_root, check=True)
+
+
+if __name__ == '__main__':
+    unittest.main()

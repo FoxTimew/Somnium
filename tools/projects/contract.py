@@ -169,6 +169,9 @@ def load_project(manifest):
             fail(field, "duplicate test name")
         test_names.add(name)
         path_array(root, test["sources"], f"{field}.sources", nonempty=True)
+        for source in test["sources"]:
+            if not source.endswith(".cpp"):
+                fail(f"{field}.sources", f"expected a .cpp translation unit: {source!r}")
         path_array(root, test.get("include_dirs", []), f"{field}.include_dirs", directory=True)
     font_names = set()
     for index, font in enumerate(array(data["fonts"], "project.fonts", nonempty=True)):
@@ -180,6 +183,8 @@ def load_project(manifest):
         font_names.add(name)
         for key in ("source", "charset", "license"):
             relative_path(root, font[key], f"{field}.{key}")
+        if PurePosixPath(font["license"]).name.casefold() in {'font.json', *(f'atlas-{scale}.r8' for scale in range(1, 5))}:
+            fail(f"{field}.license", "license name collides with a generated font product")
     roles = set()
     for index, shader in enumerate(array(data["shaders"], "project.shaders")):
         field = f"project.shaders[{index}]"

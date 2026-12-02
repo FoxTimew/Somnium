@@ -6,6 +6,7 @@
 /.tools/
 /CPM_SOURCE_CACHE/
 /CMakeUserPresets.json
+/examples/.cache/
 /.vs/
 /.idea/
 /.vscode/

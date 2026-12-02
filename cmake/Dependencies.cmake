@@ -60,11 +60,16 @@ set(somnium_doctest_cxx_flags "${CMAKE_CXX_FLAGS}")
 if(MSVC)
     string(REGEX REPLACE "(^| )[/-]EHsc( |$)" " " CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 endif()
+if(BUILD_TESTING OR SOMNIUM_PROJECT_TESTING)
+    set(somnium_test_runner ON)
+else()
+    set(somnium_test_runner OFF)
+endif()
 CPMAddPackage(NAME doctest GITHUB_REPOSITORY doctest/doctest GIT_TAG v2.5.3
-    SYSTEM YES EXCLUDE_FROM_ALL YES OPTIONS "DOCTEST_WITH_TESTS OFF" "DOCTEST_WITH_MAIN_IN_STATIC_LIB ${BUILD_TESTING}")
+    SYSTEM YES EXCLUDE_FROM_ALL YES OPTIONS "DOCTEST_WITH_TESTS OFF" "DOCTEST_WITH_MAIN_IN_STATIC_LIB ${somnium_test_runner}")
 set(CMAKE_CXX_FLAGS "${somnium_doctest_cxx_flags}")
 unset(somnium_doctest_cxx_flags)
-if(BUILD_TESTING)
+if(somnium_test_runner)
     # Compile the upstream runner once, outside project units analyzed by clang-tidy.
     # Test/framework allocations remain covered by ASan/LSan; no diagnostic is suppressed.
     target_compile_definitions(doctest_with_main PUBLIC DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS)

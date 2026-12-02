@@ -169,13 +169,27 @@ def verify(prefix):
         "-o", REPORTS / "invalid.spirv"], env=env, expect_success=False)
     if not status:
         raise RuntimeError("Invalid shader unexpectedly succeeded")
+    unicode_root = REPORTS / "Unicode été"
+    shutil.copytree(HERE / "fixtures", unicode_root, dirs_exist_ok=True)
+    unicode_spirv = unicode_root / "sortie été.spv"
+    # Pinned shadercross counts Unicode characters where iconv requires bytes for -I.
+    # Use the same offline preprocessing as the production wrapper for these paths.
+    expanded = unicode_root / "prétraité.hlsl"
+    run("unicode-preprocess", [prefix / "bin" / ("dxc" + EXT), unicode_root / "probe.vert.hlsl",
+        "-T", "vs_6_0", "-E", "vsMain", "-I", unicode_root, "-P", "-Fi", expanded], env=env)
+    run("unicode-compile", [compiler, expanded, "-s", "HLSL",
+        "-t", "vertex", "-e", "vsMain", "-d", "SPIRV", "-o", unicode_spirv], env=env)
+    unicode_layout = unicode_root / "réflexion.json"
+    run("unicode-reflection", [reflector, unicode_spirv, "--reflect", "--output", unicode_layout], env=env)
+    if not json.loads(unicode_layout.read_text(encoding="utf-8")).get("types"):
+        raise RuntimeError("Unicode-path shader reflection is incomplete")
 
 
 def build(provider, jobs):
     prefix = CACHE / "install" / provider
     marker = prefix / "verified-lock.json"
     recipe = hashlib.sha256(b"\0".join((HERE / name).read_bytes().replace(b"\r\n", b"\n")
-                            for name in ["build.py", "CMakeLists.txt"])).hexdigest()
+                            for name in ["build.py", "CMakeLists.txt", "../host/utf8.manifest"])).hexdigest()
     stamp = {"version": 2, "lock": LOCK, "recipe_sha256": recipe}
     cached = json.loads(marker.read_text(encoding="utf-8")) if marker.exists() else None
     if marker.exists():

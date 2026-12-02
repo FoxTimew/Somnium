@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "headers": {
+    "core": ["assert.hpp", "byte_reader.hpp", "conventions.hpp", "handle.hpp", "log.hpp", "logical_path.hpp", "profile.hpp", "result.hpp", "screen.hpp"],
+    "assets": ["manager.hpp", "model.hpp", "sound.hpp", "font.hpp"],
+    "scene": ["world.hpp", "components.hpp", "serialization.hpp", "animation.hpp", "audio.hpp", "rotation.hpp"],
+    "input": ["configuration.hpp", "input.hpp"],
+    "ui": ["context.hpp", "layout.hpp", "interaction.hpp"],
+    "runtime": ["gameplay.hpp", "game_commands.hpp", "audio_commands.hpp", "game_module.hpp", "module_abi.hpp", "module_build.hpp"]
+  },
+  "third_party": ["glm/", "entt/", "tl/", "nlohmann/"],
+  "test_only": ["doctest/"]
+}

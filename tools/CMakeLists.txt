@@ -11,6 +11,15 @@ endif()
 if(BUILD_TESTING)
     add_test(NAME somnium_project_contract_tests COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/projects/test_contract.py")
+    foreach(project_test api commands configure)
+        add_test(NAME somnium_project_${project_test}_tests COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/projects/test_${project_test}.py")
+    endforeach()
+    add_executable(somnium_host_description_tests host/project_description_tests.cpp host/project_description.cpp)
+    target_compile_definitions(somnium_host_description_tests PRIVATE SOMNIUM_PROJECT_CONTRACT_VERSION=1)
+    target_link_libraries(somnium_host_description_tests PRIVATE somnium::scene somnium::platform doctest::doctest_with_main)
+    somnium_configure_target(somnium_host_description_tests)
+    add_test(NAME somnium_host_description_tests COMMAND somnium_host_description_tests)
     add_test(NAME somnium_font_products COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/fonts/verify.py"
         --products "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto"

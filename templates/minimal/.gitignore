@@ -1,0 +1,6 @@
+# Engine/tool locations and build products belong to this machine only.
+CMakeUserPresets.json
+.somnium/
+.vs/
+.idea/
+.vscode/

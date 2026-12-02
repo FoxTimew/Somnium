@@ -31,6 +31,23 @@ amont `PredefinedParams.cmake` et les cibles `dxc`, `dxcompiler`, `dxildll`.
 Le CLI utilise SDL et SPIRV-Cross statiques, DXC partagé ; le dossier installé
 contient aussi les bibliothèques nécessaires. Il ne dépend pas d'un DXC du PATH.
 
+Depuis la façade de projets, le bootstrap Windows lie les deux CLI shadercross
+et SPIRV-Cross avec un manifeste `activeCodePage=UTF-8`. Le `main(char**)` amont
+de shadercross recevait sinon des chemins en page de codes locale, incompatibles
+avec les entrées UTF-8 de SDL. Les sources épinglées ne sont pas modifiées. La
+recette de cache inclut ce manifeste et le bootstrap teste source, includes et
+sorties dans un répertoire accentué, même lors d'un cache hit. Relancer le
+bootstrap met à jour une ancienne installation.
+
+Pour les substitutions de projet, `INCLUDE_DIRECTORIES` ajoute des racines à
+`INCLUDE_DIRECTORY`. Shadercross n'accepte qu'un seul `-I` et passe un nombre
+de caractères UTF-8 à une conversion qui attend des octets pour ce chemin.
+Plusieurs racines ou une racine non ASCII déclenchent donc un prétraitement DXC
+hors ligne ; shadercross reste le producteur de SPIR-V, DXIL et MSL. Les depfiles
+concernent les sources originales et tous les includes. Le chemin à un seul
+include ASCII des shaders acquis reste identique. Le bootstrap et le test
+d'incrémentalité vérifient les chemins accentués sous Windows et Linux.
+
 ## Comparaison des trois voies
 
 | Voie | Preuve obtenue | Coût/limite | Décision |
