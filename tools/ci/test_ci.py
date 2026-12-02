@@ -77,6 +77,28 @@ class CompilerDependencyTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "lost project header"):
                 run.msvc_dependencies(report.replace("#deps 1", "#deps 0"), build, source)
 
+    def test_headerless_object_requires_matching_current_source_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            build, source = root / 'build', root / 'checkout'
+            build.mkdir()
+            source.mkdir()
+            cpp = source / 'fixture.cpp'
+            cpp.write_text('// No includes: a deliberately incomplete native module.\nint unrelated() { return 17; }\n')
+            report = 'engine/runtime/fixture.obj: #deps 0, deps mtime 42 (VALID)\n'
+            database = build / 'compile_commands.json'
+            entry = dict(file=str(cpp), directory=str(build), output='engine/runtime/fixture.obj')
+            database.write_text(json.dumps([entry]))
+            self.assertEqual(run.msvc_dependencies(report, build, source), 1)
+            cpp.write_text('#include <limits>\nint unrelated() { return 17; }\n')
+            with self.assertRaisesRegex(RuntimeError, 'lost project header'):
+                run.msvc_dependencies(report, build, source)
+            cpp.write_text('int unrelated() { return 17; }\n')
+            entry['output'] = 'another.obj'
+            database.write_text(json.dumps([entry]))
+            with self.assertRaisesRegex(RuntimeError, 'lost project header'):
+                run.msvc_dependencies(report, build, source)
+
 
 class StorageTests(unittest.TestCase):
     @staticmethod

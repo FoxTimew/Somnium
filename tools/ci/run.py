@@ -54,6 +54,20 @@ def msvc_dependencies(text, build, source):
                 if not header.is_relative_to(source):
                     raise RuntimeError(f"Ninja cached a header from another checkout: {current}: {header}; rebuild this CI build directory")
     missing = [name for name, count in objects if count == 0]
+    database = build / "compile_commands.json"
+    if missing and database.is_file():
+        # Headerless translation units legitimately have zero /showIncludes entries.
+        # Prove this from this build's source file, never from an object-name exception.
+        headerless = set()
+        for entry in json.loads(database.read_text(encoding="utf-8")):
+            path = (Path(entry["directory"]) / entry["file"]).resolve()
+            if not entry.get("output") or not path.is_relative_to(source) or not path.is_file():
+                continue
+            code = path.read_text(encoding="utf-8-sig")
+            code = re.sub(r"/\*.*?\*/|//[^\n]*", "", code, flags=re.S).replace("\\\n", "")
+            if not re.search(r"^\s*#\s*(?:include(?:_next)?|import)\b", code, re.M):
+                headerless.add((Path(entry["directory"]) / entry["output"]).resolve())
+        missing = [name for name in missing if (build / name).resolve() not in headerless]
     if not objects or missing:
         raise RuntimeError(f"Ninja lost project header dependencies through MSVC/sccache: {missing or 'no objects found'}")
     return len(objects)
