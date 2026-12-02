@@ -118,8 +118,8 @@ Result<void> Game::emitInterface(const scene::World& world, ui::Context& context
         return tl::unexpected(rectangle.error());
     return context.panel(*rectangle, {.1F, .3F + .7F * brightness, .8F, 1});
 }
-void Game::stop(scene::World& world) {
-    if (auto found = entity(world))
-        world.registry().get<Pulse>(*found).elapsed = 0;
+void Game::stop(scene::World&) {
+    m_pulse = {};
+    m_context = {};
 }
 } // namespace balise::SOMNIUM_PROJECT_GENERATION

@@ -53,5 +53,11 @@ TEST_CASE("Project scene and mapping drive a bounded pulse") {
         CHECK(pulse.elapsed >= 0);
         CHECK(pulse.elapsed < pulse.period);
     }
+    const auto beforeStop = somnium::scene::snapshot(**world, codecs);
+    REQUIRE(beforeStop);
     game.stop(**world);
+    const auto afterStop = somnium::scene::snapshot(**world, codecs);
+    REQUIRE(afterStop);
+    CHECK(afterStop->canonical == beforeStop->canonical);
+    CHECK(afterStop->temporal == beforeStop->temporal);
 }
