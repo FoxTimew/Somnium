@@ -1,0 +1,181 @@
+"""Assert courtyard integration behavior through the engine's generic CPU host.
+Only disposable asset copies are edited; historical input recordings are read unchanged.
+"""
+import argparse
+import copy
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+
+
+def entities(sample):
+    return {entry['id']: entry for entry in sample['canonical']['entities']}
+
+
+def component(sample, identity, name):
+    return entities(sample)[identity]['components'][name]['data']
+
+
+def state(sample):
+    return sample['canonical'], sample['temporal']
+
+
+def initial(sample):
+    assert state(sample) == (sample['initial']['canonical'], sample['initial']['temporal'])
+    assert sample['simulation_tick'] == 0
+
+
+class Proof:
+    def __init__(self, args):
+        self.args = args
+        self.assets = args.output / 'Assets été'
+        self.assets.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(args.assets, self.assets, dirs_exist_ok=True)
+
+    def run(self, name, spec):
+        source, output = self.args.output / (name + '.json'), self.args.output / (name + '-report.json')
+        source.write_text(json.dumps(spec, ensure_ascii=False), encoding='utf-8')
+        subprocess.run(list(map(str, [self.args.host, self.args.products, self.assets, source, output])), check=True)
+        result = json.loads(output.read_text(encoding='utf-8'))
+        assert result['allocations'] == 0, name
+        return result, {sample['step']: sample for sample in result['samples']}
+
+    def playable(self):
+        labels = ['SOMNIUM', 'Jouer', 'Quitter', 'Porte verrouillée : trouvez la clé',
+                  'E / A : ramasser la clé', 'Clé : acquise', 'Pause', 'Reprendre',
+                  'Recommencer', 'Titre', 'E / A : déverrouiller la porte',
+                  'Sortie atteinte', 'Rejouer', 'Temps : ']
+        steps = sorted(set([0, 5, 205, 210, 255, 535, 540, 551, 666, 895,
+                            1080, 1085, 1090, 1101, 1105, 1116] + list(range(552, 664))))
+        for width, height in [(1280, 720), (1920, 1080)]:
+            for control in ['keyboard', 'gamepad']:
+                result, samples = self.run(f'playable-{control}-{width}', dict(
+                    schema=1, scene='scenes/playable.json', input='input/playable.json',
+                    replay=f'replays/playable-{control}.json', steps=1122,
+                    extent=[width, height], samples=steps, measure=[[20, 1079]],
+                    labels=[dict(font='fonts/noto/font.json', text=text) for text in labels]))
+                def session(step):
+                    return component(samples[step], 'game-session', 'game.GameSession')
+
+                def contains(step, *texts):
+                    assert all(samples[step]['labels'][text] for text in texts), (step, texts)
+
+                assert session(0)['screen'] == 'title'
+                contains(0, 'SOMNIUM', 'Jouer', 'Quitter')
+                initial(samples[5])
+                for step in (205, 210):
+                    assert component(samples[step], 'door-east', 'game.Door')['state'] == 'closed'
+                    assert not session(step)['keyOwned']
+                    contains(step, labels[3])
+                assert math.isclose(component(samples[255], 'character', 'somnium.Transform')['position'][2],
+                                    -1.5, abs_tol=1e-5)
+                contains(535, labels[4])
+                assert session(540)['keyOwned']
+                assert component(samples[540], 'key', 'game.KeyPickup')['collected']
+                assert 'key-visual' not in entities(samples[540])
+                contains(540, 'Clé : acquise')
+                assert session(551)['screen'] == 'paused'
+                contains(551, 'Pause', 'Reprendre', 'Recommencer', 'Titre')
+                for step in range(552, 664):
+                    assert state(samples[step]) == state(samples[551]), step
+                    assert samples[step]['simulation_tick'] == samples[551]['simulation_tick']
+                assert session(666)['screen'] == 'playing'
+                contains(895, labels[10])
+                assert session(1080)['screen'] == 'finished'
+                assert component(samples[1080], 'door-east', 'game.Door')['state'] == 'open'
+                assert session(1080)['keyOwned']
+                contains(1080, 'Sortie atteinte', 'Rejouer', 'Temps : ')
+                assert session(1080)['elapsedSteps'] == samples[1080]['simulation_tick'] == 922
+                assert session(1085)['elapsedSteps'] == 922
+                for step in (1090, 1105):
+                    initial(samples[step])
+                for step in (1101, 1116):
+                    assert session(step)['screen'] == 'title' and not session(step)['keyOwned']
+                    assert 'key-visual' in entities(samples[step])
+                    contains(step, 'Jouer')
+                assert result['quit']
+                refused = [event for event in result['audio'] if event['step'] == 210]
+                assert any(event['ordinal'] == 2 and event['interface'] for event in refused)
+                assert all(not event['spatial'] for event in refused)
+                pickups = [event for event in result['audio'] if event['step'] == 540 and event['emitter'] == 'key']
+                assert len(pickups) == 1 and pickups[0]['spatial'] and not pickups[0]['interface']
+                paused = [event for event in result['audio'] if 545 <= event['step'] < 665]
+                assert all(event['interface'] for event in paused)
+                assert any(event['ordinal'] == 0 for event in paused)
+
+    def edit(self, name, commands, steps, samples, replay=''):
+        # Every proof starts with the authored scene, independent of previous Save commands.
+        shutil.copyfile(self.args.assets / 'scenes/courtyard.json', self.assets / 'scenes/courtyard.json')
+        return self.run(name, dict(schema=1, scene='scenes/courtyard.json', input='input/courtyard.json',
+                                  replay=replay, steps=steps, extent=[1280, 720], samples=samples,
+                                  measure=[], editor=commands))
+
+    def editor(self):
+        commands = [dict(step=index, command=dict(op=op, **fields)) for index, op, fields in [
+            (1, 'duplicate', dict(id='door-west')), (2, 'undo', {}), (3, 'redo', {}),
+            (4, 'save', {}), (5, 'reload', dict(discard=False))]]
+        result, samples = self.edit('duplicate-door', commands, 6, list(range(6)))
+        duplicated = result['commands'][0]['selected']
+        before, after = entities(samples[0]), entities(samples[1])
+        assert len(after) == len(before) + 3 and duplicated not in before
+        original_pivot = component(samples[0], 'door-west', 'game.Door')['pivot']
+        pivot = component(samples[1], duplicated, 'game.Door')['pivot']
+        assert pivot != original_pivot
+        assert component(samples[1], pivot, 'somnium.Hierarchy')['parent'] == duplicated
+        children = [entry for entry in after.values()
+                    if entry['components']['somnium.Hierarchy']['data']['parent'] == pivot]
+        assert len(children) == 1 and 'somnium.MeshRenderer' in children[0]['components']
+        assert component(samples[1], duplicated, 'somnium.Hierarchy')['parent'] == \
+            component(samples[0], 'door-west', 'somnium.Hierarchy')['parent']
+        assert state(samples[2]) == state(samples[0]) and not samples[2]['editor']['dirty']
+        assert state(samples[3]) == state(samples[1]) == state(samples[4]) == state(samples[5])
+        assert not samples[4]['editor']['dirty'] and not samples[5]['editor']['dirty']
+
+        character = copy.deepcopy(component(samples[0], 'character', 'game.Character'))
+        character['walkReferenceSpeed'] = 1.25
+        commands = [dict(step=1, command=dict(op='set', id='character', component='game.Character', data=character)),
+                    *[dict(step=index, command=dict(op=op, **fields)) for index, op, fields in [
+                        (2, 'save', {}), (3, 'undo', {}), (4, 'redo', {}), (5, 'reload', dict(discard=False))]]]
+        _, samples = self.edit('walk-speed', commands, 6, list(range(6)))
+        assert component(samples[0], 'character', 'game.Character')['walkReferenceSpeed'] == 3
+        assert component(samples[1], 'character', 'game.Character')['walkReferenceSpeed'] == 1.25
+        assert samples[1]['editor']['dirty'] and not samples[2]['editor']['dirty']
+        assert state(samples[3]) == state(samples[0]) and samples[3]['editor']['dirty']
+        assert state(samples[4]) == state(samples[2]) == state(samples[5])
+        assert not samples[4]['editor']['dirty'] and not samples[5]['editor']['dirty']
+
+        events = [dict(step=1, kind='key', control='D', down=True)]
+        (self.assets / 'cpu-move.json').write_text(json.dumps(dict(version=1, events=events)), encoding='utf-8')
+        commands = [dict(step=0, command=dict(op='stop'), expect_error=True)]
+        samples_at = [0]
+        for cycle in range(100):
+            start = cycle * 10 + 1
+            commands += [dict(step=start, command=dict(op='play')),
+                         dict(step=start, command=dict(op='play'), expect_error=True),
+                         dict(step=start+3, command=dict(op='stop'))]
+            samples_at += [start+2, start+3]
+        _, samples = self.edit('play-stop-cycles', commands, 1001, samples_at, 'cpu-move.json')
+        for cycle in range(100):
+            start = cycle * 10 + 1
+            assert state(samples[start+2]) != state(samples[0])
+            assert state(samples[start+3]) == state(samples[0])
+            assert not samples[start+3]['editor']['playing']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('host', 'assets', 'products', 'output'):
+        parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--iteration', choices=['ON', 'OFF'], required=True)
+    args = parser.parse_args()
+    proof = Proof(args)
+    proof.playable()
+    if args.iteration == 'ON':
+        proof.editor()
+    print('Courtyard project CPU scenarios: validated')
+
+
+if __name__ == '__main__':
+    main()
