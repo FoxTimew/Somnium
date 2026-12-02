@@ -2,7 +2,7 @@
      La preuve d'export est distincte de la preuve de consommation du moteur. -->
 # ADR-0018 — Outils du moteur et export de projet
 
-Date : 1 décembre 2026. Statut : **proposé**.
+Date : 1 décembre 2026, amendé le 2 décembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -15,7 +15,9 @@ le projet ; les assets restent des sources validées, sans cuiseur.
   test/export ; modèle sous `templates/minimal`. Hôte C++ sous `tools/host`,
   lecteur générique sous `tools/player`. Un validateur Python partagé avec CMake
   transforme le manifeste en descripteur de lancement versionné ; l'hôte vérifie
-  ce contrat, charge le module et configure Engine. Builds externes séparés par
+  ce contrat, charge le module et configure Engine. Le guide de démarrage porte
+  les commandes exécutées telles quelles par la preuve CI du second projet ;
+  toute divergence échoue. Builds externes séparés par
   empreinte moteur/outils/preset, via la façade ADR-0017.
 - **Données** : développement = produits de build puis assets du projet, et
   produits génériques du moteur par espace logique réservé ; collisions refusées.
@@ -29,7 +31,8 @@ le projet ; les assets restent des sources validées, sans cuiseur.
   symboles séparés par build. Contenu et métadonnées d'archive déterministes pour
   les mêmes sources/outils, vérifiés par deux builds indépendants ; aucun réseau.
 - **Liaison** : shipping Windows `/MT`, SDL statique ; iteration reste `/MD[d]`
-  avec SDL/moteur partagés. Linux shipping SDL statique, libstdc++/libgcc et
+  avec SDL/moteur partagés. Tous les rejeux/captures shipping restent identiques
+  après `/MT`, iteration inchangée. Linux shipping SDL statique, libstdc++/libgcc et
   glibc dynamiques fournies par le socle Ubuntu 24.04, sans copie depuis un SDK.
   Imports/DT_NEEDED contrôlés récursivement contre une liste système : aucun SDK
   ni redistribuable supplémentaire, pilotes graphiques requis. Pas de promesse
@@ -42,6 +45,8 @@ le projet ; les assets restent des sources validées, sans cuiseur.
 - **Validation** : [plan complet](../PHASE_7_PLAN.md), second projet créé/édité/
   rechargé/exporté hors dépôt, paquet exécuté ailleurs en environnement dépouillé,
   installation non modifiable, empreintes moteur intactes ; preuves de cour conservées.
+  Création/build/ouverture/enregistrement/export/journal sont testés avec chemins
+  projet et utilisateur contenant espaces et accents sur Windows et Linux.
 
 ## Alternatives
 

@@ -2,8 +2,9 @@
      Les chemins cibles sont des décisions à valider avec les ADR-0017 et ADR-0018. -->
 # Phase 7 — Projets et export : plan de validation
 
-Statut : **proposé**. Le moteur est le produit ; la cour reste un banc d'essai.
-Ce document décrit les lots à autoriser, pas des capacités déjà implémentées.
+Statut : **accepté**, précisions intégrées le 2 décembre 2026. Le moteur est le
+produit ; la cour reste un banc d'essai. Les lots 1 et 2 sont autorisés, puis arrêt
+au point de contrôle intermédiaire. Les capacités décrites restent à prouver.
 
 ## Ordre et critères
 
@@ -18,6 +19,27 @@ Ce document décrit les lots à autoriser, pas des capacités déjà implément�
 | Clôture | Retrait du spike, documentation, guide développeur | CI requise et profilage/tidy complet manuels verts ; essai du développeur ; aucune fusion sans validation |
 
 ## Contrats de projet et de build
+
+- Aucun emplacement moteur dans les fichiers versionnés. La commande fournit
+  `Somnium_DIR` au build et génère un `CMakeUserPresets.json` local ignoré par le
+  modèle, avec iteration/shipping et les mêmes options que la CLI. Test : configure,
+  build et tests directement par ces presets, sans commande Somnium intermédiaire.
+- `somnium.lock.json` versionné : version de schéma, version du contrat et mode
+  `workspace` sans SHA pour un projet physiquement sous `examples/` du moteur
+  fourni ; mode `commit` et SHA complet pour tout projet externe. La commande
+  `upgrade` choisit explicitement le nouveau moteur propre et réécrit le verrou
+  atomiquement. Mauvais SHA/contrat : erreur avec les deux valeurs, jamais de
+  réécriture automatique. Copier un exemple hors dépôt exige cette conversion
+  explicite de son verrou avant construction.
+- Arbre moteur modifié : toute modification Git non ignorée est signalée ;
+  refus pour un projet externe verrouillé, avertissement pour un exemple interne.
+  Aucune branche implicite ni option silencieuse de contournement. Tests sur
+  modifications suivies/non suivies, ignorés, copie externe, verrou absent ou
+  invalide, et échec d'écriture laissant le verrou précédent intact.
+- Tous les parcours utilisent aussi un projet et un répertoire utilisateur avec
+  espaces et caractères accentués sur Windows/Linux : créer, construire, ouvrir,
+  enregistrer ; export/journal ajoutés au lot 3. Encodage UTF-8 explicite et
+  arguments transmis sans concaténation shell.
 
 - Manifeste versionné : succès minimal/complet ; champs absents, type erroné,
   version inconnue, doublons, nom d'exécutable invalide, chemins absolus, `..`,
@@ -89,6 +111,12 @@ depfiles, pour empêcher un accès privé par un autre nom.
 
 ## Export et exécution hors du dépôt
 
+Le guide de démarrage contient des blocs de commandes identifiés, lus et exécutés
+tels quels par la CI du second projet : pas de deuxième scénario réécrit en Python.
+Seuls les paramètres de l'environnement (chemins moteur/projet/utilisateur et
+plateforme) sont injectés selon le guide. Toute commande non exécutée, inconnue,
+ou divergence du scénario fait échouer la preuve.
+
 Le second projet proposé est **Balise** : un objet original, un composant
 `balise.Pulse` (période et amplitude), une caméra fixe et une action `Pulse` sur
 un mapping distinct. Le rejeu d'édition change la période, le module rechargé
@@ -102,6 +130,9 @@ shipping de ce projet. Aucun Character, Door, GameSession ou asset de la cour.
 - Shaders SPIR-V/DXIL sous Windows ; SPIR-V sous Linux. Manifeste shader adapté
   aux seuls formats livrés, sans recompiler au lancement. Les atlas sont les
   produits hors ligne natifs aux quatre échelles, avec licence de police.
+- Shipping Windows passe à `/MT` sans modifier aucune capture ni aucun rejeu
+  acquis ; comparaison des empreintes de captures avant/après, mêmes références
+  et sondes. Iteration conserve sa bibliothèque d'exécution partagée.
 - Dépendances : contrôle récursif des imports Windows et des DT_NEEDED Linux,
   liste système explicite, rejet d'une bibliothèque issue d'un SDK ou d'un chemin
   de développement. Symboles séparés, rattachés au build par identifiant et SHA.
@@ -148,6 +179,11 @@ Après : égalité des octets des images et des données qui n'ont pas changé ;
 provenances ne changent que pour les chemins déplacés, avec diff explicite. Les
 oracles, sondes, géométries, seuils et rejeux ne sont pas recalibrés. Les rapports
 historiques sous `docs/validation/` restent intacts et désignent leurs commits.
+Un inventaire des noms de composants enregistrés, actions, axes et contextes
+complète les SHA : il doit rester strictement identique, sans migration de scène.
+La CI copie la cour hors dépôt, convertit explicitement son verrou, la construit
+par la façade (chemin avec espaces/accents) et exécute tous ses tests CPU. Les
+tests de mécanismes désormais privés au moteur restent couverts moteur seul.
 
 ## Extensions par module
 
