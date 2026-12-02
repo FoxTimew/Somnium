@@ -42,7 +42,7 @@ TEST_CASE("Host owns Unicode launch strings with the configured editing policy")
 }
 TEST_CASE("Host refuses stale contracts, malformed paths and ambient source roots") {
     auto data = descriptor();
-    for (auto value :
+    for (const auto& value :
          {somnium::scene::Json(2), somnium::scene::Json(1.0), somnium::scene::Json("1")}) {
         data["schema"] = value;
         CHECK_FALSE(parse(data));

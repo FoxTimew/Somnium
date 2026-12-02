@@ -8,7 +8,7 @@
 
 namespace somnium::host {
 namespace {
-auto invalid(std::string message) {
+auto invalid(const std::string& message) {
     return tl::unexpected(Error{ErrorCode::InvalidArgument, "Project descriptor: " + message});
 }
 std::filesystem::path native(std::string_view value) {
@@ -25,7 +25,7 @@ bool absolute(std::string_view value) {
 }
 } // namespace
 Result<ProjectDescription> parseProject(std::span<const std::byte> bytes) {
-    if (bytes.size() > 1024 * 1024)
+    if (bytes.size() > std::size_t{1024} * 1024)
         return invalid("larger than 1 MiB");
     auto json = scene::Json::parse(bytes.begin(), bytes.end(), nullptr, false);
     if (json.is_discarded())
