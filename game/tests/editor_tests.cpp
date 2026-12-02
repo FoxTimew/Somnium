@@ -126,9 +126,6 @@ Json set(std::string id, std::string component, Json data, std::string op = "set
             {"component", std::move(component)},
             {"data", std::move(data)}};
 }
-Json transform(float x, float scale = 1) {
-    return {{"position", {x, 0, 0}}, {"rotation", {0, 0, 0, 1}}, {"scale", {scale, scale, scale}}};
-}
 template <typename Fixture, typename Check> void withEditor(Fixture& f, Check check) {
     namespace fs = std::filesystem;
     const auto directory =
