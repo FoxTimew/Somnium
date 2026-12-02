@@ -42,14 +42,18 @@ if(SOMNIUM_DATA_MODE STREQUAL "COOKED")
     add_dependencies(sandbox somnium_playable_data)
 endif()
 if(BUILD_TESTING)
-    add_executable(somnium_game_ui_proof tests/game_ui.cpp
+    add_executable(somnium_game_ui_proof "${PROJECT_SOURCE_DIR}/tools/host/composition_scenario.cpp"
+        "${PROJECT_SOURCE_DIR}/game/src/project_entry.cpp"
         "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.cpp")
     target_include_directories(somnium_game_ui_proof PRIVATE
-        "${PROJECT_SOURCE_DIR}/tools/testing" "${PROJECT_SOURCE_DIR}/game/tests"
+        "${PROJECT_SOURCE_DIR}/tools/testing"
         "${PROJECT_SOURCE_DIR}/engine/runtime/src")
     target_link_libraries(somnium_game_ui_proof PRIVATE somnium::game somnium::renderer somnium::platform)
     target_compile_definitions(somnium_game_ui_proof PRIVATE SOMNIUM_GPU_DEBUG=$<IF:$<CONFIG:Debug>,1,0>)
     somnium_configure_target(somnium_game_ui_proof)
+    if(MSVC)
+        target_sources(somnium_game_ui_proof PRIVATE "${PROJECT_SOURCE_DIR}/tools/host/utf8.manifest")
+    endif()
     add_dependencies(somnium_game_ui_proof somnium_font_noto)
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(game_ui_allocation_map "${PROJECT_SOURCE_DIR}/tools/testing/allocation_probe.map")

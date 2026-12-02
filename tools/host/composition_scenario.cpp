@@ -1,9 +1,9 @@
 // Qualifies the real game's UI extraction, resource cache and renderer after warm-up.
 // Paired wall-time measurements include identical blocking readback, never GPU timestamps.
 #include "allocation_probe.hpp"
-#include "audio_recorder.hpp"
 #include "play_session.hpp"
 #include "scene_rendering.hpp"
+#include "test_audio.hpp"
 #include "ui_rendering.hpp"
 #include <algorithm>
 #include <charconv>
@@ -11,11 +11,14 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <somnium/game/codecs.hpp>
-#include <somnium/game/sandbox_game.hpp>
+#include <memory>
 #include <somnium/platform/file_reader.hpp>
 #include <somnium/platform/platform.hpp>
+#include <somnium/runtime/game_module.hpp>
 #include <somnium/scene/animation.hpp>
+
+somnium::Result<somnium::runtime::Gameplay*>
+createProject(somnium::runtime::ModuleRegistration& registration);
 
 namespace {
 using namespace somnium;
@@ -28,6 +31,7 @@ using namespace somnium;
 struct Paths {
     std::string_view products, sources;
     std::filesystem::path output;
+    scene::Json configuration;
 };
 struct Targets {
     gpu::Device& device;
@@ -57,22 +61,36 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
     assets::AssetManager<assets::Font> fonts(*reader, fontLoader);
     assets::AssetManager<assets::Image> images(*reader, imageLoader);
     scene::AssetContext assets{models, &sounds, &fonts, &images};
-    scene::CodecRegistry codecs;
+    runtime::ModuleRegistration registration;
+    auto& codecs = registration.codecs;
     SOMNIUM_TEST_TRY(builtin, scene::registerBuiltinCodecs(codecs));
-    SOMNIUM_TEST_TRY(registered, game::registerCodecs(codecs));
-    SOMNIUM_TEST_TRY(world, scene::load(*reader, "scenes/title.json", codecs, &assets));
-    SOMNIUM_TEST_TRY(mapping, input::Configuration::load(*reader, "input/title.json"));
+    SOMNIUM_TEST_TRY(created, createProject(registration));
+    if (!*created)
+        return tl::unexpected(Error{ErrorCode::InvalidState, "Project factory returned null"});
+    std::unique_ptr<runtime::Gameplay> owned(*created);
+    auto& game = *owned;
+    SOMNIUM_TEST_TRY(scenePath, scene::readString(paths.configuration, "scene"));
+    SOMNIUM_TEST_TRY(inputPath, scene::readString(paths.configuration, "input"));
+    SOMNIUM_TEST_TRY(fontPath, scene::readString(paths.configuration, "font"));
+    SOMNIUM_TEST_TRY(prefix, scene::readString(paths.configuration, "counter_prefix"));
+    SOMNIUM_TEST_TRY(separator, scene::readString(paths.configuration, "counter_separator"));
+    if (prefix->size() + separator->size() > 48)
+        return tl::unexpected(Error{ErrorCode::CapacityExceeded, "Counter labels exceed 48 bytes"});
+    SOMNIUM_TEST_TRY(world, scene::load(*reader, *scenePath, codecs, &assets));
+    SOMNIUM_TEST_TRY(mapping, input::Configuration::load(*reader, *inputPath));
     input::Input input(std::move(*mapping));
-    testing::AudioRecorder audio(sounds);
-    game::SandboxGame game;
+    host::Decisions audio(sounds);
     SOMNIUM_TEST_TRY(started, game.start(**world, {input.configuration(), 0, &audio}));
     struct StopGame {
-        game::SandboxGame& game;
-        scene::World& world;
+        runtime::Gameplay& game;
+        std::unique_ptr<scene::World>& world;
+        runtime::ModuleRegistration& registration;
         ~StopGame() {
-            game.stop(world);
+            game.stop(*world);
+            if (registration.detach)
+                registration.detach(*world);
         }
-    } stop{game, **world};
+    } stop{game, *world, registration};
     runtime::PlaySession play(*world, game, codecs, input, &assets, &audio);
     SOMNIUM_TEST_TRY(services, play.reset(0));
     SOMNIUM_TEST_TRY(propagated, (*world)->propagate());
@@ -98,8 +116,15 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
     SOMNIUM_TEST_TRY(encoded, device.createTexture({gpu::TextureKind::ColorRgba8Srgb, extent.width,
                                                     extent.height, (*world)->settings.clearColor}));
     targets.encoded = *encoded;
-    SOMNIUM_TEST_TRY(entity, (*world)->find("game-session"));
-    const auto font = (*world)->registry().get<game::GameSession>(*entity).font;
+    assets::FontHandle font;
+    for (auto handle : (*world)->requestedFonts()) {
+        SOMNIUM_TEST_TRY(path, (*world)->fontPath(handle));
+        if (*path == *fontPath)
+            font = handle;
+    }
+    if (!font)
+        return tl::unexpected(
+            Error{ErrorCode::NotFound, "Counter font was not requested by the project"});
     core::QuadList list;
     list.extent = extent;
     list.quads.reserve(core::kMaxUiQuads);
@@ -110,11 +135,11 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
         SOMNIUM_TEST_TRY(emitted, game.emitInterface(**world, context));
         // Variable time/counter text exercises the same immediate emission path in this test.
         std::array<char, 96> label{};
-        auto* cursor = std::copy_n("Temps : ", 8, label.data());
+        auto* cursor = std::copy(prefix->begin(), prefix->end(), label.data());
         auto time = std::to_chars(cursor, label.data() + label.size(), tick / 60);
         if (time.ec != std::errc{})
             return tl::unexpected(Error{ErrorCode::CapacityExceeded, "Counter text overflow"});
-        cursor = std::copy_n(" s / Pas : ", 11, time.ptr);
+        cursor = std::copy(separator->begin(), separator->end(), time.ptr);
         auto steps = std::to_chars(cursor, label.data() + label.size(), tick);
         if (steps.ec != std::errc{})
             return tl::unexpected(Error{ErrorCode::CapacityExceeded, "Counter text overflow"});
@@ -124,7 +149,7 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
     };
     const auto advance = [&]() -> Result<void> {
         SOMNIUM_TEST_TRY(state, input.advance(tick));
-        audio.tick = tick;
+        audio.step = tick;
         audio.collecting = true;
         SOMNIUM_TEST_TRY(updated,
                          play.step({core::kFixedStepSeconds, tick, *state, &audio, extent}));
@@ -243,7 +268,7 @@ Result<void> execute(gpu::Device& device, const Paths& paths) {
 }
 } // namespace
 int main(int argc, char** argv) {
-    if (argc != 5)
+    if (argc != 6)
         return 2;
     const std::string_view backend(argv[1]);
     if (backend != "direct3d12" && backend != "vulkan" && backend != "metal")
@@ -261,7 +286,20 @@ int main(int argc, char** argv) {
         std::cerr << device.error().message << '\n';
         return 77;
     }
-    auto result = execute(**device, {argv[2], argv[3], argv[4]});
+    std::ifstream specification(
+        std::filesystem::path(std::u8string_view(reinterpret_cast<const char8_t*>(argv[4]))),
+        std::ios::binary);
+    const std::string source{std::istreambuf_iterator<char>(specification), {}};
+    const auto configuration = scene::Json::parse(source, nullptr, false);
+    if (!configuration.is_object()) {
+        std::cerr << "Invalid composition scenario JSON\n";
+        return 2;
+    }
+    auto result = execute(
+        **device,
+        {argv[2], argv[3],
+         std::filesystem::path(std::u8string_view(reinterpret_cast<const char8_t*>(argv[5]))),
+         configuration});
     if (!result) {
         std::cerr << result.error().message << '\n';
         return 1;

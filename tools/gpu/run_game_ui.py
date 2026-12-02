@@ -20,6 +20,9 @@ def main():
     parser.add_argument("--executable", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--backend", choices=["direct3d12", "vulkan", "metal"], required=True)
+    parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--scenario", type=Path, required=True)
+    parser.add_argument("--min-quads", type=int, required=True)
     args = parser.parse_args()
     executable, output = args.executable.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -32,7 +35,7 @@ def main():
               "binary_sha256": hashlib.sha256(executable.read_bytes()).hexdigest()}
     try:
         result = subprocess.run([str(executable), args.backend, str(executable.parent / "assets"),
-                                 str(ROOT / "assets"), str(output)], capture_output=True, timeout=180,
+                                 str(args.assets.resolve()), str(args.scenario.resolve()), str(output)], capture_output=True, timeout=180,
                                  env=dict(os.environ, SDL_ASSERT="abort", SDL_LOGGING="*=verbose"))
         text = (result.stdout + result.stderr).decode("utf-8", errors="replace")
         (output / "validation.log").write_text(text, encoding="utf-8")
@@ -48,7 +51,7 @@ def main():
             raise RuntimeError("Allocation proof requires the static Debug preset on Windows")
         if platform.system() == "Windows" and "6600M" not in measured["device"]:
             raise RuntimeError("Expected Radeon RX 6600M")
-        if measured["steady_cpp_allocations"] != 0 or measured["steady_frames"] != 120 or measured["game_ui_quads"] < 25:
+        if measured["steady_cpp_allocations"] != 0 or measured["steady_frames"] != 120 or measured["game_ui_quads"] < args.min_quads:
             raise RuntimeError("Game UI allocation/content contract differs")
         width, height = measured["width"], measured["height"]
         write_png(output / "composed.png", width, height, (output / "composed.rgba").read_bytes())

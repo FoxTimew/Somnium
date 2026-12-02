@@ -96,6 +96,16 @@ de simulation, les décisions audio, l'état d'annulation et le nombre d'allocat
 mesurées pendant les entrées, la mise à jour et l'émission d'interface. Les noms
 de composants et les attentes restent dans les tests du projet.
 
+La cible de test `<id>_composition_proof` utilise la même factory publique pour
+mesurer la composition scène/UI hors écran. Elle reçoit backend, produits,
+assets, scénario et répertoire de résultats. Le scénario fournit les chemins
+`scene`, `input`, `font` et les libellés `counter_prefix`/`counter_separator` ;
+aucun nom de composant ni texte du jeu n'est compilé dans cet hôte. Il conserve
+le protocole de mesure acquis : 120 frames sans allocation après échauffement,
+puis 60 mesures alternées des trois chemins (direct, linéaire, linéaire avec UI).
+Le script `tools/gpu/run_game_ui.py` contrôle les couches de validation et reçoit
+explicitement `--assets`, `--scenario` et `--min-quads` depuis la preuve du projet.
+
 L'entrée déclarée définit
 `somnium::Result<somnium::runtime::Gameplay*> createProject(somnium::runtime::ModuleRegistration&)`.
 Elle inscrit ses codecs et ses types de stockage, puis fournit une instance de

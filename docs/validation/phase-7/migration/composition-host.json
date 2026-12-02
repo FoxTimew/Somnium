@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "baseline_commit": "83aaf0de3a5c43677362d38c6a5ded9f67843e95",
+  "baseline_run": 46896906796,
+  "comparison": "Legacy static Debug CI vs generic local iteration host; exact RGBA byte comparison. Static full-path allocation proof remains required in CI.",
+  "results": [
+    {
+      "backend": "direct3d12",
+      "device": "AMD Radeon RX 6600M",
+      "width": 1280,
+      "height": 720,
+      "rgba_sha256": "81240c8559b2e56b9c63951e3719e1a79b33b7a417fe704f7100d79a2b1dd0be",
+      "identical_to_legacy": true,
+      "steady_frames": 120,
+      "steady_cpp_allocations": 0,
+      "allocation_scope": "executable only; static Debug required for the shared engine"
+    },
+    {
+      "backend": "vulkan",
+      "device": "AMD Radeon RX 6600M",
+      "width": 1280,
+      "height": 720,
+      "rgba_sha256": "81240c8559b2e56b9c63951e3719e1a79b33b7a417fe704f7100d79a2b1dd0be",
+      "identical_to_legacy": true,
+      "steady_frames": 120,
+      "steady_cpp_allocations": 0,
+      "allocation_scope": "executable only; static Debug required for the shared engine"
+    }
+  ]
+}

@@ -421,7 +421,8 @@ class Runner:
             output = self.run / ("game-ui-" + backend)
             self.py("game-ui-" + backend, "tools/gpu/run_game_ui.py", "--executable",
                     self.build_dir(preset) / "bin" / ("somnium_game_ui_proof" + self.suffix),
-                    "--backend", backend, "--output", output, env=env, window=True)
+                    "--backend", backend, "--output", output, "--assets", ROOT / "assets",
+                    "--scenario", ROOT / "game/tests/composition.json", "--min-quads", "25", env=env, window=True)
             self.summary(f"Real game UI {backend}: **validé** — zero steady C++ allocations; paired composition timings — `{output}`")
             output = self.run / ("skinning-" + backend)
             self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",

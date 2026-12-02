@@ -2,6 +2,7 @@
 // Projects inspect serialized reports instead of including runtime's private mechanisms.
 #include "allocation_probe.hpp"
 #include "play_session.hpp"
+#include "test_audio.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -45,14 +46,6 @@ std::filesystem::path native(std::string_view text) {
     return std::filesystem::path(
         std::u8string_view(reinterpret_cast<const char8_t*>(text.data()), text.size()));
 }
-struct RecordedSound {
-    std::uint64_t step = 0;
-    std::array<char, 128> emitter{};
-    std::uint32_t ordinal = 0;
-    float gain = 0;
-    bool spatial = false;
-    core::AudioUsage usage = core::AudioUsage::Gameplay;
-};
 struct CountedModels final : assets::Loader<assets::Model> {
     mutable std::size_t loads = 0;
     assets::ModelLoader loader;
@@ -61,40 +54,6 @@ struct CountedModels final : assets::Loader<assets::Model> {
         ++loads;
         return loader.load(reader, path);
     }
-};
-class Decisions final : public runtime::AudioCommands {
-  public:
-    explicit Decisions(assets::AssetManager<assets::Sound>& sounds) : m_sounds(sounds) {
-        m_prepared.reserve(32);
-        events.reserve(4096);
-    }
-    Result<void> prepareSound(assets::SoundHandle handle) override {
-        auto value = m_sounds.get(handle);
-        if (!value)
-            return tl::unexpected(value.error());
-        if (std::ranges::find(m_prepared, handle) == m_prepared.end())
-            m_prepared.push_back(handle);
-        return {};
-    }
-    Result<void> playOneShot(const runtime::SoundEvent& event) override {
-        if (!collecting || std::ranges::find(m_prepared, event.sound) == m_prepared.end())
-            return tl::unexpected(Error{ErrorCode::InvalidState, "Unprepared CPU sound decision"});
-        if (events.size() == events.capacity() ||
-            event.emitter.size() >= RecordedSound{}.emitter.size())
-            return tl::unexpected(
-                Error{ErrorCode::CapacityExceeded, "CPU sound report capacity exceeded"});
-        RecordedSound value{step, {}, event.ordinal, event.gain, event.spatial, event.usage};
-        std::copy(event.emitter.begin(), event.emitter.end(), value.emitter.begin());
-        events.push_back(value);
-        return {};
-    }
-    std::vector<RecordedSound> events;
-    std::uint64_t step = 0;
-    bool collecting = false;
-
-  private:
-    assets::AssetManager<assets::Sound>& m_sounds;
-    std::vector<assets::SoundHandle> m_prepared;
 };
 class Resources final : public ui::Resources {
   public:
@@ -273,7 +232,7 @@ int execute(char** argv) {
     assets::AssetManager<assets::Font> fonts(reader, fontLoader);
     assets::AssetManager<assets::Image> images(reader, imageLoader);
     scene::AssetContext assets{models, &sounds, &fonts, &images};
-    Decisions audio(sounds);
+    host::Decisions audio(sounds);
     runtime::ModuleRegistration registration;
     std::unique_ptr<runtime::Gameplay> game;
 #if defined(SOMNIUM_ENABLE_ITERATION)

@@ -1,0 +1,7 @@
+{
+  "scene": "scenes/title.json",
+  "input": "input/title.json",
+  "font": "fonts/noto/font.json",
+  "counter_prefix": "Temps : ",
+  "counter_separator": " s / Pas : "
+}
