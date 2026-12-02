@@ -308,7 +308,8 @@ Result<std::unique_ptr<World>> deserialize(std::string_view text, const CodecReg
     auto propagated = world->propagate();
     if (!propagated)
         return tl::unexpected(propagated.error());
-    world->beginStep();
+    // Codecs initialize their own history. Beginning a simulation step here would
+    // collapse a completed animation fade before snapshot history can be restored.
     return world;
 }
 Result<WorldSnapshot> snapshot(const World& world, const CodecRegistry& codecs) {

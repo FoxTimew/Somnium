@@ -132,48 +132,50 @@ TEST_CASE("two-clip fades blend, reverse continuously and collapse only at the n
     CHECK(player.time == 0);
 }
 
-TEST_CASE("animation snapshots retain both double clocks and mid-fade history transactionally") {
-    Reader reader;
-    Loader loader;
-    assets::AssetManager<assets::Model> models(reader, loader);
-    AssetContext context{models};
-    auto world = std::make_unique<World>(&context);
-    auto entity = world->create("animated");
-    REQUIRE(entity);
-    auto handle = world->requestModel("rig.gltf");
-    REQUIRE(handle);
-    world->registry().emplace<MeshRenderer>(*entity, *handle);
-    auto& player = world->registry().emplace<AnimationPlayer>(*entity);
-    player.time = 16777216.123456789;
-    REQUIRE(transitionAnimation(player, 1, .5));
-    world->beginStep();
-    REQUIRE(advanceAnimations(*world, .125));
-    CodecRegistry codecs;
-    REQUIRE(registerBuiltinCodecs(codecs));
-    auto saved = snapshot(*world, codecs);
-    REQUIRE(saved);
-    auto restored = restore(*saved, codecs, &context);
-    REQUIRE(restored);
-    auto id = (*restored)->find("animated");
-    REQUIRE(id);
-    const auto& other = (*restored)->registry().get<AnimationPlayer>(*id);
-    CHECK(other.time == player.time);
-    CHECK(other.previousTime == player.previousTime);
-    CHECK(other.targetTime == player.targetTime);
-    CHECK(other.previousTargetTime == player.previousTargetTime);
-    CHECK(other.fade == player.fade);
-    CHECK(other.previousFade == player.previousFade);
-    CHECK(other.targetClip == player.targetClip);
-    CHECK(snapshot(**restored, codecs)->canonical == saved->canonical);
-    CHECK(snapshot(**restored, codecs)->temporal == saved->temporal);
-    restored->reset();
-    auto corrupt = *saved;
-    auto json = Json::parse(corrupt.canonical);
-    json["entities"][0]["components"]["somnium.AnimationPlayer"]["data"]["clip"] = 99;
-    corrupt.canonical = json.dump();
-    CHECK_FALSE(restore(corrupt, codecs, &context));
-    CHECK(models.get(*handle));
-    CHECK(snapshot(*world, codecs)->canonical == saved->canonical);
-    world.reset();
-    CHECK_FALSE(models.get(*handle)); // A failed staging World retained no extra request.
+TEST_CASE("animation snapshots retain double clocks and partial or completed fade history") {
+    for (double duration : {.125, .5}) {
+        Reader reader;
+        Loader loader;
+        assets::AssetManager<assets::Model> models(reader, loader);
+        AssetContext context{models};
+        auto world = std::make_unique<World>(&context);
+        auto entity = world->create("animated");
+        REQUIRE(entity);
+        auto handle = world->requestModel("rig.gltf");
+        REQUIRE(handle);
+        world->registry().emplace<MeshRenderer>(*entity, *handle);
+        auto& player = world->registry().emplace<AnimationPlayer>(*entity);
+        player.time = 16777216.123456789;
+        REQUIRE(transitionAnimation(player, 1, .5));
+        world->beginStep();
+        REQUIRE(advanceAnimations(*world, duration));
+        CodecRegistry codecs;
+        REQUIRE(registerBuiltinCodecs(codecs));
+        auto saved = snapshot(*world, codecs);
+        REQUIRE(saved);
+        auto restored = restore(*saved, codecs, &context);
+        REQUIRE(restored);
+        auto id = (*restored)->find("animated");
+        REQUIRE(id);
+        const auto& other = (*restored)->registry().get<AnimationPlayer>(*id);
+        CHECK(other.time == player.time);
+        CHECK(other.previousTime == player.previousTime);
+        CHECK(other.targetTime == player.targetTime);
+        CHECK(other.previousTargetTime == player.previousTargetTime);
+        CHECK(other.fade == player.fade);
+        CHECK(other.previousFade == player.previousFade);
+        CHECK(other.targetClip == player.targetClip);
+        CHECK(snapshot(**restored, codecs)->canonical == saved->canonical);
+        CHECK(snapshot(**restored, codecs)->temporal == saved->temporal);
+        restored->reset();
+        auto corrupt = *saved;
+        auto json = Json::parse(corrupt.canonical);
+        json["entities"][0]["components"]["somnium.AnimationPlayer"]["data"]["clip"] = 99;
+        corrupt.canonical = json.dump();
+        CHECK_FALSE(restore(corrupt, codecs, &context));
+        CHECK(models.get(*handle));
+        CHECK(snapshot(*world, codecs)->canonical == saved->canonical);
+        world.reset();
+        CHECK_FALSE(models.get(*handle)); // A failed staging World retained no extra request.
+    }
 }
