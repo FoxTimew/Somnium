@@ -3,7 +3,9 @@ Tool discovery is substituted; the manifest/lock validator has real Git tests.
 """
 import argparse
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -11,6 +13,21 @@ from unittest.mock import patch
 import contract
 import somnium
 from test_contract import fixture, write
+
+
+class ExecutableTests(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'POSIX executable aliases; native C++ build covers Windows')
+    def test_driver_dispatch_keeps_the_requested_alias(self):
+        with tempfile.TemporaryDirectory(prefix='Somnium driver été ') as folder:
+            root = Path(folder)
+            driver, alias = root / 'driver', root / 'driver++'
+            driver.write_text('#!/bin/sh\ncase "$0" in *++) printf CXX;; *) printf C;; esac\n', encoding='utf-8')
+            driver.chmod(0o755)
+            alias.symlink_to(driver)
+            selected = somnium.executable(alias)
+            result = subprocess.run([selected], capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout, 'CXX')
+            self.assertTrue(Path(selected).is_absolute())
 
 
 class CommandTests(unittest.TestCase):

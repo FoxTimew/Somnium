@@ -29,7 +29,9 @@ def executable(value):
     path = shutil.which(str(value))
     if path is None:
         raise ContractError(f'Required tool is absent: {value}')
-    return str(Path(path).resolve())
+    # Driver names carry semantics (clang++/clang, c++/cc). Keep the selected
+    # executable alias while making it independent of the caller's directory.
+    return os.path.abspath(path)
 
 
 def version(command):
