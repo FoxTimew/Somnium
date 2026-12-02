@@ -61,7 +61,9 @@ def generate(project, engine, output, runtime_root, iteration, isolated=False):
     set_value('P_TESTS', *range(len(data['tests'])))
     for index, test in enumerate(data['tests']):
         set_value(f'P_TEST_{index}_NAME', test['name'])
-        set_value(f'P_TEST_{index}_SOURCES', *map(path, test['sources']))
+        set_value(f'P_TEST_{index}_SOURCES', *map(path, test.get('sources', [])))
+        if 'script' in test:
+            set_value(f'P_TEST_{index}_SCRIPT', path(test['script']))
         set_value(f'P_TEST_{index}_INCLUDES', *map(path, test.get('include_dirs', [])))
     set_value('P_FONTS', *range(len(data['fonts'])))
     for index, font in enumerate(data['fonts']):

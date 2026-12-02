@@ -163,11 +163,18 @@ def load_project(manifest):
     test_names = set()
     for index, test in enumerate(array(data["tests"], "project.tests")):
         field = f"project.tests[{index}]"
-        fields(test, field, ("name", "sources"), ("include_dirs",))
+        fields(test, field, ("name",), ("sources", "include_dirs", "script"))
         name = identifier(test["name"], f"{field}.name").casefold()
         if name in test_names:
             fail(field, "duplicate test name")
         test_names.add(name)
+        if ("sources" in test) == ("script" in test):
+            fail(field, "declare either C++ sources or a Python scenario verification script")
+        if "script" in test:
+            relative_path(root, test["script"], f"{field}.script")
+            if not test["script"].endswith(".py") or "include_dirs" in test:
+                fail(field, "script tests require a .py file and no include directories")
+            continue
         path_array(root, test["sources"], f"{field}.sources", nonempty=True)
         for source in test["sources"]:
             if not source.endswith(".cpp"):

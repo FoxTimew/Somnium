@@ -40,6 +40,25 @@ def fixture(root):
 
 
 class ManifestTests(unittest.TestCase):
+    def test_script_test_is_project_relative_and_cannot_mix_cpp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            data = fixture(root)
+            (root / 'tests/scenario.py').write_text('print("scenario")\n', encoding='utf-8')
+            data['tests'] = [dict(name='scenario', script='tests/scenario.py')]
+            write(root / 'project.json', data)
+            self.assertEqual(contract.load_project(root / 'project.json').data['tests'], data['tests'])
+            for test in [dict(name='missing'),
+                         dict(name='mixed', script='tests/scenario.py', sources=['tests/game.cpp']),
+                         dict(name='includes', script='tests/scenario.py', include_dirs=['include']),
+                         dict(name='wrong', script='tests/game.cpp'),
+                         dict(name='outside', script='../scenario.py')]:
+                with self.subTest(test=test):
+                    data['tests'] = [test]
+                    write(root / 'project.json', data)
+                    with self.assertRaises(contract.ContractError):
+                        contract.load_project(root / 'project.json')
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="Somnium contrat é ")
         self.addCleanup(self.temporary.cleanup)

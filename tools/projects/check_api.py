@@ -46,7 +46,7 @@ def scan(project, engine):
     spec, allowed = specification(engine)
     module = project.data['module']
     groups = [(False, [*module['sources'], module['entry']], module['include_dirs'])]
-    groups += [(True, test['sources'], [*module['include_dirs'], *test.get('include_dirs', [])])
+    groups += [(True, test.get('sources', []), [*module['include_dirs'], *test.get('include_dirs', [])])
                for test in project.data['tests']]
     visited = set()
     for test, sources, directories in groups:
@@ -109,7 +109,7 @@ def dependency_packages(build):
 def verify_dependencies(project, engine, build, actual, packages):
     allowed = engine_closure(engine) | {(build / 'generated/somnium/runtime/module_build.hpp').resolve()}
     public = {'glm', 'EnTT', 'expected', 'json', 'tracy'}
-    tests = {(project.root / name).resolve() for test in project.data['tests'] for name in test['sources']}
+    tests = {(project.root / name).resolve() for test in project.data['tests'] for name in test.get('sources', [])}
     for source, paths in actual.items():
         for path in paths:
             package = next((name for name, root in packages.items() if path.is_relative_to(root)), None)

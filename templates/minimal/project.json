@@ -22,6 +22,10 @@
       "sources": [
         "tests/game.cpp"
       ]
+    },
+    {
+      "name": "scenario",
+      "script": "tests/scenario.py"
     }
   ],
   "fonts": [

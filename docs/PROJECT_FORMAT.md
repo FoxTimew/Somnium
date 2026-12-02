@@ -61,6 +61,24 @@ est `cmake/project/api.json`. Les tests ont la même frontière, plus doctest.
 Includes récursifs, dépendances du compilateur et liens CMake sont contrôlés.
 Ajouter une source ou une dépendance directement aux cibles générées est refusé.
 
+Un test déclare soit `sources` C++ (et éventuellement `include_dirs`), soit un
+`script` Python relatif au projet. Les scripts reçoivent `--host`, `--assets`,
+`--products`, `--output` et `--iteration ON|OFF`. L'hôte CPU est un outil de test
+du moteur : les scénarios du projet passent par les vraies sessions de jeu et
+d'édition, sans fenêtre/GPU et sans exporter leurs en-têtes privés. Le script
+copie les assets avant tout scénario d'enregistrement et vérifie le rapport JSON.
+Le modèle fournit un exemple de rejeu, mesure d'allocations, édition, annulation,
+rétablissement et enregistrement. Les tests C++ gardent exactement l'API jeu.
+
+Le protocole de scénario v1 porte `scene`, `input`, `replay` (vide si absent),
+`steps`, `extent`, les pas `samples` et les intervalles inclusifs `measure`.
+`labels` peut demander la recherche de chaînes émises avec une police logique ;
+`editor` porte des commandes d'édition horodatées, réservées à iteration. Le
+rapport conserve les instantanés canoniques/temporels aux pas demandés, le temps
+de simulation, les décisions audio, l'état d'annulation et le nombre d'allocations
+mesurées pendant les entrées, la mise à jour et l'émission d'interface. Les noms
+de composants et les attentes restent dans les tests du projet.
+
 L'entrée déclarée définit
 `somnium::Result<somnium::runtime::Gameplay*> createProject(somnium::runtime::ModuleRegistration&)`.
 Elle inscrit ses codecs et ses types de stockage, puis fournit une instance de

@@ -13,6 +13,22 @@ from test_contract import fixture
 
 
 class ConfigureTests(unittest.TestCase):
+    def test_script_test_uses_host_without_private_project_includes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            data = fixture(root / 'project')
+            (root / 'project/tests/scenario.py').write_text('# project assertions\n')
+            data['tests'].append(dict(name='scenario', script='tests/scenario.py'))
+            (root / 'project/project.json').write_text(json.dumps(data), encoding='utf-8')
+            project = contract.load_project(root / 'project/project.json')
+            with patch.object(configure, 'verify_lock', return_value=contract.EngineIdentity('a' * 40, 1, False)), \
+                 patch.object(configure, 'scan'):
+                configure.generate(project, root / 'engine', root / 'inputs.cmake', root / 'build', True)
+            output = (root / 'inputs.cmake').read_text(encoding='utf-8')
+            self.assertIn('set(P_TEST_1_SCRIPT ' + configure.quote(project.root / 'tests/scenario.py'), output)
+            self.assertIn('set(P_TEST_1_SOURCES )', output)
+            self.assertNotIn('engine/runtime/src', output)
+
     def test_descriptor_roots_modes_and_source_identity(self):
         with tempfile.TemporaryDirectory(prefix='Somnium configuration été ') as folder:
             root = Path(folder)
