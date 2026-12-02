@@ -17,6 +17,7 @@ function(somnium_add_font)
             --output "${output}" --cmake "${CMAKE_COMMAND}" --ninja "${CMAKE_MAKE_PROGRAM}"
             --compiler "${CMAKE_CXX_COMPILER}" --stb "${stb_SOURCE_DIR}" --json "${json_SOURCE_DIR}/include"
         DEPENDS "${FONT_TOOL_SOURCE}/build.py" "${FONT_TOOL_SOURCE}/bake.cpp"
+            "${FONT_TOOL_SOURCE}/../host/utf8.manifest"
             "${FONT_TOOL_SOURCE}/CMakeLists.txt" "${FONT_SOURCE}/NotoSans-Regular.ttf"
             "${FONT_SOURCE}/charset.json" "${FONT_SOURCE}/provenance.json" "${FONT_SOURCE}/OFL.txt"
             "${stb_SOURCE_DIR}/stb_truetype.h"

@@ -20,11 +20,13 @@ def main():
     root = Path(args.root)
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="font contract ", dir=work) as temporary:
+    with tempfile.TemporaryDirectory(prefix="font contract été ", dir=work) as temporary:
         folder = Path(temporary)
         source = folder / "source"
         source.mkdir()
         shutil.copytree(root / "tools/fonts", source / "tool")
+        (source / "host").mkdir()
+        shutil.copyfile(root / "tools/host/utf8.manifest", source / "host/utf8.manifest")
         shutil.copytree(root / "engine/runtime/tests/fixtures/fonts/noto", source / "font")
         (source / "CMakeLists.txt").write_text(f'''cmake_minimum_required(VERSION 3.28)
 project(FontContract NONE)
@@ -39,7 +41,8 @@ somnium_add_font(NAME noto SOURCE "${{CMAKE_CURRENT_SOURCE_DIR}}/font" TOOL_SOUR
         build = folder / "build"
 
         def run(command, fail=False):
-            result = subprocess.run(list(map(str, command)), capture_output=True, text=True)
+            result = subprocess.run(list(map(str, command)), capture_output=True,
+                                    encoding="utf-8", errors="replace")
             if (result.returncode != 0) != fail:
                 raise RuntimeError(result.stdout + result.stderr)
             return result.stdout + result.stderr
@@ -55,7 +58,8 @@ somnium_add_font(NAME noto SOURCE "${{CMAKE_CURRENT_SOURCE_DIR}}/font" TOOL_SOUR
         stamp = manifest.stat().st_mtime_ns
         compile_font()
         assert manifest.stat().st_mtime_ns == stamp, "No-op build rebaked the font"
-        for path in [source / "font/NotoSans-Regular.ttf", source / "font/charset.json", source / "tool/bake.cpp"]:
+        for path in [source / "font/NotoSans-Regular.ttf", source / "font/charset.json", source / "tool/bake.cpp",
+                     source / "host/utf8.manifest"]:
             time.sleep(1.05)
             path.touch()
             compile_font()
