@@ -7,9 +7,28 @@ from pathlib import Path
 import tempfile
 import unittest
 from publish import publish
+from tracy_proof import verify_report
 
 
 class PublishTests(unittest.TestCase):
+    def test_trace_requires_both_generations_and_completed_exchange(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "zones.csv").write_text("name,count\none,3\ntwo,2\n", encoding="utf-8")
+            report = dict(tracy_connected=True, exchanges=[dict(success=True, retained_images=2)])
+            path = root / "module.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(verify_report(root, ["one", "two"], 2)["retained_images"], 2)
+            with self.assertRaisesRegex(RuntimeError, "lacks absent"):
+                verify_report(root, ["one", "absent"], 2)
+            with self.assertRaisesRegex(RuntimeError, "retained-image"):
+                verify_report(root, ["one", "two"], 64)
+            for change in (dict(tracy_connected=False), dict(exchanges=[]),
+                           dict(exchanges=[dict(success=False, retained_images=2)])):
+                path.write_text(json.dumps(report | change), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "connected module exchange"):
+                    verify_report(root, ["one", "two"], 2)
+
     def test_immutable_generation_and_noop(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

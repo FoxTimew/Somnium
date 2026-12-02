@@ -80,26 +80,12 @@ if(SOMNIUM_ENABLE_ITERATION)
         add_library(somnium_game_missing_symbol MODULE tests/missing_module_symbol.cpp)
         somnium_configure_target(somnium_game_missing_symbol)
         somnium_publish_game(somnium_game_missing_symbol missing_symbol)
-        add_executable(somnium_game_module_tests tests/module_reload.cpp)
-        target_link_libraries(somnium_game_module_tests PRIVATE somnium::runtime somnium::platform)
-        target_compile_definitions(somnium_game_module_tests PRIVATE
-            SOMNIUM_BUILT_ASSETS="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets")
-        add_dependencies(somnium_game_module_tests somnium_font_noto)
-        somnium_configure_target(somnium_game_module_tests)
-        add_dependencies(somnium_game_module_tests somnium_game_module_publication
-            somnium_game_v2_publication somnium_game_bad_start_publication
-            somnium_game_bad_codec_publication somnium_game_bad_asset_publication
-            somnium_game_bad_abi_publication somnium_game_missing_symbol_publication)
         add_dependencies(somnium_audio_lifecycle somnium_game_module_publication
             somnium_game_v2_publication somnium_game_bad_start_publication)
         add_test(NAME somnium_audio_lifecycle COMMAND somnium_audio_lifecycle
             "${CMAKE_BINARY_DIR}/bin/modules" "${PROJECT_SOURCE_DIR}/assets"
             "${CMAKE_BINARY_DIR}/audio-lifecycle.json" scenes/courtyard.json input/courtyard.json)
         set_tests_properties(somnium_audio_lifecycle PROPERTIES TIMEOUT 240 ENVIRONMENT "SDL_AUDIO_DRIVER=dummy")
-        add_test(NAME somnium_game_module_tests COMMAND somnium_game_module_tests
-            "${CMAKE_BINARY_DIR}/bin/modules" "${PROJECT_SOURCE_DIR}/assets"
-            "${CMAKE_BINARY_DIR}/game-module-proof.json")
-        set_tests_properties(somnium_game_module_tests PROPERTIES TIMEOUT 120)
     endif()
 endif()
 if(BUILD_TESTING)
@@ -146,14 +132,6 @@ if(BUILD_TESTING)
         "${PROJECT_SOURCE_DIR}/tools/assets/generate_title.py" --verify)
     add_test(NAME somnium_playable_sources COMMAND "${Python3_EXECUTABLE}"
         "${PROJECT_SOURCE_DIR}/tools/assets/generate_playable.py" --verify)
-    if(SOMNIUM_ENABLE_ITERATION)
-        add_executable(somnium_iteration_benchmark tests/iteration_benchmark.cpp)
-        target_link_libraries(somnium_iteration_benchmark PRIVATE somnium::game somnium::platform)
-        target_compile_definitions(somnium_iteration_benchmark PRIVATE SOMNIUM_BENCHMARK_BUILD="$<CONFIG>")
-        somnium_configure_target(somnium_iteration_benchmark)
-        add_test(NAME somnium_iteration_benchmark COMMAND somnium_iteration_benchmark
-            "${PROJECT_SOURCE_DIR}/assets" "${CMAKE_BINARY_DIR}/iteration-benchmark.json")
-    endif()
     add_test(NAME somnium_sandbox_asset_sources COMMAND "${Python3_EXECUTABLE}"
         "${PROJECT_SOURCE_DIR}/tools/assets/generate_sandbox.py" --verify)
     add_test(NAME somnium_sandbox_audio_sources COMMAND "${Python3_EXECUTABLE}"

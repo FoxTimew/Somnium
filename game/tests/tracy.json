@@ -1,0 +1,36 @@
+{
+  "scenario": {
+    "schema": 1,
+    "scene": "scenes/courtyard.json",
+    "input": "input/courtyard.json",
+    "replay": "replays/courtyard.json",
+    "steps": 402,
+    "extent": [
+      1280,
+      720
+    ],
+    "samples": [
+      0,
+      299,
+      300,
+      399,
+      401
+    ],
+    "measure": [],
+    "modules": {
+      "root": "",
+      "exchanges": [
+        {
+          "step": 300,
+          "publication": "v2.json",
+          "expect_error": false
+        }
+      ]
+    }
+  },
+  "zones": [
+    "game.fixed_update",
+    "game.v2.fixed_update"
+  ],
+  "retained_images": 2
+}

@@ -341,7 +341,8 @@ class Runner:
                          f"maximum {exchange['max_milliseconds']:.3f} ms, "
                          f"prefill {exchange['prefill_frames']} frames, "
                          f"{exchange['preserved_snapshots']} retained snapshots; `{lifecycle_path}`")
-            measurement = json.loads((self.build_dir(preset) / "iteration-benchmark.json").read_text(encoding="utf-8"))
+            measurement = json.loads((self.build_dir(preset) /
+                "game/scenario-reports/snapshot-benchmark-report.json").read_text(encoding="utf-8"))["benchmark"]
             self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "
                          f"restore p95 {measurement['restore_p95_ms']:.3f} ms, "
                          f"16 retained states {measurement['retained_16_bytes']} bytes; "
@@ -735,9 +736,11 @@ class Runner:
             self.call("tracy-tools-install", [self.cmake, "--install", tools_build])
         output = self.run / "gameplay-tracy"
         self.py("gameplay-tracy", "tools/gameplay/tracy_proof.py", "--capture", capture,
-                "--exporter", exporter, "--host", build / "bin" / ("somnium_game_module_tests" + self.suffix),
-                "--modules", build / "bin/modules", "--assets", ROOT / "assets", "--output", output)
-        self.summary(f"Tracy connected: both game generations and 64 retained images validated — `{output}`")
+                "--exporter", exporter, "--host", build / "bin" / ("somnium_courtyard_cpu" + self.suffix),
+                "--modules", build / "bin/modules", "--assets", ROOT / "assets",
+                "--products", build / "bin/assets", "--scenario", ROOT / "game/tests/tracy.json", "--output", output)
+        self.summary(f"Tracy connected: both real game generations validated — `{output}`; "
+                     "the engine module transaction test covers the 64-image capacity")
 
 
 def main():

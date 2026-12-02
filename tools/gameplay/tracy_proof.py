@@ -17,7 +17,24 @@ def default_port() -> int:
     return {"Windows": 43270, "Linux": 43271, "Darwin": 43272}[platform.system()]
 
 
-def prove(capture: Path, exporter: Path, host: Path, modules: Path, assets: Path, output: Path,
+def verify_report(output: Path, zones: list[str], retained_images: int) -> dict:
+    with (output / "zones.csv").open(encoding="utf-8", newline="") as stream:
+        cells = {cell for row in csv.reader(stream) for cell in row}
+    for zone in zones:
+        if zone not in cells:
+            raise RuntimeError(f"Captured trace lacks {zone}")
+    report = json.loads((output / "module.json").read_text(encoding="utf-8"))
+    exchanges = report.get("exchanges", [])
+    if not report.get("tracy_connected") or not exchanges or not any(
+            exchange["success"] for exchange in exchanges):
+        raise RuntimeError("The project did not complete a connected module exchange")
+    if exchanges[-1]["retained_images"] != retained_images:
+        raise RuntimeError("The project did not reach its expected retained-image count")
+    return {"zones": zones, "retained_images": retained_images}
+
+
+def prove(capture: Path, exporter: Path, host: Path, modules: Path, assets: Path,
+          products: Path, scenario: Path, output: Path,
           port: int | None = None) -> None:
     port = default_port() if port is None else port
     if not 1 <= port <= 65535:
@@ -33,13 +50,19 @@ def prove(capture: Path, exporter: Path, host: Path, modules: Path, assets: Path
     # Pinned Tracy reads this variable and disables its automatic port search.
     environment["TRACY_PORT"] = str(port)
     output.mkdir(parents=True, exist_ok=True)
+    specification = json.loads(scenario.read_text(encoding="utf-8"))
+    source = specification["scenario"]
+    source["tracy"] = True
+    source["modules"]["root"] = str(modules.resolve())
+    resolved = output / "scenario.json"
+    resolved.write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
     trace = output / "gameplay.tracy"
     with (output / "capture.log").open("w", encoding="utf-8") as capture_log, \
             (output / "host.log").open("w", encoding="utf-8") as host_log:
         collector = subprocess.Popen([str(capture), "-a", "127.0.0.1", "-p", str(port), "-o", str(trace), "-f"],
                                      stdout=capture_log, stderr=subprocess.STDOUT)
         try:
-            subprocess.run([str(host), str(modules), str(assets), str(output / "module.json"), "--tracy"],
+            subprocess.run([str(host), str(products), str(assets), str(resolved), str(output / "module.json")],
                            check=True, stdout=host_log, stderr=subprocess.STDOUT, timeout=150,
                            env=environment)
             collector.wait(timeout=30)
@@ -53,24 +76,16 @@ def prove(capture: Path, exporter: Path, host: Path, modules: Path, assets: Path
         raise RuntimeError("Tracy produced no trace")
     with (output / "zones.csv").open("w", encoding="utf-8", newline="") as stream:
         subprocess.run([str(exporter), str(trace)], check=True, stdout=stream, timeout=60)
-    with (output / "zones.csv").open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.reader(stream))
-    cells = {cell for row in rows for cell in row}
-    for zone in ("game.fixed_update", "game.v2.fixed_update"):
-        if zone not in cells:
-            raise RuntimeError(f"Captured trace lacks {zone}")
-    module = json.loads((output / "module.json").read_text(encoding="utf-8"))
-    if not module["tracy_connected"] or module["retained_images"] != 64:
-        raise RuntimeError("The real module host did not complete its connected proof")
+    checked = verify_report(output, specification["zones"], specification["retained_images"])
     result = {"version": 1, "status": "validated", "port": port, "trace_bytes": trace.stat().st_size,
-              "zones": ["game.fixed_update", "game.v2.fixed_update"], "retained_images": 64}
+              **checked}
     (output / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("capture", "exporter", "host", "modules", "assets", "output"):
+    for name in ("capture", "exporter", "host", "modules", "assets", "products", "scenario", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--port", type=int)
     args = parser.parse_args()
