@@ -35,7 +35,9 @@ def main():
     if initial.dirty:
         raise ValueError('External project proof requires a clean engine checkout')
     output.mkdir(parents=True, exist_ok=True)
-    project = work / 'Projet été'
+    # Keep the generated shader-generation paths beyond legacy Windows MAX_PATH
+    # in CI too, not only in deeper developer workspaces.
+    project = work / 'Projets hors dépôt' / 'Projet été'
     user = work / 'Utilisateur été'
     user.mkdir(parents=True, exist_ok=True)
     # Moving the user directory must not disable the runner's Git LFS filters:
