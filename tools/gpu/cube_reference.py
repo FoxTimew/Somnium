@@ -159,7 +159,7 @@ def main():
         glb = fixture(scene, directory)
         path = directory / "cube.png"
         write_png(path,scene["width"],scene["height"],pixels)
-        files = {SCENE, Path(__file__), ROOT/"assets/shaders/model.vert.hlsl", ROOT/"assets/shaders/model.frag.hlsl", ROOT/"assets/shaders/color.hlsli", ROOT/"assets/shaders/conventions.hlsli"}
+        files = {SCENE, Path(__file__), ROOT/"engine/renderer/shaders/model.vert.hlsl", ROOT/"engine/renderer/shaders/model.frag.hlsl", ROOT/"engine/renderer/shaders/color.hlsli", ROOT/"engine/renderer/shaders/conventions.hlsli"}
         provenance = dict(method="Independent double precision ray/plane intersections; IEC 61966-2-1 sRGB, Lambert 0/1; never GPU capture",
             inputs={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest() for p in sorted(files)},
             fixture_sha256=hashlib.sha256(glb).hexdigest(), image_sha256=digest(path))

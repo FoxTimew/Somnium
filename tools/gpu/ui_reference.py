@@ -168,9 +168,9 @@ def compare(actual, expected, fractional):
 def generate(products, verify=True):
     products = Path(products).resolve()
     spec = json.loads(SCENE.read_text(encoding="utf-8"))
-    inputs = [SCENE, Path(__file__), ROOT / "assets/shaders/ui.vert.hlsl", ROOT / "assets/shaders/ui.frag.hlsl",
-              ROOT / "assets/shaders/model.frag.hlsl", ROOT / "assets/shaders/model_ambient.frag.hlsl",
-              ROOT / "assets/shaders/conventions.hlsli", ROOT / "assets/fonts/noto/products.json"]
+    inputs = [SCENE, Path(__file__), ROOT / "engine/renderer/shaders/ui.vert.hlsl", ROOT / "engine/renderer/shaders/ui.frag.hlsl",
+              ROOT / "engine/renderer/shaders/model.frag.hlsl", ROOT / "engine/renderer/shaders/model_ambient.frag.hlsl",
+              ROOT / "engine/renderer/shaders/conventions.hlsli", ROOT / "engine/runtime/tests/fixtures/fonts/noto/products.json"]
     provenance = dict(method="CPU native atlas pixels, linear premultiplied composition, half quantization after each draw, single IEC sRGB encoding; never GPU readback",
         inputs={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in inputs},
         font_products={p.name: digest(p) for p in [products / "font.json", *[products / f"atlas-{s}.r8" for s in range(1, 5)]]}, images={})

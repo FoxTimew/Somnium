@@ -110,14 +110,21 @@ suivies d'une opération et des mêmes options. Exemples :
 Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`,
 `iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`,
 `checkpoint-validation`, `title-captures`, `playable-authoring`, `playable-captures`
-et `project-spike` (expérience temporaire de phase 7).
+et `project-spike` (expérience temporaire de phase 7), `engine-only`.
 `pipeline` ordonne version/format/architecture → shaders → debug/tests/GPU hors
-écran/captures moteur → iteration/tests/édition/shaders/gameplay → tidy ciblé Linux →
+écran/captures moteur → moteur iteration seul (graphe/build/tests sans exemples) →
+iteration avec exemples/tests/édition/shaders/gameplay → tidy ciblé Linux →
 release/shipping (dont parcours complet du jeu) → sanitizers
 Linux → spike des projets externes sur les deux OS. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
 Xvfb Linux : aucun pixel n'est lu sur le bureau. Un échec interrompt la suite.
 Garder le même `--run-id` pour reprendre un configure/build/test. Aucun accès
 GitHub n'est requis hors acquisition des dépendances publiques au premier passage.
+
+`engine-only` configure `SOMNIUM_BUILD_EXAMPLES=OFF`, construit le moteur et ses
+fixtures autonomes, contrôle les sources du graphe CMake puis exécute tous ses
+tests. Le pipeline réactive ensuite les exemples dans le même build pour réutiliser
+les objets du moteur, sans remplacer aucune preuve du vrai jeu. Les mesures de
+compilation sont séparées (`engine-only.json`, puis `iteration.json`).
 
 Les preuves d’édition et de rechargement utilisent le build iteration du même run :
 

@@ -13,9 +13,9 @@ if(BUILD_TESTING)
     target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_FONT_PRODUCTS="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
     target_link_libraries(somnium_assets_tests PRIVATE nlohmann_json::nlohmann_json)
     target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_ASSET_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
-    target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_CHARACTER="${PROJECT_SOURCE_DIR}/assets/models/courtyard-animated.glb")
+    target_compile_definitions(somnium_assets_tests PRIVATE SOMNIUM_CHARACTER="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/original/character.glb")
     add_test(NAME somnium_assets_warning COMMAND "${Python3_EXECUTABLE}"
-        "${PROJECT_SOURCE_DIR}/tools/assets/test_warning.py" $<TARGET_FILE:somnium_assets_tests>)
+        "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/assets/test_warning.py" $<TARGET_FILE:somnium_assets_tests>)
     add_test(NAME somnium_sound_fixture_sources COMMAND "${Python3_EXECUTABLE}"
-        "${PROJECT_SOURCE_DIR}/tools/assets/generate_wav_fixtures.py" --verify)
+        "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/assets/generate_wav_fixtures.py" --verify)
 endif()

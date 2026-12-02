@@ -13,10 +13,11 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/projects/test_contract.py")
     add_test(NAME somnium_font_products COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/fonts/verify.py"
-        --products "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
+        --products "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto"
+        --expected "${SOMNIUM_ENGINE_SOURCE_DIR}/engine/runtime/tests/fixtures/fonts/noto/products.json")
     add_test(NAME somnium_font_build_tests COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/fonts/test_build.py"
-        --root "${PROJECT_SOURCE_DIR}" --work "${CMAKE_CURRENT_BINARY_DIR}/font-build-tests"
+        --root "${SOMNIUM_ENGINE_SOURCE_DIR}" --work "${CMAKE_CURRENT_BINARY_DIR}/font-build-tests"
         --cmake "${CMAKE_COMMAND}" --ninja "${CMAKE_MAKE_PROGRAM}" --compiler "${CMAKE_CXX_COMPILER}"
         --stb "${stb_SOURCE_DIR}" --json "${json_SOURCE_DIR}")
     set_tests_properties(somnium_font_build_tests PROPERTIES TIMEOUT 120 LABELS "fonts")
@@ -30,7 +31,7 @@ if(BUILD_TESTING)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/shaders/reload_reference.py" --verify)
     add_test(NAME somnium_shader_build_tests
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/shaders/test_build.py"
-            --root "${PROJECT_SOURCE_DIR}" --work "${CMAKE_CURRENT_BINARY_DIR}/shader-build-tests"
+            --root "${SOMNIUM_ENGINE_SOURCE_DIR}" --work "${CMAKE_CURRENT_BINARY_DIR}/shader-build-tests"
             --compiler "${SOMNIUM_SHADERCROSS_EXECUTABLE}"
             --cmake "${CMAKE_COMMAND}" --ninja "${CMAKE_MAKE_PROGRAM}")
     set_tests_properties(somnium_shader_build_tests PROPERTIES TIMEOUT 120 LABELS "shaders")
@@ -41,8 +42,8 @@ if(BUILD_TESTING)
     add_test(NAME somnium_dependency_tests COMMAND somnium_dependency_tests)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_test(NAME somnium_architecture
-        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/check_architecture.py"
-        "${PROJECT_SOURCE_DIR}")
+        COMMAND "${Python3_EXECUTABLE}" "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/check_architecture.py"
+        "${SOMNIUM_ENGINE_SOURCE_DIR}")
     add_test(NAME somnium_architecture_rules
-        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/test_architecture.py")
+        COMMAND "${Python3_EXECUTABLE}" "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/test_architecture.py")
 endif()

@@ -176,7 +176,11 @@ sont des données de test autonomes ; aucune copie de code moteur dans un projet
 
 Avant déplacement : inventaire avec SHA de chaque référence, fixture et capture.
 Après : égalité des octets des images et des données qui n'ont pas changé ; les
-provenances ne changent que pour les chemins déplacés, avec diff explicite. Les
+provenances changent pour les chemins déplacés, avec diff explicite. Précision
+validée le 2 décembre 2026 : actualiser aussi les seules empreintes rendues
+obsolètes par ces substitutions de chemins dans les oracles et leurs provenances
+(cas identifié : cinq SHA dans trois provenances, dont la provenance de police
+référencée par l'oracle UI). Aucun calcul ni donnée d'oracle ne change. Les
 oracles, sondes, géométries, seuils et rejeux ne sont pas recalibrés. Les rapports
 historiques sous `docs/validation/` restent intacts et désignent leurs commits.
 Un inventaire des noms de composants enregistrés, actions, axes et contextes

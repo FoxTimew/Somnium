@@ -1,11 +1,9 @@
 // Resolves source paths independently of the process directory and refuses root escapes.
 // The read roots keep compiled shaders first and source assets out of the build tree.
 #include "source_files_atomic.hpp"
-#include <SDL3/SDL_error.h>
-#include <SDL3/SDL_filesystem.h>
-#include <array>
 #include <somnium/core/logical_path.hpp>
 #include <somnium/platform/source_files.hpp>
+#include <vector>
 
 namespace somnium::platform {
 namespace {
@@ -42,8 +40,6 @@ Result<fs::path> resolve(const fs::path& directory, std::string_view logical) {
 }
 } // namespace
 Result<SourceFiles> SourceFiles::create(std::string_view root) {
-    if (root.empty())
-        root = SOMNIUM_DEVELOPMENT_ASSETS;
     if (!core::validUtf8(root) || root.find('\0') != std::string_view::npos ||
         !native(root).is_absolute())
         return invalid("Source root must be an absolute UTF-8 directory");
@@ -55,13 +51,10 @@ Result<SourceFiles> SourceFiles::create(std::string_view root) {
         return invalid("Source root is not a directory");
     return SourceFiles(portable(directory));
 }
-Result<FileReader> SourceFiles::dataReader() const {
-    const auto* base = SDL_GetBasePath();
-    if (!base)
-        return tl::unexpected(Error{ErrorCode::Io, SDL_GetError()});
-    const std::string shaders = std::string(base) + "assets";
-    const std::array<std::string_view, 3> roots{shaders, m_root, SOMNIUM_DEVELOPMENT_ASSETS};
-    return FileReader::createOrdered(roots);
+Result<FileReader> SourceFiles::dataReader(std::span<const std::string_view> fallbackRoots) const {
+    std::vector<std::string_view> roots{m_root};
+    roots.insert(roots.end(), fallbackRoots.begin(), fallbackRoots.end());
+    return FileReader::createDefault(roots);
 }
 Result<std::string> SourceFiles::read(std::string_view logicalPath) const {
     auto target = resolve(native(m_root), logicalPath);

@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -23,6 +24,8 @@ struct EngineConfig {
     int width = 1280;
     int height = 720;
     std::string_view resourceRoot;
+    // Explicit development sources, after built resources and the editable root.
+    std::span<const std::string_view> dataRoots;
     std::string_view scenePath;
     std::string_view inputPath;
     std::string_view replayPath;

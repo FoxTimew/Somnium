@@ -88,9 +88,9 @@ if(SOMNIUM_VERIFY_SHADERCROSS_LIBRARY)
         "SPIRV_CROSS_SHARED OFF" "SPIRV_CROSS_STATIC ON")
 endif()
 
-add_library(somnium_cgltf STATIC "${PROJECT_SOURCE_DIR}/tools/dependencies/cgltf_impl.c")
+add_library(somnium_cgltf STATIC "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/dependencies/cgltf_impl.c")
 target_include_directories(somnium_cgltf SYSTEM PUBLIC "${cgltf_SOURCE_DIR}")
-add_library(somnium_stb STATIC "${PROJECT_SOURCE_DIR}/tools/dependencies/stb_impl.c")
+add_library(somnium_stb STATIC "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/dependencies/stb_impl.c")
 target_include_directories(somnium_stb SYSTEM PUBLIC "${stb_SOURCE_DIR}")
 if(SOMNIUM_ENABLE_DEBUG_UI)
     add_library(somnium_imgui STATIC "${imgui_SOURCE_DIR}/imgui.cpp"

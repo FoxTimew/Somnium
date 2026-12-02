@@ -12,7 +12,7 @@ if(BUILD_TESTING)
     add_dependencies(somnium_scene_tests somnium_font_noto)
     target_compile_definitions(somnium_scene_tests PRIVATE SOMNIUM_FONT_PRODUCTS="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/noto")
     target_compile_definitions(somnium_scene_tests PRIVATE
-        SOMNIUM_ASSET_FIXTURES="${PROJECT_SOURCE_DIR}/engine/assets/tests/fixtures")
+        SOMNIUM_ASSET_FIXTURES="${SOMNIUM_ENGINE_SOURCE_DIR}/engine/assets/tests/fixtures")
     add_executable(somnium_scene_structure_guard tests/structure_guard.cpp)
     target_link_libraries(somnium_scene_structure_guard PRIVATE somnium::scene)
     somnium_configure_target(somnium_scene_structure_guard)

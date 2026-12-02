@@ -42,16 +42,16 @@ TEST_CASE("ordered roots prefer the first match and fall back only for absence")
     CHECK(trailing->read("priority.txt"));
 }
 
-TEST_CASE("default shipping root cannot fall back to development source assets") {
+TEST_CASE("default root has no implicit development fallback in any preset") {
     auto reader = somnium::platform::FileReader::create();
     REQUIRE(reader);
     auto source = reader->read("data_root_probe.txt");
-#if SOMNIUM_TEST_DEVELOPMENT_DATA
-    CHECK(source.has_value());
-#else
     REQUIRE_FALSE(source);
     CHECK(source.error().code == somnium::ErrorCode::NotFound);
-#endif
+    const std::array<std::string_view, 1> roots{SOMNIUM_TEST_DATA_DIR};
+    auto explicitFallback = somnium::platform::FileReader::createDefault(roots);
+    REQUIRE(explicitFallback);
+    CHECK(explicitFallback->read("sample.txt"));
 }
 
 TEST_CASE("Logical paths reject native and parent traversal forms") {

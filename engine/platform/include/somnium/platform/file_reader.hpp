@@ -7,11 +7,14 @@
 
 #include <span>
 #include <string>
+#include <vector>
 
 namespace somnium::platform {
 class SOMNIUM_ENGINE_TYPE FileReader final : public core::ByteReader {
   public:
     [[nodiscard]] SOMNIUM_ENGINE_API static Result<FileReader> create(std::string_view root = {});
+    [[nodiscard]] SOMNIUM_ENGINE_API static Result<FileReader>
+    createDefault(std::span<const std::string_view> fallbackRoots = {});
     [[nodiscard]] SOMNIUM_ENGINE_API static Result<FileReader>
     createOrdered(std::span<const std::string_view> roots);
     [[nodiscard]] SOMNIUM_ENGINE_API Result<core::Bytes>

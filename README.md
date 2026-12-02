@@ -112,6 +112,20 @@ configure `-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++`.
 Sous Linux sans écran : `xvfb-run -a ctest --preset debug` ; les tests purement
 CPU se sélectionnent avec `ctest --preset debug -LE window`.
 
+Le moteur et ses fixtures se construisent aussi sans le jeu ni le sandbox :
+
+```sh
+cmake --preset iteration -B build/engine-only -DSOMNIUM_BUILD_EXAMPLES=OFF
+cmake --build build/engine-only --parallel
+ctest --test-dir build/engine-only --output-on-failure
+```
+
+Les tests utilisent leurs propres modèles, police et modules de gameplay de
+fixture. Le test audio de cycle de vie existe pour cette fixture autonome et,
+lorsque les exemples sont activés, pour le vrai module de la cour également.
+Le moteur ne reçoit aucune racine d'assets source par définition de compilation :
+le lanceur fournit explicitement les racines de développement à `EngineConfig`.
+
 Le backend par défaut est D3D12 sous Windows, Vulkan sous Linux, Metal sous
 macOS. `sandbox --backend vulkan` permet une sélection explicite ; aucune
 substitution silencieuse. Sans `--frames`, la croix ferme la fenêtre.

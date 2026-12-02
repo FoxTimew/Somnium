@@ -235,6 +235,7 @@ class Runner:
         self.py("ci-contract", "tools/ci/test_ci.py")
         self.py("project-spike-contract", "tools/project_spike/test_spike.py")
         self.py("project-contract", "tools/projects/test_contract.py")
+        self.py("engine-only-contract", "tools/test_engine_only.py")
         self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
         self.py("character-source", "tools/assets/generate_character.py", "--verify")
@@ -250,11 +251,12 @@ class Runner:
                 "--jobs", self.args.jobs, "--cache-root", self.shader_cache,
                 "--report-dir", self.run / "shader-toolchain")
 
-    def configure(self, preset):
+    def configure(self, preset, *, examples=True):
         self.check_space(self.build_dir(preset))
         if not self.compiler.is_file():
             raise RuntimeError("Shader CLI missing; run the shader-toolchain command first")
         command = [self.cmake, "--preset", preset, "-B", self.build_dir(preset),
+                   "-DSOMNIUM_BUILD_EXAMPLES=" + ("ON" if examples else "OFF"),
                    "-DSOMNIUM_WARNINGS_AS_ERRORS=ON", "-DSDL_WAYLAND=OFF",
                    # Clang's SDL PCH changes with the run directory. MSVC cannot
                    # share generated-header dependencies across runs, so keeps PCH.
@@ -271,19 +273,20 @@ class Runner:
             command += ["-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"]
         if preset == "asan-ubsan":
             command += ["-DSDL_X11_SHARED=OFF", "-DSOMNIUM_ENABLE_ITERATION=ON"]
-        self.call("configure-" + preset, command)
+        self.call("configure-" + (preset if examples else "engine-only"), command)
         if preset == "shipping":
             self.py("shipping-graph", "tools/check_shipping.py", self.build_dir(preset))
 
-    def build(self, preset):
+    def build(self, preset, *, report_name=None):
         self.check_space(self.build_dir(preset))
         before = compilation_metrics.snapshot(self.env)
-        self.call("build-" + preset, [self.cmake, "--build", self.build_dir(preset), "--parallel", self.args.jobs])
-        metrics = compilation_metrics.write_report(self.run / "compilation" / (preset + ".json"),
+        report_name = report_name or preset
+        self.call("build-" + report_name, [self.cmake, "--build", self.build_dir(preset), "--parallel", self.args.jobs])
+        metrics = compilation_metrics.write_report(self.run / "compilation" / (report_name + ".json"),
             before, compilation_metrics.snapshot(self.env), preset=preset, jobs=self.args.jobs,
             seconds=self.records[-1]["seconds"])
         self.summary(f"Compilation {preset}: {metrics['delta']}; jobs={self.args.jobs}; "
-                     f"logical CPUs={metrics['logical_cpus']}; `{self.run / 'compilation' / (preset + '.json')}`")
+                     f"logical CPUs={metrics['logical_cpus']}; `{self.run / 'compilation' / (report_name + '.json')}`")
         if preset == "shipping":
             self.py("shipping-binary", "tools/check_shipping.py", self.build_dir(preset), "--verify-binary")
         if SYSTEM == "Windows":
@@ -544,6 +547,7 @@ class Runner:
             # Engine readback is independent of desktop overlap/focus and injects no OS input.
             # A usable window/swapchain is still required, as for the existing window tests.
             self.captures(backend)
+        self.engine_only()
         self.configure("iteration")
         self.build("iteration")
         self.test("iteration")
@@ -569,6 +573,23 @@ class Runner:
         if SYSTEM in ["Windows", "Linux"]:
             self.project_spike()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
+
+    def engine_only(self):
+        if self.args.operation == "engine-only":
+            self.doctor()
+            self.cache_server()
+            self.shader_toolchain()
+        # Reuse engine objects afterwards, but first generate/build/test a graph
+        # with no example targets at all. The example build is a separate step.
+        self.configure("iteration", examples=False)
+        self.build("iteration", report_name="engine-only")
+        self.py("engine-only-graph", "tools/check_engine_only.py", self.build_dir("iteration"))
+        command = [self.ctest, "--test-dir", self.build_dir("iteration"),
+                   "--output-on-failure", "--no-tests=error"]
+        if SYSTEM == "Windows" and self.args.window_mode == "service":
+            command += ["-LE", "window"]
+        self.call("test-engine-only", command, window=True)
+        self.summary("Engine-only iteration: graph, build and all autonomous CTest fixtures validated without examples")
 
     def project_spike(self):
         if self.args.operation == "project-spike":
@@ -682,7 +703,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "project-spike", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "engine-only", "project-spike", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")

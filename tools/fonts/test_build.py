@@ -25,7 +25,7 @@ def main():
         source = folder / "source"
         source.mkdir()
         shutil.copytree(root / "tools/fonts", source / "tool")
-        shutil.copytree(root / "assets/fonts/noto", source / "font")
+        shutil.copytree(root / "engine/runtime/tests/fixtures/fonts/noto", source / "font")
         (source / "CMakeLists.txt").write_text(f'''cmake_minimum_required(VERSION 3.28)
 project(FontContract NONE)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${{CMAKE_BINARY_DIR}}/bin")

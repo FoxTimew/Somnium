@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "nextId": 1,
+  "settings": {"ambient": 0, "clearColor": [0, 0, 0, 1]},
+  "activeCamera": null,
+  "entities": [
+    {
+      "id": "counter",
+      "components": {
+        "somnium.Transform": {
+          "version": 2,
+          "data": {"position": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1]}
+        },
+        "fixture.Counter": {"version": 1, "data": {"value": 7, "running": false}}
+      }
+    }
+  ]
+}

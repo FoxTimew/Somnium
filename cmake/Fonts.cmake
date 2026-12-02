@@ -3,7 +3,7 @@
 function(somnium_add_font)
     cmake_parse_arguments(FONT "" "NAME;SOURCE;TOOL_SOURCE" "" ${ARGN})
     if(NOT FONT_TOOL_SOURCE)
-        set(FONT_TOOL_SOURCE "${PROJECT_SOURCE_DIR}/tools/fonts")
+        set(FONT_TOOL_SOURCE "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/fonts")
     endif()
     set(output "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets/fonts/${FONT_NAME}")
     set(products "${output}/font.json" "${output}/OFL.txt")

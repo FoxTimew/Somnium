@@ -33,14 +33,16 @@ def validate(target: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
+    parser.add_argument("--target", action="append", dest="targets")
     arguments = parser.parse_args()
+    targets = set(arguments.targets or ["somnium_game_module"])
     reply = arguments.build / ".cmake/api/v1/reply"
     index = json.loads(max(reply.glob("index-*.json"), key=lambda path: path.stat().st_mtime).read_text())
     model = json.loads((reply / index["reply"]["codemodel-v2"]["jsonFile"]).read_text())
     checked = 0
     for config in model["configurations"]:
         for item in config["targets"]:
-            if item["name"] != "somnium_game_module":
+            if item["name"] not in targets:
                 continue
             target = json.loads((reply / item["jsonFile"]).read_text())
             validate(target)
@@ -55,8 +57,8 @@ def main() -> None:
             if "somnium_engine_shared" not in dependencies:
                 raise ValueError("Module binary does not import the shared engine")
             checked += 1
-    if checked == 0:
-        raise ValueError("No game module in generated codemodel")
+    if checked != len(targets):
+        raise ValueError("Requested game modules missing from generated codemodel")
     print("Game module: generated sources/link inputs and binary import verified; no engine objects")
 
 

@@ -13,8 +13,9 @@ struct SourceUpdate {
 };
 class SourceFiles final {
   public:
-    [[nodiscard]] SOMNIUM_ENGINE_API static Result<SourceFiles> create(std::string_view root = {});
-    [[nodiscard]] SOMNIUM_ENGINE_API Result<FileReader> dataReader() const;
+    [[nodiscard]] SOMNIUM_ENGINE_API static Result<SourceFiles> create(std::string_view root);
+    [[nodiscard]] SOMNIUM_ENGINE_API Result<FileReader>
+    dataReader(std::span<const std::string_view> fallbackRoots = {}) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<std::string> read(std::string_view logicalPath) const;
     [[nodiscard]] SOMNIUM_ENGINE_API Result<void> replace(std::string_view logicalPath,
                                                           SourceUpdate update);

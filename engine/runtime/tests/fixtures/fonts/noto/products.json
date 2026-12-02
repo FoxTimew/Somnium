@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "inputs": {
+    "engine/runtime/tests/fixtures/fonts/noto/NotoSans-Regular.ttf": "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8",
+    "engine/runtime/tests/fixtures/fonts/noto/charset.json": "55131e3d3b1e830348af465c61482eb0e2af32f71829b56c569d962d3e24e2f1",
+    "engine/runtime/tests/fixtures/fonts/noto/provenance.json": "c7baf07ff9301790c34a9f2c59e5d5a39333a7b7ce7340e3d81271182868ee98",
+    "engine/runtime/tests/fixtures/fonts/noto/OFL.txt": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+    "tools/fonts/bake.cpp": "0b45a3e2f098dfc0cc3c4b2c20a978a55227cc43629eb99b0aada1a39697c15d"
+  },
+  "products": {
+    "font.json": "d31e82160de57133033b78ca8965f14bce6413d260b01673a78f2dc567a57d8a",
+    "OFL.txt": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+    "atlas-1.r8": "62f06346e965e3c4d0dbb555008c01a5375a505926bf248fa03df3a7130b9d64",
+    "atlas-2.r8": "8ccf5d2d57122776426efa792aac3297395478642aabe0bd7e465173e2e020f5",
+    "atlas-3.r8": "1c8235342880931d130026ccf43586289890e4071f488de3596f8370841388c2",
+    "atlas-4.r8": "8f787e5cb45ddf6dbbd0cb389e7521a99ae22d50f07cee57145d711ec2dd4499"
+  }
+}

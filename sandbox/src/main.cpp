@@ -9,6 +9,7 @@
 #endif
 #include <somnium/runtime/engine.hpp>
 
+#include <array>
 #include <cerrno>
 #include <charconv>
 #include <cmath>
@@ -26,6 +27,13 @@ int main(int argc, char** argv) {
     std::string moduleRoot;
 #endif
     somnium::runtime::EngineConfig config;
+#if defined(SOMNIUM_DEVELOPMENT_ASSETS)
+    const std::array<std::string_view, 1> roots{SOMNIUM_DEVELOPMENT_ASSETS};
+    config.dataRoots = roots;
+#if defined(SOMNIUM_ENABLE_ITERATION)
+    config.sourceRoot = roots.front();
+#endif
+#endif
     config.scenePath = "scenes/playable.json";
     config.inputPath = "input/playable.json";
     for (int index = 1; index < argc;) {

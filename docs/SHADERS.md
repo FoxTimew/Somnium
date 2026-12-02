@@ -193,7 +193,7 @@ non bornés ni bindings éliminés. Le compute et les UAV ne font pas partie du 
 | Storage buffers lecture | `t(S+T)..t(S+T+B-1), space0` | mêmes t, `space2` | après storage textures | buffers après uniformes |
 | Uniform buffers | `b0.., space1` | `b0.., space3` | set 1 / 3 | `buffer(0..)` |
 
-Les macros de `assets/shaders/conventions.hlsli` expriment les espaces par étage et les offsets
+Les macros de `engine/renderer/shaders/conventions.hlsli` expriment les espaces par étage et les offsets
 des catégories ; les shaders déclarent les ressources, pas une seconde copie
 des compteurs C++. Utiliser `column_major` et `mul(matrice, vecteur)`, conformément
 à l'ADR-0002. Entrées vertex utilisateur `TEXCOORD0`, `TEXCOORD1`, etc. ; valeurs

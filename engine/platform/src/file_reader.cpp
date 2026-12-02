@@ -62,15 +62,15 @@ Result<FileReader> FileReader::createOrdered(std::span<const std::string_view> r
 Result<FileReader> FileReader::create(std::string_view root) {
     if (!root.empty())
         return createOrdered(std::span(&root, 1));
+    return createDefault();
+}
+Result<FileReader> FileReader::createDefault(std::span<const std::string_view> fallbackRoots) {
     const auto* base = SDL_GetBasePath();
     if (!base)
         return tl::unexpected(Error{ErrorCode::Io, SDL_GetError()});
     const std::string installed = std::string(base) + "assets";
-#if defined(SOMNIUM_DEVELOPMENT_ASSETS)
-    const std::array<std::string_view, 2> roots{installed, SOMNIUM_DEVELOPMENT_ASSETS};
-#else
-    const std::array<std::string_view, 1> roots{installed};
-#endif
+    std::vector<std::string_view> roots{installed};
+    roots.insert(roots.end(), fallbackRoots.begin(), fallbackRoots.end());
     return createOrdered(roots);
 }
 Result<core::Bytes> FileReader::read(std::string_view logicalPath) const {

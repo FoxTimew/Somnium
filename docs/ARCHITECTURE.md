@@ -288,9 +288,12 @@ Les données JSON et les shaders peuvent également être fournis comme octets.
 Le futur format cuit remplacera la source et les loaders, sans changer les
 handles ou les états ; aucun cuiseur ni système de montage n'est écrit au MVP.
 
-Le `FileReader` résout dans l’ordre `<exécutable>/assets` (shaders compilés), puis
-`<dépôt>/assets` en mode DEVELOPMENT. Le preset shipping choisit COOKED : seule
-la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
+Le `FileReader::createDefault` résout dans l’ordre `<exécutable>/assets` (produits
+compilés), puis les racines explicites fournies par le lanceur dans
+`EngineConfig::dataRoots`. Aucun chemin d'asset du projet n'est compilé dans
+platform. Le sandbox fournit encore `<dépôt>/assets` en mode DEVELOPMENT pendant
+son déplacement vers le projet d'exemple. Le preset shipping choisit COOKED :
+seule la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
 DEVELOPMENT ne copie aucun asset source. En COOKED seulement, le manifeste explicite
 `assets/playable_manifest.json` fournit scène, mapping, modèles et WAV au build et
 à l’installation, octet pour octet ; aucun cuiseur ni format nouveau. Les tests de
@@ -652,7 +655,8 @@ reparentage, nom, composants et réglages sont consommés en frontière de pas.
 Le jeu ne reçoit ni commande d’éditeur ni type renderer.
 
 `platform::SourceFiles`, compilé seulement dans iteration, borne l’écriture à une
-racine source absolue. Save est refusé en Jeu ; en Édition, il vérifie les octets
+racine source absolue obligatoire, injectée par le lanceur. Ses replis de lecture
+ne deviennent jamais des destinations d'écriture. Save est refusé en Jeu ; en Édition, il vérifie les octets
 observés, écrit et synchronise un temporaire voisin exclusif, revérifie la source
 puis la remplace atomiquement. Le contrôle de modification externe est optimiste,
 pas un verrou interprocessus. Reload exige un abandon explicite si dirty et valide

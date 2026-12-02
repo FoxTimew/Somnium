@@ -1,6 +1,7 @@
 // Exercises real source publication and its last validation boundary without a window.
 // Temporary roots isolate failure injection from authored repository scenes.
 #include "source_files_atomic.hpp"
+#include <array>
 #include <chrono>
 #include <doctest/doctest.h>
 #include <fstream>
@@ -9,11 +10,16 @@
 namespace {
 namespace fs = std::filesystem;
 using namespace somnium;
+std::string utf8(const fs::path& path) {
+    const auto text = path.generic_u8string();
+    return {text.begin(), text.end()};
+}
 struct Files {
     fs::path root;
     Files() {
         const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-        root = fs::temp_directory_path() / ("somnium-source-" + std::to_string(stamp));
+        root = fs::temp_directory_path() / fs::path(u8"somnium source été-");
+        root += std::to_string(stamp);
         REQUIRE(fs::create_directory(root));
         fs::create_directory(root / "scenes");
         write("scenes/a.json", "old\n");
@@ -41,7 +47,7 @@ struct Files {
 } // namespace
 TEST_CASE("Source publication is byte stable and refuses an externally changed baseline") {
     Files files;
-    auto source = platform::SourceFiles::create(files.root.generic_string());
+    auto source = platform::SourceFiles::create(utf8(files.root));
     REQUIRE(source);
     REQUIRE(source->replace("scenes/a.json", {.expected = "old\n", .contents = "canonical\n"}));
     CHECK(files.read("scenes/a.json") == "canonical\n");
@@ -81,7 +87,7 @@ TEST_CASE("A failed final validation leaves the old complete file and removes th
 }
 TEST_CASE("Source roots reject traversal, non-files and escaping symlinks") {
     Files files, outside;
-    auto source = platform::SourceFiles::create(files.root.generic_string() + "/");
+    auto source = platform::SourceFiles::create(utf8(files.root) + "/");
     REQUIRE(source);
     REQUIRE(source->read("scenes/a.json"));
     for (auto path : {"../outside.json", "/absolute", "C:/native", "scenes/../a.json",
@@ -92,7 +98,7 @@ TEST_CASE("Source roots reject traversal, non-files and escaping symlinks") {
     CHECK_FALSE(source->replace("scenes/missing.json", {.expected = "", .contents = "new"}));
     CHECK_FALSE(source->replace("scenes", {.expected = "", .contents = "bad"}));
     CHECK_FALSE(platform::SourceFiles::create("relative"));
-    CHECK_FALSE(platform::SourceFiles::create((files.root / "absent").generic_string()));
+    CHECK_FALSE(platform::SourceFiles::create(utf8(files.root / "absent")));
     std::error_code error;
     fs::create_directory_symlink(outside.root, files.root / "escape", error);
     if (!error) {
@@ -104,4 +110,27 @@ TEST_CASE("Source roots reject traversal, non-files and escaping symlinks") {
         MESSAGE("Directory symlink permission unavailable: ", error.message());
     }
     CHECK(files.read("scenes/a.json") == "old\n");
+}
+TEST_CASE("Editable source roots use only explicit read fallbacks and never write to them") {
+    Files sourceFiles, fallbackFiles;
+    sourceFiles.write("scenes/preferred.json", "source");
+    fallbackFiles.write("scenes/preferred.json", "fallback");
+    fallbackFiles.write("scenes/fallback.json", "fallback");
+    auto source = platform::SourceFiles::create(utf8(sourceFiles.root));
+    REQUIRE(source);
+    const auto fallback = utf8(fallbackFiles.root);
+    const std::array<std::string_view, 1> roots{fallback};
+    auto reader = source->dataReader(roots);
+    REQUIRE(reader);
+    auto preferred = reader->read("scenes/preferred.json");
+    auto secondary = reader->read("scenes/fallback.json");
+    REQUIRE(preferred);
+    REQUIRE(secondary);
+    CHECK(preferred->front() == std::byte{'s'});
+    CHECK(secondary->front() == std::byte{'f'});
+    CHECK_FALSE(source->read("scenes/fallback.json"));
+    CHECK_FALSE(
+        source->replace("scenes/fallback.json", {.expected = "fallback", .contents = "edited"}));
+    CHECK(fallbackFiles.read("scenes/fallback.json") == "fallback");
+    CHECK_FALSE(platform::SourceFiles::create(""));
 }

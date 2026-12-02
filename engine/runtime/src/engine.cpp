@@ -103,9 +103,14 @@ Result<std::unique_ptr<Engine>> Engine::create(const EngineConfig& config) {
     auto sourceFiles = platform::SourceFiles::create(config.sourceRoot);
     if (!sourceFiles)
         return tl::unexpected(sourceFiles.error());
-    auto resources = sourceFiles->dataReader();
+    auto resources = sourceFiles->dataReader(config.dataRoots);
 #else
-    auto resources = platform::FileReader::create(config.resourceRoot);
+    if (!config.resourceRoot.empty() && !config.dataRoots.empty())
+        return tl::unexpected(Error{ErrorCode::InvalidArgument,
+                                    "A single resource root cannot have source fallbacks"});
+    auto resources = config.resourceRoot.empty()
+                         ? platform::FileReader::createDefault(config.dataRoots)
+                         : platform::FileReader::create(config.resourceRoot);
 #endif
     if (!resources) {
         return tl::unexpected(resources.error());

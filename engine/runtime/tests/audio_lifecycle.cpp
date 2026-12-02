@@ -48,7 +48,7 @@ struct SoundLoader final : assets::Loader<assets::Sound> {
 };
 } // namespace
 int main(int argc, char** argv) {
-    if (argc != 4)
+    if (argc != 6)
         return 2;
     auto game = must(ReloadableGame::create({argv[1]}));
     auto reader = must(platform::FileReader::create(argv[2]));
@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
     auto device = must(audio::Device::create(sounds));
     SceneAudio service(*device, sounds);
     scene::AssetContext assets{models, &sounds};
-    auto world = must(scene::load(reader, "scenes/courtyard.json", game->codecs(), &assets));
+    auto world = must(scene::load(reader, argv[4], game->codecs(), &assets));
     for (auto entity : world->traverse()) {
         if (auto* source = world->registry().try_get<AudioSource>(entity))
             source->playing = false;
@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
     const auto listener = must(world->create("lifecycle-listener"));
     world->registry().emplace<AudioListener>(listener);
     must(world->propagate());
-    auto mapping = must(input::Configuration::load(reader, "input/courtyard.json"));
+    auto mapping = must(input::Configuration::load(reader, argv[5]));
     IterationSession session(world, *game, game->codecs(), mapping, &assets, &service);
     const auto editing = must(scene::snapshot(*world, game->codecs()));
     auto observer = must(audio::testing::Observer::create(*device));
@@ -154,7 +154,7 @@ int main(int argc, char** argv) {
               "postmix silence during planned transition");
     };
     // Match the largest editor history: sixteen undo states plus the Play snapshot.
-    // Every sample loads a fresh native image of the real game, including its symbols.
+    // Every sample loads a fresh native image of the supplied consumer, including its symbols.
     std::array<const scene::WorldSnapshot*, 17> preserved{};
     preserved.fill(&editing);
     constexpr std::size_t kSamples = 20;

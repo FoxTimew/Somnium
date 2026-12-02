@@ -2,13 +2,13 @@
   "method": "CPU native atlas pixels, linear premultiplied composition, half quantization after each draw, single IEC sRGB encoding; never GPU readback",
   "inputs": {
     "engine/renderer/tests/reference/ui/scene.json": "a43c5716227f0ef361b56b2567487bcd09185bd9fc5712b8dc28adbe4926d229",
-    "tools/gpu/ui_reference.py": "fbdd7a234f1a23ad9e12a68f23dc1027d355053edc9e395f3a769e4a346b3d6c",
-    "assets/shaders/ui.vert.hlsl": "03327246cce6a723332833d8f383744e8767219606d89c0b7ae25fefec6a62a1",
-    "assets/shaders/ui.frag.hlsl": "3ccad850949f4bdf4704c798088125eff1a30fc7a8d2f8a6902121602c5598fd",
-    "assets/shaders/model.frag.hlsl": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310",
-    "assets/shaders/model_ambient.frag.hlsl": "d4c3d262c134ca5103b7e93bb85af4a438288f22bc4b3a75b8049776afc60d80",
-    "assets/shaders/conventions.hlsli": "d6bc748cc6472bd62834cad5cc0f33ab09cdf25e21fb043de11fcea92dde13c5",
-    "assets/fonts/noto/products.json": "9d778e71dbf9b02093e8554e8d45e21b0a2cbec814a44486924ccb606e26dbed"
+    "tools/gpu/ui_reference.py": "bd4fb43311774ac9b263bd1b18c7a7bd26844fc665eb0d54d3c60641fd9f4105",
+    "engine/renderer/shaders/ui.vert.hlsl": "03327246cce6a723332833d8f383744e8767219606d89c0b7ae25fefec6a62a1",
+    "engine/renderer/shaders/ui.frag.hlsl": "3ccad850949f4bdf4704c798088125eff1a30fc7a8d2f8a6902121602c5598fd",
+    "engine/renderer/shaders/model.frag.hlsl": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310",
+    "engine/renderer/shaders/model_ambient.frag.hlsl": "d4c3d262c134ca5103b7e93bb85af4a438288f22bc4b3a75b8049776afc60d80",
+    "engine/renderer/shaders/conventions.hlsli": "d6bc748cc6472bd62834cad5cc0f33ab09cdf25e21fb043de11fcea92dde13c5",
+    "engine/runtime/tests/fixtures/fonts/noto/products.json": "84c7f46cdaba70737be12568141f091677b2a98251d4d8f068be4163978eaaf4"
   },
   "font_products": {
     "font.json": "d31e82160de57133033b78ca8965f14bce6413d260b01673a78f2dc567a57d8a",

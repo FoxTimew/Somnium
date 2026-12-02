@@ -95,7 +95,7 @@ def main():
     args=parser.parse_args()
     config=json.loads(SCENE.read_text())
     files=[SCENE,HIERARCHY,CUBE,Path(__file__),ROOT/"tools/gpu/cube_reference.py",
-           *[ROOT/"assets/shaders"/name for name in ["model.vert.hlsl","model.frag.hlsl","color.hlsli","conventions.hlsli"]]]
+           *[ROOT/"engine/renderer/shaders"/name for name in ["model.vert.hlsl","model.frag.hlsl","color.hlsli","conventions.hlsli"]]]
     with tempfile.TemporaryDirectory() as folder:
         glb=fixture(json.loads(CUBE.read_text()),Path(folder))
     if args.verify: assert FIXTURE.read_bytes()==glb, "Scene fixture differs"
