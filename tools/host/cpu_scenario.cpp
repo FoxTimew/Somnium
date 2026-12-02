@@ -121,6 +121,7 @@ Result<void> validateScenario(const Json& spec) {
     if (required.is_object()) {
         required.erase("labels");
         required.erase("editor");
+        required.erase("restore");
     }
     auto fields = scene::requireFields(
         required, {"schema", "scene", "input", "replay", "steps", "extent", "samples", "measure"});
@@ -150,6 +151,13 @@ Result<void> validateScenario(const Json& spec) {
         if (!range.is_array() || range.size() != 2 || !validStep(range[0]) ||
             !validStep(range[1]) || range[0] > range[1])
             return invalid("measure requires ordered inclusive step pairs");
+    if (spec.contains("restore")) {
+        if (!spec["restore"].is_array() || spec.contains("editor"))
+            return invalid("restore requires an array outside editor mode");
+        for (const auto& step : spec["restore"])
+            if (!validStep(step))
+                return invalid("restore step is out of range");
+    }
     if (spec.contains("labels")) {
         if (!spec["labels"].is_array())
             return invalid("labels must be an array");
@@ -267,9 +275,35 @@ int execute(char** argv) {
     Json report{{"schema", 1},
                 {"samples", Json::array()},
                 {"audio", Json::array()},
+                {"restored", Json::array()},
                 {"commands", Json::array()}};
     std::size_t allocations = 0;
     for (std::uint64_t step = 0; step < count; ++step) {
+        if (spec.contains("restore") &&
+            std::ranges::find(spec["restore"], Json(step)) != spec["restore"].end()) {
+            const auto saved = must(scene::snapshot(*world, codecs));
+            auto candidate = must(scene::restore(saved, codecs, &assets));
+            const auto sameLeases = []<typename T>(std::span<const T> left,
+                                                   std::span<const T> right) {
+                return std::ranges::equal(left, right);
+            };
+            if (!sameLeases(world->requestedFonts(), candidate->requestedFonts()) ||
+                !sameLeases(world->requestedImages(), candidate->requestedImages())) {
+                std::cerr << "CPU restoration replaced a live UI asset lease\n";
+                return 1;
+            }
+            game->stop(*world);
+            must(game->start(*candidate, {input.configuration(), play.simulationTick(), &audio}));
+            const auto restored = must(scene::snapshot(*candidate, codecs));
+            if (restored.canonical != saved.canonical || restored.temporal != saved.temporal) {
+                std::cerr << "CPU restoration changed the project snapshot\n";
+                return 1;
+            }
+            if (registration.detach)
+                registration.detach(*world);
+            world.swap(candidate);
+            report["restored"].push_back(step);
+        }
 #if defined(SOMNIUM_ENABLE_ITERATION)
         if (editing) {
             for (const auto& command : spec["editor"]) {

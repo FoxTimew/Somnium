@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 
 
@@ -41,6 +42,98 @@ class Proof:
         result = json.loads(output.read_text(encoding='utf-8'))
         assert result['allocations'] == 0, name
         return result, {sample['step']: sample for sample in result['samples']}
+
+    def replay(self, name, events):
+        path = 'cpu-' + name + '.json'
+        (self.assets / path).write_text(json.dumps(dict(version=2, events=events)), encoding='utf-8')
+        return path
+
+    def session(self, name, events, steps, samples, *, extent=(960, 540), scene='scenes/title.json',
+                mapping='input/title.json', restore=()):
+        return self.run(name, dict(schema=1, scene=scene, input=mapping,
+                                  replay=self.replay(name, events), steps=steps, samples=samples,
+                                  extent=list(extent), measure=[], restore=list(restore)))
+
+    def interface(self):
+        def key(step, name, down=True):
+            return dict(step=step, kind='key', control=name, down=down)
+
+        def pointer(step, x, y, width=960, height=540):
+            return dict(step=step, kind='pointer', x=x, y=y, width=width, height=height, present=True)
+
+        def click(step, down):
+            return dict(step=step, kind='mouseButton', control='Left', down=down)
+
+        _, samples = self.session('confirmation-boundary', [key(0, 'W'), key(0, 'Return')], 2, [0, 1])
+        original = json.loads((self.assets / 'scenes/title.json').read_text(encoding='utf-8'))
+        initial_scene = dict(canonical=original)
+        start = component(initial_scene, 'character', 'somnium.Transform')['position']
+        assert component(samples[0], 'game-session', 'game.GameSession')['screen'] == 'playing'
+        assert component(samples[0], 'character', 'somnium.Transform')['position'] == start
+        end = component(samples[1], 'character', 'somnium.Transform')['position']
+        assert math.isclose(math.dist(start, end), .05, rel_tol=1e-4)
+        assert samples[0]['quads'] > 25
+
+        result, samples = self.session('held-click-snapshot', [
+            pointer(0, 640, 440, 1280, 720), click(0, True), click(1, False)],
+            2, [0, 1], extent=(1280, 720), restore=[1])
+        assert component(samples[0], 'game-session', 'game.GameSession')['controls']['armed'] == 1
+        assert result['restored'] == [1]
+        assert component(samples[1], 'game-session', 'game.GameSession')['screen'] == 'playing'
+
+        _, samples = self.session('focus-and-gamepad', [
+            pointer(0, 480, 350), click(0, True), dict(step=1, kind='focusLost'), click(1, False),
+            dict(step=2, kind='gamepadConnected', device=1),
+            dict(step=2, kind='gamepadButton', device=1, control='South', down=True)], 3, [0, 1, 2])
+        assert component(samples[0], 'game-session', 'game.GameSession')['controls']['armed'] == 1
+        assert component(samples[1], 'game-session', 'game.GameSession')['controls']['armed'] == 0
+        assert component(samples[1], 'game-session', 'game.GameSession')['screen'] == 'title'
+        assert component(samples[2], 'game-session', 'game.GameSession')['screen'] == 'playing'
+
+        # Read only clip names from this project's authored GLB; sampling stays in the engine.
+        mesh = component(initial_scene, 'character-visual', 'somnium.MeshRenderer')['model']
+        raw = (self.assets / mesh).read_bytes()
+        size, kind = struct.unpack_from('<II', raw, 12)
+        assert raw[:4] == b'glTF' and kind == 0x4E4F534A
+        clips = {entry['name']: index for index, entry in enumerate(json.loads(raw[20:20+size])['animations'])}
+        frozen_scene = copy.deepcopy(original)
+        animation = component(dict(canonical=frozen_scene), 'character-visual', 'somnium.AnimationPlayer')
+        animation.update(clip=clips['idle'], targetClip=clips['walk'], targetTime=.3, fade=.2, fadeDuration=.2)
+        (self.assets / 'cpu-frozen.json').write_text(json.dumps(frozen_scene), encoding='utf-8')
+        _, samples = self.session('paused-completed-fade', [key(120, 'Return')], 122,
+                                  [0, 119, 120, 121], scene='cpu-frozen.json')
+        assert samples[0]['paused'] and state(samples[0]) == state(samples[119])
+        assert samples[0]['simulation_tick'] == samples[119]['simulation_tick'] == 0
+        player = component(samples[0], 'character-visual', 'somnium.AnimationPlayer')
+        assert player['targetClip'] == clips['walk'] and player['fade'] == .2
+        assert samples[121]['simulation_tick'] == 1
+        player = component(samples[121], 'character-visual', 'somnium.AnimationPlayer')
+        assert player['clip'] == clips['walk'] and player['targetClip'] == clips['idle']
+
+        events = json.loads((self.assets / 'replays/playable-keyboard.json').read_text())['events']
+        events = [event for event in events if event['step'] <= 552]
+        events += [key(553, 'Down'), key(554, 'Down', False), key(555, 'Return'), key(556, 'Return', False)]
+        _, samples = self.session('pause-restart', events, 557, [551, 555], scene='scenes/playable.json',
+                                  mapping='input/playable.json')
+        assert component(samples[551], 'game-session', 'game.GameSession')['keyOwned']
+        assert component(samples[551], 'game-session', 'game.GameSession')['screen'] == 'paused'
+        initial(samples[555])
+
+        for key_owned, opened in [(False, False), (True, False), (True, True)]:
+            scene = json.loads((self.assets / 'scenes/playable.json').read_text(encoding='utf-8'))
+            sample = dict(canonical=scene)
+            component(sample, 'character', 'somnium.Transform')['position'] = [5, 0, -6.5]
+            component(sample, 'game-session', 'game.GameSession').update(screen='playing', keyOwned=key_owned)
+            if key_owned:
+                component(sample, 'key', 'game.KeyPickup').update(visual='', collected=True)
+                scene['entities'] = [entry for entry in scene['entities'] if entry['id'] != 'key-visual']
+            if opened:
+                component(sample, 'door-east', 'game.Door').update(state='open', progress=1)
+            name = f'exit-{key_owned}-{opened}'
+            (self.assets / (name + '.json')).write_text(json.dumps(scene), encoding='utf-8')
+            _, samples = self.session(name, [], 2, [1], scene=name + '.json', mapping='input/playable.json')
+            assert component(samples[1], 'game-session', 'game.GameSession')['screen'] == \
+                ('finished' if opened else 'playing')
 
     def playable(self):
         labels = ['SOMNIUM', 'Jouer', 'Quitter', 'Porte verrouillée : trouvez la clé',
@@ -172,6 +265,7 @@ def main():
     args = parser.parse_args()
     proof = Proof(args)
     proof.playable()
+    proof.interface()
     if args.iteration == 'ON':
         proof.editor()
     print('Courtyard project CPU scenarios: validated')

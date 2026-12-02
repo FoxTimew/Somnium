@@ -25,7 +25,7 @@ def main():
     ])), encoding='utf-8')
     base = dict(schema=1, scene='scenes/beacon.json', input='input/beacon.json',
                 replay='test-replay.json', steps=30, extent=[1280, 720],
-                samples=[0, 1, 9, 10, 29], measure=[[2, 29]])
+                samples=[0, 1, 9, 10, 29], measure=[[2, 29]], restore=[7])
 
     def run(name, scenario):
         source, report = args.output / (name + '.json'), args.output / (name + '-report.json')
@@ -46,6 +46,7 @@ def main():
     assert all(sample['quads'] == 1 for sample in samples.values())
     assert report['allocations'] == 0
     assert report['audio'] == []
+    assert report['restored'] == [7]
     for field, value in [('measure', [[8, 2]]), ('samples', [30]),
                          ('extent', [0, 720]), ('editor', [dict(step=30, command={})])]:
         invalid = args.output / 'invalid.json'
@@ -64,6 +65,7 @@ def main():
             dict(step=3, command=dict(op='save')),
             dict(step=4, command=dict(op='reload', discard=False)),
         ])
+        scenario.pop('restore')
         result = run('edition', scenario)
         samples = result['samples']
         assert pulse(samples[0]) == edited

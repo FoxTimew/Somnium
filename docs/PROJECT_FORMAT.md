@@ -73,7 +73,9 @@ rétablissement et enregistrement. Les tests C++ gardent exactement l'API jeu.
 Le protocole de scénario v1 porte `scene`, `input`, `replay` (vide si absent),
 `steps`, `extent`, les pas `samples` et les intervalles inclusifs `measure`.
 `labels` peut demander la recherche de chaînes émises avec une police logique ;
-`editor` porte des commandes d'édition horodatées, réservées à iteration. Le
+`editor` porte des commandes d'édition horodatées, réservées à iteration.
+Hors édition, `restore` demande une reconstruction de World aux pas indiqués,
+avant leurs entrées ; l'hôte vérifie l'instantané exact et les demandes de polices/images conservées. Le
 rapport conserve les instantanés canoniques/temporels aux pas demandés, le temps
 de simulation, les décisions audio, l'état d'annulation et le nombre d'allocations
 mesurées pendant les entrées, la mise à jour et l'émission d'interface. Les noms
