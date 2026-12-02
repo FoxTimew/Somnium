@@ -48,7 +48,10 @@ def main():
     parser.add_argument("--executable", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--backend", choices=["direct3d12", "vulkan", "metal"])
-    parser.add_argument("--scenario", type=Path, default=Path(__file__).with_name("courtyard.json"))
+    parser.add_argument("--scenario", type=Path, required=True)
+    parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--scene", required=True)
+    parser.add_argument("--input", required=True)
     args = parser.parse_args()
     system = platform.system()
     backend = args.backend or {"Windows": "direct3d12", "Linux": "vulkan", "Darwin": "metal"}[system]
@@ -57,7 +60,7 @@ def main():
     scenario = json.loads(args.scenario.read_text(encoding="utf-8"))
     if scenario["version"] != 1:
         raise ValueError("Unsupported presentation scenario version")
-    replay = ROOT / "assets" / scenario["replay"]
+    replay = args.assets.resolve() / scenario["replay"]
     report = {"origin": ("CI " if os.getenv("CI") else "local ") + system, "backend": backend,
               "source_commit": os.getenv("GITHUB_SHA") or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
@@ -81,8 +84,8 @@ def main():
                 for suffix in [".rgba", ".json", ".png"]:
                     prefix.with_suffix(suffix).unlink(missing_ok=True)
                 command = [str(executable), "--backend", backend, "--replay", scenario["replay"],
-                           "--scene", scenario.get("scene", "scenes/courtyard.json"),
-                           "--input", scenario.get("input", "input/courtyard.json"),
+                           "--scene", scenario.get("scene", args.scene),
+                           "--input", scenario.get("input", args.input),
                            "--capture-step", str(steps), "--capture-output", str(prefix)]
                 process = subprocess.Popen(command, cwd=output, env=environment, stdout=log, stderr=subprocess.STDOUT)
                 try:

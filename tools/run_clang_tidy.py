@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OWNED = {"engine", "game", "sandbox", "tools"}
+OWNED = {"engine", "game", "sandbox", "tools", "examples"}
 
 
 def owned_entries(database, root):

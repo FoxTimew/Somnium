@@ -6,7 +6,7 @@ Document validé ; distingue les contrats du MVP des capacités déjà implémen
 
 Statut : **accepté**, 20 octobre 2026, avec les arbitrages D1 à D5 ci-dessous.
 
-Les phases 0 à 5 sont validées ; leur clôture utilise une fusion `--no-ff` et un tag sur `main`.
+Les phases 0 à 6 sont validées ; leur clôture utilise une fusion `--no-ff` et un tag sur `main`.
 La phase 2 se termine au tag `phase-2` (`bf0976a`, PR #4) ; `main` est la branche
 par défaut. Infrastructure auto-hébergée intégrée ; [bilan et preuves](validation/phase-2/FIN_DE_PHASE.md).
 Le tag `phase-3` implémente les contrats acceptés des
@@ -24,11 +24,12 @@ Voir les
 ## 1. Objectif et périmètre
 
 Le consommateur de référence est un jeu C++ : personnage à la troisième personne,
-sol et pièces, collisions AABB dans `game/`, portes articulées autour d'un pivot,
+sol et pièces, collisions AABB dans `examples/courtyard/`, portes articulées autour d'un pivot,
 action `Interact`, clavier/souris et manette. Le MVP final charge une scène JSON
-et affiche sa hiérarchie dans ImGui. Chaque capacité du moteur doit servir ce jeu.
+et affiche sa hiérarchie dans ImGui. La cour est un banc d’essai ; les capacités du moteur sont consommables par tout projet.
 
-Le sandbox charge par défaut `assets/scenes/playable.json` et `assets/input/playable.json`.
+Le manifeste de `examples/courtyard` choisit `scenes/playable.json` et `input/playable.json`.
+L’hôte générique lit ce manifeste résolu ; le moteur ne connaît aucun nom de scène du projet.
 Le jeu pilote personnage, collisions, portes et caméra racine ; runtime extrait
 la scène interpolée et renderer présente avec profondeur, lumière et ambiant.
 L’inspecteur affiche la hiérarchie et applique les demandes de TRS au prochain pas.
@@ -49,8 +50,8 @@ dans l'ADR-0002. Leur traduction en constantes aura une seule autorité :
 | D5 | Test de rendu hors écran, relecture et comparaison à une référence avec tolérance. Depuis ADR-0006 : Vulkan/lavapipe Linux et D3D12/Vulkan Radeon Windows requis, Metal manuel best effort ; WARP n'est plus couvert. Sans device/couche sur un backend optionnel : résultat explicitement « non validé ». Une absence sur les deux runners requis fait échouer le job. Captures et journaux de validation joints à la PR. |
 
 Les contrats de lecture dans `core`, réalisé par `platform` et injecté par
-`runtime`, et de gameplay dans `runtime`, réalisé par `game` et assemblé dans
-`sandbox`, sont acceptés. Les valeurs initiales de boucle sont acceptées.
+`runtime`, et de gameplay dans `runtime`, réalisé par le module du projet et assemblé par l’hôte sous
+`tools/host`, sont acceptés. Les valeurs initiales de boucle sont acceptées.
 
 `SOMNIUM_ENABLE_DEBUG_UI` est ON dans debug, release et profiling. Le preset
 `shipping` le met à OFF. La licence doit être permissive sans copyleft pour le
@@ -91,13 +92,20 @@ l'ADR-0001.
 | `gpu_imgui` | Backend officiel SDL GPU et coopération privée | aucune | `gpu` |
 | `runtime` | Engine, simulation, extraction, interface et correspondance assets/rendu/audio | `core`, `scene`, `input`, `ui` | `platform`, `gpu`, `assets`, `audio`, `renderer`, `debug_ui` si activé |
 
-`game/` produit une bibliothèque statique `somnium_game`, consommant `runtime`, et
-dans iteration le module `somnium_game_module` à partir des mêmes sources.
-`sandbox/` contient l'exécutable et assemble le gameplay et `Engine`. C'est la
-lecture retenue de « game/ et sandbox/ sont les seuls exécutables » : aucun
-`main` dans le moteur ; un éventuel autre lanceur restera dans ces répertoires.
-Le sandbox iteration importe le moteur partagé et charge la publication du jeu ;
-il ne lie pas la bibliothèque statique du jeu. Les tests CPU statiques subsistent.
+Les projets consomment `somnium::game_api` via la façade CMake de l’ADR-0017.
+`examples/courtyard` porte son code, ses assets, ses tests et son manifeste ;
+son namespace C++ est `somnium::courtyard`, ses noms sérialisés restent `game.*`.
+La façade construit `<id>_game` statiquement et, en iteration, `<id>_game_module`
+à partir des mêmes sources, avec l’adaptateur ABI fourni par l’outil.
+`tools/host` fournit l’hôte générique : lecture du descripteur généré, racines,
+factory de projet et câblage d’Engine. En iteration il charge le module et
+n’embarque pas la bibliothèque du jeu ; en shipping la liaison est statique.
+Les mécanismes moteur ont des jeux/scènes de fixture autonomes et se testent avec
+`SOMNIUM_BUILD_EXAMPLES=OFF`. Les tests CPU de la cour utilisent l’API publique
+et l’hôte de scénarios de l’outil ; la copie hors dépôt passe par les mêmes
+commandes build/test. Aucun `main` n’appartient à un module moteur.
+Voir [PROJECT_FORMAT.md](PROJECT_FORMAT.md) pour le verrou, les commandes, les
+presets IDE locaux et les interfaces de preuve. Le lot export reste à implémenter.
 
 Le contrat Gameplay emprunte World, les inputs et l’extent pendant applicationUpdate
 (horloge d’application monotone) et fixedUpdate (simulation suspendable) ;
@@ -123,7 +131,7 @@ la direction du déplacement résolu, par l’arc quaternion court et à vitesse
 angulaire bornée, sans faire tourner son volume de collision. Aucun déplacement
 contre un mur signifie aussi aucune rotation ni nouveau son de pas.
 
-Les AABB appartiennent uniquement à `game/`, sur des entités racines. La résolution
+Les AABB appartiennent uniquement à `examples/courtyard/`, sur des entités racines. La résolution
 balaie X puis Z jusqu’au premier plan d’entrée, même pour un grand déplacement ;
 elle conserve ainsi le glissement. Une téléportation dans un obstacle est corrigée
 par la plus courte sortie horizontale, avec un nombre borné de passes et une
@@ -291,11 +299,11 @@ handles ou les états ; aucun cuiseur ni système de montage n'est écrit au MVP
 Le `FileReader::createDefault` résout dans l’ordre `<exécutable>/assets` (produits
 compilés), puis les racines explicites fournies par le lanceur dans
 `EngineConfig::dataRoots`. Aucun chemin d'asset du projet n'est compilé dans
-platform. Le sandbox fournit encore `<dépôt>/assets` en mode DEVELOPMENT pendant
-son déplacement vers le projet d'exemple. Le preset shipping choisit COOKED :
+platform. L’hôte lit dans le descripteur généré la racine d’assets du projet
+en mode DEVELOPMENT. Le preset shipping choisit COOKED :
 seule la première racine existe, aucun repli vers le dépôt ni le répertoire courant.
 DEVELOPMENT ne copie aucun asset source. En COOKED seulement, le manifeste explicite
-`assets/playable_manifest.json` fournit scène, mapping, modèles et WAV au build et
+`project.json/export.assets` fournit les sources déclarées au build et
 à l’installation, octet pour octet ; aucun cuiseur ni format nouveau. Les tests de
 racine unique préparent aussi la cour historique dans un dossier temporaire.
 FileReader boucle sur les lectures partielles
@@ -581,7 +589,7 @@ sont implémentés. `scene` et l’extraction interpolée sont maintenant raccor
 
 La phase 3 raccorde World/EnTT, codecs extensibles par game, IDs persistants,
 interpolation locale, mappings compilés, rejeu et inspecteur. La cible jouable
-est dans `game/` ; les composants AABB, portes, personnage et caméra se sérialisent
+est dans `examples/courtyard/` ; les composants AABB, portes, personnage et caméra se sérialisent
 sans modifier les codecs moteur. La preuve analytique de scène et les tests CPU
 précèdent le gameplay. Les phases suivantes attendent une nouvelle validation.
 

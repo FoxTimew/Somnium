@@ -44,7 +44,7 @@ def msvc_dependencies(text, build, source):
         match = re.match(r"^(.+\.obj): #deps (\d+)", line)
         if match:
             name, count = match.groups()
-            current = name if name.replace("\\", "/").startswith(("engine/", "game/", "sandbox/", "tools/")) else None
+            current = name if name.replace("\\", "/").startswith(("engine/", "game/", "sandbox/", "tools/", "examples/")) else None
             if current:
                 objects.append((current, int(count)))
         elif current and line.startswith("    "):
@@ -257,7 +257,9 @@ class Runner:
         self.py("engine-only-contract", "tools/test_engine_only.py")
         self.py("tidy-selection-contract", "tools/test_clang_tidy.py")
         self.py("capture-replay-contract", "tools/presentation/test_capture.py")
-        self.py("character-source", "tools/assets/generate_character.py", "--verify")
+        self.py("character-source", "examples/courtyard/tools/assets/generate_character.py", "--verify")
+        self.py("courtyard-migration", "tools/projects/check_migration.py", "--engine", ROOT,
+                "--project", ROOT / "examples/courtyard", "--output", self.run / "migration.json")
         self.py("skin-fixture-source", "tools/assets/generate_skin_fixture.py", "--verify")
 
     def compiler_cache(self):
@@ -269,6 +271,16 @@ class Runner:
         self.py("shader-toolchain", "tools/shader_toolchain/build.py", "--provider", self.provider,
                 "--jobs", self.args.jobs, "--cache-root", self.shader_cache,
                 "--report-dir", self.run / "shader-toolchain")
+
+    def project(self, preset):
+        metadata = json.loads((self.build_dir(preset) / "somnium-project.json").read_text(encoding="utf-8"))
+        if metadata["schema"] != 1 or metadata["id"] != "courtyard":
+            raise RuntimeError("The CI example manifest was not configured")
+        return metadata
+
+    def project_script(self, name, script, *arguments, **options):
+        self.py(name, "tools/projects/proof_script.py",
+                ROOT / "examples/courtyard/tests" / script, *arguments, **options)
 
     def configure(self, preset, *, examples=True):
         self.check_space(self.build_dir(preset))
@@ -308,6 +320,7 @@ class Runner:
                      f"logical CPUs={metrics['logical_cpus']}; `{self.run / 'compilation' / (report_name + '.json')}`")
         if preset == "shipping":
             self.py("shipping-binary", "tools/check_shipping.py", self.build_dir(preset), "--verify-binary")
+            self.project_script("courtyard-shipping", "shipping.py", "--build", self.build_dir(preset))
         if SYSTEM == "Windows":
             dependencies = subprocess.check_output(["ninja", "-C", self.build_dir(preset), "-t", "deps"],
                 env=self.env, text=True, encoding="utf-8", errors="replace")
@@ -326,8 +339,19 @@ class Runner:
                      f"{audio['max_voices']} active voices, allocations C++/SDL "
                      f"{audio['steady_cpp_allocations']}/{audio['steady_sdl_allocations']}, "
                      f"injected underruns {audio['injected_underruns']}; `{audio_path}`")
+        if preset == "shipping":
+            project = self.project(preset)
+            self.project_script("courtyard-package", "package.py", "--executable", project["host"],
+                "--scene", Path(project["assets"]) / "scenes/courtyard.json",
+                "--input", Path(project["assets"]) / "input/courtyard.json", window=True)
         if preset in ["iteration", "iteration-profiling"]:
-            lifecycle_path = self.build_dir(preset) / "audio-lifecycle.json"
+            project = self.project(preset)
+            lifecycle_path = self.run / ("courtyard-audio-lifecycle-" + preset + ".json")
+            self.call("courtyard-audio-lifecycle-" + preset,
+                [self.build_dir(preset) / "bin" / ("somnium_audio_lifecycle" + self.suffix),
+                 project["modules"], project["assets"], lifecycle_path,
+                 "scenes/courtyard.json", "input/courtyard.json"],
+                env=dict(self.env, SDL_AUDIO_DRIVER="dummy"))
             lifecycle = json.loads(lifecycle_path.read_text(encoding="utf-8"))
             if lifecycle["status"] != "validated":
                 raise RuntimeError("Audio lifecycle proof did not validate")
@@ -341,8 +365,8 @@ class Runner:
                          f"maximum {exchange['max_milliseconds']:.3f} ms, "
                          f"prefill {exchange['prefill_frames']} frames, "
                          f"{exchange['preserved_snapshots']} retained snapshots; `{lifecycle_path}`")
-            measurement = json.loads((self.build_dir(preset) /
-                "game/scenario-reports/snapshot-benchmark-report.json").read_text(encoding="utf-8"))["benchmark"]
+            measurement = json.loads((Path(project["reports"]) /
+                "scenarios/snapshot-benchmark-report.json").read_text(encoding="utf-8"))["benchmark"]
             self.summary(f"Snapshot {preset}: 200 samples, p95 {measurement['p95_ms']:.3f} ms, "
                          f"restore p95 {measurement['restore_p95_ms']:.3f} ms, "
                          f"16 retained states {measurement['retained_16_bytes']} bytes; "
@@ -421,9 +445,9 @@ class Runner:
             self.summary(f"UI {backend}: **{report['status']}** — `{output}`")
             output = self.run / ("game-ui-" + backend)
             self.py("game-ui-" + backend, "tools/gpu/run_game_ui.py", "--executable",
-                    self.build_dir(preset) / "bin" / ("somnium_game_ui_proof" + self.suffix),
-                    "--backend", backend, "--output", output, "--assets", ROOT / "assets",
-                    "--scenario", ROOT / "game/tests/composition.json", "--min-quads", "25", env=env, window=True)
+                    self.project(preset)["composition_host"],
+                    "--backend", backend, "--output", output, "--assets", self.project(preset)["assets"],
+                    "--scenario", ROOT / "examples/courtyard/tests/composition.json", "--min-quads", "25", env=env, window=True)
             self.summary(f"Real game UI {backend}: **validé** — zero steady C++ allocations; paired composition timings — `{output}`")
             output = self.run / ("skinning-" + backend)
             self.py("skinning-" + backend, "tools/gpu/run_skinning.py", "--executable",
@@ -460,15 +484,19 @@ class Runner:
             (output / "result.json").write_text(json.dumps({"status": "non validé", "reason": "Session 0/service; manual proof required"}), encoding="utf-8")
             self.summary("Presentation: **non validé** (service mode)")
             return
-        arguments = ["--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
-                     "--output", output, "--backend", backend]
+        arguments = ["--executable", self.project(preset)["host"],
+                     "--output", output, "--backend", backend, "--assets", self.project(preset)["assets"],
+                     "--scenario", ROOT / "examples/courtyard/tests/presentation/courtyard.json",
+                     "--scene", "scenes/courtyard.json", "--input", "input/courtyard.json"]
         try:
             self.py("capture-" + backend, "tools/presentation/capture.py", *arguments, env=self.gpu_environment(backend), window=True)
             if SYSTEM in ["Windows", "Linux"]:
                 self.py("animation-capture-" + backend, "tools/presentation/capture.py",
-                        "--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
+                        "--executable", self.project(preset)["host"],
                         "--output", self.run / ("animation-" + backend), "--backend", backend,
-                        "--scenario", ROOT / "tools/presentation/animation.json",
+                        "--scenario", ROOT / "examples/courtyard/tests/presentation/animation.json",
+                        "--assets", self.project(preset)["assets"], "--scene", "scenes/courtyard.json",
+                        "--input", "input/courtyard.json",
                         env=self.gpu_environment(backend), window=True)
                 self.title_captures(backend, preset)
         finally:
@@ -487,11 +515,11 @@ class Runner:
             self.summary("Title captures: **non validé** (session 0/service)")
             return
         output = self.run / ("title-" + preset + "-" + backend)
-        arguments = ["--executable", self.build_dir(preset) / "bin" / ("sandbox" + self.suffix),
+        arguments = ["--executable", self.project(preset)["host"],
                      "--output", output, "--backend", backend]
         arguments += ["--shipping"] if preset == "shipping" else ["--single-size"]
         arguments += ["--gpu-debug", "on" if preset in ["debug", "iteration"] else "off"]
-        self.py("title-" + preset + "-" + backend, "tools/presentation/title.py", *arguments,
+        self.project_script("title-" + preset + "-" + backend, "presentation/title.py", *arguments,
                 env=self.gpu_environment(backend), window=True)
         self.summary(f"Title {preset} {backend}: **validé** — engine capture after encoding — `{output}`")
 
@@ -504,8 +532,8 @@ class Runner:
                 {"status": "non validé", "reason": "Session 0/service; interactive proof required"}), encoding="utf-8")
             self.summary("Iteration captures: **non validé** (service mode)")
             return
-        self.py("iteration-" + backend, "tools/iteration/prove.py",
-                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+        self.project_script("iteration-" + backend, "iteration/prove.py",
+                "--executable", self.project("iteration")["host"],
                 "--backend", backend, "--output", output,
                 env=self.gpu_environment(backend), window=True)
         self.summary(f"Edition, atomic save, Stop and process restart {backend}: **validé** — {output}")
@@ -513,8 +541,8 @@ class Runner:
     def playable_authoring(self, backend=None):
         backend = backend or self.args.backend
         output = self.run / ("playable-authoring-" + backend)
-        self.py("playable-authoring-" + backend, "tools/iteration/author_playable.py",
-                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+        self.project_script("playable-authoring-" + backend, "iteration/author_playable.py",
+                "--executable", self.project("iteration")["host"],
                 "--backend", backend, "--output", output, "--verify",
                 env=self.gpu_environment(backend), window=True)
         self.summary(f"Playable level authored and saved by editor: **validated** {backend} — `{output}`")
@@ -522,8 +550,8 @@ class Runner:
     def playable_captures(self, backend=None):
         backend = backend or self.args.backend
         output = self.run / ("playable-shipping-" + backend)
-        self.py("playable-shipping-" + backend, "tools/presentation/playable.py",
-                "--executable", self.build_dir("shipping") / "bin" / ("sandbox" + self.suffix),
+        self.project_script("playable-shipping-" + backend, "presentation/playable.py",
+                "--executable", self.project("shipping")["host"],
                 "--backend", backend, "--output", output,
                 env=self.gpu_environment(backend), window=True)
         self.summary(f"Shipping default playable, keyboard/mouse + gamepad, 720p/1080p: **validated** {backend} — `{output}`")
@@ -594,6 +622,7 @@ class Runner:
         if SYSTEM in ["Windows", "Linux"]:
             self.project_spike()
             self.project_facade()
+            self.project_copy()
         self.call("sccache-statistics", ["sccache", "--show-stats"])
 
     def engine_only(self):
@@ -653,6 +682,22 @@ class Runner:
             raise RuntimeError("Public project facade proof was not validated")
         self.summary(f"Public project facade: create/build/test/open and IDE presets validated outside the engine; `{output}`")
 
+    def project_copy(self):
+        if self.args.operation == "project-copy":
+            self.doctor()
+            self.cache_server()
+            self.shader_toolchain()
+        self.check_space(self.build_dir("project-copy"))
+        output = self.run / "project-copy"
+        self.py("project-copy", "tools/projects/prove_copy.py", "--engine", ROOT,
+                "--project", ROOT / "examples/courtyard", "--work", self.build_dir("project-copy"),
+                "--output", output, "--cmake", self.cmake, "--shadercross", self.compiler,
+                "--compiler-launcher", "sccache", "--jobs", self.args.jobs)
+        result = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        if result["status"] != "validated":
+            raise RuntimeError("The copied courtyard did not pass its external CPU proof")
+        self.summary(f"Copied courtyard outside engine: iteration/shipping and all CPU tests validated; `{output}`")
+
     def audio_latency(self):
         if os.getenv("GITHUB_ACTIONS") == "true":
             raise RuntimeError("Real-device latency is a local explicit operation")
@@ -708,8 +753,8 @@ class Runner:
             self.summary("Gameplay presentation: **non validé** in session 0; interactive proof required")
             return
         output = self.run / ("gameplay-" + backend)
-        self.py("gameplay-" + backend, "tools/gameplay/prove_sandbox.py",
-                "--executable", self.build_dir("iteration") / "bin" / ("sandbox" + self.suffix),
+        self.project_script("gameplay-" + backend, "gameplay/prove.py",
+                "--executable", self.project("iteration")["host"],
                 "--backend", backend, "--output", output, env=self.gpu_environment(backend), window=True)
         self.summary(f"Gameplay exchange in one sandbox process: **validated** {backend} — `{output}`")
 
@@ -736,16 +781,18 @@ class Runner:
             self.call("tracy-tools-install", [self.cmake, "--install", tools_build])
         output = self.run / "gameplay-tracy"
         self.py("gameplay-tracy", "tools/gameplay/tracy_proof.py", "--capture", capture,
-                "--exporter", exporter, "--host", build / "bin" / ("somnium_courtyard_cpu" + self.suffix),
-                "--modules", build / "bin/modules", "--assets", ROOT / "assets",
-                "--products", build / "bin/assets", "--scenario", ROOT / "game/tests/tracy.json", "--output", output)
+                "--exporter", exporter, "--host", self.project("iteration-profiling")["cpu_host"],
+                "--modules", self.project("iteration-profiling")["modules"],
+                "--assets", self.project("iteration-profiling")["assets"],
+                "--products", self.project("iteration-profiling")["products"],
+                "--scenario", ROOT / "examples/courtyard/tests/tracy.json", "--output", output)
         self.summary(f"Tracy connected: both real game generations validated — `{output}`; "
                      "the engine module transaction test covers the 64-image capacity")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "engine-only", "project-spike", "project-facade", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
+    parser.add_argument("operation", choices=["doctor", "format", "compiler-cache", "shader-toolchain", "audio-latency", "configure", "build", "test", "tidy", "sanitizers", "gpu", "captures", "title-captures", "playable-authoring", "playable-captures", "iteration-proof", "shader-reload-proof", "gameplay-proof", "engine-only", "project-spike", "project-facade", "project-copy", "pipeline", "iteration-profiling", "checkpoint-validation", "cleanup"])
     parser.add_argument("--root", type=Path, default=Path(os.environ.get("SOMNIUM_CI_ROOT", "C:/SomniumCI" if SYSTEM == "Windows" else str(Path.home() / "somnium-ci"))))
     parser.add_argument("--run-id", default=os.getenv("GITHUB_RUN_ID", "local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:6]) + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1"))
     parser.add_argument("--preset", choices=PRESETS, default="debug")

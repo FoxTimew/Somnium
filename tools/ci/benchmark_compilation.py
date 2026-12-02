@@ -64,7 +64,7 @@ def main():
     # Mix template-heavy engine and consumer units. No synthetic busy loop.
     suffixes = ["engine/runtime/src/engine.cpp", "engine/scene/src/world.cpp",
                 "engine/scene/src/serialization.cpp", "engine/runtime/src/scene_rendering.cpp",
-                "game/src/sandbox_game.cpp", "game/src/codecs.cpp",
+                "examples/courtyard/src/sandbox_game.cpp", "examples/courtyard/src/codecs.cpp",
                 "engine/assets/src/model_loader.cpp", "engine/debug_ui/src/inspector.cpp"]
     entries = []
     for suffix in suffixes:

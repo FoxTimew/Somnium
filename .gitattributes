@@ -34,3 +34,12 @@ assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
 assets/fonts/noto/OFL.txt -whitespace
 templates/**/assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
 templates/**/assets/**/OFL.txt -whitespace
+examples/**/assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.bin filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
+examples/**/assets/**/OFL.txt -whitespace

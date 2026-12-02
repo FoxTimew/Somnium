@@ -138,8 +138,14 @@ function(somnium_add_project)
         target_sources(${host} PRIVATE "${engine}/tools/host/utf8.manifest")
     endif()
     if(WIN32 AND SOMNIUM_ENABLE_ITERATION)
+        # SDL is private to the whole-archive engine and absent from the host's
+        # transitive runtime-DLL list. An isolated project output needs it too.
+        set(runtime_dlls $<TARGET_RUNTIME_DLLS:${host}> $<TARGET_FILE:SDL3-shared>)
+        if(SOMNIUM_ENABLE_PROFILING)
+            list(APPEND runtime_dlls $<TARGET_FILE:TracyClient>)
+        endif()
         add_custom_command(TARGET ${host} POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            $<TARGET_RUNTIME_DLLS:${host}> "$<TARGET_FILE_DIR:${host}>" COMMAND_EXPAND_LISTS VERBATIM)
+            ${runtime_dlls} "$<TARGET_FILE_DIR:${host}>" COMMAND_EXPAND_LISTS VERBATIM)
     endif()
 
     include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/Resources.cmake")
@@ -247,7 +253,10 @@ function(somnium_add_project)
                 target_sources(${test} PRIVATE "${engine}/tools/host/utf8.manifest")
             endif()
             target_include_directories(${test} PRIVATE ${P_TEST_${index}_INCLUDES})
-            target_compile_definitions(${test} PRIVATE SOMNIUM_PROJECT_ROOT="${P_ROOT}")
+            target_compile_definitions(${test} PRIVATE SOMNIUM_PROJECT_ROOT="${P_ROOT}"
+                SOMNIUM_PROJECT_ASSETS="${P_ASSETS_ROOT}"
+                SOMNIUM_PROJECT_PRODUCTS="${P_RUNTIME_DIRECTORY}/assets")
+            add_dependencies(${test} ${host})
             target_link_libraries(${test} PRIVATE ${game} somnium::game_api doctest::doctest_with_main)
             somnium_configure_target(${test})
             target_compile_definitions(${test} PRIVATE DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS)
@@ -270,6 +279,31 @@ function(somnium_add_project)
         COMMAND "${Python3_EXECUTABLE}" "${tools}/check_api.py" "${manifest}" --engine "${engine}"
             --build "${CMAKE_BINARY_DIR}" --ninja "${CMAKE_MAKE_PROGRAM}"
         DEPENDS ${host} ${test_targets} VERBATIM)
+    set(cpu_host "")
+    set(composition_host "")
+    if(TARGET ${P_ID}_test_host)
+        set(cpu_host "$<TARGET_FILE:${P_ID}_test_host>")
+    endif()
+    if(TARGET ${P_ID}_composition_proof)
+        set(composition_host "$<TARGET_FILE:${P_ID}_composition_proof>")
+    endif()
     file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/somnium-project.json" CONTENT
-        "{\"schema\":1,\"manifest_sha256\":\"${P_MANIFEST_SHA}\",\"host\":\"$<TARGET_FILE:${host}>\",\"descriptor\":\"${descriptor}\",\"shader_watch\":\"${SOMNIUM_SHADER_WATCH_DIRECTORY}/$<CONFIG>\"}\n")
+        "{\"schema\":1,\"id\":\"${P_ID}\",\"manifest\":\"${manifest}\",\"manifest_sha256\":\"${P_MANIFEST_SHA}\",\"host\":\"$<TARGET_FILE:${host}>\",\"descriptor\":\"${descriptor}\",\"shader_watch\":\"${SOMNIUM_SHADER_WATCH_DIRECTORY}/$<CONFIG>\",\"assets\":\"${P_ASSETS_ROOT}\",\"products\":\"${P_RUNTIME_DIRECTORY}/assets\",\"modules\":\"${module_root}\",\"cpu_host\":\"${cpu_host}\",\"composition_host\":\"${composition_host}\",\"reports\":\"${CMAKE_CURRENT_BINARY_DIR}/test-reports\"}\n")
+    install(TARGETS ${host} RUNTIME DESTINATION bin)
+    if(SOMNIUM_DATA_MODE STREQUAL "COOKED")
+        install(DIRECTORY "${P_RUNTIME_DIRECTORY}/assets/" DESTINATION bin/assets)
+    endif()
+    # Engine integration runs require a window; project CPU tests remain window-free.
+    if(BUILD_TESTING AND CMAKE_SOURCE_DIR STREQUAL engine)
+        add_test(NAME somnium_audio_options COMMAND "${Python3_EXECUTABLE}"
+            "${engine}/tools/test_audio_options.py" "$<TARGET_FILE:${host}>")
+        add_test(NAME somnium_window_smoke COMMAND ${host} --mute --gain 0.25 --frames 12)
+        set_tests_properties(somnium_window_smoke PROPERTIES TIMEOUT 30 LABELS "window"
+            ENVIRONMENT "SDL_ASSERT=abort;SDL_LOGGING=*=verbose;SDL_AUDIO_DRIVER=dummy")
+        if(SOMNIUM_ENABLE_ITERATION)
+            add_test(NAME somnium_iteration_window_smoke COMMAND ${host} --mode edit --frames 12)
+            set_tests_properties(somnium_iteration_window_smoke PROPERTIES TIMEOUT 30 LABELS "window"
+                ENVIRONMENT "SDL_ASSERT=abort;SDL_LOGGING=*=verbose;SDL_AUDIO_DRIVER=dummy")
+        endif()
+    endif()
 endfunction()

@@ -75,6 +75,16 @@ for path in (root / "game").rglob("*"):
             errors.append(f"{path}: game depends on rendering implementation")
         if re.search(r"#include\s*[<\"]SDL|\bSDL_\w+|#include.*somnium/audio/", text):
             errors.append(f"{path}: game depends on native/audio output implementation")
+# Example code is a public consumer, including its CPU tests. No private headers
+# become public merely because the example lives in this checkout.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "projects"))
+from contract import ContractError, load_project
+from check_api import scan
+for manifest in (root / "examples").glob("*/project.json"):
+    try:
+        scan(load_project(manifest), root)
+    except (ContractError, OSError) as error:
+        errors.append(str(error))
 if errors:
     sys.exit("\n".join(errors))
 print("Architecture include boundaries: OK")

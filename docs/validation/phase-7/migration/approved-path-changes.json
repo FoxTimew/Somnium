@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "documentation": [
+    "assets/LICENSES.md",
+    "assets/README.md"
+  ],
+  "reviewed_text": {
+    "engine/renderer/tests/reference/provenance.json": {
+      "sha256": "f028d307ef3050cd65a7d88ef672b8fd53dfd7f58db07dbef860907fd47515ad",
+      "reason": "Reviewed path substitutions and five dependent SHA fields approved by the user; oracle unchanged (7d11945)."
+    },
+    "engine/renderer/tests/reference/ui/provenance.json": {
+      "sha256": "daa57ba0c6f7a1c5975b04bd5f80c7f671fd5bb5e09994914614f0c76fdccc62",
+      "reason": "Reviewed path substitutions and five dependent SHA fields approved by the user; oracle unchanged (7d11945)."
+    },
+    "engine/runtime/tests/reference/provenance.json": {
+      "sha256": "984d4a10df785e3965706031aeb7bbc86dd933fbb92eedee06ef29482358c1bd",
+      "reason": "Reviewed path substitutions and five dependent SHA fields approved by the user; oracle unchanged (7d11945)."
+    },
+    "tools/gpu/cube_reference.py": {
+      "sha256": "6fc4486ef98d7827b491c646e483c04f0481bd3c6b13431c23fd5fd6e515ff55",
+      "reason": "Reviewed path substitutions and five dependent SHA fields approved by the user; oracle unchanged (7d11945)."
+    },
+    "tools/gpu/scene_reference.py": {
+      "sha256": "14771d28d842b0ffb8683956e4af41bcceb61c40df721d9230ce4173f9b8b2af",
+      "reason": "Reviewed path substitutions and five dependent SHA fields approved by the user; oracle unchanged (7d11945)."
+    },
+    "tools/gpu/ui_reference.py": {
+      "sha256": "bd4fb43311774ac9b263bd1b18c7a7bd26844fc665eb0d54d3c60641fd9f4105",
+      "reason": "Reviewed path substitutions and five dependent SHA fields approved by the user; oracle unchanged (7d11945)."
+    },
+    "tools/assets/generate_sandbox.py": {
+      "sha256": "bc733a6b228683e081e8f50cffe71d51436ae548566b2da31a521f6b98ab0881",
+      "reason": "Reads the exact original embedded checker PNG from a project source instead of importing an engine encoder; generated models verified byte-for-byte."
+    }
+  }
+}

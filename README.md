@@ -5,7 +5,7 @@ Les résultats de rendu et les limites de l'environnement restent explicitement 
 # Somnium
 
 Moteur de jeu 3D C++20 pour Windows, Linux et macOS. Le moteur est le produit ;
-les jeux d'exemple servent à éprouver ses capacités. Le sandbox ouvre le titre
+les jeux d'exemple servent à éprouver ses capacités. L’hôte de la cour ouvre le titre
 d'un jeu : personnage animé, clé à ramasser, portes sur pivot et sortie à atteindre
 dans une scène JSON. Déplacement clavier/souris et manette, caméra troisième
 personne, simulation fixe à 60 Hz et rendu interpolé. L'inspecteur ImGui est
@@ -17,7 +17,9 @@ le [spike des deux fournisseurs CMake](docs/PROJECT_SPIKE.md), les propositions
 [projet et API](docs/adr/0017-projets-manifeste-interface.md) et
 [outils et export](docs/adr/0018-outils-export-projet.md), ainsi que le
 [plan de tests, déplacement de la cour et extensions](docs/PHASE_7_PLAN.md).
-Les outils de projet définitifs attendent la validation de ce point de contrôle.
+Les lots 1 et 2 sont autorisés : [manifeste et commandes publiques](docs/PROJECT_FORMAT.md).
+La cour est un projet sous [examples/courtyard](examples/courtyard/README.md) ;
+les lots export et preuve complète du second projet attendent le prochain accord.
 
 Les phases 0 à 6 sont validées. La clôture d’« Itération » retire son spike :
 les preuves intégrées au moteur remplacent désormais ce programme exploratoire.
@@ -29,7 +31,7 @@ Les spikes de phase 5 sont retirés à la clôture ; leurs preuves sont archivé
 et les tests intégrés les remplacent dans la CI.
 La phase 6 « Premier jouable » réunit l’[interface de jeu](docs/UI.md), les
 [contextes et services de partie](docs/GAME_SERVICES.md) et un niveau complet.
-Sans argument, le sandbox ouvre le titre : trouver la clé, ouvrir la porte
+Sans argument, l’hôte de la cour ouvre le titre : trouver la clé, ouvrir la porte
 verrouillée et atteindre la sortie. Pause, Recommencer, Rejouer, Titre et Quitter
 fonctionnent aussi en shipping. La [fiche de jeu](docs/PLAYTEST.md) décrit le
 contrôle humain de clôture, validé le 1 décembre 2026 avec casque et Xbox Wireless
@@ -104,15 +106,15 @@ Depuis la racine du dépôt, après le bootstrap :
 cmake --preset debug -DSOMNIUM_WARNINGS_AS_ERRORS=ON
 cmake --build --preset debug --parallel
 ctest --preset debug
-build/debug/bin/sandbox --frames 120
+build/debug/projects/courtyard/bin/somnium-host --frames 120
 ```
 
-Sous Windows, exécuter `sandbox.exe`. Avec LLVM-MinGW, ajouter au premier
+Sous Windows, ajouter `.exe` au nom de l’hôte. Avec LLVM-MinGW, ajouter au premier
 configure `-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++`.
 Sous Linux sans écran : `xvfb-run -a ctest --preset debug` ; les tests purement
 CPU se sélectionnent avec `ctest --preset debug -LE window`.
 
-Le moteur et ses fixtures se construisent aussi sans le jeu ni le sandbox :
+Le moteur et ses fixtures se construisent aussi sans le jeu ni l’hôte de la cour :
 
 ```sh
 cmake --preset iteration -B build/engine-only -DSOMNIUM_BUILD_EXAMPLES=OFF
@@ -127,7 +129,7 @@ Le moteur ne reçoit aucune racine d'assets source par définition de compilatio
 le lanceur fournit explicitement les racines de développement à `EngineConfig`.
 
 Le backend par défaut est D3D12 sous Windows, Vulkan sous Linux, Metal sous
-macOS. `sandbox --backend vulkan` permet une sélection explicite ; aucune
+macOS. `somnium-host --backend vulkan` permet une sélection explicite ; aucune
 substitution silencieuse. Sans `--frames`, la croix ferme la fenêtre.
 Le mode borné ferme après acquisition d'une frame et vérifie sa soumission.
 `--gain 0.5` règle le gain général, `--mute` coupe le son. Le panneau
@@ -141,8 +143,8 @@ la boucle, avec deux frames en vol et aucun délai artificiel. Le pied de l’ov
 affiche le mode SDL réellement configuré ; il ne déduit pas la cadence physique
 de l’écran du temps CPU affiché.
 
-Le sandbox charge par défaut `assets/scenes/playable.json`, ses modèles originaux CC0
-([licences](assets/LICENSES.md)) et `assets/input/playable.json`.
+L’hôte de la cour charge par défaut `examples/courtyard/assets/scenes/playable.json`, ses modèles originaux CC0
+([licences](examples/courtyard/assets/LICENSES.md)) et `examples/courtyard/assets/input/playable.json`.
 Le personnage `courtyard-animated.glb` a sept articulations et deux clips LINEAR.
 Le jeu résout les clips glTF `idle`/`walk` par nom au démarrage, puis choisit
 repos/marche selon le déplacement après collision. Fondu (0,2 s par défaut),
@@ -151,8 +153,8 @@ vitesse de référence du cycle et vitesse de rotation sont éditables dans Char
 Le jeu démarre sans argument, dans tous les presets :
 
 ```sh
-build/debug/bin/sandbox
-build/shipping/bin/sandbox
+build/debug/projects/courtyard/bin/somnium-host
+build/shipping/projects/courtyard/bin/Somnium
 ```
 
 Entrée ou bouton sud confirme un menu ; clic gauche également. Flèches haut/bas
@@ -185,10 +187,10 @@ Les entrées captées par l’inspecteur ne commandent pas le personnage.
 cmake --preset iteration
 cmake --build --preset iteration --parallel
 ctest --preset iteration
-build/iteration/bin/sandbox --mode edit
+build/iteration/projects/courtyard/bin/somnium-host --mode edit
 ```
 
-Sans `--mode edit`, le sandbox démarre en Jeu. **Stop** restaure l’instantané
+Sans `--mode edit`, l’hôte de la cour démarre en Jeu. **Stop** restaure l’instantané
 d’édition ; **Play** redémarre au tick courant. La caméra d’outil ne fait pas partie
 de la scène : bouton droit + souris, W/A/S/D, Q/E vertical et molette.
 `iteration-profiling` ajoute Tracy ; sa CI est manuelle et requise aux jalons.
@@ -213,9 +215,9 @@ et de restauration est mesuré par action explicite, jamais par frame.
 Rejouer les mêmes événements sans injection dans le système :
 
 ```sh
-build/debug/bin/sandbox --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json
-build/debug/bin/sandbox --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345
-build/debug/bin/sandbox --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345 --capture-output /tmp/door
+build/debug/projects/courtyard/bin/somnium-host --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json
+build/debug/projects/courtyard/bin/somnium-host --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345
+build/debug/projects/courtyard/bin/somnium-host --backend vulkan --scene scenes/courtyard.json --input input/courtyard.json --replay replays/courtyard.json --capture-step 345 --capture-output /tmp/door
 ```
 
 Le second mode fige la pose après 345 pas, la présente trois secondes puis ferme.
@@ -231,7 +233,7 @@ source n’est copié dans le build. Shipping utilise COOKED : **une seule racin
 provoque un diagnostic, jamais un modèle factice.
 
 En shipping seulement, le build et `cmake --install build/shipping --prefix <dossier>`
-placent les fichiers explicitement listés dans `assets/playable_manifest.json`
+placent les fichiers explicitement listés dans `examples/courtyard/assets/playable_manifest.json`
 sous `bin/assets/`, avec les shaders et les polices produits hors ligne. Le binaire
 construit comme celui installé démarre ainsi sans argument et sans accès au dépôt.
 Il s’agit d’une copie à l’identique du niveau, sans conversion ni cuiseur et sans
@@ -248,7 +250,7 @@ Ce staging de test ne remplace pas le cuiseur, ni le `.metallib` requis pour shi
 Pour capturer le parcours complet shipping (clavier/souris 720p, manette 1080p) :
 
 ```sh
-python tools/presentation/playable.py --executable build/shipping/bin/sandbox --backend vulkan --output .cache/playable-shipping
+python tools/projects/proof_script.py examples/courtyard/tests/presentation/playable.py --executable build/shipping/projects/courtyard/bin/Somnium --backend vulkan --output .cache/playable-shipping
 ```
 
 L’outil utilise les assets du build shipping, ajoute seulement les rejeux de preuve,
@@ -324,7 +326,7 @@ animation et codecs restent présents en shipping.
 
 Le [test cube de phase 2](docs/CUBE_VALIDATION.md) rend le même glTF normal puis
 miroir X sur les trois backends. Sa référence analytique est distincte de D5 ;
-l’ambiant y reste nul, référence et provenance inchangées. Le sandbox ajoute un
+l’ambiant y reste nul, référence et provenance inchangées. L’hôte de la cour ajoute un
 ambiant de 0,15 dans une variante shader et utilise SDR_LINEAR : un seul encodage
 sRGB à la sortie. Les tests input/caméra sont entièrement CPU.
 
@@ -384,10 +386,10 @@ Annuler/Rétablir, le rechargement des shaders et le module de gameplay intégr�
 
 ```sh
 # Terminal 1
-build/iteration/bin/sandbox --watch-shaders on --watch-gameplay on
+build/iteration/projects/courtyard/bin/somnium-host --watch-shaders on --watch-gameplay on
 # Terminal 2
 python tools/shaders/watch.py --build build/iteration --config Debug
-# Terminal 3, après modification du C++ de game/
+# Terminal 3, après modification du C++ de examples/courtyard/
 cmake --build --preset iteration --target somnium_game_module_publication --parallel 2
 ```
 

@@ -366,6 +366,7 @@ class InfrastructureTests(unittest.TestCase):
         runner.playable_captures = Mock()
         runner.project_spike = Mock()
         runner.project_facade = Mock()
+        runner.project_copy = Mock()
         runner.engine_only = Mock()
         runner.iteration_profiling = lambda: self.fail("Profiling iteration must be manual")
         with patch.object(run, "SYSTEM", "Windows"):
@@ -385,6 +386,7 @@ class InfrastructureTests(unittest.TestCase):
         self.assertNotIn("iteration-profiling", presets)
         runner.project_spike.assert_called_once_with()
         runner.project_facade.assert_called_once_with()
+        runner.project_copy.assert_called_once_with()
         runner.engine_only.assert_called_once_with()
         self.assertFalse(hasattr(run.Runner, "content_spikes"))
         self.assertFalse(hasattr(run.Runner, "ui_spike"))
@@ -398,7 +400,7 @@ class InfrastructureTests(unittest.TestCase):
         for name in ["doctor", "format", "cache_server", "compiler_cache", "shader_toolchain",
                      "configure", "build", "test", "gpu", "call", "summary", "captures",
                      "iteration_proof", "shader_reload_proof", "gameplay_proof", "title_captures",
-                     "playable_authoring", "playable_captures", "tidy", "sanitizers", "project_spike", "project_facade", "engine_only"]:
+                     "playable_authoring", "playable_captures", "tidy", "sanitizers", "project_spike", "project_facade", "project_copy", "engine_only"]:
             setattr(runner, name, Mock())
         with patch.object(run, "SYSTEM", "Linux"):
             runner.pipeline()
@@ -410,6 +412,7 @@ class InfrastructureTests(unittest.TestCase):
         runner.playable_captures.assert_called_once_with("vulkan")
         runner.project_spike.assert_called_once_with()
         runner.project_facade.assert_called_once_with()
+        runner.project_copy.assert_called_once_with()
         runner.engine_only.assert_called_once_with()
 
     def test_checkpoint_retains_static_and_shared_profiling_and_complete_tidy(self):

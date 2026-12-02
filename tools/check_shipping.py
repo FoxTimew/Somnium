@@ -30,7 +30,7 @@ def validate(targets, commands, cache):
     for command in commands:
         source = command["file"].replace("\\", "/").lower()
         flags = command.get("command", " ".join(command.get("arguments", [])))
-        if "SOMNIUM_DEVELOPMENT_ASSETS" in flags:
+        if any(name in flags for name in ("SOMNIUM_DEVELOPMENT_ASSETS", "SOMNIUM_PROJECT_DEVELOPMENT")):
             raise ValueError("Shipping contains the development source root")
         for name in (*ITERATION_OPTIONS, "SOMNIUM_ENABLE_PROFILING"):
             if re.search(r"(?:-D|/D)\s*" + name + r"(?:\b|=)", flags):
@@ -67,16 +67,17 @@ def validate_audio(commands, binary=None, installed=None):
         raise ValueError("Shipping installs an audio diagnostic executable")
 
 
-def validate_fonts(commands, installed=None):
+def validate_fonts(commands, installed=None, fonts=()):
     sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
     for source in ["engine/assets/src/font.cpp", "engine/assets/src/font_loader.cpp"]:
         if not any(path.endswith(source) for path in sources):
             raise ValueError(f"Shipping omits required font source: {source}")
     if installed is not None:
         expected = ["font.json", "OFL.txt", *[f"atlas-{scale}.r8" for scale in range(1, 5)]]
-        for product in expected:
-            if f"bin/assets/fonts/noto/{product}" not in installed:
-                raise ValueError(f"Shipping omits a baked font product: {product}")
+        for font in fonts:
+            for product in expected:
+                if f"bin/assets/fonts/{font}/{product}" not in installed:
+                    raise ValueError(f"Shipping omits a baked font product: {font}/{product}")
         if any(path.lower().endswith((".ttf", ".otf")) or "somnium_font_bake" in path for path in installed):
             raise ValueError("Shipping installs a font source or rasterizer")
 
@@ -84,36 +85,31 @@ def validate_fonts(commands, installed=None):
 def validate_ui(commands, installed=None, binary=None):
     sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
     for source in ["engine/ui/src/context.cpp", "engine/ui/src/layout.cpp", "engine/ui/src/interaction.cpp",
-                   "engine/renderer/src/ui_renderer.cpp", "engine/runtime/src/ui_rendering.cpp",
-                   "game/src/interface.cpp", "game/src/interface_codec.cpp"]:
+                   "engine/renderer/src/ui_renderer.cpp", "engine/runtime/src/ui_rendering.cpp"]:
         if not any(path.endswith(source) for path in sources):
             raise ValueError(f"Shipping omits required game UI source: {source}")
     if installed is not None:
         for manifest in ["uiVertex.vsMain.vert.json", "uiFragment.psMain.frag.json"]:
             if f"bin/assets/shaders/{manifest}" not in installed:
                 raise ValueError(f"Shipping omits a game UI shader: {manifest}")
-    if binary is not None:
-        for marker in [b"game.GameSession", b"Explorez la cour"]:
-            if marker not in binary:
-                raise ValueError("Shipping binary omits the real game interface or its codec")
 
 
 def validate_playable(commands, installed=None, binary=None):
     sources = {entry["file"].replace("\\", "/").lower() for entry in commands}
-    for source in ["engine/runtime/src/play_session.cpp", "engine/runtime/src/game_commands.cpp",
-                   "game/src/objectives.cpp", "game/src/objective_codecs.cpp", "game/src/sound_cue.cpp"]:
+    for source in ["engine/runtime/src/play_session.cpp", "engine/runtime/src/game_commands.cpp"]:
         if not any(path.endswith(source) for path in sources):
             raise ValueError(f"Shipping omits a required playable source: {source}")
-    if binary is not None:
-        for marker in [b"game.KeyPickup", b"game.LockedDoor", b"game.ExitTrigger",
-                       b"scenes/playable.json", b"input/playable.json"]:
-            if marker not in binary:
-                raise ValueError(f"Shipping omits a playable codec or default: {marker!r}")
-    if installed is not None:
-        manifest = Path(__file__).resolve().parents[1] / "assets/playable_manifest.json"
-        for name in json.loads(manifest.read_text(encoding="utf-8"))["files"]:
-            if "bin/assets/" + name not in installed:
-                raise ValueError(f"Shipping omits required level data: {name}")
+
+
+def validate_project(project, descriptor, installed):
+    for name in ("scene", "input"):
+        if descriptor[name] != project[name]:
+            raise ValueError(f"Shipping project default differs from manifest: {name}")
+    if descriptor["data_roots"] or descriptor["source_root"] or descriptor["module_root"]:
+        raise ValueError("Shipping project descriptor contains a development root")
+    for name in project["export"]["assets"]:
+        if "bin/assets/" + name not in installed:
+            raise ValueError(f"Shipping omits declared level data: {name}")
 
 
 def main():
@@ -136,8 +132,9 @@ def main():
     except ValueError as error:
         raise SystemExit(str(error)) from error
     if args.verify_binary:
-        suffix = ".exe" if platform.system() == "Windows" else ""
-        binary = args.build / "bin" / ("sandbox" + suffix)
+        metadata = json.loads((args.build / "somnium-project.json").read_text(encoding="utf-8"))
+        project = json.loads(Path(metadata["manifest"]).read_text(encoding="utf-8"))
+        binary = Path(metadata["host"])
         if platform.system() == "Windows":
             command = ["dumpbin", "/DEPENDENTS", str(binary)]
         elif platform.system() == "Darwin":
@@ -158,9 +155,11 @@ def main():
                            for path in installation.rglob("*") if path.is_file())
             validate_animation(commands, binary.read_bytes(), files)
             validate_audio(commands, binary.read_bytes(), files)
-            validate_fonts(commands, files)
+            validate_fonts(commands, files, [font["id"] for font in project["fonts"]])
             validate_ui(commands, files, binary.read_bytes())
-            validate_playable(commands, files, binary.read_bytes())
+            validate_playable(commands)
+            descriptor = json.loads((installation / "bin/assets/project.json").read_text(encoding="utf-8"))
+            validate_project(project, descriptor, files)
             for path in files:
                 if forbidden.search(Path(path).name):
                     raise SystemExit(f"Shipping installs a development binary: {path}")

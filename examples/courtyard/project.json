@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "courtyard",
+  "name": "Somnium",
+  "executable": "Somnium",
+  "version": "0.1.0",
+  "assets_root": "assets",
+  "scene": "scenes/playable.json",
+  "input": "input/playable.json",
+  "module": {
+    "sources": [
+      "src/codecs.cpp",
+      "src/collision.cpp",
+      "src/interface.cpp",
+      "src/interface_codec.cpp",
+      "src/objective_codecs.cpp",
+      "src/objectives.cpp",
+      "src/orbit_camera.cpp",
+      "src/sandbox_game.cpp",
+      "src/sound_cue.cpp"
+    ],
+    "include_dirs": [
+      "include"
+    ],
+    "entry": "src/project_entry.cpp",
+    "test_variants": [
+      {
+        "name": "v2",
+        "source_definitions": {
+          "COURTYARD_TEST_LAYOUT_V2": 1
+        },
+        "entry_definitions": {
+          "COURTYARD_TEST_PROOF": 1
+        }
+      },
+      {
+        "name": "bad_start",
+        "source_definitions": {
+          "COURTYARD_TEST_LAYOUT_V2": 1
+        },
+        "entry_definitions": {
+          "COURTYARD_TEST_PROOF": 2
+        }
+      },
+      {
+        "name": "bad_codec",
+        "source_definitions": {
+          "COURTYARD_TEST_LAYOUT_V2": 1
+        },
+        "entry_definitions": {
+          "COURTYARD_TEST_PROOF": 3
+        }
+      },
+      {
+        "name": "bad_asset",
+        "source_definitions": {
+          "COURTYARD_TEST_LAYOUT_V2": 1
+        },
+        "entry_definitions": {
+          "COURTYARD_TEST_PROOF": 4
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "game",
+      "sources": [
+        "tests/audio_gameplay_tests.cpp",
+        "tests/gameplay_tests.cpp",
+        "tests/interface_tests.cpp",
+        "tests/orbit_camera_tests.cpp",
+        "tests/playable_tests.cpp",
+        "tests/scene_codec_tests.cpp"
+      ]
+    },
+    {
+      "name": "scenarios",
+      "script": "tests/scenarios.py"
+    },
+    {
+      "name": "sources",
+      "script": "tests/sources.py"
+    }
+  ],
+  "fonts": [
+    {
+      "id": "noto",
+      "source": "assets/fonts/noto/NotoSans-Regular.ttf",
+      "charset": "assets/fonts/noto/charset.json",
+      "license": "assets/fonts/noto/OFL.txt"
+    }
+  ],
+  "shaders": [],
+  "export": {
+    "assets": [
+      "LICENSES.md",
+      "audio/courtyard-ambience.wav",
+      "audio/courtyard-door.wav",
+      "audio/courtyard-step.wav",
+      "audio/key-pickup.wav",
+      "audio/ui-confirm.wav",
+      "audio/ui-navigate.wav",
+      "audio/ui-refuse.wav",
+      "input/playable.json",
+      "models/courtyard-animated.glb",
+      "models/courtyard-door.glb",
+      "models/courtyard-ground.glb",
+      "models/courtyard-wall.glb",
+      "models/playable-exit.glb",
+      "models/playable-key.glb",
+      "scenes/playable.json"
+    ]
+  }
+}

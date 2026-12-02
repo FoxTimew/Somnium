@@ -3,42 +3,42 @@
 import unittest
 import json
 from pathlib import Path
-from check_shipping import validate, validate_animation, validate_audio, validate_fonts, validate_ui, validate_playable
+from check_shipping import validate, validate_animation, validate_audio, validate_fonts, validate_ui, validate_playable, validate_project
 
 
 class ShippingTests(unittest.TestCase):
     cache = "SOMNIUM_DATA_MODE:STRING=COOKED\nSOMNIUM_ENABLE_DEBUG_UI:BOOL=OFF\n"
 
-    def test_playable_services_defaults_codecs_and_level_data_are_required(self):
+    def test_playable_services_and_manifest_defaults_are_required(self):
         commands = [{"file": "/repo/" + name} for name in [
-            "engine/runtime/src/play_session.cpp", "engine/runtime/src/game_commands.cpp",
-            "game/src/objectives.cpp", "game/src/objective_codecs.cpp", "game/src/sound_cue.cpp"]]
-        markers = [b"game.KeyPickup", b"game.LockedDoor", b"game.ExitTrigger",
-                   b"scenes/playable.json", b"input/playable.json"]
-        manifest = Path(__file__).resolve().parents[1] / "assets/playable_manifest.json"
-        installed = ["bin/assets/" + name for name in json.loads(manifest.read_text(encoding="utf-8"))["files"]]
-        validate_playable(commands, installed, b" ".join(markers))
+            "engine/runtime/src/play_session.cpp", "engine/runtime/src/game_commands.cpp"]]
+        project = dict(scene="scenes/start.json", input="input/game.json",
+                       export={"assets": ["scenes/start.json", "input/game.json", "models/beacon.glb"]})
+        descriptor = dict(scene=project["scene"], input=project["input"],
+                          data_roots=[], source_root="", module_root="")
+        installed = ["bin/assets/" + name for name in project["export"]["assets"]]
+        validate_playable(commands)
+        validate_project(project, descriptor, installed)
         for index in range(len(commands)):
             with self.assertRaisesRegex(ValueError, "source"):
                 validate_playable(commands[:index] + commands[index + 1:])
         for index in range(len(installed)):
             with self.assertRaisesRegex(ValueError, "level data"):
-                validate_playable(commands, installed[:index] + installed[index + 1:])
-        for marker in markers:
-            with self.assertRaisesRegex(ValueError, "codec or default"):
-                validate_playable(commands, binary=b" ".join(markers).replace(marker, b""))
+                validate_project(project, descriptor, installed[:index] + installed[index + 1:])
+        for field in ["scene", "input"]:
+            with self.assertRaisesRegex(ValueError, "default"):
+                validate_project(project, dict(descriptor, **{field: "wrong"}), installed)
+        for field in ["data_roots", "source_root", "module_root"]:
+            with self.assertRaisesRegex(ValueError, "development root"):
+                validate_project(project, dict(descriptor, **{field: "wrong"}), installed)
 
     def test_game_ui_is_required_independently_of_debug_ui(self):
         commands = [{"file": "/repo/" + name} for name in ["engine/ui/src/context.cpp",
             "engine/ui/src/layout.cpp", "engine/ui/src/interaction.cpp", "engine/renderer/src/ui_renderer.cpp",
-            "engine/runtime/src/ui_rendering.cpp", "game/src/interface.cpp", "game/src/interface_codec.cpp"]]
+            "engine/runtime/src/ui_rendering.cpp"]]
         products = ["bin/assets/shaders/" + name for name in ["uiVertex.vsMain.vert.json", "uiFragment.psMain.frag.json"]]
         validate("somnium_ui: phony", commands, self.cache)
         validate_ui(commands, products)
-        validate_ui(commands, products, b"game.GameSession Explorez la cour")
-        for marker in [b"game.GameSession", b"Explorez la cour"]:
-            with self.assertRaisesRegex(ValueError, "binary"):
-                validate_ui(commands, products, marker)
         for index in range(len(commands)):
             with self.assertRaisesRegex(ValueError, "source"):
                 validate_ui(commands[:index] + commands[index + 1:])
@@ -48,17 +48,17 @@ class ShippingTests(unittest.TestCase):
 
     def test_fonts_ship_as_products_without_rasterizer_or_ttf(self):
         commands = [{"file": "/repo/engine/assets/src/" + name} for name in ["font.cpp", "font_loader.cpp"]]
-        products = ["bin/assets/fonts/noto/" + name for name in
+        products = ["bin/assets/fonts/sample/" + name for name in
                     ["font.json", "OFL.txt", "atlas-1.r8", "atlas-2.r8", "atlas-3.r8", "atlas-4.r8"]]
-        validate_fonts(commands, products)
+        validate_fonts(commands, products, ["sample"])
         for removed in range(len(products)):
             with self.assertRaisesRegex(ValueError, "product"):
-                validate_fonts(commands, products[:removed] + products[removed + 1:])
+                validate_fonts(commands, products[:removed] + products[removed + 1:], ["sample"])
         with self.assertRaisesRegex(ValueError, "source"):
             validate_fonts(commands[:1])
         for forbidden in ["bin/assets/fonts/Noto.ttf", "bin/assets/other.OTF", "bin/somnium_font_bake.exe"]:
             with self.assertRaisesRegex(ValueError, "rasterizer"):
-                validate_fonts(commands, products + [forbidden])
+                validate_fonts(commands, products + [forbidden], ["sample"])
 
     def test_audio_is_required_without_its_diagnostics(self):
         commands = [{"file": "/repo/" + path} for path in [

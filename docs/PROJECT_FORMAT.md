@@ -172,3 +172,29 @@ ASCII, DXC prétraite les includes puis shadercross
 produit les trois formats. Le depfile DXC reste calculé sur la source originale
 et tous ses includes ; le chemin à un seul include des preuves acquises reste
 inchangé. Une signature différente bloque la publication avec « Restart required ».
+
+## Projet cour et scripts de preuve
+
+La cour et ses données vivent sous `examples/courtyard`. Son CMake n’appelle que
+`find_package(Somnium CONFIG REQUIRED)` et `somnium_add_project(MANIFEST ...)`.
+Le build racine ajoute cet exemple par la même façade ;
+`SOMNIUM_BUILD_EXAMPLES=OFF` l’exclut entièrement. Ses noms sérialisés `game.*`
+et ceux des mappings restent inchangés malgré le namespace C++ `somnium::courtyard`.
+La copie hors dépôt exige `upgrade` avant build/test : aucun chemin relatif
+vers le moteur n’est conservé dans le projet.
+
+`<build>/somnium-project.json` expose les chemins locaux de l’hôte, des produits,
+du module, des rapports CPU et du manifeste. Les scripts CI les lisent sans
+reconstituer l’arborescence des exécutables. Le build du dépôt isole chaque sortie
+sous `projects/<id>/bin` ; un build externe emploie son propre `bin`. Ces métadonnées
+ne sont pas versionnées et ne constituent pas un manifeste d’export.
+
+Les scripts Python de preuve appartenant à un projet peuvent utiliser
+`proof_support` lorsqu’ils sont lancés par
+`python <moteur>/tools/projects/proof_script.py <script-du-projet> <arguments>`.
+Cette API d’outil expose `convert_frame`, `check_ui`, `read_png`, `write_png`,
+`native_validation_error` et `replace` (publication atomique). Elle réutilise
+les vérificateurs du moteur, sans les copier dans le projet. Les attentes de
+comportement, scènes et sondes propres à la cour restent dans ses tests.
+Les scripts CPU déclarés par le manifeste reçoivent `--host`, `--assets`,
+`--products`, `--output`, `--iteration` et, en iteration, `--modules`.
