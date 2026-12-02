@@ -71,7 +71,8 @@ if(BUILD_TESTING)
         target_compile_definitions(somnium_audio_lifecycle PRIVATE SOMNIUM_AUDIO_LIFECYCLE_BUILD="$<CONFIG>")
         somnium_configure_target(somnium_audio_lifecycle)
         set(fixture_variant 0)
-        foreach(variant game v2 bad_start)
+        set(fixture_publications)
+        foreach(variant game v2 bad_start bad_codec bad_asset bad_abi)
             set(module somnium_fixture_module_${variant})
             add_library(${module} MODULE "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/testing/game_module_fixture.cpp")
             target_link_libraries(${module} PRIVATE somnium::runtime)
@@ -91,8 +92,25 @@ if(BUILD_TESTING)
                     --output "${CMAKE_BINARY_DIR}/bin/fixture-modules/${variant}.json"
                 DEPENDS ${module} VERBATIM)
             add_dependencies(somnium_audio_lifecycle ${module}_publication)
+            list(APPEND fixture_publications ${module}_publication)
             math(EXPR fixture_variant "${fixture_variant} + 1")
         endforeach()
+        add_library(somnium_fixture_missing_symbol MODULE tests/missing_module_symbol.cpp)
+        somnium_configure_target(somnium_fixture_missing_symbol)
+        add_custom_target(somnium_fixture_missing_symbol_publication ALL
+            COMMAND "${Python3_EXECUTABLE}" "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/gameplay/publish.py"
+                --binary "$<TARGET_FILE:somnium_fixture_missing_symbol>"
+                --output "${CMAKE_BINARY_DIR}/bin/fixture-modules/missing_symbol.json"
+            DEPENDS somnium_fixture_missing_symbol VERBATIM)
+        add_executable(somnium_module_fixture_tests tests/module_reload.cpp)
+        target_link_libraries(somnium_module_fixture_tests PRIVATE somnium::runtime somnium::platform)
+        somnium_configure_target(somnium_module_fixture_tests)
+        add_dependencies(somnium_module_fixture_tests ${fixture_publications}
+            somnium_fixture_missing_symbol_publication)
+        add_test(NAME somnium_module_fixture_tests COMMAND somnium_module_fixture_tests
+            "${CMAKE_BINARY_DIR}/bin/fixture-modules" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/module"
+            "${CMAKE_BINARY_DIR}/module-fixture-proof.json")
+        set_tests_properties(somnium_module_fixture_tests PROPERTIES TIMEOUT 120)
         add_test(NAME somnium_audio_fixture_lifecycle COMMAND somnium_audio_lifecycle
             "${CMAKE_BINARY_DIR}/bin/fixture-modules" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/module"
             "${CMAKE_BINARY_DIR}/audio-fixture-lifecycle.json" scene.json input.json)

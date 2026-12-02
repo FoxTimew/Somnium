@@ -2,6 +2,8 @@
 // Distinct generation namespaces/layouts force real storage reconstruction at exchange.
 #include <array>
 #include <cstring>
+#include <entt/signal/sigh.hpp>
+#include <somnium/core/assert.hpp>
 #include <somnium/runtime/game_module.hpp>
 #include <somnium/runtime/module_abi.hpp>
 
@@ -12,6 +14,13 @@ struct Counter {
 #endif
     std::uint32_t value = 0;
     bool running = false;
+};
+struct Audit {
+    entt::scoped_connection signal;
+    unsigned updates = 0;
+    void changed(entt::registry&, entt::entity) {
+        ++updates;
+    }
 };
 Result<entt::entity> counter(const scene::World& world) {
     auto entity = world.find("counter");
@@ -28,6 +37,11 @@ class Game final : public Gameplay {
         if (!entity)
             return tl::unexpected(entity.error());
         world.registry().get<Counter>(*entity).running = true;
+        auto& registry = world.registry();
+        SOMNIUM_VERIFY(!registry.ctx().contains<Audit>());
+        auto& audit = registry.ctx().emplace<Audit>();
+        audit.signal = registry.on_update<Transform>().connect<&Audit::changed>(audit);
+        SOMNIUM_VERIFY(registry.group<Counter>(entt::get<Transform>).size() == 1);
 #if SOMNIUM_FIXTURE_VARIANT == 2
         ++world.registry().get<Counter>(*entity).value;
         return tl::unexpected(
@@ -62,7 +76,13 @@ class Game final : public Gameplay {
         auto& value = world.registry().get<Counter>(*entity);
         if (!value.running || update.seconds <= 0)
             return tl::unexpected(Error{ErrorCode::InvalidState, "Fixture counter is stopped"});
-        ++value.value;
+        auto& registry = world.registry();
+        SOMNIUM_VERIFY(registry.ctx().contains<Audit>());
+        SOMNIUM_VERIFY(registry.group_if_exists<Counter>(entt::get<Transform>).size() == 1);
+        const auto before = registry.ctx().get<Audit>().updates;
+        registry.patch<Transform>(*entity);
+        SOMNIUM_VERIFY(registry.ctx().get<Audit>().updates == before + 1);
+        value.value += SOMNIUM_FIXTURE_VARIANT == 0 ? 1 : 2;
         return {};
     }
     Result<void> emitInterface(const scene::World& world, ui::Context& context) const override {
@@ -103,11 +123,25 @@ Result<Gameplay*> create(ModuleRegistration& registration) {
         state.running = *running;
         return {};
     };
+#if SOMNIUM_FIXTURE_VARIANT == 3 || SOMNIUM_FIXTURE_VARIANT == 4
+    codec.deserialize = [](scene::World&, entt::entity, const scene::Json&,
+                           scene::DeserializeContext& context) -> Result<void> {
+#if SOMNIUM_FIXTURE_VARIANT == 4
+        auto missing = context.requestModel("missing-module-proof.glb");
+        if (!missing)
+            return tl::unexpected(missing.error());
+#else
+        (void)context;
+#endif
+        return tl::unexpected(Error{ErrorCode::InvalidArgument, "Fixture codec rejected"});
+    };
+#endif
     auto added = registration.codecs.add(std::move(codec));
     if (!added)
         return tl::unexpected(added.error());
     registration.storages.push_back(
         {"fixture.Counter", entt::type_hash<Counter>::value(), sizeof(Counter), alignof(Counter)});
+    registration.detach = [](scene::World& world) { world.registry().ctx().erase<Audit>(); };
     return new Game;
 }
 void destroy(Gameplay* game) {
@@ -124,8 +158,9 @@ extern "C" SOMNIUM_FIXTURE_EXPORT bool somniumGameQuery(std::uint32_t version, s
                                                         const char* fingerprint,
                                                         somnium::runtime::GameModuleApi* output) {
     using namespace somnium::runtime;
-    if (version != kGameModuleVersion || apiSize != sizeof(GameModuleApi) || !fingerprint ||
-        !output || std::strcmp(fingerprint, compiledModuleAbi().c_str()) != 0)
+    if (version != kGameModuleVersion + static_cast<std::uint32_t>(SOMNIUM_FIXTURE_VARIANT == 5) ||
+        apiSize != sizeof(GameModuleApi) || !fingerprint || !output ||
+        std::strcmp(fingerprint, compiledModuleAbi().c_str()) != 0)
         return false;
     *output = {fixture::SOMNIUM_FIXTURE_GENERATION::create,
                fixture::SOMNIUM_FIXTURE_GENERATION::destroy};
