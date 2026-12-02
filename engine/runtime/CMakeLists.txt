@@ -60,6 +60,9 @@ if(BUILD_TESTING)
     add_test(NAME somnium_skinning_reference_tests COMMAND "${Python3_EXECUTABLE}"
         "${SOMNIUM_ENGINE_SOURCE_DIR}/tools/gpu/skinning_reference.py" --verify)
     if(SOMNIUM_ENABLE_ITERATION)
+        somnium_add_test(somnium_editor_mechanism_tests tests/editor_tests.cpp runtime)
+        target_include_directories(somnium_editor_mechanism_tests PRIVATE src)
+        target_link_libraries(somnium_editor_mechanism_tests PRIVATE somnium::platform)
         add_executable(somnium_audio_lifecycle tests/audio_lifecycle.cpp
             "${SOMNIUM_ENGINE_SOURCE_DIR}/engine/audio/tests/audio_observer.cpp")
         target_include_directories(somnium_audio_lifecycle PRIVATE src
