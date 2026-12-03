@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import contract
+from prove_copy import prepare_copy
 import somnium
 from test_contract import fixture, write
 
@@ -92,6 +93,55 @@ class CommandTests(unittest.TestCase):
         with patch.object(somnium.subprocess, 'run') as run:
             somnium.invoke(command, self.project_root)
         run.assert_called_once_with(list(map(str, command)), cwd=self.project_root, check=True)
+
+
+class CopyProofTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='Somnium copie été ')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.source, self.copy = root / 'source', root / 'Projet copié été'
+        self.source.mkdir()
+        (self.source / 'game.cpp').write_text('original', encoding='utf-8')
+        write(self.source / 'somnium.lock.json', dict(mode='workspace'))
+
+    def test_fresh_copy_and_resume_preserve_sources_and_upgraded_lock(self):
+        write(self.source / '.somnium/local.json', dict(local=True))
+        write(self.source / 'CMakeUserPresets.json', dict(local=True))
+        prepare_copy(self.source, self.copy, 'a' * 40)
+        self.assertTrue((self.copy / '.somnium/copy-proof.json').is_file())
+        self.assertFalse((self.copy / '.somnium/local.json').exists())
+        self.assertFalse((self.copy / 'CMakeUserPresets.json').exists())
+        lock = self.copy / 'somnium.lock.json'
+        write(lock, dict(mode='commit', sha='a' * 40))
+        before = (self.copy / 'game.cpp').stat().st_mtime_ns
+        prepare_copy(self.source, self.copy, 'a' * 40)
+        self.assertEqual((self.copy / 'game.cpp').read_text(encoding='utf-8'), 'original')
+        self.assertEqual((self.copy / 'game.cpp').stat().st_mtime_ns, before)
+        self.assertEqual(contract.read_json(lock)['mode'], 'commit')
+        self.assertEqual(contract.read_json(self.source / 'somnium.lock.json')['mode'], 'workspace')
+
+    def test_edited_copy_is_rejected_without_overwrite(self):
+        prepare_copy(self.source, self.copy, 'a' * 40)
+        path = self.copy / 'game.cpp'
+        path.write_text('edited', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'edited source'):
+            prepare_copy(self.source, self.copy, 'a' * 40)
+        self.assertEqual(path.read_text(encoding='utf-8'), 'edited')
+
+    def test_foreign_directory_is_preserved(self):
+        self.copy.mkdir()
+        path = self.copy / 'personal.txt'
+        path.write_text('keep', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'unrelated or obsolete'):
+            prepare_copy(self.source, self.copy, 'a' * 40)
+        self.assertEqual(path.read_text(encoding='utf-8'), 'keep')
+        self.assertFalse((self.copy / 'game.cpp').exists())
+
+    def test_copy_from_a_different_engine_revision_is_rejected(self):
+        prepare_copy(self.source, self.copy, 'a' * 40)
+        with self.assertRaisesRegex(ValueError, 'unrelated or obsolete'):
+            prepare_copy(self.source, self.copy, 'b' * 40)
 
 
 if __name__ == '__main__':

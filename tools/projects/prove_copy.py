@@ -14,6 +14,25 @@ import time
 from contract import atomic_json, engine_identity, load_project, read_json
 
 
+def prepare_copy(source_root, project, engine_sha):
+    excluded = {'.git', '.somnium', '.cache', '__pycache__', 'CMakeUserPresets.json'}
+    files = {path.relative_to(source_root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+             for path in source_root.rglob('*') if path.is_file()
+             and not excluded.intersection(path.relative_to(source_root).parts)}
+    ownership = dict(engine_sha=engine_sha, files=files)
+    marker = project / '.somnium/copy-proof.json'
+    if project.exists():
+        if not marker.is_file() or read_json(marker) != ownership:
+            raise ValueError(f'Refusing to overwrite an unrelated or obsolete project copy: {project}')
+        for name, expected in files.items():
+            if name != 'somnium.lock.json' and hashlib.sha256((project / name).read_bytes()).hexdigest() != expected:
+                raise ValueError(f'Resumed copy has edited source: {project / name}')
+    else:
+        shutil.copytree(source_root, project, ignore=shutil.ignore_patterns(*excluded))
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        atomic_json(marker, ownership)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('engine', 'project', 'work', 'output'):
@@ -31,21 +50,7 @@ def main():
     project, user = work / 'Projet copié été', work / 'Utilisateur été'
     output.mkdir(parents=True, exist_ok=True)
     user.mkdir(parents=True, exist_ok=True)
-    excluded = {'.git', '.somnium', '.cache', '__pycache__', 'CMakeUserPresets.json'}
-    files = {path.relative_to(source.root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-             for path in source.root.rglob('*') if path.is_file()
-             and not excluded.intersection(path.relative_to(source.root).parts)}
-    ownership = dict(engine_sha=identity.sha, files=files)
-    marker = project / '.somnium/copy-proof.json'
-    if project.exists():
-        if not marker.is_file() or read_json(marker) != ownership:
-            raise ValueError(f'Refusing to overwrite an unrelated or obsolete project copy: {project}')
-        for name, expected in files.items():
-            if name != 'somnium.lock.json' and hashlib.sha256((project / name).read_bytes()).hexdigest() != expected:
-                raise ValueError(f'Resumed copy has edited source: {project / name}')
-    else:
-        shutil.copytree(source.root, project, ignore=shutil.ignore_patterns(*excluded))
-        atomic_json(marker, ownership)
+    prepare_copy(source.root, project, identity.sha)
     original_home = Path(os.getenv('HOME') or os.getenv('USERPROFILE') or Path.home())
     environment = dict(os.environ, HOME=str(user), USERPROFILE=str(user),
         APPDATA=str(user / 'AppData/Roaming'), LOCALAPPDATA=str(user / 'AppData/Local'),
