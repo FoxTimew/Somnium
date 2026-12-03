@@ -205,7 +205,7 @@ class Runner:
         if platform.python_version() != PINS["python"]:
             raise RuntimeError(f"Python {PINS['python']} required, got {platform.python_version()}")
         checks = [("cmake", [self.cmake, "--version"], PINS["cmake"]),
-                  ("ninja", ["ninja", "--version"], PINS["ninja"].rsplit(".", 1)[0]),
+                  ("ninja", ["ninja", "--version"], PINS["ninja"]),
                   ("format", ["clang-format", "--version"], PINS["clang_format"]),
                   ("sccache", ["sccache", "--version"], PINS["sccache"]),
                   ("lfs", ["git-lfs", "version"], PINS["git_lfs"])]

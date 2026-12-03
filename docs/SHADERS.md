@@ -109,10 +109,10 @@ Ces observations ne sont pas une promesse de cache hit sur chaque machine.
 
 Prérequis : Git, Python 3.12, compilateur C/C++ ; MSVC dans un terminal développeur
 sous Windows, GCC/Clang sous Linux, Xcode/AppleClang sous macOS. CMake 3.31.6 et
-Ninja 1.11.1.3 sont ceux de CI :
+Ninja 1.13.2 sont ceux de CI :
 
 ```sh
-python -m pip install cmake==3.31.6 ninja==1.11.1.3
+python -m pip install cmake==3.31.6 ninja==1.13.2
 # Windows / Linux x64
 python tools/shader_toolchain/build.py --provider official --jobs 3
 # macOS, architecture native

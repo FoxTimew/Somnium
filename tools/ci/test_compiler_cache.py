@@ -19,21 +19,32 @@ import run_clang_tidy as tidy
 def unicode_dependencies(parent, cmake):
     source = parent / 'Projet été'
     source.mkdir()
+    build = source / 'Build été'
+    # Ninja relativizes external includes. The unnormalized joined path must
+    # exceed MAX_PATH even though the resolved header itself is shorter.
+    headers = parent / 'External headers'
+    length = len(str(build / os.path.relpath(headers / 'valeur café.hpp', build)))
+    headers /= 'includes-' + 'x' * max(1, 275 - length)
+    headers.mkdir(parents=True)
+    dependency = build / os.path.relpath(headers / 'valeur café.hpp', build)
+    if len(str(dependency)) <= 260:
+        raise RuntimeError('Long relative dependency fixture did not exceed MAX_PATH')
     (source / 'CMakeLists.txt').write_text('''cmake_minimum_required(VERSION 3.28)
 project(UnicodeDependencyProbe LANGUAGES CXX)
 add_executable(probe main.cpp)
+target_include_directories(probe PRIVATE "${PROBE_HEADERS}")
 if(MSVC)
     target_compile_options(probe PRIVATE /utf-8)
 endif()
 ''', encoding='utf-8')
     (source / 'main.cpp').write_text('#include "valeur café.hpp"\nint main() { return value; }\n', encoding='utf-8')
-    header = source / 'valeur café.hpp'
+    header = headers / 'valeur café.hpp'
     header.write_text('constexpr int value = 1;\n', encoding='utf-8')
-    build = source / 'Build été'
     launcher = (f"{sys.executable};{Path(__file__).with_name('msvc_cache.py').resolve()};{build}"
                 if os.name == 'nt' else 'sccache')
     subprocess.run([cmake, '-S', source, '-B', build, '-G', 'Ninja',
-                    '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_CXX_COMPILER_LAUNCHER=' + launcher], check=True)
+                    '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_CXX_COMPILER_LAUNCHER=' + launcher,
+                    '-DPROBE_HEADERS=' + str(headers)], check=True)
     for value in [1, 2, 1]:
         header.write_text(f'constexpr int value = {value};\n', encoding='utf-8')
         stamp = max(path.stat().st_mtime_ns for path in build.rglob('*') if path.is_file()) + 1_000_000_000
@@ -50,7 +61,7 @@ endif()
         subprocess.run([cmake, '--build', build], check=True)
         if any(path.stat().st_mtime_ns != timestamp for path, timestamp in objects.items()):
             raise RuntimeError('No-op build recompiles objects with accented dependency paths')
-    print('Accented source/build/header paths: edits rebuild, no-op preserves every object')
+    print('Accented paths and external dependency over MAX_PATH: edits rebuild, no-op preserves every object')
 
 
 def main():

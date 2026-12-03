@@ -74,7 +74,7 @@ figurent dans [provision_wsl.sh](tools/ci/provision_wsl.sh) ; `xvfb` permet les 
 Construire d'abord les outils de shaders :
 
 ```sh
-python -m pip install cmake==3.31.6 ninja==1.11.1.3
+python -m pip install cmake==3.31.6 ninja==1.13.2
 python tools/shader_toolchain/build.py --provider official --jobs 3
 ```
 

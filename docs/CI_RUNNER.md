@@ -14,7 +14,7 @@ un jeton utilisateur non élevé ; les jobs ne s'exécutent jamais en administra
 Ce choix privilégie la praticité sur la machine personnelle d'un seul contributeur.
 
 Les versions sont épinglées dans [toolchain.json](../tools/ci/toolchain.json) :
-Python 3.12.12, CMake 3.31.6, Ninja 1.11.1.3, MSVC 14.51.36231 (VS 18.11.1),
+Python 3.12.12, CMake 3.31.6, Ninja 1.13.2, MSVC 14.51.36231 (VS 18.11.1),
 Windows SDK 10.0.26100.0, LLVM/clang-format/clang-tidy 18.1.8,
 Git LFS 3.7.0, Vulkan SDK 1.4.363.0, sccache 0.18.0.
 MSVC inclut les ressources anglaises (`en-US`, `VSLANG=1033`) : les diagnostics
@@ -27,6 +27,12 @@ explicite, pour préserver les dépendances accentuées que sccache 0.18 altère
 en anglais. Les builds ordinaires du runner gardent le cache. Le probe natif
 vérifie l'invalidation après modification d'un en-tête accentué et l'absence de
 recompilation sans modification ; les temps des projets externes incluent ce coût.
+Ninja 1.13.2 remplace 1.11.1.3 : ce dernier ne retrouve pas certaines dépendances
+externes dont le chemin relatif, joint au répertoire de build, dépasse 260 caractères.
+Le [support des chemins longs](https://github.com/ninja-build/ninja/releases/tag/v1.12.0)
+évite deux recompilations à chaque ouverture du projet externe par l'IDE.
+Le probe couvre cette longueur avec un en-tête accentué : modification détectée,
+puis aucune recompilation à sources inchangées (échec reproduit avec 1.11).
 
 Depuis le dépôt, dans un PowerShell **administrateur**, une fois :
 
