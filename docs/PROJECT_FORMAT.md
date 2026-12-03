@@ -144,11 +144,12 @@ locaux ; un fichier de presets étranger est préservé avec une erreur explicit
 L'empreinte du moteur, du contrat et des outils sépare les répertoires de build.
 L'IDE peut ensuite appeler directement `cmake --preset iteration`,
 `cmake --build --preset iteration` et `ctest --preset iteration` dans le projet.
-Sous Windows, garder `CPM_SOURCE_CACHE` court et utiliser les répertoires courts
-de CPM 0.43.2. Un ancien cache de nlohmann/json nommé avec son hash de 40 caractères,
-combiné à un projet profond, a provoqué des recompilations à vide avec Ninja 1.12.1 ;
-le même commit sous le nom court ne les provoque plus. La preuve CI compare les
-dates des objets avant/après un build sans modification et échoue s'ils sont recompilés.
+Sous Windows, garder `CPM_SOURCE_CACHE` court, utiliser les répertoires courts
+de CPM 0.43.2 et Ninja 1.13.2 épinglé. Ninja 1.11 ne retrouve pas certaines
+dépendances dont le chemin relatif joint au répertoire de build dépasse 260
+caractères. Le probe natif couvre ce cas avec des accents ; la preuve du projet
+compare aussi les dates des objets avant/après un build sans modification et
+échoue s'ils sont recompilés.
 
 `open` accepte après `--` les options génériques de l'hôte (backend, rejeu,
 capture, édition). Le descripteur généré fournit scène, mapping, racine source
@@ -162,6 +163,8 @@ shaders, lancer `tools/shaders/watch.py --build <build> --watch-directory
 <build>/projects/<id>/shader-watch --config Debug --program ui`, et activer
 `--watch-shaders on` sur l'hôte. Le champ `shader_watch` de
 `<build>/somnium-project.json` donne le répertoire de la configuration choisie.
+Ce champ inclut le dernier dossier de configuration (`Debug`, par exemple) ;
+`--watch-directory` reçoit son parent, et `--config` ce dernier nom.
 Les compilateurs restent dans ce processus d'outil séparé de l'hôte.
 
 Les polices sont rasterisées hors ligne aux quatre échelles ; leurs licences

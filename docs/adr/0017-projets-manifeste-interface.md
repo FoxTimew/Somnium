@@ -1,8 +1,8 @@
-<!-- Proposition de frontière consommée par un projet externe ; détails dans le plan de phase.
-     Le spike compare les fournisseurs sans ajouter de code au moteur. -->
+<!-- Frontière consommée par un projet externe ; détails dans le plan de phase.
+     Le spike conserve la comparaison des deux fournisseurs. -->
 # ADR-0017 — Projet, manifeste et interface publique
 
-Date : 1 décembre 2026, amendé le 2 décembre 2026. Statut : **accepté**.
+Date : 1 décembre 2026, amendé le 3 décembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -57,4 +57,4 @@ déplacer les tests : frontière invérifiable. Copie du moteur : divergence.
 La chaîne épinglée et le build initial du moteur sont requis, amortis par le
 cache. Changer de fournisseur ultérieurement ne change pas le CMake du projet.
 
-Preuves : frontière publique définitive, déplacement de la cour et second projet externe complet restent à démontrer.
+Preuves : second projet externe complet, jusqu'à son export autonome, reste à démontrer.

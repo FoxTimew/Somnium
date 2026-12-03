@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "status": "validé",
+  "formats": {
+    "unorm": {
+      "binary_sha256": "2cc821ba63f3bd4a2092772ae00eafe0ca3f23d84e2b1e047d4d8670d5a3ee94",
+      "scene_sha256": "ab8d9f72423ae012f749929003bc690903cb5b2d54fdcfd7657045605517ca1b",
+      "backend": "vulkan",
+      "validation_enabled": true,
+      "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+      "events": [
+        {
+          "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "event": "ready",
+          "generation": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208"
+        },
+        {
+          "event": "render",
+          "name": "initial",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "red",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+          "message": "Invalid shader manifest or artifact",
+          "ok": false,
+          "restart_required": false
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "invalid-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+          "message": "Shader layout changed: redémarrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "layout-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+          "message": "Shader layout changed: redémarrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "palette-preserved",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208"
+        },
+        {
+          "event": "render",
+          "name": "recovered",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208",
+          "message": "",
+          "ok": true,
+          "restart_required": false
+        }
+      ],
+      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "engine_log": [
+        "[2026-12-03 15:47:44.030] [shader_reload] [info] Activated program 5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+        "[2026-12-03 15:47:44.087] [shader_reload] [warning] Publication c07562f60a3e8b8dbe8cacca63bc2125d89ad7d34af36c2a295032b88dd1be99 rejected: Invalid shader manifest or artifact",
+        "[2026-12-03 15:47:44.123] [shader_reload] [warning] Publication f9cb859ad2e1b7fa12cf8f29b8f530508b91fd20f99c8ac22b17e81be42a36d3 rejected: Shader layout changed: redémarrage requis",
+        "[2026-12-03 15:47:44.159] [shader_reload] [warning] Publication 26c6304e362305f69bf5df9a521e13a592a1cd1f5ecc832f3624a9befac641bc rejected: Shader layout changed: redémarrage requis",
+        "[2026-12-03 15:47:44.200] [shader_reload] [info] Activated program 6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208"
+      ],
+      "status": "validé",
+      "images": 48,
+      "pixel_differences": 0,
+      "program_generations": {
+        "initial": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208",
+        "red": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+      }
+    },
+    "srgb": {
+      "binary_sha256": "2cc821ba63f3bd4a2092772ae00eafe0ca3f23d84e2b1e047d4d8670d5a3ee94",
+      "scene_sha256": "ab8d9f72423ae012f749929003bc690903cb5b2d54fdcfd7657045605517ca1b",
+      "backend": "vulkan",
+      "validation_enabled": true,
+      "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+      "events": [
+        {
+          "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "event": "ready",
+          "generation": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208"
+        },
+        {
+          "event": "render",
+          "name": "initial",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "red",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+          "message": "Invalid shader manifest or artifact",
+          "ok": false,
+          "restart_required": false
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "diagnostic": "Invalid shader manifest or artifact",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "invalid-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+          "message": "Shader layout changed: redémarrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "layout-preserved",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+          "message": "Shader layout changed: redémarrage requis",
+          "ok": false,
+          "restart_required": true
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "diagnostic": "Shader layout changed: redémarrage requis",
+          "event": "watch",
+          "generation": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+        },
+        {
+          "event": "render",
+          "name": "palette-preserved",
+          "variants": 8
+        },
+        {
+          "diagnostic": "",
+          "event": "watch",
+          "generation": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208"
+        },
+        {
+          "event": "render",
+          "name": "recovered",
+          "variants": 8
+        },
+        {
+          "changed": false,
+          "event": "reload",
+          "generation": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208",
+          "message": "",
+          "ok": true,
+          "restart_required": false
+        }
+      ],
+      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "engine_log": [
+        "[2026-12-03 15:47:44.434] [shader_reload] [info] Activated program 5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282",
+        "[2026-12-03 15:47:44.494] [shader_reload] [warning] Publication c07562f60a3e8b8dbe8cacca63bc2125d89ad7d34af36c2a295032b88dd1be99 rejected: Invalid shader manifest or artifact",
+        "[2026-12-03 15:47:44.528] [shader_reload] [warning] Publication f9cb859ad2e1b7fa12cf8f29b8f530508b91fd20f99c8ac22b17e81be42a36d3 rejected: Shader layout changed: redémarrage requis",
+        "[2026-12-03 15:47:44.560] [shader_reload] [warning] Publication 26c6304e362305f69bf5df9a521e13a592a1cd1f5ecc832f3624a9befac641bc rejected: Shader layout changed: redémarrage requis",
+        "[2026-12-03 15:47:44.603] [shader_reload] [info] Activated program 6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208"
+      ],
+      "status": "validé",
+      "images": 48,
+      "pixel_differences": 0,
+      "program_generations": {
+        "initial": "6c45561d9fed24fceac180a6810e183d529e7a4ca855de176147233e8f6d8208",
+        "red": "5983b1aea60a2da9a0d12dc43e55cc32b1091bb9c0e620416bc3bdbe3833c282"
+      }
+    }
+  },
+  "images": 96,
+  "pixel_differences": 0
+}

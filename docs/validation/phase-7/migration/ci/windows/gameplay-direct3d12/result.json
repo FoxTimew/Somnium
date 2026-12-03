@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "status": "validated",
+  "backend": "direct3d12",
+  "single_process": true,
+  "exchange_tick": 364,
+  "linker_outputs_writable": [
+    "binary",
+    "symbols"
+  ],
+  "image": "reloaded.png",
+  "metadata": {
+    "debug_ui": true,
+    "encoding": "sRGB",
+    "format": "RGBA8",
+    "game_ui_quads": 0,
+    "height": 720,
+    "source": "engine-composed-frame",
+    "steps": 540,
+    "version": 1,
+    "width": 1280
+  },
+  "sha256": "e8e6b9dcc1aa25d3e97802145b8c7e9ebba955ccdeee99451abb819c46de18a4"
+}

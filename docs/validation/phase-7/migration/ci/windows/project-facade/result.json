@@ -1,0 +1,95 @@
+{
+  "status": "validated",
+  "engine_sha": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "paths": "project and user directories with spaces and accents",
+  "steps": [
+    {
+      "step": "create",
+      "seconds": 0.859,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-build",
+      "seconds": 143.422,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-test",
+      "seconds": 6.485,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-ide-noop",
+      "seconds": 4.813,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-open",
+      "seconds": 3.281,
+      "exit_code": 0
+    },
+    {
+      "step": "project-include-reload",
+      "seconds": 0.954,
+      "exit_code": 0
+    },
+    {
+      "step": "project-layout-rejected",
+      "seconds": 0.687,
+      "exit_code": 1
+    },
+    {
+      "step": "project-shader-rollback",
+      "seconds": 0.906,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-binary",
+      "sha256": "232cc2ada5a8ff4733c5328ebd18c358715d87dd6d780e917990105441595103"
+    },
+    {
+      "step": "shipping-build",
+      "seconds": 124.984,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-test",
+      "seconds": 4.062,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-ide-noop",
+      "seconds": 3.563,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-open",
+      "seconds": 1.578,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-targets",
+      "seconds": 0.125,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-binary",
+      "sha256": "3de39c7d4460b955b11aa3f83a82648b723e42edf658fc8f78ce59d5ed452649"
+    },
+    {
+      "step": "private-link-rejected",
+      "seconds": 2.875,
+      "exit_code": 1
+    },
+    {
+      "step": "undeclared-source-rejected",
+      "seconds": 2.688,
+      "exit_code": 1
+    },
+    {
+      "step": "restore-valid-configure",
+      "seconds": 3.609,
+      "exit_code": 0
+    }
+  ]
+}

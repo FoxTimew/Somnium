@@ -1,0 +1,26 @@
+{
+  "allocations": 0,
+  "audio": [],
+  "benchmark": {
+    "canonical_bytes": 23979,
+    "entities": 22,
+    "max_ms": 0.303297,
+    "p50_ms": 0.221516,
+    "p95_ms": 0.256636,
+    "restore_max_ms": 0.557047,
+    "restore_p50_ms": 0.371488,
+    "restore_p95_ms": 0.420407,
+    "retained_16_bytes": 556032,
+    "samples": 200,
+    "scene": "scenes/courtyard.json",
+    "undo_memory_budget_met": true,
+    "warmup": 20
+  },
+  "commands": [],
+  "exchanges": [],
+  "quit": false,
+  "restored": [],
+  "samples": [],
+  "schema": 1,
+  "tracy_connected": false
+}

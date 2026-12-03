@@ -1,8 +1,8 @@
-<!-- Proposition des outils et du paquet autonome ; aucune nouvelle fonctionnalité de jeu.
+<!-- Décision sur les outils et le paquet autonome ; aucune nouvelle fonctionnalité de jeu.
      La preuve d'export est distincte de la preuve de consommation du moteur. -->
 # ADR-0018 — Outils du moteur et export de projet
 
-Date : 1 décembre 2026, amendé le 2 décembre 2026. Statut : **accepté**.
+Date : 1 décembre 2026, amendé le 3 décembre 2026. Statut : **accepté**.
 
 ## Contexte
 
@@ -59,4 +59,4 @@ SDL/glibc entièrement statiques sous Linux : confond autonomie et portabilité.
 Le développeur installe la chaîne épinglée ; le joueur reçoit le paquet et ses
 prérequis système. Signature, installeur, macOS et services de lecteur restent reportés.
 
-Preuves : hôte générique, paquet déterministe, dépendances autorisées, diagnostic natif et parcours externe complet restent à démontrer.
+Preuves : paquet déterministe, dépendances autorisées, diagnostic natif et parcours externe complet du guide restent à démontrer.

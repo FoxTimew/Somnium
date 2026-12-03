@@ -25,10 +25,10 @@ Après le bootstrap décrit dans le README, construire `shipping` avec CMake :
 ```powershell
 cmake --preset shipping
 cmake --build --preset shipping
-./build/shipping/bin/sandbox.exe --width 1280 --height 720
+./build/shipping/projects/courtyard/bin/Somnium.exe --width 1280 --height 720
 ```
 
-Le build prépare sa racine `bin/assets/` à partir du manifeste explicite du
+Le build prépare sa racine `projects/courtyard/bin/assets/` à partir du manifeste explicite du
 niveau. Aucun autre fichier à copier. Sous Linux, retirer `.exe` des commandes.
 Le chemin du binaire natif construit par le runner est indiqué dans le bilan.
 Ne pas ajouter `--replay`, `--mute` ni de scène/mapping à ces essais.
@@ -83,7 +83,7 @@ automatisé termine en 922 pas simulés (15,37 s, affichage « 0:15 »), pause e
 Fermer le jeu, puis exécuter exactement :
 
 ```powershell
-./build/shipping/bin/sandbox.exe
+./build/shipping/projects/courtyard/bin/Somnium.exe
 ```
 
 Attendu : **écran de titre jouable immédiatement**, bonne police et sons de menu,

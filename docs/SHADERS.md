@@ -255,8 +255,8 @@ ne remplace jamais la précédente. Les anciennes générations restent présent
 pendant la session ; leur suppression appartient au nettoyage du build.
 
 ```sh
-python tools/shaders/watch.py --build build/iteration --config Debug
-build/iteration/bin/sandbox --watch-shaders on
+python tools/shaders/watch.py --build build/iteration --watch-directory build/iteration/projects/courtyard/shader-watch --config Debug
+build/iteration/projects/courtyard/bin/somnium-host --watch-shaders on
 ```
 
 Le watcher externe suit les depfiles et les racines d’include, regroupe les

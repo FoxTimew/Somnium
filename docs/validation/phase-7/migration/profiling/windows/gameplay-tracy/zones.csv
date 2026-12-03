@@ -1,0 +1,10 @@
+name,src_file,src_line,total_ns,total_perc,counts,mean_ns,min_ns,max_ns,std_ns
+assets.gltf,<ENGINE>/engine/assets/src/model_loader.cpp,401,9567819,0.496050,4,2391954,1713862,3439075,740875.548993
+scene.serialize,<ENGINE>/engine/scene/src/serialization.cpp,170,2822369,0.146328,8,352796,282738,492006,69596.876555
+assets.sound,<ENGINE>/engine/assets/src/sound_loader.cpp,39,4324611,0.224212,3,1441537,113687,3693129,1960376.422977
+platform.read,<ENGINE>/engine/platform/src/file_reader.cpp,77,235441692,12.206628,16,14715105,723094,108318556,33190453.767237
+assets.image,<ENGINE>/engine/assets/src/image_loader.cpp,17,593780,0.030785,1,593780,593780,593780,0.000000
+scene.propagate,<ENGINE>/engine/scene/src/world.cpp,378,1786571,0.092626,408,4378,3968,21722,1437.590655
+game.fixed_update,<ENGINE>/examples/courtyard/src/sandbox_game.cpp,330,929693,0.048201,300,3098,2514,34636,1891.829865
+game.v2.fixed_update,<ENGINE>/examples/courtyard/src/sandbox_game.cpp,328,361380,0.018736,102,3542,2776,40238,4210.679228
+scene.deserialize,<ENGINE>/engine/scene/src/serialization.cpp,207,27410021,1.421090,3,9136673,748835,25866143,14488163.856266

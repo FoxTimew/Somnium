@@ -147,7 +147,8 @@ La caméra de suivi est une entité racine pilotée par le jeu, à distance 4–
 pitch 5–75°, avec orbite souris conditionnée au bouton maintenu et stick droit.
 Scene fournit son interpolation comme pour toute entité. Runtime ne contient
 ni comportement de caméra ni contenu du jeu. Les modèles originaux CC0 et leur
-générateur reproductible sont recensés dans `assets/LICENSES.md`.
+générateur reproductible sont recensés dans
+[`examples/courtyard/assets/LICENSES.md`](../examples/courtyard/assets/LICENSES.md).
 
 Le graphe moteur, lu dans le sens « dépend de », est :
 

@@ -1,0 +1,14 @@
+Internal ctest changing into directory: <CI_ROOT>/runs/47128755635-1/build/release
+Test project <CI_ROOT>/runs/47128755635-1/build/release
+    Start 32: somnium_font_build_tests
+    Start 37: somnium_shader_build_tests
+1/2 Test #37: somnium_shader_build_tests .......   Passed   13.50 sec
+2/2 Test #32: somnium_font_build_tests .........   Passed   19.15 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Label Time Summary:
+fonts      =  19.15 sec*proc (1 test)
+shaders    =  13.50 sec*proc (1 test)
+
+Total Test time (real) =  19.30 sec

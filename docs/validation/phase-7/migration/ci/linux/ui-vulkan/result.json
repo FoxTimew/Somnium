@@ -1,0 +1,72 @@
+{
+  "test": "ui",
+  "backend": "vulkan",
+  "status": "validé",
+  "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "binary_sha256": "9686d8ce49988e78fc7a0129b906e193115435eebbcd9d2aadf30778e2b4081e",
+  "scene_sha256": "a43c5716227f0ef361b56b2567487bcd09185bd9fc5712b8dc28adbe4926d229",
+  "shader_manifests": {
+    "uiVertex.vsMain.vert.json": "bed7dd1c3708cf5b75e6a8961634b131081f1d6b12f621493fa6c0ddbe6dfad7",
+    "uiFragment.psMain.frag.json": "89ba991fea9337a9db46d0ffa709f99a63ac2455d9ba7ca09bf992da7094cd21"
+  },
+  "exit_code": 0,
+  "images": {
+    "960x540": {
+      "comparison": {
+        "passed": true,
+        "violations": 0,
+        "exact_violations": 0,
+        "changed_pixels": 36535,
+        "max_channel_error": 1,
+        "fractional_pixels": 44472
+      },
+      "image_sha256": "87b0660a6874df60c35089f014e0145c40068ce95e34781fd387f152b10e43eb"
+    },
+    "1280x720": {
+      "comparison": {
+        "passed": true,
+        "violations": 0,
+        "exact_violations": 0,
+        "changed_pixels": 36535,
+        "max_channel_error": 1,
+        "fractional_pixels": 44472
+      },
+      "image_sha256": "a10b57ccbcd451d4f3fd6bc01a51839d738b548861d7973440b41b32e13ad578"
+    },
+    "1920x1080": {
+      "comparison": {
+        "passed": true,
+        "violations": 0,
+        "exact_violations": 0,
+        "changed_pixels": 146257,
+        "max_channel_error": 1,
+        "fractional_pixels": 174485
+      },
+      "image_sha256": "91df207a010862e1e75de8c05338cb6535ce84b4890f46a2ff735aea7ba58894"
+    }
+  },
+  "device": {
+    "backend": "vulkan",
+    "blend_probe": "passed",
+    "debug": true,
+    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "extents": [
+      [
+        960,
+        540
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "generation_retirement": "passed",
+    "steady_cpp_allocations": 0
+  },
+  "validation_enabled": true,
+  "reason": "Native glyphs, real-extent anchors, linear composition and exact/fractional oracle passed"
+}

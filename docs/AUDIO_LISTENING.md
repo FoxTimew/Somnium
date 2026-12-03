@@ -10,7 +10,7 @@ Après le bootstrap et le build complet du preset `iteration`, depuis le dépôt
 
 ```powershell
 Remove-Item Env:SDL_AUDIO_DRIVER, Env:SDL_AUDIODRIVER -ErrorAction SilentlyContinue
-./build/iteration/bin/sandbox.exe --backend direct3d12 --watch-gameplay on --gain 1
+./build/iteration/projects/courtyard/bin/somnium-host.exe --backend direct3d12 --scene scenes/courtyard.json --input input/courtyard.json --watch-gameplay on --gain 1
 ```
 
 Utiliser une sortie stéréo. Lancer **Jouer** si le sandbox est en Édition.
@@ -33,9 +33,9 @@ Pour l'essai d'échange, laisser le sandbox ouvert et non minimisé. Dans un sec
 terminal, publier le module de preuve déjà construit, puis rétablir l'original :
 
 ```powershell
-python tools/gameplay/publish.py --binary build/iteration/bin/somnium_game_v2.dll --symbols build/iteration/bin/somnium_game_v2.pdb --output build/iteration/bin/modules/game.json
+python tools/gameplay/publish.py --binary build/iteration/projects/courtyard/bin/courtyard_test_module_v2.dll --symbols build/iteration/projects/courtyard/bin/courtyard_test_module_v2.pdb --output build/iteration/projects/courtyard/bin/modules/game.json
 # Écouter la continuité, puis rétablir le module normal :
-python tools/gameplay/publish.py --binary build/iteration/bin/somnium_game_module.dll --symbols build/iteration/bin/somnium_game_module.pdb --output build/iteration/bin/modules/game.json
+python tools/gameplay/publish.py --binary build/iteration/projects/courtyard/bin/courtyard_game_module.dll --symbols build/iteration/projects/courtyard/bin/courtyard_game_module.pdb --output build/iteration/projects/courtyard/bin/modules/game.json
 ```
 
 Le module de preuve double la vitesse de déplacement ; rester immobile pour cet

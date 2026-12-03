@@ -1,0 +1,96 @@
+{
+  "status": "validé",
+  "backend": "vulkan",
+  "binary_sha256": "2cc821ba63f3bd4a2092772ae00eafe0ca3f23d84e2b1e047d4d8670d5a3ee94",
+  "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "events": [
+    {
+      "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+      "event": "ready",
+      "generation": "63a83425519b89ba5ae96fa27df3ac331d2f8a1f11b669283853644c8178c84c"
+    },
+    {
+      "event": "render",
+      "name": "initial"
+    },
+    {
+      "diagnostic": "",
+      "event": "watch",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390"
+    },
+    {
+      "event": "render",
+      "name": "green"
+    },
+    {
+      "changed": false,
+      "event": "reload",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390",
+      "message": "Invalid shader manifest or artifact",
+      "ok": false,
+      "restart_required": false
+    },
+    {
+      "diagnostic": "Invalid shader manifest or artifact",
+      "event": "watch",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390"
+    },
+    {
+      "diagnostic": "Invalid shader manifest or artifact",
+      "event": "watch",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390"
+    },
+    {
+      "event": "render",
+      "name": "invalid-preserved"
+    },
+    {
+      "changed": false,
+      "event": "reload",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390",
+      "message": "UI shader layout changed: redémarrage requis",
+      "ok": false,
+      "restart_required": true
+    },
+    {
+      "diagnostic": "UI shader layout changed: redémarrage requis",
+      "event": "watch",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390"
+    },
+    {
+      "diagnostic": "UI shader layout changed: redémarrage requis",
+      "event": "watch",
+      "generation": "31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390"
+    },
+    {
+      "event": "render",
+      "name": "layout-preserved"
+    },
+    {
+      "diagnostic": "",
+      "event": "watch",
+      "generation": "63a83425519b89ba5ae96fa27df3ac331d2f8a1f11b669283853644c8178c84c"
+    },
+    {
+      "event": "render",
+      "name": "recovered"
+    },
+    {
+      "changed": false,
+      "event": "reload",
+      "generation": "63a83425519b89ba5ae96fa27df3ac331d2f8a1f11b669283853644c8178c84c",
+      "message": "",
+      "ok": true,
+      "restart_required": false
+    }
+  ],
+  "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "engine_log": [
+    "[2026-12-03 15:47:44.897] [shader_reload] [info] Activated program 31a26af4c2fdfeed2300aa1079293d29778941e1a24cb69ca720f19f1f861390",
+    "[2026-12-03 15:47:44.914] [shader_reload] [warning] Publication 9b234221e0840270b5718247963b2139f8e4f4bbd6c4bc9d0922daffac2ca1a1 rejected: Invalid shader manifest or artifact",
+    "[2026-12-03 15:47:44.938] [shader_reload] [warning] Publication ca02cc66486c0be8af9ea9606411b67295ce5d7a6796407f285e77fe9ecde5d1 rejected: UI shader layout changed: redémarrage requis",
+    "[2026-12-03 15:47:44.950] [shader_reload] [info] Activated program 63a83425519b89ba5ae96fa27df3ac331d2f8a1f11b669283853644c8178c84c"
+  ],
+  "images": 5,
+  "linear_composition": true
+}

@@ -81,14 +81,14 @@ et DPI restent reportés.
 
 ## Exécution et preuves
 
-Après build, `sandbox` ouvre le premier jouable ; `--width` et `--height`
+Après build, l'hôte de la cour ouvre le premier jouable ; `--width` et `--height`
 fixent la taille initiale. Shipping possède son niveau dans sa racine unique.
 Le titre isolé se choisit explicitement et garde sa preuve historique :
 
 ```sh
-python tools/presentation/title.py --executable build/shipping/bin/sandbox --backend vulkan --shipping --gpu-debug off --output .cache/title
+python tools/projects/proof_script.py examples/courtyard/tests/presentation/title.py --executable build/shipping/projects/courtyard/bin/Somnium --backend vulkan --shipping --gpu-debug off --output .cache/title
 python tools/gpu/run_ui.py --executable build/debug/bin/somnium_ui_offscreen --backend vulkan --output .cache/ui
-python tools/gpu/run_game_ui.py --executable build/debug/bin/somnium_game_ui_proof --backend vulkan --output .cache/game-ui
+python tools/gpu/run_game_ui.py --executable build/debug/projects/courtyard/bin/courtyard_composition_proof --backend vulkan --assets examples/courtyard/assets --scenario examples/courtyard/tests/composition.json --min-quads 25 --output .cache/game-ui
 ```
 
 Ajouter `.exe` sous Windows. Les wrappers `tools/ci/windows.ps1` et
@@ -105,7 +105,7 @@ fractionnaire versionné, zéro violation admise. Trois extents : 960×540 et
 régénération uniquement par
 `python tools/gpu/ui_reference.py --products build/debug/bin/assets/fonts/noto --confirm-regeneration`.
 
-La preuve `somnium_game_ui_proof` charge le vrai titre et mesure 120 frames
+La preuve `courtyard_composition_proof` charge le vrai titre et mesure 120 frames
 stabilisées game→ui→runtime→renderer, avec texte de temps/compteur variable.
 Le compteur C++ new doit rester à zéro ; sous Windows l’hôte est Debug statique
 pour intercepter tout ce chemin. Le coût compare scène directe, scène+résolution,

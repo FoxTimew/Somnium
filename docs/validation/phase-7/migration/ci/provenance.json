@@ -1,0 +1,490 @@
+{
+  "run": "47128755635-1",
+  "publication": "Local root paths replaced and text line endings normalized to LF; measurements and images unchanged.",
+  "files": {
+    "windows/run.json": {
+      "original_sha256": "cfb39ec0201a89443099eaf7115defabe719d6ab60d7bfbe3f1871ec9ef5d6c5",
+      "published_sha256": "4d9ff88720de1a9355fac6d44e00783d22059da25c45087c932790c843b77988"
+    },
+    "windows/compilation/debug.json": {
+      "original_sha256": "845eefef28835e42e353495b47a8b82c367988ff30096a4e9afd673bc46b8cfb",
+      "published_sha256": "9d7ad7b89578c612488764f55ac4350c8c109dde8b00705f412a5adcd0ca62b8"
+    },
+    "windows/compilation/engine-only.json": {
+      "original_sha256": "2caa49f3105a163ea496de869f49137f68fd2979339850959a70bb5a8fd42730",
+      "published_sha256": "074a49edbd5ca1c38ac368c4cb550a9cc3033a26b4e575ebb93a9999ed82988b"
+    },
+    "windows/compilation/iteration.json": {
+      "original_sha256": "6930df426921fa5be0283ff017f9fea43dd104fcc7d0aceb75fdd77783d7c8a6",
+      "published_sha256": "70e19e7bed842dd255925668de1789ffc85afd7a598f218250c892ae02116afe"
+    },
+    "windows/compilation/release.json": {
+      "original_sha256": "7056a148d43eb84177424a58ba8f8f4cb2c4e1023c6e3ee1173d9de6594c8dfe",
+      "published_sha256": "aa386169a0034806cddf5dc1bb602c8a7a816103b360c737e754ca30356f139a"
+    },
+    "windows/compilation/shipping.json": {
+      "original_sha256": "216468478791668ad4e9246bd8f8369cf81569c9f3ef60598d333bd978857c38",
+      "published_sha256": "50fb616b0e57825384a4dbb39bb8cb709b25f18fe9c62f7007be084f8d689a4c"
+    },
+    "windows/courtyard-audio-lifecycle-iteration.json": {
+      "original_sha256": "8053ddaf3015a6f6936a853f6d5a291f0a8becc6d19b28e909e57950649458a5",
+      "published_sha256": "5b7f27b500463b34bb9fc2070c715611f7bf0c7f697c3da0a4cd7e30224790fb"
+    },
+    "windows/logs/test-debug-tools.log": {
+      "original_sha256": "983444aadb75fdf83657d6b3a251c2bcbc0e65b174c4f8e3c15ebe539de39522",
+      "published_sha256": "b8f41a9a2b955327505669d23e481073057aab374e2bf7eb90d234b3e3e89925"
+    },
+    "windows/logs/test-debug.log": {
+      "original_sha256": "180bb43509c9dc50a7f97ed903f650868c805cc8cc9979ee180004140d62ecf4",
+      "published_sha256": "1b86109eaadeb65ff67e3f266c22e1683ecd3a982437390928d258dee77bb973"
+    },
+    "windows/logs/test-engine-only-tools.log": {
+      "original_sha256": "6ecfb57ffc5a14ab97af88e4188172f05294baff52efb67b2fbdb02c860bdd22",
+      "published_sha256": "75e000424ee53dd66772529a4ab60a918abe3bf4a7101a8e047004b82f09a64d"
+    },
+    "windows/logs/test-engine-only.log": {
+      "original_sha256": "f9de922bb980614c16856e0bb7fdd011a5e6c4a9401793e4e1c9d9057da0b933",
+      "published_sha256": "31379a48c989e33321fe5eebc7dc3db33b1d5e4f3ac3fec69e9c739e3317c830"
+    },
+    "windows/logs/test-iteration-tools.log": {
+      "original_sha256": "b729443b318508a28f97ce7ee01d05dbba9260b85a8eb96ac7bc031a240d3161",
+      "published_sha256": "ac5ea41597f74e9e89f19f79ce68853f446f6f2458de9d1276441949832e23a5"
+    },
+    "windows/logs/test-iteration.log": {
+      "original_sha256": "821f2e54a9a7fb1daca708c3e8e81ca8341e4458ce75e98006fb221b9782ce21",
+      "published_sha256": "6523303d744d3d141620fea51e07419b9c0112bdc9cc813279801bf77e3f936f"
+    },
+    "windows/logs/test-release-tools.log": {
+      "original_sha256": "44305ac029a648256a4eb4e89aad7f8247274e22a729d3d476e95b8c90051231",
+      "published_sha256": "992b5682b9ddfee0622ea3d83953d303d4b72003aa7bef71beda9478b34e3961"
+    },
+    "windows/logs/test-release.log": {
+      "original_sha256": "9f6859bd07247b07706148188b6e108b7324e0bbf957445287df837d00e685aa",
+      "published_sha256": "c9cad43a730decc92d2e42d14e0702c22feb6a4407d347fe8d316b7f83b71364"
+    },
+    "windows/logs/test-shipping-tools.log": {
+      "original_sha256": "25695dcc4aa5cc033b159ae3c2aded9c2dea611a81b267d57110e44a371aef33",
+      "published_sha256": "45431cebe3fbeff22a6b309244ed6c8ecdf8169d2bb1720ce0fef16f453902e2"
+    },
+    "windows/logs/test-shipping.log": {
+      "original_sha256": "d309254527928c7712c0cc752082500fffc54d17dab1dce37dd2cb92364d12b2",
+      "published_sha256": "86f7b5991c9b5aee1810feed62350d765b615b7bda6a0e1de306bed09a9a8840"
+    },
+    "windows/snapshot-iteration.json": {
+      "original_sha256": "5e305c875463f400777b4d5bb7b6df36a9d3bfc0336e4d8e6e9df310c93d4e20",
+      "published_sha256": "5e305c875463f400777b4d5bb7b6df36a9d3bfc0336e4d8e6e9df310c93d4e20"
+    },
+    "windows/animation-direct3d12/result.json": {
+      "original_sha256": "5beb179978a8967bd695a31ebbf3cad3481ff8cbf0f139818c9a976e603fa512",
+      "published_sha256": "4adca979325ec4311a223907ed5d5ff3591135749054d2777e80e02285803efe"
+    },
+    "windows/animation-vulkan/result.json": {
+      "original_sha256": "ae0a79f488a32cc5f683dbdcf83a13f479151de08daa4548dc144eb48b4067b5",
+      "published_sha256": "426e4fd33f491e5d893d4c9619997d500931f7616522d1889331993849f129b3"
+    },
+    "windows/cube-direct3d12/result.json": {
+      "original_sha256": "fb0701b48befc3b8a4b1c42400f649e400e769bd417b70f4632568435f548449",
+      "published_sha256": "981bdcc99ba9d13219d74216caf5810530fef864194fdf6d060f64009a713e82"
+    },
+    "windows/cube-vulkan/result.json": {
+      "original_sha256": "a50802d24fe42fd07e25de8fb398e277578cf90d077cc8852b2254e5b0a1d756",
+      "published_sha256": "ad3df22607ffbe2dae54e494b4a7352df762a0652c94092fe4e5684d8c75f298"
+    },
+    "windows/d5-direct3d12/result.json": {
+      "original_sha256": "7ef4b4ef0b3c855b29b7adda3a20175057e6c8b0bbbe8abf32ad4c1a70401664",
+      "published_sha256": "44cc2c5e125c7b6337e53f928b43212da5658d47ce47fb7c476f5dbf1e4de064"
+    },
+    "windows/d5-vulkan/result.json": {
+      "original_sha256": "fcf53f3dae90760f16d576ed653f758f4ef3ca06c16ad7a43f62325c61efe5f7",
+      "published_sha256": "e7a0303effb3a0c33741d30a31c50b4fcc5fce15b921be65935e72b6a0b034dc"
+    },
+    "windows/game-ui-direct3d12/result.json": {
+      "original_sha256": "47030ffd0aebd9057140ad24d4b02872ebb5e40e4b17a413f159a11557e9c918",
+      "published_sha256": "325f25865eca3b769130e9b9577e999f4a2ca77b9909aef1461446423ff11851"
+    },
+    "windows/game-ui-vulkan/result.json": {
+      "original_sha256": "2bc4779730d9bac277b3899c955ceff74e783c4a612bb4f661047f927b3b44b4",
+      "published_sha256": "19c2a2dc219f8e9344057c0d63b33ff33f9f828d4043f4e6081c75e9ef526197"
+    },
+    "windows/gameplay-direct3d12/result.json": {
+      "original_sha256": "bb0af27fc9c83d05a7178d629c1e81a1d41f7a8e471b0b3a30f8a725dee06b32",
+      "published_sha256": "e17670421cdfc5b1ca20486d0116ff7dfd044f00cedadc8b5c54c1c466e4e49c"
+    },
+    "windows/gameplay-vulkan/result.json": {
+      "original_sha256": "2dc1c25559c0981df21ab1b36face6897edc8f64b6a3c3332cf5cd1c0f03f504",
+      "published_sha256": "5dabb60fe718d6df61712d4abb19014e376097d8fb3523800fb1ec3f8f7bf87a"
+    },
+    "windows/iteration-direct3d12/result.json": {
+      "original_sha256": "852d189c483501871d31ca72c43919e9158d94543324580e1a338cbbf7b8fee9",
+      "published_sha256": "e535e178854deaf7f11fcfe326a673b00aba3e34913d2b8d2901404a69c67ca9"
+    },
+    "windows/iteration-vulkan/result.json": {
+      "original_sha256": "4e3c2d8c92b752997b796d9c2e3996264b41f747e9b93d73e214651755e0bb2b",
+      "published_sha256": "d03aa6ecef1d04b453eed78b57b492a600d85b4d17ba620683539a241f25f370"
+    },
+    "windows/playable-authoring-direct3d12/result.json": {
+      "original_sha256": "0efb547e5b94ea2413566ad88ef347fd7eef5ec7afb60182d8899d521f8cf1ed",
+      "published_sha256": "13a33374d69cdcbf6a3a3ebab66abc101ea8bc9c14426deec24dfbf3435ddfe2"
+    },
+    "windows/playable-authoring-vulkan/result.json": {
+      "original_sha256": "93ef987607ae94ffe1cf0fcb757045e880af2e4c389223f41b8b0a1367706774",
+      "published_sha256": "3548615970537e80108a492bc369fa63536967b650cf11fcb24183f2b8bc0bfe"
+    },
+    "windows/playable-shipping-direct3d12/result.json": {
+      "original_sha256": "3a780ab9689e0d7a0a2e4eb3a155731a0bee25c3178cf9b11ef620968bf0cf4c",
+      "published_sha256": "df1784b17dff7952280c97cf89669154ee9d57b5d3b445872f59130483ac9c9f"
+    },
+    "windows/playable-shipping-vulkan/result.json": {
+      "original_sha256": "2152da321319f3e41c7b932c48fcbe003d9b20a93f70fc136a5376734d22b842",
+      "published_sha256": "7d39b59dbb7512a9547cfd650eca2e94ab9d7bd98b0db34ece64f474dc9e9960"
+    },
+    "windows/presentation-direct3d12/result.json": {
+      "original_sha256": "81b9b5bea1c0818e3073863cdd70b366cedd47f9e785325593acdc4fc7c1fe68",
+      "published_sha256": "2d4ec41448492c2505357126dffbf18dfa7e9550b471793014e1b5fcaebeee2b"
+    },
+    "windows/presentation-vulkan/result.json": {
+      "original_sha256": "ec36d31c91904a46e47c5a916ac9c24f985dc72eaa96a7944cf67079ed171316",
+      "published_sha256": "b4f2f51220569398b0f02d1d13f8bf9e3ffdf6da74e6be349aa8f4deba159a39"
+    },
+    "windows/project-copy/result.json": {
+      "original_sha256": "8b256525a9ef04831e3e15ea74fb7a392a0afe2aef99e061ae6ada7206816fb4",
+      "published_sha256": "3464bc657b8203fcd34bd7a32ea77586f8961a7f6f6c66f55b7ebdf388f2e1ae"
+    },
+    "windows/project-copy/compilation/iteration.json": {
+      "original_sha256": "2f48406700836ea7a77827ff62f7bdc122e8f95d0060531afbd06a511ea9d0e9",
+      "published_sha256": "4d6d1e3aa05c7549c636641e5c01897d3f41dad200e801f4e6d3e4aa12c9cce3"
+    },
+    "windows/project-copy/compilation/shipping.json": {
+      "original_sha256": "9883bcda10ef718ad6925914e24be87350c3e5654443389012468db0a7f3f53e",
+      "published_sha256": "c89f79673b7b91c8ce94f902a9aa0acde539dfe32be101c1d38c0ae327db5a1d"
+    },
+    "windows/project-facade/result.json": {
+      "original_sha256": "4719a6a91271e9900e42a7d3f870bb8a76a1e433d76edfd30970d73c87eab8a6",
+      "published_sha256": "4719a6a91271e9900e42a7d3f870bb8a76a1e433d76edfd30970d73c87eab8a6"
+    },
+    "windows/project-facade/compilation/iteration.json": {
+      "original_sha256": "4a76efa8f32f320810d41a5dd437f002cd7fa87753afb4f654881cf9d037e56b",
+      "published_sha256": "a40c53df9fe71ebd3ac29b261a0085c9f69d42127c2a41d00cad66d1cb944aa7"
+    },
+    "windows/project-facade/compilation/shipping.json": {
+      "original_sha256": "343ec9fd6b4250ec8324b076d08c04c27f8a072cd1e3a2273ffce9a2c541b3ec",
+      "published_sha256": "8081707393dc91d9f72df053a7956f4bc43402ff922a1290b889874aa55a7745"
+    },
+    "windows/project-spike/result.json": {
+      "original_sha256": "8a669aa394ac071915a4da3ae05184b05529fc2d38b8bc4e21a2d1315786e141",
+      "published_sha256": "72bae67d5e5068371c3d769bfd055d7c7f9a2eb043a55a2e4a18c4ef1d232fdb"
+    },
+    "windows/scene-direct3d12/result.json": {
+      "original_sha256": "d986bf308e286e7340b143960a9c076e68e25e9af02eaa79c25b87c84350e44f",
+      "published_sha256": "ee52a9aba5008e9d62dd0de8697fe2f569ac6ee2b48ac556e4aaf1574e588364"
+    },
+    "windows/scene-vulkan/result.json": {
+      "original_sha256": "f7f7de0b143f120133cb6f15346c1d7f766da4597f72877532138ea4b47794c1",
+      "published_sha256": "2ac56d232ecaa196c88f1b136b05fb787e4b4c77f29b4411d740a15b2fc34c79"
+    },
+    "windows/shader-reload-direct3d12/result.json": {
+      "original_sha256": "1908626e9ecf3e46fec91acf2b39016b285dd4385426185109d9eb192e456f05",
+      "published_sha256": "c11f0dbffbda84ac21da72eca8bf912fa30e35b8301f6d38d3579a19e6e2a102"
+    },
+    "windows/shader-reload-vulkan/result.json": {
+      "original_sha256": "c1769ef86ebdd522e51429108be50fb9bda0232d892db7e65ce1ba33f6ad1f74",
+      "published_sha256": "3bd52af5aaf60e3fc86235d2a6f2da2543984660fca35e773008be9d30248738"
+    },
+    "windows/shader-toolchain/result.json": {
+      "original_sha256": "254d7f3a573140b9ff7043b06ede757f9296d8a7bb6f5484b089bb606d11bf8c",
+      "published_sha256": "a0846825f4786d7e756fdfa42eda1f308a9a1e077a035cd9ba9e9871425c7a07"
+    },
+    "windows/skinning-direct3d12/result.json": {
+      "original_sha256": "1dce04818948d0880824ea7463c427c2f9e6cc56927645f332b4ed2b1e4144c7",
+      "published_sha256": "d0bb0a99f7d73b0d6e0d9d35b4fea5074c99b8673789fec2d78f46f92a43a5c6"
+    },
+    "windows/skinning-vulkan/result.json": {
+      "original_sha256": "8ffb4eef6f8fbade494b062b9faa1f10ed78e3db1a8fe088983d86c57ecff74e",
+      "published_sha256": "f7e8b3180fda59387153f4f01f2f7927815d4f8fa6286741e6d5300855fb368d"
+    },
+    "windows/third-party-direct3d12/result.json": {
+      "original_sha256": "a693f041f05dbb1d576c3eefebe16baac05d17e1670aee4bf115c7981938cfba",
+      "published_sha256": "d2d88df3f47912cab8d1724b1ea54d2edcbcdbd7418f01319ee771ce1e1d7f6b"
+    },
+    "windows/third-party-vulkan/result.json": {
+      "original_sha256": "3cbf791e156aeef304186d6f5618532e25dcbe0697342a80ddf21aea735a2b71",
+      "published_sha256": "fd257ac852600a45f507712e5bbabd5757994909ac5cb14de1e84935505d77f5"
+    },
+    "windows/title-debug-direct3d12/result.json": {
+      "original_sha256": "bf2ad0160eb0ece9dfd1c6cab8593a9fc60957d6c606210ff2039667ca1e6fed",
+      "published_sha256": "23828dea34b2d8dbcb0ef44dc272b98f40c18de22b5abdb84a4a9d6bae75887f"
+    },
+    "windows/title-debug-vulkan/result.json": {
+      "original_sha256": "576d848df727b0097f96f098332efe64fe3b8c2596f2a5d00fce4fe6f12551b7",
+      "published_sha256": "1a0f250307332c9532649413e65012f6c72c4803eb11732bc758513ad2673cf8"
+    },
+    "windows/title-iteration-direct3d12/result.json": {
+      "original_sha256": "6604cf003edd0788f674bb5a847fee6aeb66f81a68c67c5d509b6c0deb27a16f",
+      "published_sha256": "eea8f41ff8a378c5050a146bee7afea3bb0773784fae971e2b8a7388ddee4d63"
+    },
+    "windows/title-iteration-vulkan/result.json": {
+      "original_sha256": "c36337056af41cda93a72a180e362370067bfb35740c0e0876a6a96694877a4c",
+      "published_sha256": "20f4cd96b7195e65638041cbb4880f449855f4985c2e66013480fb54c151bc87"
+    },
+    "windows/title-shipping-direct3d12/result.json": {
+      "original_sha256": "77b415e33c3d2d7df020a4a9d7f761437bb47bb3b5643ca77d460bb24167d409",
+      "published_sha256": "b982b7501583c761c1e732f6b97292df0e0302c9acd7db49d38f87e383752950"
+    },
+    "windows/title-shipping-vulkan/result.json": {
+      "original_sha256": "30c088c4a35815d1f553b949742db29f4b04cad3bff1c6275ae7cfbfc2c6dc62",
+      "published_sha256": "8cb6bb65383f9448c4413d813b5b379c5873576cdcd55c5b59382362e193be48"
+    },
+    "windows/ui-direct3d12/result.json": {
+      "original_sha256": "045a00cc8716a3054ea6031128924bff275de419b6fa74fe32e59cd2c94c50c5",
+      "published_sha256": "e1b8ef711432856baeaf809ee48d116378b386f145fee1ee4461d44c3fbe2fc6"
+    },
+    "windows/ui-shader-reload-direct3d12/result.json": {
+      "original_sha256": "ab0f11c0904195780901df76cbf17d1314e5f3b0dbb6cc9adcf6383c17b4d817",
+      "published_sha256": "d52d1ad64759fd85ab602bcb86016c340fe28265acfb159cc5179bd30aa7b50c"
+    },
+    "windows/ui-shader-reload-vulkan/result.json": {
+      "original_sha256": "07af21be4e626c4cbf398e509434fe2dfebdf8a1b849b5024a02bb13dca668d1",
+      "published_sha256": "8c1cdf54aece5e75047c27dae85f11e1c71a1ccbe9c0bafb34676aaffe2dea0e"
+    },
+    "windows/ui-vulkan/result.json": {
+      "original_sha256": "d37c10d9a6ec04e7438e743ed9a89a7b0fd4be6576981e4857abce53adcac06a",
+      "published_sha256": "be955087b1c42aeed84c5e6e3cd8392ebf9b32bfe6d248477aee2b3ad6dcd363"
+    },
+    "windows/iteration-direct3d12/edited-saved.png": {
+      "original_sha256": "55ddf52f08e8ac305c4a8f3c4127986b89c236e590982dc20f8996f6f0315006",
+      "published_sha256": "55ddf52f08e8ac305c4a8f3c4127986b89c236e590982dc20f8996f6f0315006"
+    },
+    "windows/iteration-direct3d12/reloaded.png": {
+      "original_sha256": "160238274398156fd2aaaa08aec2e6672bc5638a4b12436deba174929805878b",
+      "published_sha256": "160238274398156fd2aaaa08aec2e6672bc5638a4b12436deba174929805878b"
+    },
+    "windows/iteration-direct3d12/door-redone.png": {
+      "original_sha256": "a0b6a7dd2d35a096b158120b4842acf1b3951799af37ec0028a8dc283bfa7f55",
+      "published_sha256": "a0b6a7dd2d35a096b158120b4842acf1b3951799af37ec0028a8dc283bfa7f55"
+    },
+    "windows/playable-shipping-direct3d12/keyboard-1280x720-title.png": {
+      "original_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "published_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527"
+    },
+    "windows/iteration-vulkan/edited-saved.png": {
+      "original_sha256": "b46d41bbc4ecc12ee288479d9de1c46d91b9aca87d0312c7ad6f43b1b8ca4676",
+      "published_sha256": "b46d41bbc4ecc12ee288479d9de1c46d91b9aca87d0312c7ad6f43b1b8ca4676"
+    },
+    "windows/iteration-vulkan/reloaded.png": {
+      "original_sha256": "bc7247016e03e09c52d0a38efb81e639516846f4f1e4018b5ab793dbd02f1697",
+      "published_sha256": "bc7247016e03e09c52d0a38efb81e639516846f4f1e4018b5ab793dbd02f1697"
+    },
+    "windows/iteration-vulkan/door-redone.png": {
+      "original_sha256": "042bce8b791448e880e128df93edc9b4935ed711089e94f187725e2e2f0a330c",
+      "published_sha256": "042bce8b791448e880e128df93edc9b4935ed711089e94f187725e2e2f0a330c"
+    },
+    "windows/playable-shipping-vulkan/keyboard-1280x720-title.png": {
+      "original_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "published_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527"
+    },
+    "linux/run.json": {
+      "original_sha256": "e60b62e300213f82e24967d8ddc1fbed700ee2c6a90ed251dcd057b57a903673",
+      "published_sha256": "ca3a0f843df754683a3add0230d19a6989906d02675a6efaef19b945732af1b2"
+    },
+    "linux/compilation/engine-only.json": {
+      "original_sha256": "d8409982893549d42097a0fd7328444f23ffff30991d89424007c3cae622a71c",
+      "published_sha256": "85c9ef32340ce4911aab8286cdc7b00727fe4cc11623513667ed366c8f357af1"
+    },
+    "linux/compilation/shipping.json": {
+      "original_sha256": "1c5c06de559cb232d6aa284ea6fef98b0d4c1a893d675456ed44cab2db2b4d0b",
+      "published_sha256": "d0c41743f04bc42ed9fe235cfda3daa8b6d5fa13778772d3a11f787debb750d5"
+    },
+    "linux/compilation/asan-ubsan.json": {
+      "original_sha256": "b47aa3b9f00a09a0154fd514c9a3e0ba5f9a48bd4655de1fd83f9ee92c5bdd24",
+      "published_sha256": "a93d4abdaebc595c29287fbf7634e4efa2c247bc2572facd612bd3bedf8d26f2"
+    },
+    "linux/compilation/debug.json": {
+      "original_sha256": "1fb1867de380a9e780132fc9b966342ec1cc05098ef7f6c5bc3dcad1f7b9d680",
+      "published_sha256": "7dfbf4fa34301b43f6a4a669f5318bcd85670e7d878e8a6d067d5a7f74cd238f"
+    },
+    "linux/compilation/release.json": {
+      "original_sha256": "5b725d994ea236df98df46b2bf12219bff910ac41e1489a3c5ee3aeaf38f054d",
+      "published_sha256": "2e276c14f7984814d87bdc5ed5eababa070efe72bf88db5701a8fde2a8813b6a"
+    },
+    "linux/compilation/iteration.json": {
+      "original_sha256": "4fe64c81d5008342c71ff8e7244763b409bf65f65876e5c3bb7cd1bdb3a547e7",
+      "published_sha256": "2295f2f48d17cd77c426f27f58ac8cd52d4fd2fc2b0b605cd5ab5927ce9e363b"
+    },
+    "linux/courtyard-audio-lifecycle-iteration.json": {
+      "original_sha256": "e2ad1c4c13272ffc49959e219b48db7ca8616b452043290f93ff2c954f261a22",
+      "published_sha256": "e2ad1c4c13272ffc49959e219b48db7ca8616b452043290f93ff2c954f261a22"
+    },
+    "linux/tidy-changed-selection.json": {
+      "original_sha256": "8c9ca11a6dc03d463bc2ced5df797e5f7e9f8fd07bd1d3339784259a69b1fef2",
+      "published_sha256": "8c9ca11a6dc03d463bc2ced5df797e5f7e9f8fd07bd1d3339784259a69b1fef2"
+    },
+    "linux/logs/test-iteration-tools.log": {
+      "original_sha256": "44819cb277c3e44062027eee3b0b03d3498c210379eb5d21f715313b4fad4864",
+      "published_sha256": "f4283768ea7bb79eddf2e7b1d83742db65452272333773cc90d042c2813d579f"
+    },
+    "linux/logs/test-release-tools.log": {
+      "original_sha256": "3dd900318e0384816d43820a7646bdc2772fc7e51cffe48ad356e142dfa0003c",
+      "published_sha256": "c6d165f88262305b568a984e2fc7a184f73260e2d3984f91dc7b305cab2c7577"
+    },
+    "linux/logs/test-shipping.log": {
+      "original_sha256": "131035ef94bc593597e67dfd874f515de3c2f6d67736a49f09f42056eba8c4ca",
+      "published_sha256": "5832de120114024050d435fc5431f766a5e093052caf94b1cf7b8dffa2578ea4"
+    },
+    "linux/logs/test-engine-only-tools.log": {
+      "original_sha256": "ec5243d20f867d5aba4c641ce869d20b88716aee41f266eb154cadf6e0671101",
+      "published_sha256": "7f90e112ea91a05cf70c521dd936a64ddedb1a8eb3b3e553c2bdf6a68bad4264"
+    },
+    "linux/logs/test-release.log": {
+      "original_sha256": "8fe47ab030cb5f763865185850ec13625de026fffeab813b36243230b6a2d418",
+      "published_sha256": "1462085242370c6ce415e5be767835e89a62543083de94efc17ae1d09513a704"
+    },
+    "linux/logs/test-debug.log": {
+      "original_sha256": "609956a79ca008baed6dd948c1d454a165947f7a49e3421786683bde09d65d29",
+      "published_sha256": "336156ee927dbcbbe382144141933bf2b962c0ebdbd2b42b9d7e4764158e770b"
+    },
+    "linux/logs/test-shipping-tools.log": {
+      "original_sha256": "c68f35bc6d329cc90ec2d861e124eb408bb1aac6e6c5972b0ab003dd2b974ab7",
+      "published_sha256": "bd70eaab16289f6703299f1910b696126e387baaf387935ed21b685b541e6fdd"
+    },
+    "linux/logs/test-debug-tools.log": {
+      "original_sha256": "3967877ffa764115a984b160cfda7cb63f22283564a8f8b6f0287b5dbe4fbfbc",
+      "published_sha256": "fa8b70ef502fd7d68ea37c8aa62417f402de13b6b648e160c3841dd46795ebf5"
+    },
+    "linux/logs/test-iteration.log": {
+      "original_sha256": "55e997798ca4b0480b38d37f3873b7dbff1202a28cb1f4cc2f84402f581f0404",
+      "published_sha256": "120f0241d6f06f8b15d07a276e0e8282358eee9ec0e943542065b75d778b3917"
+    },
+    "linux/logs/test-engine-only.log": {
+      "original_sha256": "a685265e9dd83145cf033b3cadff4ab63addb3a9f877ba7fa8e6949629158c62",
+      "published_sha256": "bc5fc3f5b71d26c04b05f667696866c1de978ac164866406b3bbb967af405e3a"
+    },
+    "linux/logs/sanitizers.log": {
+      "original_sha256": "ae8a30272af2968d54270422f8b1f03a6a28b060520936eeb329c5b8f95cdaf0",
+      "published_sha256": "f9d6005bc128be70b0b97c7b0ada97cc4e7d18047d7bc8756ad4064cc25aa4f6"
+    },
+    "linux/snapshot-iteration.json": {
+      "original_sha256": "7fa73be2868bb08dbf831bf154e049e1cce1875b2dd07f0b796cdf84228fa73d",
+      "published_sha256": "7fa73be2868bb08dbf831bf154e049e1cce1875b2dd07f0b796cdf84228fa73d"
+    },
+    "linux/animation-vulkan/result.json": {
+      "original_sha256": "9a3f723d805432a5892f2175dcb760b4de570b5b4037f7b6424ce8a36537aa86",
+      "published_sha256": "9a3f723d805432a5892f2175dcb760b4de570b5b4037f7b6424ce8a36537aa86"
+    },
+    "linux/cube-vulkan/result.json": {
+      "original_sha256": "9d80ca97af42c27f19d5021565e556969d3c7985eaa819de40a9b43aa792e837",
+      "published_sha256": "34ff2d3c024aba55382c4f9dfa59979ca3a6cb4dd6b7ebd67c89bbc75696f8d6"
+    },
+    "linux/d5-vulkan/result.json": {
+      "original_sha256": "4133e14c7596a1630b0719ca241433d505fbce828360c2f85ae406923c46bd41",
+      "published_sha256": "4d8229eed6e803413b3ccc3b7bd0cb96ac65ba94da0c3315894b6a81ca55e53d"
+    },
+    "linux/game-ui-vulkan/result.json": {
+      "original_sha256": "95b1e77a1332c25efca76480d8c89f5819cad5a7272fb1664183d9354c9936c1",
+      "published_sha256": "95b1e77a1332c25efca76480d8c89f5819cad5a7272fb1664183d9354c9936c1"
+    },
+    "linux/gameplay-vulkan/result.json": {
+      "original_sha256": "6d45dadeaad99b92bf77dd288d8c1db68cffdc8863fa15102a35f3159d8182e9",
+      "published_sha256": "6d45dadeaad99b92bf77dd288d8c1db68cffdc8863fa15102a35f3159d8182e9"
+    },
+    "linux/iteration-vulkan/result.json": {
+      "original_sha256": "97911fb33991bcb579a199ec82f1b77a634ffff91da71770c430ab41c7b10ad9",
+      "published_sha256": "97911fb33991bcb579a199ec82f1b77a634ffff91da71770c430ab41c7b10ad9"
+    },
+    "linux/playable-authoring-vulkan/result.json": {
+      "original_sha256": "bc454dc4a625be7727ada988df74f67ffb085bacc106f7ac44203aa3b687096c",
+      "published_sha256": "bc454dc4a625be7727ada988df74f67ffb085bacc106f7ac44203aa3b687096c"
+    },
+    "linux/playable-shipping-vulkan/result.json": {
+      "original_sha256": "bbe4f87a06831f2076c71c6db0af723b50b05eeca3d75312e73d6e8d89ce1320",
+      "published_sha256": "bbe4f87a06831f2076c71c6db0af723b50b05eeca3d75312e73d6e8d89ce1320"
+    },
+    "linux/presentation-vulkan/result.json": {
+      "original_sha256": "96a28ab211987120d820a0eb9d92e34a4921bc4911f3a471889c3d22aa2924b1",
+      "published_sha256": "96a28ab211987120d820a0eb9d92e34a4921bc4911f3a471889c3d22aa2924b1"
+    },
+    "linux/project-copy/result.json": {
+      "original_sha256": "94620bc514d72e653c52c21fb5ba55107087a78be097bf5954adefac8d1ca0b7",
+      "published_sha256": "95a068fd383d759ce7a460e294fc89a927f6db48b9ef4b6eea968c20835182c3"
+    },
+    "linux/project-copy/compilation/shipping.json": {
+      "original_sha256": "d56b0e0e8407204b8ae44a7d5b8af2a556dfa592c81d3bc96b080f3ab5023bee",
+      "published_sha256": "c3cdcbda39e163291c48b15972d7e7ae02845e4efbb47049fdecc7ced67d7cdc"
+    },
+    "linux/project-copy/compilation/iteration.json": {
+      "original_sha256": "8a6d9d757da058f87949dedb89cde5a4daefac162e6b31049a210146d5d64e5e",
+      "published_sha256": "9e252eb39803e8810d4f6fa7c15067ba7a97badacaa0e469339030ac90977e4c"
+    },
+    "linux/project-facade/result.json": {
+      "original_sha256": "71c111ba710bee8e8627928b513df9c80d1a0bf49fbda67ddcc0e1e8600b0abe",
+      "published_sha256": "71c111ba710bee8e8627928b513df9c80d1a0bf49fbda67ddcc0e1e8600b0abe"
+    },
+    "linux/project-facade/compilation/shipping.json": {
+      "original_sha256": "aa104036211ccbbae9a98fb937b7591ae5b4a37168df680afd423a869a8f1805",
+      "published_sha256": "fd30d3f7decf638fda2b1915cdd2abf707f86b7868342c31527605759a3433a2"
+    },
+    "linux/project-facade/compilation/iteration.json": {
+      "original_sha256": "9a3b12482c3cb6bc235f6af95342659908fec504fd4bce4726ae9e9a4938728f",
+      "published_sha256": "60011f470c004571a97666897814ca78e7f74213b088b7795c687b2fe9c23e54"
+    },
+    "linux/project-spike/result.json": {
+      "original_sha256": "e97682f6cb1fca4ee0ad3a8d2ef9ff19e9f3107425dc7f3c4c7ba25067b23558",
+      "published_sha256": "e97682f6cb1fca4ee0ad3a8d2ef9ff19e9f3107425dc7f3c4c7ba25067b23558"
+    },
+    "linux/scene-vulkan/result.json": {
+      "original_sha256": "042b1a9a8f3b3a2cf1d146493f5dd647c7cf5aae06d5a3c29a88e4d0cdb7ecda",
+      "published_sha256": "76bfe27c49269ab29d312e25ce4d436930e41a4cbce07943713be19e037ab43e"
+    },
+    "linux/shader-reload-vulkan/result.json": {
+      "original_sha256": "b9445fdfb0a3682260bb91b237a392a93e15f6b48f2c53376e4ffc5eb5106688",
+      "published_sha256": "855fcccb8aa7cbfe4913cf2a7debb3a3845d067a25a81d3c210e3b16a53b79f0"
+    },
+    "linux/shader-toolchain/result.json": {
+      "original_sha256": "2bcc21aca40e1721d10bbefeaa527d6eaaf0b52755a424461d04b03b27cee7f0",
+      "published_sha256": "25e1a82c3cbed83b98cd60076a25d4330af9399034016aff88528448438d09b0"
+    },
+    "linux/skinning-vulkan/result.json": {
+      "original_sha256": "f6ac3cd1c3b815c6c79b038b3aef7f85bdc82415bbd0babcc2715fe423480407",
+      "published_sha256": "2651055c3688fec9e2ae8a3a8e2f6cf99fa67623b2954c61878f8b7d425888e3"
+    },
+    "linux/third-party-vulkan/result.json": {
+      "original_sha256": "4107276d3a8ebad41170f2404b65193909481bbe51aa32fc6e9476ca1a8ef285",
+      "published_sha256": "6bd24edcf1c071615001ca55a1a61091270fbff614457f99c3879fe500099866"
+    },
+    "linux/title-debug-vulkan/result.json": {
+      "original_sha256": "f1d5156ad0b3029af294c2a4af885db44c64607d221babeb7a7192125fdaef81",
+      "published_sha256": "f1d5156ad0b3029af294c2a4af885db44c64607d221babeb7a7192125fdaef81"
+    },
+    "linux/title-iteration-vulkan/result.json": {
+      "original_sha256": "61bd26c01295a4e83626fda4741fdafe86673667cd434a1f3a7058eecd3cce6c",
+      "published_sha256": "61bd26c01295a4e83626fda4741fdafe86673667cd434a1f3a7058eecd3cce6c"
+    },
+    "linux/title-shipping-vulkan/result.json": {
+      "original_sha256": "85de31eb95a80cdf876d301c8ed75a6d4f82bb0b3a6a7c6e32d2755af8f7ad87",
+      "published_sha256": "85de31eb95a80cdf876d301c8ed75a6d4f82bb0b3a6a7c6e32d2755af8f7ad87"
+    },
+    "linux/ui-shader-reload-vulkan/result.json": {
+      "original_sha256": "3c437d588eddb7c4f690403afe4208453332a9855ce2ef5452a72abaaa943af0",
+      "published_sha256": "c9eb90f6fc894262be476ec1c6d7a6cb510da860626b671552cce076845c8330"
+    },
+    "linux/ui-vulkan/result.json": {
+      "original_sha256": "cb249a919a650481947fc9f4870b730da1d57d9d419cdb1eba88d07a4f5ad447",
+      "published_sha256": "80e7c8b78919549ee1488b9eca86a9d137c17a35b3beded6f1465ea9b68ac087"
+    },
+    "linux/iteration-vulkan/edited-saved.png": {
+      "original_sha256": "0086a8ba479ee684eaa1763ea010d7e14a6744f4642c0a920334e3783ee9ddf8",
+      "published_sha256": "0086a8ba479ee684eaa1763ea010d7e14a6744f4642c0a920334e3783ee9ddf8"
+    },
+    "linux/iteration-vulkan/reloaded.png": {
+      "original_sha256": "0a67c62fcb4ef7deeefeba05f9a3cfc62abb8b97d2177c99e6a826b8b24c803a",
+      "published_sha256": "0a67c62fcb4ef7deeefeba05f9a3cfc62abb8b97d2177c99e6a826b8b24c803a"
+    },
+    "linux/iteration-vulkan/door-redone.png": {
+      "original_sha256": "7c6584f9d43f860dada39607e9241df53a05decaddc4e4429c507a174b1272ea",
+      "published_sha256": "7c6584f9d43f860dada39607e9241df53a05decaddc4e4429c507a174b1272ea"
+    },
+    "linux/playable-shipping-vulkan/keyboard-1280x720-title.png": {
+      "original_sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c",
+      "published_sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c"
+    }
+  }
+}

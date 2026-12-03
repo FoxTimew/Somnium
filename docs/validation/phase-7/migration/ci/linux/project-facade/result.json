@@ -1,0 +1,100 @@
+{
+  "status": "validated",
+  "engine_sha": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "paths": "project and user directories with spaces and accents",
+  "steps": [
+    {
+      "step": "create",
+      "seconds": 0.292,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-build",
+      "seconds": 65.63,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-test",
+      "seconds": 5.813,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-ide-noop",
+      "seconds": 5.95,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-open",
+      "seconds": 0.829,
+      "exit_code": 0
+    },
+    {
+      "step": "project-include-reload",
+      "seconds": 0.571,
+      "exit_code": 0
+    },
+    {
+      "step": "project-layout-rejected",
+      "seconds": 0.54,
+      "exit_code": 1
+    },
+    {
+      "step": "project-shader-rollback",
+      "seconds": 0.495,
+      "exit_code": 0
+    },
+    {
+      "step": "project-tidy",
+      "seconds": 189.911,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-binary",
+      "sha256": "154f2d347c437922b3eb176cc0cfb10d825ecb987e16893d218e972329498ea2"
+    },
+    {
+      "step": "shipping-build",
+      "seconds": 70.775,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-test",
+      "seconds": 5.758,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-ide-noop",
+      "seconds": 5.682,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-open",
+      "seconds": 0.677,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-targets",
+      "seconds": 0.039,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-binary",
+      "sha256": "28c0d834dce32e318e1d287d91a2a976c822680fe974e367a920475063b81d15"
+    },
+    {
+      "step": "private-link-rejected",
+      "seconds": 1.07,
+      "exit_code": 1
+    },
+    {
+      "step": "undeclared-source-rejected",
+      "seconds": 1.069,
+      "exit_code": 1
+    },
+    {
+      "step": "restore-valid-configure",
+      "seconds": 1.157,
+      "exit_code": 0
+    }
+  ]
+}

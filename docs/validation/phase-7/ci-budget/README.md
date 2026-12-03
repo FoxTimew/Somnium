@@ -144,3 +144,69 @@ exactement le même rapport avec les deux lecteurs ; les oracles cube, scène et
 skinning sont vérifiés sans modifier leurs références ni leurs provenances.
 Cette micro-mesure ne remplace pas la durée du pipeline complet et ne retire
 aucune preuve du job requis.
+
+## Chemins longs Windows — 3 décembre 2026
+
+La preuve IDE du projet externe a exposé une recompilation à vide de deux
+objets. Avec Ninja 1.11.1.3, `ninja -d explain` déclarait absent un en-tête
+existant : son chemin relatif joint au répertoire de build atteignait 270
+caractères avant normalisation. Ninja 1.13.2 corrige cette recherche ; il est
+désormais épinglé sur les deux runners. Le probe natif couvre un chemin long
+accentué, une modification d'en-tête et un build sans modification : il échoue
+avec l'ancienne version et passe avec la nouvelle. La preuve IDE complète
+contrôle également les dates des objets après son second build.
+
+[CI du correctif](https://github.com/FoxTimew/Somnium/actions/runs/47083826441) :
+scripts Windows 3 069,922 s et Linux 2 446,287 s. Le changement de version
+initialise de nouvelles clés de cache : les 51 min 10 s Windows ne constituent
+pas une validation du budget à cache chaud. Ce run précède le déplacement final
+de la cour et l'optimisation du lecteur PNG ; leurs mesures sont publiées avec
+le point de contrôle intermédiaire.
+
+La première tentative Linux a échoué sur un underrun pendant un échange de
+module de 1 870,900 ms, alors que Windows compilait le moteur. Le même binaire,
+mesuré sans compilation concurrente, donne un p95 de 287,232 ms et aucun
+underrun. La reprise complète du job Linux réussit ensuite en 40 min 46 s.
+Cela indique une sensibilité à la charge du poste partagé ; aucun seuil audio,
+préremplissage, test ou critère de succès n'a été changé pour cette reprise.
+
+## Tests CPU du projet copié — 3 décembre 2026
+
+Le [run 47107537130](https://github.com/FoxTimew/Somnium/actions/runs/47107537130)
+est vert, mais son job Windows dure **50 min 04 s**, au-dessus du budget ;
+Linux dure **48 min 47 s**. Les scripts seuls durent respectivement 2 973,032 s
+et 2 933,577 s ; l'écart de quelques secondes entre horloges Linux/GitHub reste
+visible dans les mesures et n'est pas corrigé artificiellement.
+
+La preuve de cour copiée lance désormais ses tests CPU indépendants avec les
+workers de `--jobs`. Les scénarios modifient seulement leur dossier de rapports ;
+les autres tests lisent leurs sources et métadonnées. Aucun test audio temps réel,
+GPU ou fenêtré n'entre dans ce lot parallèle. Sur les mêmes binaires Windows,
+les [11 tests conservés](project-copy-parallel.json) passent : iteration
+56,39 → 51,84 s, shipping 7,94 → 4,40 s. Cette comparaison locale unique ne
+garantit pas le budget global ; le bilan intermédiaire publie les durées des
+jobs après cette correction.
+
+Le [run suivant 47118783338](https://github.com/FoxTimew/Somnium/actions/runs/47118783338)
+reste vert : Windows **50 min 14 s**, Linux **47 min 48 s** côté GitHub.
+Le projet copié gagne du temps, mais la variation d'autres étapes absorbe ce
+gain ; les scripts seuls sont à 2 982,828 / 2 902,079 s. Le budget Windows
+n'est donc toujours pas validé par cette tentative.
+
+Les deux contrats hors ligne de polices et de shaders utilisent des arbres
+temporaires uniques et ne sollicitent aucun périphérique SDL. Ils sont désormais
+regroupés dans un lot CTest à deux workers au plus, avant tous les tests restants
+qui restent séquentiels (audio et instantanés compris). La
+[mesure et le contrôle de partition](offline-contracts-parallel.json) conservent
+les mêmes ensembles de 47/47/46/54 tests : deux tests dans le lot outils et
+45/45/44/52 dans l'autre, sans intersection ni omission. La paire passe en
+19,13 s localement ; ses durées successives dans la CI précédente totalisaient
+34,98 s. Cette micro-mesure, faite sous une charge différente, est distincte du
+budget de la nouvelle passe complète publiée dans le bilan intermédiaire.
+
+La [passe complète 47128755635](https://github.com/FoxTimew/Somnium/actions/runs/47128755635)
+valide enfin le budget avec toutes les preuves : **49 min 05 s Windows** et
+**48 min 07 s Linux**, checkout compris (scripts : 2 912,891 / 2 890,866 s).
+Le [bilan des lots 1 et 2](../migration/METRICS.md) conserve les trois étapes
+les plus longues et les compteurs par preset. La marge Windows reste courte ;
+le budget devra être mesuré de nouveau après les preuves d'export des lots 3/4.

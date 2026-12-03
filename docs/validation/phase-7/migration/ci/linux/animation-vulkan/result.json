@@ -1,0 +1,100 @@
+{
+  "origin": "CI Linux",
+  "backend": "vulkan",
+  "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "source_dirty": false,
+  "binary_sha256": "f0a35818e58dca3825a188a055ebe4db5b221f8849924f0e919cdf1fd0e85bb7",
+  "replay_sha256": "4f11ada29e2d56dc322a1f03ada6f786f298ee3583c9643f56a81172f3141566",
+  "scenario_sha256": "3ce4d662118a0a88d69260fa9ba61fa0b51f7288945b1f1efb756be67bf15cba",
+  "input_source": "platform fixed-step replay (no OS input)",
+  "capture_source": "engine-composed-frame (scene + UI, swapchain extent)",
+  "status": "validé",
+  "captures": [
+    {
+      "name": "idle.png",
+      "steps": 30,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 30,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2842
+        }
+      ],
+      "sha256": "1d5bb810645abcc7dde468d15172cd135b5e2daa4a2bc6ba7a52a20be8f14458"
+    },
+    {
+      "name": "walk.png",
+      "steps": 92,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 92,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2831
+        }
+      ],
+      "sha256": "04832d233ec790b34f42158a3ce5c479149302adc38c4e5885e78df70b1a81f5"
+    },
+    {
+      "name": "returned-idle.png",
+      "steps": 145,
+      "width": 1280,
+      "height": 720,
+      "metadata": {
+        "debug_ui": true,
+        "encoding": "sRGB",
+        "format": "RGBA8",
+        "game_ui_quads": 0,
+        "height": 720,
+        "source": "engine-composed-frame",
+        "steps": 145,
+        "version": 1,
+        "width": 1280
+      },
+      "ui_probes": [
+        {
+          "name": "inspector",
+          "pixels": 2850
+        }
+      ],
+      "sha256": "81e2554028a98df30c38f5b8ec476dc6e305c42f205f1bf881a6ce3e6da8b8df"
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "idle",
+      "b": "walk",
+      "minimum": 100,
+      "different_pixels": 103279
+    },
+    {
+      "a": "walk",
+      "b": "returned-idle",
+      "minimum": 100,
+      "different_pixels": 134461
+    }
+  ]
+}

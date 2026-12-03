@@ -16,7 +16,7 @@ Noms uniques entre `actions` et `axes` ; un axe déclare aussi `mode` (`rate` ou
 `delta`). Chaque contexte nomme les commandes qu'il lie, chacune avec des
 `bindings` non vides. Les autres commandes valent zéro. Au plus 4 096 commandes
 et 64 contextes ; au moins un contexte. Le premier est actif à la construction.
-`assets/input/courtyard.json` reste en v1 : `Configuration::migrateV1` extrait ses
+`examples/courtyard/assets/input/courtyard.json` reste en v1 : `Configuration::migrateV1` extrait ses
 liaisons dans un contexte `Default`, conserve les IDs et valide le résultat v2.
 `parse/load` invoquent explicitement cette migration pour v1, sans modifier le fichier.
 Chaque binding contient `source` :
@@ -121,7 +121,7 @@ acquisition, est différé jusqu’à la décision UI suivante. Les événements
 en file gardent leur ordre. Les éditions TRS passent par une autre file, consommée
 après `World::beginStep`, sans modifier World pendant son affichage.
 
-Le scénario `tools/presentation/courtyard.json` choisit les pas de capture et la
+Le scénario `examples/courtyard/tests/presentation/courtyard.json` choisit les pas de capture et la
 région centrale de comparaison : déplacement, mur, porte ouverte, inspecteur.
 Il contrôle aussi les marqueurs du gameplay (personnage bloqué et état des deux
 portes). Ces comparaisons de présentation ne remplacent pas les oracles D5/cube/scène.

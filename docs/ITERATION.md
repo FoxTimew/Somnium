@@ -3,26 +3,27 @@
 # Itérer sur la scène, les shaders et le gameplay
 
 Configurer/compiler/tester avec le preset `iteration`, puis lancer
-`build/iteration/bin/sandbox --mode edit` (ajouter `.exe` sous Windows).
-Dans ce seul preset, le sandbox importe `somnium_engine_shared` et charge le module
-`somnium_game_module` ; SDL et, en profilage, le client Tracy sont également partagés.
+`build/iteration/projects/courtyard/bin/somnium-host --mode edit` (ajouter `.exe` sous Windows).
+En iteration, l'hôte importe `somnium_engine_shared` et charge le module
+`courtyard_game_module` ; SDL et, en profilage, le client Tracy sont également partagés.
 Les presets sans iteration restent statiques, démarrent en Jeu et
 n’incluent aucun outil d’édition ; shipping conserve les capacités de snapshot/v2
 de scene, sans interface, mode d’édition ni écriture de sources.
 
 Pour recharger les shaders, ajouter `--watch-shaders on` et lancer en parallèle
-`python tools/shaders/watch.py --build build/iteration --config Debug`.
+`python tools/shaders/watch.py --build build/iteration
+--watch-directory build/iteration/projects/courtyard/shader-watch --config Debug`.
 Voir le [protocole de publication et ses preuves](SHADERS.md#rechargement-en-iteration).
 
 ## Recharger le gameplay
 
-Le build complet publie le module initial sous `build/iteration/bin/modules/`.
-Lancer le sandbox depuis le répertoire de build avec `--watch-gameplay on`, puis
-modifier les sources de `game/` et construire sa seule cible de publication :
+Le build complet publie le module initial sous `build/iteration/projects/courtyard/bin/modules/`.
+Lancer l'hôte avec `--watch-gameplay on`, puis modifier les sources de
+`examples/courtyard/` et construire sa seule cible de publication :
 
 ```sh
-build/iteration/bin/sandbox --watch-gameplay on --watch-shaders on
-cmake --build --preset iteration --target somnium_game_module_publication --parallel 2
+build/iteration/projects/courtyard/bin/somnium-host --watch-gameplay on --watch-shaders on
+cmake --build --preset iteration --target courtyard_game_module_publication --parallel 2
 ```
 
 Ce sont deux commandes dans des terminaux distincts ; garder le processus sandbox
@@ -61,10 +62,12 @@ un redémarrage. Le panneau affiche le nombre et la somme des tailles des fichie
 retenus, **pas** une mesure de mémoire résidente. Les copies et générations sur
 disque vivent dans le build ; les builds CI suivent le nettoyage du runner.
 
-Le test CPU `somnium_game_module_tests` échange les vrais composants de la cour à
+Le test CPU `courtyard_scenarios_tests` échange les vrais composants de la cour à
 la porte partiellement ouverte, vérifie une disposition modifiée et une vitesse
-doublée, puis exerce les refus, le retour arrière, les abonnements et la limite.
-`python tools/gameplay/prove_sandbox.py --executable /chemin/sandbox --backend vulkan
+doublée, ainsi que les refus et le retour arrière. Les fixtures autonomes de
+`somnium_module_fixture_tests` couvrent aussi abonnements et limite d'images.
+`python tools/projects/proof_script.py examples/courtyard/tests/gameplay/prove.py
+--executable build/iteration/projects/courtyard/bin/somnium-host --backend vulkan
 --output /chemin/preuves` complète cette preuve par une capture moteur après échange
 dans un seul processus. D3D12 est aussi requis sous Windows. Les jobs manuels
 iteration-profiling connectent un collecteur Tracy et vérifient les zones des deux
@@ -143,7 +146,8 @@ un échec de synchronisation du répertoire après renommage est signalé comme
 
 ## Preuves et coût
 
-`python tools/iteration/prove.py --executable /chemin/sandbox --backend vulkan
+`python tools/projects/proof_script.py examples/courtyard/tests/iteration/prove.py
+--executable build/iteration/projects/courtyard/bin/somnium-host --backend vulkan
 --output /chemin/preuves` exécute les commandes versionnées et les événements neutres.
 Le scénario crée, assigne un modèle, déplace, reparente, édite un composant de jeu,
 retire un composant/sous-arbre, teste des refus puis Save/Play/Stop. Un second
@@ -157,8 +161,10 @@ Les fichiers JSON sont préparés uniquement dans le répertoire de preuve.
 le binaire iteration construit dans ce run. Les jobs requis les appellent sur
 D3D12/Vulkan Radeon et Vulkan lavapipe. Les preuves D5/cube/scène restent inchangées.
 
-CTest lance `somnium_iteration_benchmark <assets-absolu> <rapport.json>` :
-20 chauffes, 200 captures et restaurations, p50/p95/max et mémoire de 16 états.
+CTest lance le scénario `snapshot-benchmark` de `courtyard_scenarios_tests` via
+l'hôte CPU générique : 20 chauffes, 200 captures et restaurations, p50/p95/max
+et mémoire de 16 états. Son rapport est sous `<build>/examples/courtyard/test-reports/scenarios/`
+dans le build racine, ou `<build>/test-reports/scenarios/` pour le projet externe.
 La capture Debug de 5–7 ms et optimisée de 0,3 ms est payée par édition validée,
 jamais par frame ; le seuil de 1 ms a été retiré. La variante
 `iteration-profiling` mesure aussi ce coût avec optimisation et Tracy, dans

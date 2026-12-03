@@ -1,0 +1,34 @@
+{
+  "status": "validated",
+  "project": "courtyard",
+  "engine_sha": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "project_path": "<CI_ROOT>/runs/47128755635-1/build/project-copy/Projet copié été",
+  "user_path": "<CI_ROOT>/runs/47128755635-1/build/project-copy/Utilisateur été",
+  "steps": [
+    {
+      "step": "explicit-lock-upgrade",
+      "seconds": 0.137,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-build",
+      "seconds": 79.159,
+      "exit_code": 0
+    },
+    {
+      "step": "iteration-cpu-tests",
+      "seconds": 24.01,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-build",
+      "seconds": 99.315,
+      "exit_code": 0
+    },
+    {
+      "step": "shipping-cpu-tests",
+      "seconds": 9.313,
+      "exit_code": 0
+    }
+  ]
+}

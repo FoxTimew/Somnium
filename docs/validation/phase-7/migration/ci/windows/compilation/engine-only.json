@@ -1,0 +1,147 @@
+{
+  "preset": "iteration",
+  "jobs": 4,
+  "seconds": 114.859,
+  "logical_cpus": 16,
+  "delta": {
+    "requests": 410,
+    "hits": 72,
+    "misses": 96,
+    "non_cacheable": 242,
+    "failures": 0,
+    "hit_percent": 42.86,
+    "hit_request_percent": 17.56,
+    "non_cacheable_reasons": {
+      "/Fp": 240,
+      "/Yc": 2
+    }
+  },
+  "before": {
+    "stats": {
+      "compile_requests": 411,
+      "requests_unsupported_compiler": 0,
+      "requests_not_compile": 0,
+      "requests_not_cacheable": 267,
+      "requests_executed": 144,
+      "cache_errors": {
+        "counts": {},
+        "adv_counts": {}
+      },
+      "cache_hits": {
+        "counts": {
+          "C/C++": 103
+        },
+        "adv_counts": {
+          "c++ [msvc]": 101,
+          "c [msvc]": 2
+        }
+      },
+      "cache_misses": {
+        "counts": {
+          "C/C++": 41
+        },
+        "adv_counts": {
+          "c++ [msvc]": 40,
+          "c [msvc]": 1
+        }
+      },
+      "cache_timeouts": 0,
+      "cache_read_errors": 0,
+      "non_cacheable_compilations": 0,
+      "forced_recaches": 0,
+      "cache_write_errors": 0,
+      "cache_writes": 41,
+      "cache_write_duration": {
+        "secs": 0,
+        "nanos": 236569800
+      },
+      "cache_read_hit_duration": {
+        "secs": 1,
+        "nanos": 420527600
+      },
+      "compilations": 41,
+      "compiler_write_duration": {
+        "secs": 105,
+        "nanos": 744643900
+      },
+      "compile_fails": 0,
+      "not_cached": {
+        "/Fp": 265,
+        "/Yc": 2
+      },
+      "dist_compiles": {},
+      "dist_errors": 0,
+      "multi_level": null
+    },
+    "cache_location": "Local disk: \"<CI_ROOT>//cache//sccache//bd32e11badfed310572c4c79\"",
+    "cache_size": 823326397,
+    "max_cache_size": 21474836480,
+    "use_preprocessor_cache_mode": true,
+    "version": "0.18.0",
+    "basedirs": []
+  },
+  "after": {
+    "stats": {
+      "compile_requests": 821,
+      "requests_unsupported_compiler": 0,
+      "requests_not_compile": 0,
+      "requests_not_cacheable": 509,
+      "requests_executed": 312,
+      "cache_errors": {
+        "counts": {},
+        "adv_counts": {}
+      },
+      "cache_hits": {
+        "counts": {
+          "C/C++": 175
+        },
+        "adv_counts": {
+          "c [msvc]": 4,
+          "c++ [msvc]": 171
+        }
+      },
+      "cache_misses": {
+        "counts": {
+          "C/C++": 137
+        },
+        "adv_counts": {
+          "c++ [msvc]": 110,
+          "c [msvc]": 27
+        }
+      },
+      "cache_timeouts": 0,
+      "cache_read_errors": 0,
+      "non_cacheable_compilations": 0,
+      "forced_recaches": 0,
+      "cache_write_errors": 0,
+      "cache_writes": 137,
+      "cache_write_duration": {
+        "secs": 0,
+        "nanos": 728437600
+      },
+      "cache_read_hit_duration": {
+        "secs": 2,
+        "nanos": 131172000
+      },
+      "compilations": 137,
+      "compiler_write_duration": {
+        "secs": 358,
+        "nanos": 6490700
+      },
+      "compile_fails": 0,
+      "not_cached": {
+        "/Yc": 4,
+        "/Fp": 505
+      },
+      "dist_compiles": {},
+      "dist_errors": 0,
+      "multi_level": null
+    },
+    "cache_location": "Local disk: \"<CI_ROOT>//cache//sccache//bd32e11badfed310572c4c79\"",
+    "cache_size": 864899657,
+    "max_cache_size": 21474836480,
+    "use_preprocessor_cache_mode": true,
+    "version": "0.18.0",
+    "basedirs": []
+  }
+}

@@ -1,0 +1,505 @@
+{
+  "test": "skinning",
+  "backend": "vulkan",
+  "status": "validé",
+  "palette_layout": {
+    "binding": 2,
+    "block_size": 4080,
+    "set": 1,
+    "type": {
+      "members": [
+        {
+          "array": [
+            85
+          ],
+          "array_size_is_literal": [
+            true
+          ],
+          "array_stride": 48,
+          "offset": 0,
+          "type": {
+            "members": [
+              {
+                "offset": 0,
+                "type": "vec4"
+              },
+              {
+                "offset": 16,
+                "type": "vec4"
+              },
+              {
+                "offset": 32,
+                "type": "vec4"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "binary_sha256": "1ee4dc34d509ffbe51ea260bd37ebd8581476875efbfd41c09bc68ff3fd3caa2",
+  "scene_sha256": "281b732a7d0ce87f52f7d67edfe8c22a404b6e42401c3933d828ac407983e97c",
+  "shader_manifests": {
+    "modelSkinned.vsMain.vert.json": "aaf3a3573cde67409f0086839e83e4c3fb6a2330637ea2b071dd60becc2a59b1",
+    "modelFragment.psMain.frag.json": "78356c8c82ebea67d7f0b64ddfaed1e2b831890fbe8bc216dd49978d00db4464"
+  },
+  "exit_code": 0,
+  "poses": {
+    "start": {
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "x": 12,
+            "y": 24,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 52,
+            "y": 48,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "x": 12,
+            "y": 24,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 52,
+            "y": 48,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "35f6a3ca253e181adddb50f75544696ded0f6a45439193e0b3154d2670fcde25"
+    },
+    "middle": {
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "x": 20,
+            "y": 24,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 44,
+            "y": 48,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "x": 20,
+            "y": 24,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 44,
+            "y": 48,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "10fba0e3466a9b70ce4a4ee0e74b2d52567831b2deb6947896d77ce22540526c"
+    },
+    "end": {
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "x": 28,
+            "y": 24,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 36,
+            "y": 48,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "x": 28,
+            "y": 24,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 36,
+            "y": 48,
+            "rgba": [
+              238,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              238,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "60b101c9e86eb91f925188afb88e3ace3f27eaa32538fa02d79336500a072c11"
+    },
+    "singular": {
+      "comparison": {
+        "passed": true,
+        "exact_probes": true,
+        "different_pixels": 0,
+        "different_fraction": 0.0,
+        "max_channel_error": 0,
+        "probes": [
+          {
+            "x": 16,
+            "y": 24,
+            "rgba": [
+              231,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              231,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 48,
+            "y": 48,
+            "rgba": [
+              231,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              231,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ],
+        "reference_probes": [
+          {
+            "x": 16,
+            "y": 24,
+            "rgba": [
+              231,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              231,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 48,
+            "y": 48,
+            "rgba": [
+              231,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              231,
+              0,
+              0,
+              255
+            ]
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "rgba": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        ]
+      },
+      "image_sha256": "5aeebf851e4e8cc1630bd06a4773e9a8ec8efc8f2cc72abd52fa738a3782c669"
+    }
+  },
+  "device": {
+    "affine_bytes": 4080,
+    "backend": "vulkan",
+    "debug": true,
+    "device": "AMD Radeon RX 6600M",
+    "driver_version": "2.0.353",
+    "joint_count": 85,
+    "measured_frames": 128,
+    "measured_palettes": 64,
+    "output_encoding": "shader sRGB into RGBA8 UNORM",
+    "steady_cpp_allocations": 0,
+    "warmed_frames": 32
+  },
+  "validation_enabled": true,
+  "reason": "85 affine joints, mirror, normal/singular paths, exact witnesses and warmed allocation proof passed"
+}

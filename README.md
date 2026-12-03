@@ -13,11 +13,13 @@ disponible hors shipping ; l'interface du jeu fonctionne dans tous les presets.
 
 La phase 7 prépare la création, l'édition et l'export de projets hors du dépôt.
 Son point de contrôle rassemble le [budget CI mesuré](docs/validation/phase-7/ci-budget/README.md),
-le [spike des deux fournisseurs CMake](docs/PROJECT_SPIKE.md), les propositions
+le [spike des deux fournisseurs CMake](docs/PROJECT_SPIKE.md), les décisions acceptées
 [projet et API](docs/adr/0017-projets-manifeste-interface.md) et
 [outils et export](docs/adr/0018-outils-export-projet.md), ainsi que le
 [plan de tests, déplacement de la cour et extensions](docs/PHASE_7_PLAN.md).
-Les lots 1 et 2 sont autorisés : [manifeste et commandes publiques](docs/PROJECT_FORMAT.md).
+Les lots 1 et 2 fournissent le [manifeste et les commandes publiques](docs/PROJECT_FORMAT.md) ;
+le [point de contrôle intermédiaire](docs/validation/phase-7/migration/README.md)
+rassemble les preuves de séparation du moteur et de la cour.
 La cour est un projet sous [examples/courtyard](examples/courtyard/README.md) ;
 les lots export et preuve complète du second projet attendent le prochain accord.
 
@@ -96,7 +98,8 @@ Internet. Les caches et le bootstrap CPM sont vérifiés, jamais versionnés.
 Le build génère aussi les quatre atlas natifs de Noto Sans depuis le TTF sous
 LFS : un outil C++ isolé utilise les en-têtes stb déjà épinglés par CPM. Aucun
 programme supplémentaire à installer ; le moteur charge uniquement les produits
-JSON/R8 sous `bin/assets/fonts/noto`, installés avec leur licence OFL.
+JSON/R8 sous `projects/courtyard/bin/assets/fonts/noto` dans le build du dépôt
+(ou `bin/assets/fonts/noto` dans un build externe), avec leur licence OFL.
 
 ## Compiler et exécuter
 
@@ -241,7 +244,8 @@ système de distribution. Les assets sources ne sont jamais copiés en DEVELOPME
 Pour une preuve historique shipping, le script prépare séparément la cour,
 son mapping et son rejeu dans un dossier de test.
 `replays/animation.json` reproduit repos, marche et retour au repos ;
-`tools/presentation/capture.py --scenario tools/presentation/animation.json`
+`tools/presentation/capture.py --scenario examples/courtyard/tests/presentation/animation.json
+--assets examples/courtyard/assets --scene scenes/courtyard.json --input input/courtyard.json`
 emploie les mêmes options `--executable`, `--backend` et `--output` que les autres captures.
 Le test shipping vérifie l’échec sans scène, modèle, mapping ou WAV, et enfin le paquet
 complet depuis un répertoire courant sans rapport.
@@ -256,7 +260,8 @@ python tools/projects/proof_script.py examples/courtyard/tests/presentation/play
 L’outil utilise les assets du build shipping, ajoute seulement les rejeux de preuve,
 et vérifie les états, les dimensions et l’absence d’ImGui. Les PNG viennent de la
 frame composée du moteur après encodage ; aucune entrée système ni image du bureau.
-La preuve historique du titre isolé reste disponible dans `tools/presentation/title.py`.
+La preuve historique du titre isolé reste disponible dans
+`examples/courtyard/tests/presentation/title.py`, lancée par `tools/projects/proof_script.py`.
 
 La chaîne actuelle est glTF/GLB + PNG/JPEG → loaders CPU cgltf/stb_image →
 AssetManager typé (Unloaded/Loading/Ready/Failed) → préparation renderer par runtime
@@ -388,12 +393,12 @@ Annuler/Rétablir, le rechargement des shaders et le module de gameplay intégr�
 # Terminal 1
 build/iteration/projects/courtyard/bin/somnium-host --watch-shaders on --watch-gameplay on
 # Terminal 2
-python tools/shaders/watch.py --build build/iteration --config Debug
+python tools/shaders/watch.py --build build/iteration --watch-directory build/iteration/projects/courtyard/shader-watch --config Debug
 # Terminal 3, après modification du C++ de examples/courtyard/
-cmake --build --preset iteration --target somnium_game_module_publication --parallel 2
+cmake --build --preset iteration --target courtyard_game_module_publication --parallel 2
 ```
 
-Ajouter `.exe` au sandbox sous Windows et utiliser le même environnement MSVC que
+Ajouter `.exe` à l’hôte sous Windows et utiliser le même environnement MSVC que
 pour sa construction. Le watcher shader est externe ; le moteur ne compile rien.
 Le module est publié après le lien, puis chargé depuis une copie avec ses symboles.
 L’échange conserve le World, les positions, portes et historiques. Une génération

@@ -1,0 +1,22 @@
+{
+  "url": "https://github.com/FoxTimew/Somnium/actions/runs/47128755635",
+  "source": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "jobs": [
+    {
+      "name": "windows",
+      "id": 144332316117,
+      "conclusion": "success",
+      "started": "2026-12-03T14:37:18Z",
+      "completed": "2026-12-03T15:26:23Z",
+      "seconds": 2945
+    },
+    {
+      "name": "linux",
+      "id": 144332315037,
+      "conclusion": "success",
+      "started": "2026-12-03T14:37:18Z",
+      "completed": "2026-12-03T15:25:25Z",
+      "seconds": 2887
+    }
+  ]
+}

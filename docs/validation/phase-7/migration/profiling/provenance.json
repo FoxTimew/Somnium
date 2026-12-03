@@ -1,0 +1,126 @@
+{
+  "run": "47139438381-1",
+  "publication": "Local root paths replaced and text line endings normalized to LF; measurements and images unchanged.",
+  "files": {
+    "windows/run.json": {
+      "original_sha256": "d0073c8697afc9530cce1bc47738a342d3f4ff48619f95408aae6ee955f76626",
+      "published_sha256": "3989ead32856dcc291952a234d9230455e9e1754eae83b49e24e48b1ee5af058"
+    },
+    "windows/compilation/iteration-profiling.json": {
+      "original_sha256": "da5ac06770506b00d7baa968c7c16178f47a13ac08260dd2079cc120e7892340",
+      "published_sha256": "124e3321f8338afbfddef01d62665dfa470c6f6f9f53da62ed6bcd43e68c895c"
+    },
+    "windows/compilation/profiling.json": {
+      "original_sha256": "760ddbce46bf52836e48b0582d9231aebf01233534cd4b6c88e08c8b474c5105",
+      "published_sha256": "1af7d1864fc03fd5555240db1e535780cb478b471e9f9842ab2372075199da67"
+    },
+    "windows/courtyard-audio-lifecycle-iteration-profiling.json": {
+      "original_sha256": "740b3137303d1881eace19b5cb16009f8e3af3e2872d466764a91e7be2379ff0",
+      "published_sha256": "af2eb8635f5e3a70398a8f708a36b02043eb1ecbff6c708c5491cb78cb31b3b9"
+    },
+    "windows/logs/test-iteration-profiling-tools.log": {
+      "original_sha256": "041cef014d0e643342542cef4a3ae824c55ec6e33fca757fb7d9a8925758ea63",
+      "published_sha256": "2ee6c646501a8a384763c1121e1edbdc1568e1b7fb1227773242f0ff421e0521"
+    },
+    "windows/logs/test-iteration-profiling.log": {
+      "original_sha256": "42660c166bd33a3be9c55e68387f94567e893ea43bbc61fa1b390b95b09cc60c",
+      "published_sha256": "4a706eee897dd53e5b3e8eb6939983218ac104f7f2db1849423c38dc2fee9f58"
+    },
+    "windows/logs/test-profiling-tools.log": {
+      "original_sha256": "989b581cf4d05ac2f7e0b7360d473d161589011496c9b6032f93b8260f82d1b4",
+      "published_sha256": "3f84840987c6c4f293f3ec52f2b6f408b5c9daa8732c086f8c4bde2ef629149d"
+    },
+    "windows/logs/test-profiling.log": {
+      "original_sha256": "af0331f780ac46f2ee4ee218ec0e74a84d272f376cf98ab07b663fab357329bf",
+      "published_sha256": "0062a2a70ead4e0f0cc01abcf51915f7a41512643810eda74f988ca19dd0fc62"
+    },
+    "windows/snapshot-iteration-profiling.json": {
+      "original_sha256": "19dd80f5c2a4eb48cf0a1ddb580dd43b25e2b95f50d203fde1497b0d83f35d25",
+      "published_sha256": "19dd80f5c2a4eb48cf0a1ddb580dd43b25e2b95f50d203fde1497b0d83f35d25"
+    },
+    "windows/gameplay-tracy/module.json": {
+      "original_sha256": "30b0bd44fbf2581777a01f762a7205b7406c36b8e12615b0ae34adc6a2ca233a",
+      "published_sha256": "0ed6b1dc41837318420532de986460a21a9a325cfa66acfa780155c0e7bf0f11"
+    },
+    "windows/gameplay-tracy/result.json": {
+      "original_sha256": "46353bcd9b316d1371188114f06fbf98236d7bd82500313223984d60b5c802b9",
+      "published_sha256": "01249889996bea95f7fc64e25a4af5746f8ff64b0078f35b5137fc9394909101"
+    },
+    "windows/gameplay-tracy/scenario.json": {
+      "original_sha256": "361cb6203bba7f10baf912896c6a5e2cc7789e9cb56af82ca4ea2562a8165fce",
+      "published_sha256": "3205c5118d91f7b46de959b84fc821c68fce35b942748d1fe74ce6c019d3f6c7"
+    },
+    "windows/gameplay-tracy/zones.csv": {
+      "original_sha256": "3b5cf0b878bdec161712792b3c208d2faadd29369658c278723bf20e63098762",
+      "published_sha256": "7efa65a92c893473cf23129edf596c1cb63c6d9ed6fb969289f5248e937409b4"
+    },
+    "linux/run.json": {
+      "original_sha256": "20d2742dfef03b2076eafa7de443ab66caeed9b88b7b83f11b9cc6ff92094669",
+      "published_sha256": "d3127ec77721c416dc31a92680f3705e3ed2b90f3948e9f620dcbdcf35a0ff2f"
+    },
+    "linux/compilation/profiling.json": {
+      "original_sha256": "f6c45cb9ad717b81fb239c24e9118e5e0a748118ab59ea10004e523a6170a052",
+      "published_sha256": "52bd8ace90fd1cb2ffc4ce05b3fc48a2c13bbdb2618de38fe8f4781f1bdd7fd4"
+    },
+    "linux/compilation/iteration-profiling.json": {
+      "original_sha256": "da624d150eaa09c345adddcbe45073aee996c8df9f320eb25923a988f24af445",
+      "published_sha256": "c2c489f021744bcb9fcba0d28ce93ecefdd636bab0c6878b64d3ef4068505a99"
+    },
+    "linux/courtyard-audio-lifecycle-iteration-profiling.json": {
+      "original_sha256": "22be3d58912589733052403e2fb37dcfddca19631d1e7fc09fb0975a27eeb69b",
+      "published_sha256": "22be3d58912589733052403e2fb37dcfddca19631d1e7fc09fb0975a27eeb69b"
+    },
+    "linux/tidy-full-selection.json": {
+      "original_sha256": "b108872178d0e4bf452a0b4c2cecf563cc9eec161320d72c68174e47816a7dec",
+      "published_sha256": "b108872178d0e4bf452a0b4c2cecf563cc9eec161320d72c68174e47816a7dec"
+    },
+    "linux/logs/test-iteration-profiling.log": {
+      "original_sha256": "0ba694900679014987cc88fb8befab65d35b665e95ee17bf4d97221a419d639d",
+      "published_sha256": "f57970e022039cd11ebcfd4ba119b5bda0464fb279e95affd9baa75a76e94c72"
+    },
+    "linux/logs/test-profiling-tools.log": {
+      "original_sha256": "0903a7d962ffdacfed3437235b07335198dba8a246eacc7dafab2b1faffc1830",
+      "published_sha256": "0c53f7e0e68a5612936b1fe666397a240a9e553c1181384176f04e9057e2e674"
+    },
+    "linux/logs/test-profiling.log": {
+      "original_sha256": "3f42689b9dcabe8115608e3659ff5232c90fdffe71561ae2db0ec8188bea67c8",
+      "published_sha256": "4a26ba9d1c7be00e078011a4010eebbf55a10d7d83c4342b87002a2e054badda"
+    },
+    "linux/logs/test-iteration-profiling-tools.log": {
+      "original_sha256": "d3371f30dcbd825e46e3f736c6e2584e7d0d7e8fe6ab2b901dddb518565e562a",
+      "published_sha256": "5f174dc01701374173e039c113beda14f7ea6eb7c124c36bb65f283ad511b202"
+    },
+    "linux/snapshot-iteration-profiling.json": {
+      "original_sha256": "b49588c298f0868903fb7d07d7e259566e5518cb033fbf29cf21c39bc7f722d8",
+      "published_sha256": "b49588c298f0868903fb7d07d7e259566e5518cb033fbf29cf21c39bc7f722d8"
+    },
+    "linux/gameplay-tracy/module.json": {
+      "original_sha256": "a3f860262019684ee9d0334c34bcc842a5b1bd3073c994f957f0a799f1091843",
+      "published_sha256": "a5c4fde8474ec5304d7bf56e6b6c38222a309b9d135e154222c957e0b4825e92"
+    },
+    "linux/gameplay-tracy/scenario.json": {
+      "original_sha256": "025c3201676085dee8de7340b1f1831392bb4c8f1912be3b70c647b04d99d918",
+      "published_sha256": "3205c5118d91f7b46de959b84fc821c68fce35b942748d1fe74ce6c019d3f6c7"
+    },
+    "linux/gameplay-tracy/result.json": {
+      "original_sha256": "96bc9d6997db1eb6869d7771a1d78b9b5122a6bf2e227f241f2bbc43c153c1f6",
+      "published_sha256": "96bc9d6997db1eb6869d7771a1d78b9b5122a6bf2e227f241f2bbc43c153c1f6"
+    },
+    "linux/gameplay-tracy/zones.csv": {
+      "original_sha256": "3dcb5d26cbb109355ae25ded929b70dce7ea2c11ae3962f62d3e1bfcf9ce2c26",
+      "published_sha256": "55f3de81fd8c7607594d533db838c14f0fb1bda176cc6edb79de6593546e65cc"
+    }
+  },
+  "retained_traces": {
+    "windows": {
+      "relative_path": "gameplay-tracy/gameplay.tracy",
+      "bytes": 30360,
+      "sha256": "b642c5aa06d393b6581f98f637d27d5e31ca6d457807a6b7bfe35966763a465e"
+    },
+    "linux": {
+      "relative_path": "gameplay-tracy/gameplay.tracy",
+      "bytes": 30550,
+      "sha256": "622f2b255443c40fd2b79a0262ef2b56b40d287832b4cf88a659cedf65835f8d"
+    }
+  }
+}

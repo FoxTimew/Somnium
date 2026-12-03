@@ -3,7 +3,7 @@
 # Animation squelettale
 
 [ADR-0012](adr/0012-animation-squelettale.md) fixe le contrat. Le personnage
-original CC0 `assets/models/courtyard-animated.glb` possède sept articulations,
+original CC0 `examples/courtyard/assets/models/courtyard-animated.glb` possède sept articulations,
 un clip `idle` de 2 s et un clip `walk` de 0,8 s. Son générateur est reproductible
 et le vrai loader est testé contre ce fichier, en plus des fixtures adverses.
 

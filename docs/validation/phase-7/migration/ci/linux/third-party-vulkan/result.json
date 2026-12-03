@@ -1,0 +1,277 @@
+{
+  "test": "third-party-rig",
+  "backend": "vulkan",
+  "status": "validé",
+  "analytic_reference": false,
+  "source_commit": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "source_dirty": false,
+  "fixture_sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+  "binary_sha256": "d9535520d7ab67e176af17cc9174bf144f86ac7372bb083761e571b6b523102b",
+  "configuration": {
+    "version": 1,
+    "fixture": "third_party/UAL1_Standard.glb",
+    "clip": "Walk_Loop",
+    "time_fraction": 0.375,
+    "width": 640,
+    "height": 480,
+    "eye": [
+      3.0,
+      1.8,
+      4.0
+    ],
+    "target": [
+      0.0,
+      0.9,
+      0.0
+    ],
+    "vertical_fov": 0.65,
+    "near": 0.1,
+    "far": 30.0,
+    "clear": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "ambient": 0.3,
+    "minimum_visible_pixels": 1000
+  },
+  "configuration_sha256": "d3c98d213ace00daffb4e96b677055fc04d060e452044a2dce395aed9dc331cd",
+  "shader_manifests": {
+    "modelSkinned.vsMain.vert.json": "9d18c9015aef4a15e26587c6f72e7a97a3564ce2a68a20e59f9da7494ef63348",
+    "modelAmbient.psMain.frag.json": "4eb8464571d14151fbaf6b13d207b48f9648fcbff6f3f0d6b77eb846d90cdd93"
+  },
+  "exit_code": 0,
+  "device": {
+    "backend": "vulkan",
+    "clips": [
+      {
+        "channels": 195,
+        "duration": 2.5,
+        "name": "A_TPose"
+      },
+      {
+        "channels": 195,
+        "duration": 2.0,
+        "name": "Crouch_Fwd_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 2.933333396911621,
+        "name": "Crouch_Idle_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.0,
+        "name": "Dance_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 2.4000000953674316,
+        "name": "Death01"
+      },
+      {
+        "channels": 195,
+        "duration": 1.6666666269302368,
+        "name": "Driving_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 5.199999809265137,
+        "name": "Fixing_Kneeling"
+      },
+      {
+        "channels": 195,
+        "duration": 0.3333333432674408,
+        "name": "Hit_Chest"
+      },
+      {
+        "channels": 195,
+        "duration": 0.4333333373069763,
+        "name": "Hit_Head"
+      },
+      {
+        "channels": 195,
+        "duration": 2.5,
+        "name": "Idle_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 2.933333396911621,
+        "name": "Idle_Talking_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.2666666507720947,
+        "name": "Idle_Torch_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 2.0,
+        "name": "Interact"
+      },
+      {
+        "channels": 195,
+        "duration": 0.9333333373069763,
+        "name": "Jog_Fwd_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.2666666507720947,
+        "name": "Jump_Land"
+      },
+      {
+        "channels": 195,
+        "duration": 2.5,
+        "name": "Jump_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.3333333730697632,
+        "name": "Jump_Start"
+      },
+      {
+        "channels": 195,
+        "duration": 0.8333333134651184,
+        "name": "PickUp_Table"
+      },
+      {
+        "channels": 195,
+        "duration": 0.1666666716337204,
+        "name": "Pistol_Aim_Down"
+      },
+      {
+        "channels": 195,
+        "duration": 0.1666666716337204,
+        "name": "Pistol_Aim_Neutral"
+      },
+      {
+        "channels": 195,
+        "duration": 0.1666666716337204,
+        "name": "Pistol_Aim_Up"
+      },
+      {
+        "channels": 195,
+        "duration": 1.6666666269302368,
+        "name": "Pistol_Idle_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.6666666269302368,
+        "name": "Pistol_Reload"
+      },
+      {
+        "channels": 195,
+        "duration": 0.6333333253860474,
+        "name": "Pistol_Shoot"
+      },
+      {
+        "channels": 195,
+        "duration": 1.0,
+        "name": "Punch_Cross"
+      },
+      {
+        "channels": 195,
+        "duration": 0.8666666746139526,
+        "name": "Punch_Jab"
+      },
+      {
+        "channels": 195,
+        "duration": 2.6666667461395264,
+        "name": "Push_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.4666666984558105,
+        "name": "Roll"
+      },
+      {
+        "channels": 195,
+        "duration": 1.2999999523162842,
+        "name": "Sitting_Enter"
+      },
+      {
+        "channels": 195,
+        "duration": 1.0333333015441895,
+        "name": "Sitting_Exit"
+      },
+      {
+        "channels": 195,
+        "duration": 1.6666666269302368,
+        "name": "Sitting_Idle_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 2.933333396911621,
+        "name": "Sitting_Talking_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 0.5333333611488342,
+        "name": "Spell_Simple_Enter"
+      },
+      {
+        "channels": 195,
+        "duration": 0.4333333373069763,
+        "name": "Spell_Simple_Exit"
+      },
+      {
+        "channels": 195,
+        "duration": 2.0999999046325684,
+        "name": "Spell_Simple_Idle_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 0.5,
+        "name": "Spell_Simple_Shoot"
+      },
+      {
+        "channels": 195,
+        "duration": 0.6666666865348816,
+        "name": "Sprint_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.3333333730697632,
+        "name": "Swim_Fwd_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 3.3333332538604736,
+        "name": "Swim_Idle_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.5333333015441895,
+        "name": "Sword_Attack"
+      },
+      {
+        "channels": 195,
+        "duration": 1.6666666269302368,
+        "name": "Sword_Idle"
+      },
+      {
+        "channels": 195,
+        "duration": 1.3333333730697632,
+        "name": "Walk_Formal_Loop"
+      },
+      {
+        "channels": 195,
+        "duration": 1.3333333730697632,
+        "name": "Walk_Loop"
+      }
+    ],
+    "debug": true,
+    "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draws": 2,
+    "driver_version": "25.2.8",
+    "joints": 65,
+    "palettes": 1,
+    "sampled_clip": "Walk_Loop",
+    "sampled_time": 0.5000000149011612,
+    "topology_nodes": 66
+  },
+  "visible_pixels": 10757,
+  "image_sha256": "e298a2a89ba3bbd6eb274d9f14993b45bbbd0b7df25aca8a7880ee522945e158",
+  "validation_enabled": true
+}

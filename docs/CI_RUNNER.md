@@ -122,12 +122,18 @@ suivies d'une opération et des mêmes options. Exemples :
 Autres opérations : `format`, `compiler-cache`, `tidy`, `sanitizers`, `cleanup`, `pipeline`,
 `iteration-proof`, `shader-reload-proof`, `gameplay-proof`, `iteration-profiling`,
 `checkpoint-validation`, `title-captures`, `playable-authoring`, `playable-captures`
-et `project-spike` (expérience temporaire de phase 7), `engine-only`.
+et `project-spike` (expérience temporaire de phase 7), `engine-only`,
+`project-facade` et `project-copy`.
 `pipeline` ordonne version/format/architecture → shaders → debug/tests/GPU hors
 écran/captures moteur → moteur iteration seul (graphe/build/tests sans exemples) →
 iteration avec exemples/tests/édition/shaders/gameplay → tidy ciblé Linux →
 release/shipping (dont parcours complet du jeu) → sanitizers
-Linux → spike des projets externes sur les deux OS. Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
+Linux → spike des projets externes → façade et presets IDE → cour copiée hors dépôt.
+Les deux preuves de projet construisent iteration et shipping, puis exécutent
+leurs tests CPU, avec des chemins de projet et utilisateur accentués ; elles
+conservent leurs propres temps et compteurs de cache. La façade vérifie aussi
+qu'un build IDE sans modification ne recompile aucun objet.
+Captures D3D12/Vulkan **requises** sous Windows interactif, Vulkan sous
 Xvfb Linux : aucun pixel n'est lu sur le bureau. Un échec interrompt la suite.
 Garder le même `--run-id` pour reprendre un configure/build/test. Aucun accès
 GitHub n'est requis hors acquisition des dépendances publiques au premier passage.
@@ -137,6 +143,20 @@ fixtures autonomes, contrôle les sources du graphe CMake puis exécute tous ses
 tests. Le pipeline réactive ensuite les exemples dans le même build pour réutiliser
 les objets du moteur, sans remplacer aucune preuve du vrai jeu. Les mesures de
 compilation sont séparées (`engine-only.json`, puis `iteration.json`).
+
+`project-copy` construit la cour hors dépôt par la commande publique, avec projet
+et répertoire utilisateur accentués. Ses tests CPU indépendants utilisent le même
+nombre de workers que `--jobs` ; les scénarios écrivent dans leur propre dossier
+de rapports. Ce parallélisme ne s'applique pas aux preuves audio, GPU ou fenêtrées
+du pipeline, qui gardent leur ordonnancement et leurs contrôles de durée.
+
+Les suites CTest du moteur ont deux lots : les contrats de build des polices
+et des shaders (labels `fonts`/`shaders`) s'exécutent ensemble avec deux workers
+au plus, dans leurs arbres temporaires distincts ; tous les autres tests restent
+séquentiels. Les logs `test-<preset>-tools.log` et `test-<preset>.log` constituent
+ensemble la suite complète, sans test exclu ni exécuté deux fois. Les sanitizers
+gardent leur propre passe CPU puis fenêtrée. `--jobs 1` rend aussi le lot d'outils
+séquentiel ; les mesures audio et d'instantanés ne se chevauchent jamais avec lui.
 
 Les preuves d’édition et de rechargement utilisent le build iteration du même run :
 
@@ -223,6 +243,12 @@ Les mesures finales distinguent durée d’exécution et attente dans la file du
 runner unique. Les captures du rechargement utilisent toujours la relecture
 du moteur et ne touchent ni souris ni clavier système.
 
+Au point de contrôle des lots 1 et 2 de phase 7, les jobs requis complets
+passent en **49 min 05 s Windows** et **48 min 07 s Linux**, avec les preuves
+de façade et de cour copiée hors dépôt. Les [mesures par preset et les trois
+étapes les plus longues](validation/phase-7/migration/METRICS.md) distinguent
+les compteurs cachables, les PCH MSVC et les builds Unicode sans sccache.
+
 Mesures de clôture de phase 6, 1 décembre 2026, commit `993dd43`, caches
 persistants déjà alimentés et répertoires de build neufs :
 
@@ -305,7 +331,10 @@ même si le nombre de dépendances est non nul. Les sorties françaises de l'anc
 cache ne sont pas réutilisées. Après chaque build Windows, la CI refuse tout
 objet du projet dont Ninja n'a enregistré aucune dépendance d'en-tête.
 
-`runs/<run-id>/build/<preset>/bin` contient les binaires et shaders ; les captures,
+`runs/<run-id>/build/<preset>/bin` contient les outils et fixtures du moteur ;
+`projects/courtyard/bin` sous ce même build contient l'hôte/lecteur de la cour,
+son module et ses produits. `somnium-project.json` expose ces chemins aux scripts.
+Les captures,
 rapports GPU, logs et `SUMMARY.md` sont voisins. Le journal GitHub et le résumé du
 job donnent leurs chemins ; aucune sauvegarde GitHub des artefacts ou caches.
 Prévoir au moins 100 GiB disponibles pour les deux OS. La rétention supprime les
@@ -356,6 +385,21 @@ Le quota, l’âge et le seuil sont centralisés dans `tools/ci/storage.py`, san
 modifier les clefs des caches d’outils. Ce seuil est une marge de départ, pas une
 réservation de disque ; l’espace Windows doit aussi absorber la croissance du
 disque virtuel WSL. Prévoir toujours 100 Gio pour les deux OS et leurs caches.
+
+Sur le poste Windows actuel, `C:/SomniumCI/runs` porte depuis le 2 décembre 2026
+l’attribut de compression NTFS (`compact /C C:\SomniumCI\runs`). Les nouveaux
+runs l’héritent ; les fichiers restent accessibles avec les mêmes octets et les
+mêmes empreintes, sans extraction préalable. Cette mesure conserve les preuves
+et ne change ni leur rétention ni le seuil de 12 Gio. Le quota de builds continue
+à compter leur taille logique, donc la compression n’augmente pas la quantité de
+builds conservée. Elle ne s’applique ni au dépôt de travail ni aux caches.
+Lors de cette mise en place, 2 773 captures brutes `.rgba` de runs terminés ont
+aussi été compressées, avec égalité de leur SHA avant/après ; aucune preuve n’a
+été supprimée. Les runs actifs étaient exclus de cette opération ponctuelle.
+Effectuer une telle compression initiale hors exécution des jobs : même sur
+d’autres répertoires, sa charge disque peut perturber les mesures d’underrun
+pendant un échange de module. La compression héritée des nouveaux fichiers
+fait, elle, partie du coût normal de la passe mesurée.
 
 ## Sécurité et couverture
 

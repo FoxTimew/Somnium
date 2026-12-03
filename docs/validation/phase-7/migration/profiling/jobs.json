@@ -1,0 +1,22 @@
+{
+  "url": "https://github.com/FoxTimew/Somnium/actions/runs/47139438381",
+  "source": "5d94c7b7e7e320ec2a4af0dc7aaaa823a9ef852a",
+  "jobs": [
+    {
+      "name": "iteration-profiling-windows",
+      "id": 144370593087,
+      "conclusion": "success",
+      "started": "2026-12-03T15:30:56Z",
+      "completed": "2026-12-03T15:57:46Z",
+      "seconds": 1610
+    },
+    {
+      "name": "iteration-profiling-linux",
+      "id": 144370593439,
+      "conclusion": "success",
+      "started": "2026-12-03T15:30:56Z",
+      "completed": "2026-12-03T16:01:54Z",
+      "seconds": 1858
+    }
+  ]
+}

@@ -1,0 +1,2373 @@
+{
+  "status": "validated",
+  "baseline_commit": "394a4e8888713c7b53136650d0e9fa3ec4e65f6b",
+  "files": [
+    {
+      "before": "assets/audio/courtyard-ambience.wav",
+      "after": "examples/courtyard/assets/audio/courtyard-ambience.wav",
+      "before_sha256": "8790180bab0493ed69e9bfd5bf64de9baa3d07b9c466600d3a0910556be2210a",
+      "after_sha256": "8790180bab0493ed69e9bfd5bf64de9baa3d07b9c466600d3a0910556be2210a",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/courtyard-door.wav",
+      "after": "examples/courtyard/assets/audio/courtyard-door.wav",
+      "before_sha256": "620cd10dc0f126c9edd5fe43a92d36b0a2182dbd638914126ba1454031c6ca5e",
+      "after_sha256": "620cd10dc0f126c9edd5fe43a92d36b0a2182dbd638914126ba1454031c6ca5e",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/courtyard-step.wav",
+      "after": "examples/courtyard/assets/audio/courtyard-step.wav",
+      "before_sha256": "6f0677146e6e551c0d34af4c1a855ca838977dd1463fbcdd0f1f89a21b496af7",
+      "after_sha256": "6f0677146e6e551c0d34af4c1a855ca838977dd1463fbcdd0f1f89a21b496af7",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/key-pickup.wav",
+      "after": "examples/courtyard/assets/audio/key-pickup.wav",
+      "before_sha256": "efae1ef59437dda2e9bd0981041c76545cf3dc9b37b544d412db91357c0eb10b",
+      "after_sha256": "efae1ef59437dda2e9bd0981041c76545cf3dc9b37b544d412db91357c0eb10b",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/provenance.json",
+      "after": "examples/courtyard/assets/audio/provenance.json",
+      "before_sha256": "4c8c0ba8f0ecded799f4e00751f16c33363edf7606a44150d3d7124a7c312559",
+      "after_sha256": "4c8c0ba8f0ecded799f4e00751f16c33363edf7606a44150d3d7124a7c312559",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/ui-confirm.wav",
+      "after": "examples/courtyard/assets/audio/ui-confirm.wav",
+      "before_sha256": "c849462831f4ef4325cd3372e17fc1257907fc7c871ce42ff0deda7568686965",
+      "after_sha256": "c849462831f4ef4325cd3372e17fc1257907fc7c871ce42ff0deda7568686965",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/ui-navigate.wav",
+      "after": "examples/courtyard/assets/audio/ui-navigate.wav",
+      "before_sha256": "a6b9a03f531ed473155e1320b9a57cbcdcb9f5bba84a2a21365ff68299103f68",
+      "after_sha256": "a6b9a03f531ed473155e1320b9a57cbcdcb9f5bba84a2a21365ff68299103f68",
+      "identical": true
+    },
+    {
+      "before": "assets/audio/ui-refuse.wav",
+      "after": "examples/courtyard/assets/audio/ui-refuse.wav",
+      "before_sha256": "cd73c8df94f9a5968d23fa19b7fef30ae4d3b1e8106bca7763fe56a9caf88ebc",
+      "after_sha256": "cd73c8df94f9a5968d23fa19b7fef30ae4d3b1e8106bca7763fe56a9caf88ebc",
+      "identical": true
+    },
+    {
+      "before": "assets/data_root_probe.txt",
+      "after": "examples/courtyard/assets/data_root_probe.txt",
+      "before_sha256": "f553d8cf05ab4fb05ecb66f5d30b816cfdd36f218ff0a2c79f2ae2df64c5f5e9",
+      "after_sha256": "f553d8cf05ab4fb05ecb66f5d30b816cfdd36f218ff0a2c79f2ae2df64c5f5e9",
+      "identical": true
+    },
+    {
+      "before": "assets/fonts/noto/NotoSans-Regular.ttf",
+      "after": "examples/courtyard/assets/fonts/noto/NotoSans-Regular.ttf",
+      "before_sha256": "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8",
+      "after_sha256": "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8",
+      "identical": true
+    },
+    {
+      "before": "assets/fonts/noto/OFL.txt",
+      "after": "examples/courtyard/assets/fonts/noto/OFL.txt",
+      "before_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "after_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "identical": true
+    },
+    {
+      "before": "assets/fonts/noto/charset.json",
+      "after": "examples/courtyard/assets/fonts/noto/charset.json",
+      "before_sha256": "55131e3d3b1e830348af465c61482eb0e2af32f71829b56c569d962d3e24e2f1",
+      "after_sha256": "55131e3d3b1e830348af465c61482eb0e2af32f71829b56c569d962d3e24e2f1",
+      "identical": true
+    },
+    {
+      "before": "assets/fonts/noto/products.json",
+      "after": "examples/courtyard/assets/fonts/noto/products.json",
+      "before_sha256": "9d778e71dbf9b02093e8554e8d45e21b0a2cbec814a44486924ccb606e26dbed",
+      "after_sha256": "9d778e71dbf9b02093e8554e8d45e21b0a2cbec814a44486924ccb606e26dbed",
+      "identical": true
+    },
+    {
+      "before": "assets/fonts/noto/provenance.json",
+      "after": "examples/courtyard/assets/fonts/noto/provenance.json",
+      "before_sha256": "c7baf07ff9301790c34a9f2c59e5d5a39333a7b7ce7340e3d81271182868ee98",
+      "after_sha256": "c7baf07ff9301790c34a9f2c59e5d5a39333a7b7ce7340e3d81271182868ee98",
+      "identical": true
+    },
+    {
+      "before": "assets/input/courtyard.json",
+      "after": "examples/courtyard/assets/input/courtyard.json",
+      "before_sha256": "6c5236107352ba0473570db9bf5d05e8b8e275fca42957a27168cf9796550960",
+      "after_sha256": "6c5236107352ba0473570db9bf5d05e8b8e275fca42957a27168cf9796550960",
+      "identical": true
+    },
+    {
+      "before": "assets/input/orbit.json",
+      "after": "examples/courtyard/assets/input/orbit.json",
+      "before_sha256": "0e33b9fccc52934f4ba37594047bc5ebecfb1671c9867ba035170230393f9fba",
+      "after_sha256": "0e33b9fccc52934f4ba37594047bc5ebecfb1671c9867ba035170230393f9fba",
+      "identical": true
+    },
+    {
+      "before": "assets/input/playable.json",
+      "after": "examples/courtyard/assets/input/playable.json",
+      "before_sha256": "60ae5afc5b9df9faa244767bf5187baa05432f8d051c40dd79d462c9a288175e",
+      "after_sha256": "60ae5afc5b9df9faa244767bf5187baa05432f8d051c40dd79d462c9a288175e",
+      "identical": true
+    },
+    {
+      "before": "assets/input/title.json",
+      "after": "examples/courtyard/assets/input/title.json",
+      "before_sha256": "618eaecedca9cfd5ce01b9dbcfc0a5e7f755db63cfdf91826c6669af2663c8c6",
+      "after_sha256": "618eaecedca9cfd5ce01b9dbcfc0a5e7f755db63cfdf91826c6669af2663c8c6",
+      "identical": true
+    },
+    {
+      "before": "assets/models/courtyard-animated.glb",
+      "after": "examples/courtyard/assets/models/courtyard-animated.glb",
+      "before_sha256": "3a0c2cbfe824118663902602324b752f6c570f27962c138edb58ce203fa1cff6",
+      "after_sha256": "3a0c2cbfe824118663902602324b752f6c570f27962c138edb58ce203fa1cff6",
+      "identical": true
+    },
+    {
+      "before": "assets/models/courtyard-character.glb",
+      "after": "examples/courtyard/assets/models/courtyard-character.glb",
+      "before_sha256": "7d8d6cf4e15151fe23d72b61896e4ecf9261aa3606498a50aefa36c8cb605ae5",
+      "after_sha256": "7d8d6cf4e15151fe23d72b61896e4ecf9261aa3606498a50aefa36c8cb605ae5",
+      "identical": true
+    },
+    {
+      "before": "assets/models/courtyard-door.glb",
+      "after": "examples/courtyard/assets/models/courtyard-door.glb",
+      "before_sha256": "a58cb1e7e62beee2c3e2392021798a678c570e85bd86ac379d62cbb3e9433c08",
+      "after_sha256": "a58cb1e7e62beee2c3e2392021798a678c570e85bd86ac379d62cbb3e9433c08",
+      "identical": true
+    },
+    {
+      "before": "assets/models/courtyard-ground.glb",
+      "after": "examples/courtyard/assets/models/courtyard-ground.glb",
+      "before_sha256": "59acb48849dbbeb2ba54346f204033489173df3695439e2d16c94d214971662d",
+      "after_sha256": "59acb48849dbbeb2ba54346f204033489173df3695439e2d16c94d214971662d",
+      "identical": true
+    },
+    {
+      "before": "assets/models/courtyard-wall.glb",
+      "after": "examples/courtyard/assets/models/courtyard-wall.glb",
+      "before_sha256": "7ee17884d85683103d82371e6b7a3466dcff29a2ac45c84166957f1eab145fae",
+      "after_sha256": "7ee17884d85683103d82371e6b7a3466dcff29a2ac45c84166957f1eab145fae",
+      "identical": true
+    },
+    {
+      "before": "assets/models/orbit-cube.glb",
+      "after": "examples/courtyard/assets/models/orbit-cube.glb",
+      "before_sha256": "6cd95ff987472a80dc3fe0a49ed7920aeea04b1cbc48cc1facd3cef7d1efb305",
+      "after_sha256": "6cd95ff987472a80dc3fe0a49ed7920aeea04b1cbc48cc1facd3cef7d1efb305",
+      "identical": true
+    },
+    {
+      "before": "assets/models/playable-exit.glb",
+      "after": "examples/courtyard/assets/models/playable-exit.glb",
+      "before_sha256": "0ade25afeb9f0741c50b37e6cd050e599647deaafdcfd8b92195f52959ced9b8",
+      "after_sha256": "0ade25afeb9f0741c50b37e6cd050e599647deaafdcfd8b92195f52959ced9b8",
+      "identical": true
+    },
+    {
+      "before": "assets/models/playable-key.glb",
+      "after": "examples/courtyard/assets/models/playable-key.glb",
+      "before_sha256": "fe20047eadb03cc5612c06ebd9e08e2a0f717a39b0973d5ae97b3e9315bf3996",
+      "after_sha256": "fe20047eadb03cc5612c06ebd9e08e2a0f717a39b0973d5ae97b3e9315bf3996",
+      "identical": true
+    },
+    {
+      "before": "assets/playable_manifest.json",
+      "after": "examples/courtyard/assets/playable_manifest.json",
+      "before_sha256": "b0ee198a43aa4de1c103ca0fc2c8d5348227c4c6b13f605eeacf2387a0693b23",
+      "after_sha256": "b0ee198a43aa4de1c103ca0fc2c8d5348227c4c6b13f605eeacf2387a0693b23",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/animation.json",
+      "after": "examples/courtyard/assets/replays/animation.json",
+      "before_sha256": "4f11ada29e2d56dc322a1f03ada6f786f298ee3583c9643f56a81172f3141566",
+      "after_sha256": "4f11ada29e2d56dc322a1f03ada6f786f298ee3583c9643f56a81172f3141566",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/build-playable.json",
+      "after": "examples/courtyard/assets/replays/build-playable.json",
+      "before_sha256": "9b4e35cfb286f060603d8520a3d964b7969e08eda757f5d32ab7238f05a22977",
+      "after_sha256": "9b4e35cfb286f060603d8520a3d964b7969e08eda757f5d32ab7238f05a22977",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/courtyard.json",
+      "after": "examples/courtyard/assets/replays/courtyard.json",
+      "before_sha256": "b8f111dc75b965cb5dede93b52526d9d1eaac634916f25a01c507186f563c732",
+      "after_sha256": "b8f111dc75b965cb5dede93b52526d9d1eaac634916f25a01c507186f563c732",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/orbit.json",
+      "after": "examples/courtyard/assets/replays/orbit.json",
+      "before_sha256": "842a1d7d48dab28642da5e900381409578d38355581b8f78c2aec584b3196bda",
+      "after_sha256": "842a1d7d48dab28642da5e900381409578d38355581b8f78c2aec584b3196bda",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/playable-gamepad.json",
+      "after": "examples/courtyard/assets/replays/playable-gamepad.json",
+      "before_sha256": "d15c0e397d0042c6f21092030e4054794dc994ce89ae6628829f108627b0089e",
+      "after_sha256": "d15c0e397d0042c6f21092030e4054794dc994ce89ae6628829f108627b0089e",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/playable-keyboard.json",
+      "after": "examples/courtyard/assets/replays/playable-keyboard.json",
+      "before_sha256": "13bbcdd31da774a0543e9b544b4270bc7f30d31627ba421fba6b0b886f627907",
+      "after_sha256": "13bbcdd31da774a0543e9b544b4270bc7f30d31627ba421fba6b0b886f627907",
+      "identical": true
+    },
+    {
+      "before": "assets/replays/title.json",
+      "after": "examples/courtyard/assets/replays/title.json",
+      "before_sha256": "de5e7ec1a2ccad8e4ac921a3c84675e309660017142eb4f2bb4df53cf5697ae4",
+      "after_sha256": "de5e7ec1a2ccad8e4ac921a3c84675e309660017142eb4f2bb4df53cf5697ae4",
+      "identical": true
+    },
+    {
+      "before": "assets/scenes/courtyard.json",
+      "after": "examples/courtyard/assets/scenes/courtyard.json",
+      "before_sha256": "96e7ea6d006179e74746e9c4459f18b6fafe2eb66b463749f6b78207482b7ac6",
+      "after_sha256": "96e7ea6d006179e74746e9c4459f18b6fafe2eb66b463749f6b78207482b7ac6",
+      "identical": true
+    },
+    {
+      "before": "assets/scenes/orbit.json",
+      "after": "examples/courtyard/assets/scenes/orbit.json",
+      "before_sha256": "8795f43f31fd723a6f6b65e6284505a327f5c9613c9a1d88e6f87c7bcdef1fc2",
+      "after_sha256": "8795f43f31fd723a6f6b65e6284505a327f5c9613c9a1d88e6f87c7bcdef1fc2",
+      "identical": true
+    },
+    {
+      "before": "assets/scenes/playable.json",
+      "after": "examples/courtyard/assets/scenes/playable.json",
+      "before_sha256": "70b1614e0233837e453d39ff2e0c203e2bd5214e1a1adf47fdbbb971510a36c6",
+      "after_sha256": "70b1614e0233837e453d39ff2e0c203e2bd5214e1a1adf47fdbbb971510a36c6",
+      "identical": true
+    },
+    {
+      "before": "assets/scenes/title.json",
+      "after": "examples/courtyard/assets/scenes/title.json",
+      "before_sha256": "b8086a852616571ec0157998aba5166b602961f3be193515a809210cca7fbf00",
+      "after_sha256": "b8086a852616571ec0157998aba5166b602961f3be193515a809210cca7fbf00",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/color.hlsli",
+      "after": "engine/renderer/shaders/color.hlsli",
+      "before_sha256": "e079a4a92311b53716af9363d4f44b7abd9cdc93b4b1761624ddebb7507d1e55",
+      "after_sha256": "e079a4a92311b53716af9363d4f44b7abd9cdc93b4b1761624ddebb7507d1e55",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/conventions.hlsli",
+      "after": "engine/renderer/shaders/conventions.hlsli",
+      "before_sha256": "d6bc748cc6472bd62834cad5cc0f33ab09cdf25e21fb043de11fcea92dde13c5",
+      "after_sha256": "d6bc748cc6472bd62834cad5cc0f33ab09cdf25e21fb043de11fcea92dde13c5",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/model.frag.hlsl",
+      "after": "engine/renderer/shaders/model.frag.hlsl",
+      "before_sha256": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310",
+      "after_sha256": "4c5c78124a0bb82663744ced5dce6a34c5c04e658652c9a5aa62c422357f6310",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/model.vert.hlsl",
+      "after": "engine/renderer/shaders/model.vert.hlsl",
+      "before_sha256": "a8b1d608a2c7b061da5bd5c9fb1c41f91cd32c5079b534bca223edd668155a01",
+      "after_sha256": "a8b1d608a2c7b061da5bd5c9fb1c41f91cd32c5079b534bca223edd668155a01",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/model_ambient.frag.hlsl",
+      "after": "engine/renderer/shaders/model_ambient.frag.hlsl",
+      "before_sha256": "d4c3d262c134ca5103b7e93bb85af4a438288f22bc4b3a75b8049776afc60d80",
+      "after_sha256": "d4c3d262c134ca5103b7e93bb85af4a438288f22bc4b3a75b8049776afc60d80",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/model_skinned.vert.hlsl",
+      "after": "engine/renderer/shaders/model_skinned.vert.hlsl",
+      "before_sha256": "c1d7348b1ec14b8a4012e5cc5b31261a9d2b8077fd3ddd23f4ceedf651513eeb",
+      "after_sha256": "c1d7348b1ec14b8a4012e5cc5b31261a9d2b8077fd3ddd23f4ceedf651513eeb",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/passthrough.vert.hlsl",
+      "after": "engine/gpu/tests/shaders/passthrough.vert.hlsl",
+      "before_sha256": "e7ec3e333f0b5656647dcbc206a85650b2bb4d343e5d4ea358aee19bb86fc7da",
+      "after_sha256": "e7ec3e333f0b5656647dcbc206a85650b2bb4d343e5d4ea358aee19bb86fc7da",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/textured.frag.hlsl",
+      "after": "engine/gpu/tests/shaders/textured.frag.hlsl",
+      "before_sha256": "a4c609ed7ec4bb945075c1ce24e5185497f5896ef7756b375245547e7694c4c7",
+      "after_sha256": "a4c609ed7ec4bb945075c1ce24e5185497f5896ef7756b375245547e7694c4c7",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/ui.frag.hlsl",
+      "after": "engine/renderer/shaders/ui.frag.hlsl",
+      "before_sha256": "3ccad850949f4bdf4704c798088125eff1a30fc7a8d2f8a6902121602c5598fd",
+      "after_sha256": "3ccad850949f4bdf4704c798088125eff1a30fc7a8d2f8a6902121602c5598fd",
+      "identical": true
+    },
+    {
+      "before": "assets/shaders/ui.vert.hlsl",
+      "after": "engine/renderer/shaders/ui.vert.hlsl",
+      "before_sha256": "03327246cce6a723332833d8f383744e8767219606d89c0b7ae25fefec6a62a1",
+      "after_sha256": "03327246cce6a723332833d8f383744e8767219606d89c0b7ae25fefec6a62a1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/480-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/480-float-srgb-reference.png",
+      "before_sha256": "8190b2b03846672ab11fcfdbc66d6069d708dc0d52e615a2ef820aa9f6c2b406",
+      "after_sha256": "8190b2b03846672ab11fcfdbc66d6069d708dc0d52e615a2ef820aa9f6c2b406",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/480-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/480-float-srgb.png",
+      "before_sha256": "bc8fc65fcab2e06d801a53828a0ef6ad6be183fa7e13deace24d57bafa7585c0",
+      "after_sha256": "bc8fc65fcab2e06d801a53828a0ef6ad6be183fa7e13deace24d57bafa7585c0",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/480-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/480-linear-reference.png",
+      "before_sha256": "00c06dfaff658b47fb2a42266347d246b7f994620cea2e8971358965637b647c",
+      "after_sha256": "00c06dfaff658b47fb2a42266347d246b7f994620cea2e8971358965637b647c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/480-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/480-linear.png",
+      "before_sha256": "dabf4dbbd2f736b2e11161d8aee095dca97b35a81f113d0ceb8522ad4c3f76eb",
+      "after_sha256": "dabf4dbbd2f736b2e11161d8aee095dca97b35a81f113d0ceb8522ad4c3f76eb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/480-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/480-srgb-reference.png",
+      "before_sha256": "ed1271a3048ab2ab557a53cbead47ea8f78bfcde59f2272df6957632a963501b",
+      "after_sha256": "ed1271a3048ab2ab557a53cbead47ea8f78bfcde59f2272df6957632a963501b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/480-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/480-srgb.png",
+      "before_sha256": "6f07b798ae6200de9451ef54bbee02c5d250962233c69826e95d764b98d5f143",
+      "after_sha256": "6f07b798ae6200de9451ef54bbee02c5d250962233c69826e95d764b98d5f143",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/720-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/720-float-srgb-reference.png",
+      "before_sha256": "baccaa184960131c3313a5159c9ccf387463b2af9f1be68960c9ddf862b79adf",
+      "after_sha256": "baccaa184960131c3313a5159c9ccf387463b2af9f1be68960c9ddf862b79adf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/720-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/720-float-srgb.png",
+      "before_sha256": "4af83d288d5ddeec6d3054a8ac722c678f942d5ec7e0b3d53c9dd64e886b5135",
+      "after_sha256": "4af83d288d5ddeec6d3054a8ac722c678f942d5ec7e0b3d53c9dd64e886b5135",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/720-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/720-linear-reference.png",
+      "before_sha256": "d621e0a2f40782f1837dc7a733101ffc0c1fbe40edf684583afdee3ca1cb52ab",
+      "after_sha256": "d621e0a2f40782f1837dc7a733101ffc0c1fbe40edf684583afdee3ca1cb52ab",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/720-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/720-linear.png",
+      "before_sha256": "d1e787c12d5d9fbad1bb19da48dea2a854eb02370c9c2b281b37c233a233b762",
+      "after_sha256": "d1e787c12d5d9fbad1bb19da48dea2a854eb02370c9c2b281b37c233a233b762",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/720-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/720-srgb-reference.png",
+      "before_sha256": "a7e128caaf7a630f5643cb7561e05798bec3d31f26d39b2cf8fd18c72f9ad1cb",
+      "after_sha256": "a7e128caaf7a630f5643cb7561e05798bec3d31f26d39b2cf8fd18c72f9ad1cb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/720-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/720-srgb.png",
+      "before_sha256": "779d8da63ad25f8a054dc1ea7d306f4757e7c6edf4cb9d790622376ff84cc94f",
+      "after_sha256": "779d8da63ad25f8a054dc1ea7d306f4757e7c6edf4cb9d790622376ff84cc94f",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/960-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/960-float-srgb-reference.png",
+      "before_sha256": "173d5414449ca03f469d077a3007ca1e045e0a86d4880fdee4ea838c37fc95bd",
+      "after_sha256": "173d5414449ca03f469d077a3007ca1e045e0a86d4880fdee4ea838c37fc95bd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/960-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/960-float-srgb.png",
+      "before_sha256": "7235aeb438523fd157748502f58e07928dc019b154f65c9ecb29c24e9793158b",
+      "after_sha256": "7235aeb438523fd157748502f58e07928dc019b154f65c9ecb29c24e9793158b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/960-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/960-linear-reference.png",
+      "before_sha256": "3bb0436d818944a931f8b58d7069bd10e16a3654c802abd3fa52576fe78d8a05",
+      "after_sha256": "3bb0436d818944a931f8b58d7069bd10e16a3654c802abd3fa52576fe78d8a05",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/960-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/960-linear.png",
+      "before_sha256": "37b7b06b4b6cb1325eac45357ed89f0c8455bc6a1213f51e91ff1a1e498e2372",
+      "after_sha256": "37b7b06b4b6cb1325eac45357ed89f0c8455bc6a1213f51e91ff1a1e498e2372",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/960-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/960-srgb-reference.png",
+      "before_sha256": "3f705fa438621d63f186dfa6c52c50c0f40319015eaf9fa6fd32ca888bfc0888",
+      "after_sha256": "3f705fa438621d63f186dfa6c52c50c0f40319015eaf9fa6fd32ca888bfc0888",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/linux-vulkan/960-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/linux-vulkan/960-srgb.png",
+      "before_sha256": "8b523ef1fc2b997bb1c36a1ac6c722f23edaa01db384919527cd7d911cb821b2",
+      "after_sha256": "8b523ef1fc2b997bb1c36a1ac6c722f23edaa01db384919527cd7d911cb821b2",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-float-srgb-reference.png",
+      "before_sha256": "8190b2b03846672ab11fcfdbc66d6069d708dc0d52e615a2ef820aa9f6c2b406",
+      "after_sha256": "8190b2b03846672ab11fcfdbc66d6069d708dc0d52e615a2ef820aa9f6c2b406",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-float-srgb.png",
+      "before_sha256": "eb7b5083deccf1409ce12589aa3acdd74c39f1b2fee666b647f41f355a6b72b1",
+      "after_sha256": "eb7b5083deccf1409ce12589aa3acdd74c39f1b2fee666b647f41f355a6b72b1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-linear-reference.png",
+      "before_sha256": "00c06dfaff658b47fb2a42266347d246b7f994620cea2e8971358965637b647c",
+      "after_sha256": "00c06dfaff658b47fb2a42266347d246b7f994620cea2e8971358965637b647c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-linear.png",
+      "before_sha256": "5cd8423f3b833c3514e0aeceaf195403f57db892a67f431a4a29262bde139276",
+      "after_sha256": "5cd8423f3b833c3514e0aeceaf195403f57db892a67f431a4a29262bde139276",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-srgb-reference.png",
+      "before_sha256": "ed1271a3048ab2ab557a53cbead47ea8f78bfcde59f2272df6957632a963501b",
+      "after_sha256": "ed1271a3048ab2ab557a53cbead47ea8f78bfcde59f2272df6957632a963501b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/480-srgb.png",
+      "before_sha256": "f63c4309ead3dafb4a06c3d2c52c84afcf9451032dd4ad7aae3de9d070f32206",
+      "after_sha256": "f63c4309ead3dafb4a06c3d2c52c84afcf9451032dd4ad7aae3de9d070f32206",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-float-srgb-reference.png",
+      "before_sha256": "baccaa184960131c3313a5159c9ccf387463b2af9f1be68960c9ddf862b79adf",
+      "after_sha256": "baccaa184960131c3313a5159c9ccf387463b2af9f1be68960c9ddf862b79adf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-float-srgb.png",
+      "before_sha256": "16f42722f4552e1480fa1ca115c80b8e39f2d57ceb57a989784ec1d5585e0b21",
+      "after_sha256": "16f42722f4552e1480fa1ca115c80b8e39f2d57ceb57a989784ec1d5585e0b21",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-linear-reference.png",
+      "before_sha256": "d621e0a2f40782f1837dc7a733101ffc0c1fbe40edf684583afdee3ca1cb52ab",
+      "after_sha256": "d621e0a2f40782f1837dc7a733101ffc0c1fbe40edf684583afdee3ca1cb52ab",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-linear.png",
+      "before_sha256": "6ed4a44eb943f10d05b5ebeb5cc9338b911e5a57d3e90ace1c4309e830e9f740",
+      "after_sha256": "6ed4a44eb943f10d05b5ebeb5cc9338b911e5a57d3e90ace1c4309e830e9f740",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-srgb-reference.png",
+      "before_sha256": "a7e128caaf7a630f5643cb7561e05798bec3d31f26d39b2cf8fd18c72f9ad1cb",
+      "after_sha256": "a7e128caaf7a630f5643cb7561e05798bec3d31f26d39b2cf8fd18c72f9ad1cb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/720-srgb.png",
+      "before_sha256": "6aaec555d75067bc173071e4e5bb9dff525a2b4f194c6d76ca394f46b16bf2a5",
+      "after_sha256": "6aaec555d75067bc173071e4e5bb9dff525a2b4f194c6d76ca394f46b16bf2a5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-float-srgb-reference.png",
+      "before_sha256": "173d5414449ca03f469d077a3007ca1e045e0a86d4880fdee4ea838c37fc95bd",
+      "after_sha256": "173d5414449ca03f469d077a3007ca1e045e0a86d4880fdee4ea838c37fc95bd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-float-srgb.png",
+      "before_sha256": "2cd9ce7677429d05058950c37ce5ea46dad7b8cee94d2cab4b4dc050e5fa2ef3",
+      "after_sha256": "2cd9ce7677429d05058950c37ce5ea46dad7b8cee94d2cab4b4dc050e5fa2ef3",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-linear-reference.png",
+      "before_sha256": "3bb0436d818944a931f8b58d7069bd10e16a3654c802abd3fa52576fe78d8a05",
+      "after_sha256": "3bb0436d818944a931f8b58d7069bd10e16a3654c802abd3fa52576fe78d8a05",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-linear.png",
+      "before_sha256": "d01983a73f2915ea7c4bb3a74fa071f7c4300cbd4f42b55c218cb6612d7f02f8",
+      "after_sha256": "d01983a73f2915ea7c4bb3a74fa071f7c4300cbd4f42b55c218cb6612d7f02f8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-srgb-reference.png",
+      "before_sha256": "3f705fa438621d63f186dfa6c52c50c0f40319015eaf9fa6fd32ca888bfc0888",
+      "after_sha256": "3f705fa438621d63f186dfa6c52c50c0f40319015eaf9fa6fd32ca888bfc0888",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-direct3d12/960-srgb.png",
+      "before_sha256": "7694fc1771b0182e1c512db04e5ec8040633f6161bc727d2a4468976a816de6f",
+      "after_sha256": "7694fc1771b0182e1c512db04e5ec8040633f6161bc727d2a4468976a816de6f",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/480-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/480-float-srgb-reference.png",
+      "before_sha256": "8190b2b03846672ab11fcfdbc66d6069d708dc0d52e615a2ef820aa9f6c2b406",
+      "after_sha256": "8190b2b03846672ab11fcfdbc66d6069d708dc0d52e615a2ef820aa9f6c2b406",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/480-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/480-float-srgb.png",
+      "before_sha256": "eb7b5083deccf1409ce12589aa3acdd74c39f1b2fee666b647f41f355a6b72b1",
+      "after_sha256": "eb7b5083deccf1409ce12589aa3acdd74c39f1b2fee666b647f41f355a6b72b1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/480-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/480-linear-reference.png",
+      "before_sha256": "00c06dfaff658b47fb2a42266347d246b7f994620cea2e8971358965637b647c",
+      "after_sha256": "00c06dfaff658b47fb2a42266347d246b7f994620cea2e8971358965637b647c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/480-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/480-linear.png",
+      "before_sha256": "5cd8423f3b833c3514e0aeceaf195403f57db892a67f431a4a29262bde139276",
+      "after_sha256": "5cd8423f3b833c3514e0aeceaf195403f57db892a67f431a4a29262bde139276",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/480-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/480-srgb-reference.png",
+      "before_sha256": "ed1271a3048ab2ab557a53cbead47ea8f78bfcde59f2272df6957632a963501b",
+      "after_sha256": "ed1271a3048ab2ab557a53cbead47ea8f78bfcde59f2272df6957632a963501b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/480-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/480-srgb.png",
+      "before_sha256": "f63c4309ead3dafb4a06c3d2c52c84afcf9451032dd4ad7aae3de9d070f32206",
+      "after_sha256": "f63c4309ead3dafb4a06c3d2c52c84afcf9451032dd4ad7aae3de9d070f32206",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/720-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/720-float-srgb-reference.png",
+      "before_sha256": "baccaa184960131c3313a5159c9ccf387463b2af9f1be68960c9ddf862b79adf",
+      "after_sha256": "baccaa184960131c3313a5159c9ccf387463b2af9f1be68960c9ddf862b79adf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/720-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/720-float-srgb.png",
+      "before_sha256": "16f42722f4552e1480fa1ca115c80b8e39f2d57ceb57a989784ec1d5585e0b21",
+      "after_sha256": "16f42722f4552e1480fa1ca115c80b8e39f2d57ceb57a989784ec1d5585e0b21",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/720-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/720-linear-reference.png",
+      "before_sha256": "d621e0a2f40782f1837dc7a733101ffc0c1fbe40edf684583afdee3ca1cb52ab",
+      "after_sha256": "d621e0a2f40782f1837dc7a733101ffc0c1fbe40edf684583afdee3ca1cb52ab",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/720-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/720-linear.png",
+      "before_sha256": "6ed4a44eb943f10d05b5ebeb5cc9338b911e5a57d3e90ace1c4309e830e9f740",
+      "after_sha256": "6ed4a44eb943f10d05b5ebeb5cc9338b911e5a57d3e90ace1c4309e830e9f740",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/720-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/720-srgb-reference.png",
+      "before_sha256": "a7e128caaf7a630f5643cb7561e05798bec3d31f26d39b2cf8fd18c72f9ad1cb",
+      "after_sha256": "a7e128caaf7a630f5643cb7561e05798bec3d31f26d39b2cf8fd18c72f9ad1cb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/720-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/720-srgb.png",
+      "before_sha256": "6aaec555d75067bc173071e4e5bb9dff525a2b4f194c6d76ca394f46b16bf2a5",
+      "after_sha256": "6aaec555d75067bc173071e4e5bb9dff525a2b4f194c6d76ca394f46b16bf2a5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/960-float-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/960-float-srgb-reference.png",
+      "before_sha256": "173d5414449ca03f469d077a3007ca1e045e0a86d4880fdee4ea838c37fc95bd",
+      "after_sha256": "173d5414449ca03f469d077a3007ca1e045e0a86d4880fdee4ea838c37fc95bd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/960-float-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/960-float-srgb.png",
+      "before_sha256": "2cd9ce7677429d05058950c37ce5ea46dad7b8cee94d2cab4b4dc050e5fa2ef3",
+      "after_sha256": "2cd9ce7677429d05058950c37ce5ea46dad7b8cee94d2cab4b4dc050e5fa2ef3",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/960-linear-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/960-linear-reference.png",
+      "before_sha256": "3bb0436d818944a931f8b58d7069bd10e16a3654c802abd3fa52576fe78d8a05",
+      "after_sha256": "3bb0436d818944a931f8b58d7069bd10e16a3654c802abd3fa52576fe78d8a05",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/960-linear.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/960-linear.png",
+      "before_sha256": "d01983a73f2915ea7c4bb3a74fa071f7c4300cbd4f42b55c218cb6612d7f02f8",
+      "after_sha256": "d01983a73f2915ea7c4bb3a74fa071f7c4300cbd4f42b55c218cb6612d7f02f8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/960-srgb-reference.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/960-srgb-reference.png",
+      "before_sha256": "3f705fa438621d63f186dfa6c52c50c0f40319015eaf9fa6fd32ca888bfc0888",
+      "after_sha256": "3f705fa438621d63f186dfa6c52c50c0f40319015eaf9fa6fd32ca888bfc0888",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/checkpoint/windows-vulkan/960-srgb.png",
+      "after": "docs/validation/phase-6/checkpoint/windows-vulkan/960-srgb.png",
+      "before_sha256": "7694fc1771b0182e1c512db04e5ec8040633f6161bc727d2a4468976a816de6f",
+      "after_sha256": "7694fc1771b0182e1c512db04e5ec8040633f6161bc727d2a4468976a816de6f",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/debug-ui/after/initial.png",
+      "after": "docs/validation/phase-6/lot-1/debug-ui/after/initial.png",
+      "before_sha256": "ebc82c650ccd5b826c5ac9043f919ea5ae6a9d51b41bb80bebd68e659425fb10",
+      "after_sha256": "ebc82c650ccd5b826c5ac9043f919ea5ae6a9d51b41bb80bebd68e659425fb10",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/debug-ui/before/initial.png",
+      "after": "docs/validation/phase-6/lot-1/debug-ui/before/initial.png",
+      "before_sha256": "b46a87af2256d8bad13c40f17ee533b9e40d05ccc22baefa327e7aa0f14a5870",
+      "after_sha256": "b46a87af2256d8bad13c40f17ee533b9e40d05ccc22baefa327e7aa0f14a5870",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/game-ui/composed.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/game-ui/composed.png",
+      "before_sha256": "442fd5c3811809c943ad79690d76966e407fcd49bc6a07a224dce09962acdc69",
+      "after_sha256": "442fd5c3811809c943ad79690d76966e407fcd49bc6a07a224dce09962acdc69",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/title-debug/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/title-debug/title-960x540.png",
+      "before_sha256": "8ebbc0fad03ebdc59d2b99ee79f7443b7381d955355284f4adef517683db56bf",
+      "after_sha256": "8ebbc0fad03ebdc59d2b99ee79f7443b7381d955355284f4adef517683db56bf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/title-iteration/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/title-iteration/title-960x540.png",
+      "before_sha256": "8645068a7fe638267e15497c8f33ecf53d50e26cddbac28117bac9cd84b2d075",
+      "after_sha256": "8645068a7fe638267e15497c8f33ecf53d50e26cddbac28117bac9cd84b2d075",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/title-shipping/title-1280x720.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/title-shipping/title-1280x720.png",
+      "before_sha256": "d091b6369fcf7051eded91cd00f991b21be99f1e171ccecea8778aacf4015cb8",
+      "after_sha256": "d091b6369fcf7051eded91cd00f991b21be99f1e171ccecea8778aacf4015cb8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/title-shipping/title-1920x1080.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/title-shipping/title-1920x1080.png",
+      "before_sha256": "fc80509e5d8fbc7ef83d3422964bfaa482fed2ed6ca9b69171c0080654294c0e",
+      "after_sha256": "fc80509e5d8fbc7ef83d3422964bfaa482fed2ed6ca9b69171c0080654294c0e",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/title-shipping/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/title-shipping/title-960x540.png",
+      "before_sha256": "2fb9ae2d9ca07a7725ccaf38bc10a8cbf53a60932924c71d515958956a94a8ff",
+      "after_sha256": "2fb9ae2d9ca07a7725ccaf38bc10a8cbf53a60932924c71d515958956a94a8ff",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/green.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/green.png",
+      "before_sha256": "a740114f2532531d6cc4c9411c177356b9fce19104bbf3f63e57cc1f44953424",
+      "after_sha256": "a740114f2532531d6cc4c9411c177356b9fce19104bbf3f63e57cc1f44953424",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/initial.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/initial.png",
+      "before_sha256": "5829444ab884d0d3349400a3b8371c31eed8cfe065ad7c570aed412e7111b612",
+      "after_sha256": "5829444ab884d0d3349400a3b8371c31eed8cfe065ad7c570aed412e7111b612",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/invalid-preserved.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/invalid-preserved.png",
+      "before_sha256": "a740114f2532531d6cc4c9411c177356b9fce19104bbf3f63e57cc1f44953424",
+      "after_sha256": "a740114f2532531d6cc4c9411c177356b9fce19104bbf3f63e57cc1f44953424",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/layout-preserved.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/layout-preserved.png",
+      "before_sha256": "a740114f2532531d6cc4c9411c177356b9fce19104bbf3f63e57cc1f44953424",
+      "after_sha256": "a740114f2532531d6cc4c9411c177356b9fce19104bbf3f63e57cc1f44953424",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/recovered.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui-shader-reload/recovered.png",
+      "before_sha256": "5829444ab884d0d3349400a3b8371c31eed8cfe065ad7c570aed412e7111b612",
+      "after_sha256": "5829444ab884d0d3349400a3b8371c31eed8cfe065ad7c570aed412e7111b612",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1280x720-diff.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1280x720-diff.png",
+      "before_sha256": "1aa950b5cb4461bfc8f2039b15c374acaa104fa4c34b647732898e45333e5c31",
+      "after_sha256": "1aa950b5cb4461bfc8f2039b15c374acaa104fa4c34b647732898e45333e5c31",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1280x720-expected.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1280x720-expected.png",
+      "before_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "after_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1280x720.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1280x720.png",
+      "before_sha256": "a10b57ccbcd451d4f3fd6bc01a51839d738b548861d7973440b41b32e13ad578",
+      "after_sha256": "a10b57ccbcd451d4f3fd6bc01a51839d738b548861d7973440b41b32e13ad578",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1920x1080-diff.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1920x1080-diff.png",
+      "before_sha256": "8afc862c50e3cfc63dbbe757291d26171c7bcc7835cce2048894d0e0263bbebb",
+      "after_sha256": "8afc862c50e3cfc63dbbe757291d26171c7bcc7835cce2048894d0e0263bbebb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1920x1080-expected.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1920x1080-expected.png",
+      "before_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "after_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1920x1080.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/1920x1080.png",
+      "before_sha256": "91df207a010862e1e75de8c05338cb6535ce84b4890f46a2ff735aea7ba58894",
+      "after_sha256": "91df207a010862e1e75de8c05338cb6535ce84b4890f46a2ff735aea7ba58894",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/960x540-diff.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/960x540-diff.png",
+      "before_sha256": "3496fc531e3d87fd55044540f21d25f5b298ff45467c681f2c91cb98b7488957",
+      "after_sha256": "3496fc531e3d87fd55044540f21d25f5b298ff45467c681f2c91cb98b7488957",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/960x540-expected.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/960x540-expected.png",
+      "before_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "after_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/linux-vulkan/ui/960x540.png",
+      "after": "docs/validation/phase-6/lot-1/linux-vulkan/ui/960x540.png",
+      "before_sha256": "87b0660a6874df60c35089f014e0145c40068ce95e34781fd387f152b10e43eb",
+      "after_sha256": "87b0660a6874df60c35089f014e0145c40068ce95e34781fd387f152b10e43eb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/window-linux/restored.png",
+      "after": "docs/validation/phase-6/lot-1/window-linux/restored.png",
+      "before_sha256": "4a8b70c4a529517c3c917169d0f236ba538177c4f4f56bbfffe0c30806aaf7e1",
+      "after_sha256": "4a8b70c4a529517c3c917169d0f236ba538177c4f4f56bbfffe0c30806aaf7e1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/game-ui/composed.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/game-ui/composed.png",
+      "before_sha256": "2871428d3a76dd5359399a726b9ac4c1ad93c1e6921702da70db627ec08af42c",
+      "after_sha256": "2871428d3a76dd5359399a726b9ac4c1ad93c1e6921702da70db627ec08af42c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/title-debug/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/title-debug/title-960x540.png",
+      "before_sha256": "27871889d5bac193985a460514a51a0e8dc3bf147e441a3a68c84b0e75b16d97",
+      "after_sha256": "27871889d5bac193985a460514a51a0e8dc3bf147e441a3a68c84b0e75b16d97",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/title-iteration/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/title-iteration/title-960x540.png",
+      "before_sha256": "6b6e4d9d1ec2ec698e81e835bf724407a2b33d5b992576c4aa7d51c0814c505e",
+      "after_sha256": "6b6e4d9d1ec2ec698e81e835bf724407a2b33d5b992576c4aa7d51c0814c505e",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/title-shipping/title-1280x720.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/title-shipping/title-1280x720.png",
+      "before_sha256": "4cc81b156be33dcb0d2d2bd15fa771da8894046e7c8bb8799f6f6c87f20988dc",
+      "after_sha256": "4cc81b156be33dcb0d2d2bd15fa771da8894046e7c8bb8799f6f6c87f20988dc",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/title-shipping/title-1920x1080.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/title-shipping/title-1920x1080.png",
+      "before_sha256": "3bbdc3df98c3bb6c2a7e4d55aa2eb37bcf12b6e404925570de30efdb759e6a28",
+      "after_sha256": "3bbdc3df98c3bb6c2a7e4d55aa2eb37bcf12b6e404925570de30efdb759e6a28",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/title-shipping/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/title-shipping/title-960x540.png",
+      "before_sha256": "96d2b18a07d773d97ce55889119232f57dbdf909af947028215060327ba7a766",
+      "after_sha256": "96d2b18a07d773d97ce55889119232f57dbdf909af947028215060327ba7a766",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/green.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/green.png",
+      "before_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "after_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/initial.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/initial.png",
+      "before_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "after_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/invalid-preserved.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/invalid-preserved.png",
+      "before_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "after_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/layout-preserved.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/layout-preserved.png",
+      "before_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "after_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/recovered.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui-shader-reload/recovered.png",
+      "before_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "after_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1280x720-diff.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1280x720-diff.png",
+      "before_sha256": "e0ec6b3a1e5c3e084e0a90cc71abbff215dff671a0236445c8ba72f59bffd901",
+      "after_sha256": "e0ec6b3a1e5c3e084e0a90cc71abbff215dff671a0236445c8ba72f59bffd901",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1280x720-expected.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1280x720-expected.png",
+      "before_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "after_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1280x720.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1280x720.png",
+      "before_sha256": "2df8d29ed02dd2f40e2675b9fd3d8a76307f51d317857dd2ef35d546c39caf0e",
+      "after_sha256": "2df8d29ed02dd2f40e2675b9fd3d8a76307f51d317857dd2ef35d546c39caf0e",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1920x1080-diff.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1920x1080-diff.png",
+      "before_sha256": "4151999cc2e95b0f0eedbc3013599e034afc250779a001692d7ecd78b6878c23",
+      "after_sha256": "4151999cc2e95b0f0eedbc3013599e034afc250779a001692d7ecd78b6878c23",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1920x1080-expected.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1920x1080-expected.png",
+      "before_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "after_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1920x1080.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/1920x1080.png",
+      "before_sha256": "915d24a2771cd4e0d88ee065b3fd5d9584c0e81eb7526eb53380d8091e39a5fa",
+      "after_sha256": "915d24a2771cd4e0d88ee065b3fd5d9584c0e81eb7526eb53380d8091e39a5fa",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/960x540-diff.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/960x540-diff.png",
+      "before_sha256": "874d428c790ef3c1aa8691782b6ad008970fb831d45c7ca668b46cff0ea2b8c7",
+      "after_sha256": "874d428c790ef3c1aa8691782b6ad008970fb831d45c7ca668b46cff0ea2b8c7",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/960x540-expected.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/960x540-expected.png",
+      "before_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "after_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-direct3d12/ui/960x540.png",
+      "before_sha256": "5ee587fe515d29a7d51822c3b9a5bc1675567447aa5818036cb5f9b4ea4d00c8",
+      "after_sha256": "5ee587fe515d29a7d51822c3b9a5bc1675567447aa5818036cb5f9b4ea4d00c8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/game-ui/composed.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/game-ui/composed.png",
+      "before_sha256": "2871428d3a76dd5359399a726b9ac4c1ad93c1e6921702da70db627ec08af42c",
+      "after_sha256": "2871428d3a76dd5359399a726b9ac4c1ad93c1e6921702da70db627ec08af42c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/title-debug/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/title-debug/title-960x540.png",
+      "before_sha256": "ee923fb53098b97c6cc44186ffeffb144f711746a153615d40f675d0a72f10bb",
+      "after_sha256": "ee923fb53098b97c6cc44186ffeffb144f711746a153615d40f675d0a72f10bb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/title-iteration/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/title-iteration/title-960x540.png",
+      "before_sha256": "5cac34b8c25814a12b4c7bbb59b2b20825224077d9a5f98f50a97c15260401fb",
+      "after_sha256": "5cac34b8c25814a12b4c7bbb59b2b20825224077d9a5f98f50a97c15260401fb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/title-shipping/title-1280x720.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/title-shipping/title-1280x720.png",
+      "before_sha256": "4cc81b156be33dcb0d2d2bd15fa771da8894046e7c8bb8799f6f6c87f20988dc",
+      "after_sha256": "4cc81b156be33dcb0d2d2bd15fa771da8894046e7c8bb8799f6f6c87f20988dc",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/title-shipping/title-1920x1080.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/title-shipping/title-1920x1080.png",
+      "before_sha256": "3bbdc3df98c3bb6c2a7e4d55aa2eb37bcf12b6e404925570de30efdb759e6a28",
+      "after_sha256": "3bbdc3df98c3bb6c2a7e4d55aa2eb37bcf12b6e404925570de30efdb759e6a28",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/title-shipping/title-960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/title-shipping/title-960x540.png",
+      "before_sha256": "96d2b18a07d773d97ce55889119232f57dbdf909af947028215060327ba7a766",
+      "after_sha256": "96d2b18a07d773d97ce55889119232f57dbdf909af947028215060327ba7a766",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/green.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/green.png",
+      "before_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "after_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/initial.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/initial.png",
+      "before_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "after_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/invalid-preserved.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/invalid-preserved.png",
+      "before_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "after_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/layout-preserved.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/layout-preserved.png",
+      "before_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "after_sha256": "1052f5ada754dc3723832d9fb31252e50b269954758322754ca3b5e542c94b43",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/recovered.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui-shader-reload/recovered.png",
+      "before_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "after_sha256": "10c9302fdaba4d332b9ce8d7080fc56b2dc2078d78831bb64579015fd2be70fd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1280x720-diff.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1280x720-diff.png",
+      "before_sha256": "e0ec6b3a1e5c3e084e0a90cc71abbff215dff671a0236445c8ba72f59bffd901",
+      "after_sha256": "e0ec6b3a1e5c3e084e0a90cc71abbff215dff671a0236445c8ba72f59bffd901",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1280x720-expected.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1280x720-expected.png",
+      "before_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "after_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1280x720.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1280x720.png",
+      "before_sha256": "2df8d29ed02dd2f40e2675b9fd3d8a76307f51d317857dd2ef35d546c39caf0e",
+      "after_sha256": "2df8d29ed02dd2f40e2675b9fd3d8a76307f51d317857dd2ef35d546c39caf0e",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1920x1080-diff.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1920x1080-diff.png",
+      "before_sha256": "4151999cc2e95b0f0eedbc3013599e034afc250779a001692d7ecd78b6878c23",
+      "after_sha256": "4151999cc2e95b0f0eedbc3013599e034afc250779a001692d7ecd78b6878c23",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1920x1080-expected.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1920x1080-expected.png",
+      "before_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "after_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1920x1080.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/1920x1080.png",
+      "before_sha256": "915d24a2771cd4e0d88ee065b3fd5d9584c0e81eb7526eb53380d8091e39a5fa",
+      "after_sha256": "915d24a2771cd4e0d88ee065b3fd5d9584c0e81eb7526eb53380d8091e39a5fa",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/960x540-diff.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/960x540-diff.png",
+      "before_sha256": "874d428c790ef3c1aa8691782b6ad008970fb831d45c7ca668b46cff0ea2b8c7",
+      "after_sha256": "874d428c790ef3c1aa8691782b6ad008970fb831d45c7ca668b46cff0ea2b8c7",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/960x540-expected.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/960x540-expected.png",
+      "before_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "after_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-1/windows-vulkan/ui/960x540.png",
+      "after": "docs/validation/phase-6/lot-1/windows-vulkan/ui/960x540.png",
+      "before_sha256": "5ee587fe515d29a7d51822c3b9a5bc1675567447aa5818036cb5f9b4ea4d00c8",
+      "after_sha256": "5ee587fe515d29a7d51822c3b9a5bc1675567447aa5818036cb5f9b4ea4d00c8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/door-duplicated.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/door-duplicated.png",
+      "before_sha256": "5ad31d1667c61f6e494ecd6f14ca71e22dfdcf69bcc34b9643df345baa486b83",
+      "after_sha256": "5ad31d1667c61f6e494ecd6f14ca71e22dfdcf69bcc34b9643df345baa486b83",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/door-redone.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/door-redone.png",
+      "before_sha256": "bb232eb6b9230524bd0ff05870540eec3284f24ea79ab037d9d335871aa7d4cd",
+      "after_sha256": "bb232eb6b9230524bd0ff05870540eec3284f24ea79ab037d9d335871aa7d4cd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/door-undone.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/door-undone.png",
+      "before_sha256": "14001a296fbf94bcb1362259e8f4ba3337de75c5736e6072f23b15deb96e2e23",
+      "after_sha256": "14001a296fbf94bcb1362259e8f4ba3337de75c5736e6072f23b15deb96e2e23",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/edited-saved.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/edited-saved.png",
+      "before_sha256": "3031cb149a4069a0e12b485374d220f9afb85d6f4dec35ef69955d95835c35bb",
+      "after_sha256": "3031cb149a4069a0e12b485374d220f9afb85d6f4dec35ef69955d95835c35bb",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/initial.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/initial.png",
+      "before_sha256": "a5b41efb7306b4321c99119c63f60eb30222e597176653eb8982fb3d8b915243",
+      "after_sha256": "a5b41efb7306b4321c99119c63f60eb30222e597176653eb8982fb3d8b915243",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/reloaded.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/reloaded.png",
+      "before_sha256": "2b7d5006b659b46d577537658f232cd3a995257857b2b87369e529a658d34fd1",
+      "after_sha256": "2b7d5006b659b46d577537658f232cd3a995257857b2b87369e529a658d34fd1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-direct3d12/stopped-restored.png",
+      "after": "docs/validation/phase-6/lot-2/windows-direct3d12/stopped-restored.png",
+      "before_sha256": "0587c15eb1eee858c139002e09307975474fe67234718b76e1b9fbb614b6c7a5",
+      "after_sha256": "0587c15eb1eee858c139002e09307975474fe67234718b76e1b9fbb614b6c7a5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/door-duplicated.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/door-duplicated.png",
+      "before_sha256": "a98690d4c21459cc2ab35ed4bd97de37e4ace13e2a694df7990c22ab708a7266",
+      "after_sha256": "a98690d4c21459cc2ab35ed4bd97de37e4ace13e2a694df7990c22ab708a7266",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/door-redone.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/door-redone.png",
+      "before_sha256": "c051748db11225885ccfe2a6c42e6b67f0eb4e8a657521855caf8d0e10caf2e5",
+      "after_sha256": "c051748db11225885ccfe2a6c42e6b67f0eb4e8a657521855caf8d0e10caf2e5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/door-undone.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/door-undone.png",
+      "before_sha256": "ef7e494bbfbb0a0bdf98c69d799a6e72db46f5081ba32662de3ce45e47c34984",
+      "after_sha256": "ef7e494bbfbb0a0bdf98c69d799a6e72db46f5081ba32662de3ce45e47c34984",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/edited-saved.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/edited-saved.png",
+      "before_sha256": "bcadaf36b5c1249be0c4a653a8d931a89bac068e46f2b13196e2375e9cded72a",
+      "after_sha256": "bcadaf36b5c1249be0c4a653a8d931a89bac068e46f2b13196e2375e9cded72a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/initial.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/initial.png",
+      "before_sha256": "d8e7bb78fa138a1aa546bca32ce56bd00ef81c3b4a877bcaa0d46f100d6d16e8",
+      "after_sha256": "d8e7bb78fa138a1aa546bca32ce56bd00ef81c3b4a877bcaa0d46f100d6d16e8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/reloaded.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/reloaded.png",
+      "before_sha256": "c5ca1b3aedffeabb0a6aba292f35897edf54ecd87599e60ab4cdf576ff75aeb1",
+      "after_sha256": "c5ca1b3aedffeabb0a6aba292f35897edf54ecd87599e60ab4cdf576ff75aeb1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-2/windows-vulkan/stopped-restored.png",
+      "after": "docs/validation/phase-6/lot-2/windows-vulkan/stopped-restored.png",
+      "before_sha256": "e1fafa6a3800b150ac5b03ff40dc94d92de2f5bda804e5df6eccf7d7b3d430ba",
+      "after_sha256": "e1fafa6a3800b150ac5b03ff40dc94d92de2f5bda804e5df6eccf7d7b3d430ba",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/authoring-linux/authored-level.png",
+      "after": "docs/validation/phase-6/lot-3/authoring-linux/authored-level.png",
+      "before_sha256": "b00e3dab3219d38f00e1f1114179ac08f4f5440cd5d99a28c8e2a72260a217b2",
+      "after_sha256": "b00e3dab3219d38f00e1f1114179ac08f4f5440cd5d99a28c8e2a72260a217b2",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/authoring/authored-level.png",
+      "after": "docs/validation/phase-6/lot-3/authoring/authored-level.png",
+      "before_sha256": "b48cec0761ba58d1f49272db7938921366aa91f3693c7ee8a6a6a686d1f3343a",
+      "after_sha256": "b48cec0761ba58d1f49272db7938921366aa91f3693c7ee8a6a6a686d1f3343a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/authoring-linux/authored-level.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/authoring-linux/authored-level.png",
+      "before_sha256": "8861772c0591880131d3970244fbc31108352847d64211e9dffb7e28314dca23",
+      "after_sha256": "8861772c0591880131d3970244fbc31108352847d64211e9dffb7e28314dca23",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/authoring-windows/authored-level.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/authoring-windows/authored-level.png",
+      "before_sha256": "3908577ad89b884fa5ae418bf34d897c910e4b790e30a211809f094efeaed20b",
+      "after_sha256": "3908577ad89b884fa5ae418bf34d897c910e4b790e30a211809f094efeaed20b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-finished.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-finished.png",
+      "before_sha256": "f4303307bb00d3f689ff62f47d97c6c158b7c2e6c7393675197e6b1e9fdbc302",
+      "after_sha256": "f4303307bb00d3f689ff62f47d97c6c158b7c2e6c7393675197e6b1e9fdbc302",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-pause.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-pause.png",
+      "before_sha256": "22d60c42966ff43cd00a54adea074d408db0b0e9bb5ad7a56531a78d11618d74",
+      "after_sha256": "22d60c42966ff43cd00a54adea074d408db0b0e9bb5ad7a56531a78d11618d74",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-replayed.png",
+      "before_sha256": "d9a5bdf320bd1e5795b7cf4d1d9ca33924637aa2430898af66cff4f2c004ce05",
+      "after_sha256": "d9a5bdf320bd1e5795b7cf4d1d9ca33924637aa2430898af66cff4f2c004ce05",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/gamepad-1920x1080-title.png",
+      "before_sha256": "9a3f189800b6daa273230a53d8020ef2bdd174a2818f607f000aa70350ba9ccd",
+      "after_sha256": "9a3f189800b6daa273230a53d8020ef2bdd174a2818f607f000aa70350ba9ccd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-finished.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-finished.png",
+      "before_sha256": "6e3b519b5d5464385156c0650b0c8836f0b12c94b0f7bfc3db55297850c8f7df",
+      "after_sha256": "6e3b519b5d5464385156c0650b0c8836f0b12c94b0f7bfc3db55297850c8f7df",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-inventory.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-inventory.png",
+      "before_sha256": "d8ea88e509733e2303f6e7cb019dc925b64efef86aebc48c2e8b6d7c97e8e232",
+      "after_sha256": "d8ea88e509733e2303f6e7cb019dc925b64efef86aebc48c2e8b6d7c97e8e232",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-key-prompt.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-key-prompt.png",
+      "before_sha256": "c92b79c3ee2faa504163de785aa8e46b910138fb17acbdc79292568b1304bb05",
+      "after_sha256": "c92b79c3ee2faa504163de785aa8e46b910138fb17acbdc79292568b1304bb05",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-locked.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-locked.png",
+      "before_sha256": "993e9b5063ec2b3881482b3b2bf8d1a65ec45a16950a0376cc50cd87250515f6",
+      "after_sha256": "993e9b5063ec2b3881482b3b2bf8d1a65ec45a16950a0376cc50cd87250515f6",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-pause.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-pause.png",
+      "before_sha256": "050954b4cdd48e1c20522ed8fd0cefe4c2f896bd1c8758429e58d21e3beeebdf",
+      "after_sha256": "050954b4cdd48e1c20522ed8fd0cefe4c2f896bd1c8758429e58d21e3beeebdf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-replayed.png",
+      "before_sha256": "1520188f3a8850a26140cacdb2cff2c7ef7aa72ad92ca213c7c6a1fa2f34c119",
+      "after_sha256": "1520188f3a8850a26140cacdb2cff2c7ef7aa72ad92ca213c7c6a1fa2f34c119",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-return-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-return-title.png",
+      "before_sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c",
+      "after_sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-title.png",
+      "before_sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c",
+      "after_sha256": "01347a5d7907c0f5b7ba73cd76e8e57d9fd5af029d7639d7b6ba40c25b410c6c",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-unlock.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/linux-vulkan/keyboard-1280x720-unlock.png",
+      "before_sha256": "faa9a2640579ad86fe2ed7a8de3969bd232c5723a99a48bbce4b7ad3b2c12eda",
+      "after_sha256": "faa9a2640579ad86fe2ed7a8de3969bd232c5723a99a48bbce4b7ad3b2c12eda",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-finished.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-finished.png",
+      "before_sha256": "95faeccda1c23621eee44c12517b1a6aada94fe04f5c9706721ffc212f702475",
+      "after_sha256": "95faeccda1c23621eee44c12517b1a6aada94fe04f5c9706721ffc212f702475",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-pause.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-pause.png",
+      "before_sha256": "970fc03f82318e898d06d84c7d2b1d160f1df9582f1f9223df908f29dbe1990a",
+      "after_sha256": "970fc03f82318e898d06d84c7d2b1d160f1df9582f1f9223df908f29dbe1990a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-replayed.png",
+      "before_sha256": "18654d730c54b2c6adcee45cb68e79089a3eb8407093b5945852623b2ce99789",
+      "after_sha256": "18654d730c54b2c6adcee45cb68e79089a3eb8407093b5945852623b2ce99789",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/gamepad-1920x1080-title.png",
+      "before_sha256": "637674fd065d69f13f3387ae538a16e7d940cf9c12d470109702969bab02f715",
+      "after_sha256": "637674fd065d69f13f3387ae538a16e7d940cf9c12d470109702969bab02f715",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-finished.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-finished.png",
+      "before_sha256": "4c0579d131bdd37a39c6b516b6ac19ebc3ddf4bac96cda0c3d1714b7c0769e46",
+      "after_sha256": "4c0579d131bdd37a39c6b516b6ac19ebc3ddf4bac96cda0c3d1714b7c0769e46",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-inventory.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-inventory.png",
+      "before_sha256": "0ceed8169d2bb963a91e1835836c426fd9e8e8cca9fe4cb1fbc5e1761199eae8",
+      "after_sha256": "0ceed8169d2bb963a91e1835836c426fd9e8e8cca9fe4cb1fbc5e1761199eae8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-key-prompt.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-key-prompt.png",
+      "before_sha256": "8a323ad3bcd52b3c6c0e52024e6cab29ce4df9919bcbb9bf5afd3d31854fe741",
+      "after_sha256": "8a323ad3bcd52b3c6c0e52024e6cab29ce4df9919bcbb9bf5afd3d31854fe741",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-locked.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-locked.png",
+      "before_sha256": "f2df7fa4d4c862296b0dd81d1cfa10435570ddbaac7db7a13a5f755fa89608e9",
+      "after_sha256": "f2df7fa4d4c862296b0dd81d1cfa10435570ddbaac7db7a13a5f755fa89608e9",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-pause.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-pause.png",
+      "before_sha256": "27b697b0d76e94d34f7b1a863f98d942062d3249f6a90572a8d20c35d71b6346",
+      "after_sha256": "27b697b0d76e94d34f7b1a863f98d942062d3249f6a90572a8d20c35d71b6346",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-replayed.png",
+      "before_sha256": "8c711c1a172e238ba8908bbeae301f74ea5b78b40b2d3822e78eddfffc364cdf",
+      "after_sha256": "8c711c1a172e238ba8908bbeae301f74ea5b78b40b2d3822e78eddfffc364cdf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-return-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-return-title.png",
+      "before_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "after_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-title.png",
+      "before_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "after_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-unlock.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-direct3d12/keyboard-1280x720-unlock.png",
+      "before_sha256": "376ee433b3a736719d4dc3dff2a6941b9840bebaa9c6e9f30ee76f46eb6f3588",
+      "after_sha256": "376ee433b3a736719d4dc3dff2a6941b9840bebaa9c6e9f30ee76f46eb6f3588",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-finished.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-finished.png",
+      "before_sha256": "95faeccda1c23621eee44c12517b1a6aada94fe04f5c9706721ffc212f702475",
+      "after_sha256": "95faeccda1c23621eee44c12517b1a6aada94fe04f5c9706721ffc212f702475",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-pause.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-pause.png",
+      "before_sha256": "970fc03f82318e898d06d84c7d2b1d160f1df9582f1f9223df908f29dbe1990a",
+      "after_sha256": "970fc03f82318e898d06d84c7d2b1d160f1df9582f1f9223df908f29dbe1990a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-replayed.png",
+      "before_sha256": "18654d730c54b2c6adcee45cb68e79089a3eb8407093b5945852623b2ce99789",
+      "after_sha256": "18654d730c54b2c6adcee45cb68e79089a3eb8407093b5945852623b2ce99789",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/gamepad-1920x1080-title.png",
+      "before_sha256": "637674fd065d69f13f3387ae538a16e7d940cf9c12d470109702969bab02f715",
+      "after_sha256": "637674fd065d69f13f3387ae538a16e7d940cf9c12d470109702969bab02f715",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-finished.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-finished.png",
+      "before_sha256": "4c0579d131bdd37a39c6b516b6ac19ebc3ddf4bac96cda0c3d1714b7c0769e46",
+      "after_sha256": "4c0579d131bdd37a39c6b516b6ac19ebc3ddf4bac96cda0c3d1714b7c0769e46",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-inventory.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-inventory.png",
+      "before_sha256": "0ceed8169d2bb963a91e1835836c426fd9e8e8cca9fe4cb1fbc5e1761199eae8",
+      "after_sha256": "0ceed8169d2bb963a91e1835836c426fd9e8e8cca9fe4cb1fbc5e1761199eae8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-key-prompt.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-key-prompt.png",
+      "before_sha256": "8a323ad3bcd52b3c6c0e52024e6cab29ce4df9919bcbb9bf5afd3d31854fe741",
+      "after_sha256": "8a323ad3bcd52b3c6c0e52024e6cab29ce4df9919bcbb9bf5afd3d31854fe741",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-locked.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-locked.png",
+      "before_sha256": "f2df7fa4d4c862296b0dd81d1cfa10435570ddbaac7db7a13a5f755fa89608e9",
+      "after_sha256": "f2df7fa4d4c862296b0dd81d1cfa10435570ddbaac7db7a13a5f755fa89608e9",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-pause.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-pause.png",
+      "before_sha256": "27b697b0d76e94d34f7b1a863f98d942062d3249f6a90572a8d20c35d71b6346",
+      "after_sha256": "27b697b0d76e94d34f7b1a863f98d942062d3249f6a90572a8d20c35d71b6346",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-replayed.png",
+      "before_sha256": "8c711c1a172e238ba8908bbeae301f74ea5b78b40b2d3822e78eddfffc364cdf",
+      "after_sha256": "8c711c1a172e238ba8908bbeae301f74ea5b78b40b2d3822e78eddfffc364cdf",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-return-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-return-title.png",
+      "before_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "after_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-title.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-title.png",
+      "before_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "after_sha256": "827ff6ddc889b137b9ab5444700027a83a7f3a0f8e4e66c06f455b107446b527",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-unlock.png",
+      "after": "docs/validation/phase-6/lot-3/final-camera/windows-vulkan/keyboard-1280x720-unlock.png",
+      "before_sha256": "376ee433b3a736719d4dc3dff2a6941b9840bebaa9c6e9f30ee76f46eb6f3588",
+      "after_sha256": "376ee433b3a736719d4dc3dff2a6941b9840bebaa9c6e9f30ee76f46eb6f3588",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-finished.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-finished.png",
+      "before_sha256": "73184a9f37b8eb0d0af6f916106c1a92765f61c75a493a3a7a7624a3780493d4",
+      "after_sha256": "73184a9f37b8eb0d0af6f916106c1a92765f61c75a493a3a7a7624a3780493d4",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-pause.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-pause.png",
+      "before_sha256": "68bcc1014310af750b0ced722956196d923440100fb45484e69c6c1e8f345cce",
+      "after_sha256": "68bcc1014310af750b0ced722956196d923440100fb45484e69c6c1e8f345cce",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-replayed.png",
+      "before_sha256": "f6b2094dbbe2d97a17a7bb64e0170b29724443a792c9cc94fcb7f29a7e3f04d8",
+      "after_sha256": "f6b2094dbbe2d97a17a7bb64e0170b29724443a792c9cc94fcb7f29a7e3f04d8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-title.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/gamepad-1920x1080-title.png",
+      "before_sha256": "70aa18697f4a5c23102d14596fecf046f0cb1ce9fce55841a822bd0eadd0f6e8",
+      "after_sha256": "70aa18697f4a5c23102d14596fecf046f0cb1ce9fce55841a822bd0eadd0f6e8",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-finished.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-finished.png",
+      "before_sha256": "c4f5b52f0e3cc63fc1749f3a6f4eb0986a6fedc2727c295976d20b7aa1cf11ef",
+      "after_sha256": "c4f5b52f0e3cc63fc1749f3a6f4eb0986a6fedc2727c295976d20b7aa1cf11ef",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-inventory.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-inventory.png",
+      "before_sha256": "b5d788e6c6c61b8dd19d06cdb8169c95597acec8d5088e19511e044d45010e1b",
+      "after_sha256": "b5d788e6c6c61b8dd19d06cdb8169c95597acec8d5088e19511e044d45010e1b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-key-prompt.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-key-prompt.png",
+      "before_sha256": "5830ef283d084cde105c8ff40da2aff59648606a32a125a3462b5fdfad0401a2",
+      "after_sha256": "5830ef283d084cde105c8ff40da2aff59648606a32a125a3462b5fdfad0401a2",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-locked.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-locked.png",
+      "before_sha256": "323e6f2211a752e6e7a6dfb70cd2b4ec0044577b08045a58cca4cb2867bab12f",
+      "after_sha256": "323e6f2211a752e6e7a6dfb70cd2b4ec0044577b08045a58cca4cb2867bab12f",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-pause.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-pause.png",
+      "before_sha256": "5d2f7a8c6faa2034900251807a8cfbf189d934e5f05e91ad0721147617dae941",
+      "after_sha256": "5d2f7a8c6faa2034900251807a8cfbf189d934e5f05e91ad0721147617dae941",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-replayed.png",
+      "before_sha256": "e46eda5dd09bc5a515950cb25c9670cba74031fcde0d878616ba3c048e46017a",
+      "after_sha256": "e46eda5dd09bc5a515950cb25c9670cba74031fcde0d878616ba3c048e46017a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-return-title.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-return-title.png",
+      "before_sha256": "298bc78b6743e6a8912fedf4cbc20c6591ea7081433fd51a2463853f11128c2a",
+      "after_sha256": "298bc78b6743e6a8912fedf4cbc20c6591ea7081433fd51a2463853f11128c2a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-title.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-title.png",
+      "before_sha256": "298bc78b6743e6a8912fedf4cbc20c6591ea7081433fd51a2463853f11128c2a",
+      "after_sha256": "298bc78b6743e6a8912fedf4cbc20c6591ea7081433fd51a2463853f11128c2a",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-unlock.png",
+      "after": "docs/validation/phase-6/lot-3/linux-vulkan/keyboard-1280x720-unlock.png",
+      "before_sha256": "57e7b8c649e7cd60515e5574689fa68f3abd4ec05ec0b0ada93d93e569d1a9a4",
+      "after_sha256": "57e7b8c649e7cd60515e5574689fa68f3abd4ec05ec0b0ada93d93e569d1a9a4",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-finished.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-finished.png",
+      "before_sha256": "e08e5f66a4bbb745600d3441877a0083537810ca91598f70dc20d8e9348f0b04",
+      "after_sha256": "e08e5f66a4bbb745600d3441877a0083537810ca91598f70dc20d8e9348f0b04",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-pause.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-pause.png",
+      "before_sha256": "70bee1e5d516983322e52120c25707482399c17eaaf43d129138f1a95442c853",
+      "after_sha256": "70bee1e5d516983322e52120c25707482399c17eaaf43d129138f1a95442c853",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-replayed.png",
+      "before_sha256": "7003763d2d254c849895694c3868e3d4650029510952d5c7541113d13c851bfd",
+      "after_sha256": "7003763d2d254c849895694c3868e3d4650029510952d5c7541113d13c851bfd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-title.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/gamepad-1920x1080-title.png",
+      "before_sha256": "46d3eb6e4b06a2f07235937c096a8b4da7eb5d18c99f6ef15983d1ca9424bd4d",
+      "after_sha256": "46d3eb6e4b06a2f07235937c096a8b4da7eb5d18c99f6ef15983d1ca9424bd4d",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-finished.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-finished.png",
+      "before_sha256": "5dc162c52f03dd83d869429fbe06d9b278f6ac50e119e86d815ddbb6ef3558d0",
+      "after_sha256": "5dc162c52f03dd83d869429fbe06d9b278f6ac50e119e86d815ddbb6ef3558d0",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-inventory.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-inventory.png",
+      "before_sha256": "4028a6c6b7db3c5922e2ff9c92240f0a3658eb898c333694365a231d9a0daf95",
+      "after_sha256": "4028a6c6b7db3c5922e2ff9c92240f0a3658eb898c333694365a231d9a0daf95",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-key-prompt.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-key-prompt.png",
+      "before_sha256": "dd1b3706e642039648cc2091baf30d3a534cf78072157ba209d3ef2520ffebc1",
+      "after_sha256": "dd1b3706e642039648cc2091baf30d3a534cf78072157ba209d3ef2520ffebc1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-locked.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-locked.png",
+      "before_sha256": "567f2632120932d98c3db45b9a99d588d82c4f3065395571edefd5288440fb4b",
+      "after_sha256": "567f2632120932d98c3db45b9a99d588d82c4f3065395571edefd5288440fb4b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-pause.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-pause.png",
+      "before_sha256": "0ad64371ec846e43adbf8cd1b9328cb4d9345daaeddb3060bd1bddd379d91129",
+      "after_sha256": "0ad64371ec846e43adbf8cd1b9328cb4d9345daaeddb3060bd1bddd379d91129",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-replayed.png",
+      "before_sha256": "f1b342ef11d6d1b1a853c2e7a074c7b5c2a93eb22a7065d847bdd83d810f8425",
+      "after_sha256": "f1b342ef11d6d1b1a853c2e7a074c7b5c2a93eb22a7065d847bdd83d810f8425",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-return-title.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-return-title.png",
+      "before_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "after_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-title.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-title.png",
+      "before_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "after_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-unlock.png",
+      "after": "docs/validation/phase-6/lot-3/windows-direct3d12/keyboard-1280x720-unlock.png",
+      "before_sha256": "d4643ce54f748d87fc5f00fcd628c11be06ee216a8fed1389aefd2f0151ac0e5",
+      "after_sha256": "d4643ce54f748d87fc5f00fcd628c11be06ee216a8fed1389aefd2f0151ac0e5",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-finished.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-finished.png",
+      "before_sha256": "e08e5f66a4bbb745600d3441877a0083537810ca91598f70dc20d8e9348f0b04",
+      "after_sha256": "e08e5f66a4bbb745600d3441877a0083537810ca91598f70dc20d8e9348f0b04",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-pause.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-pause.png",
+      "before_sha256": "70bee1e5d516983322e52120c25707482399c17eaaf43d129138f1a95442c853",
+      "after_sha256": "70bee1e5d516983322e52120c25707482399c17eaaf43d129138f1a95442c853",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-replayed.png",
+      "before_sha256": "7003763d2d254c849895694c3868e3d4650029510952d5c7541113d13c851bfd",
+      "after_sha256": "7003763d2d254c849895694c3868e3d4650029510952d5c7541113d13c851bfd",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-title.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/gamepad-1920x1080-title.png",
+      "before_sha256": "46d3eb6e4b06a2f07235937c096a8b4da7eb5d18c99f6ef15983d1ca9424bd4d",
+      "after_sha256": "46d3eb6e4b06a2f07235937c096a8b4da7eb5d18c99f6ef15983d1ca9424bd4d",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-finished.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-finished.png",
+      "before_sha256": "5dc162c52f03dd83d869429fbe06d9b278f6ac50e119e86d815ddbb6ef3558d0",
+      "after_sha256": "5dc162c52f03dd83d869429fbe06d9b278f6ac50e119e86d815ddbb6ef3558d0",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-inventory.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-inventory.png",
+      "before_sha256": "4028a6c6b7db3c5922e2ff9c92240f0a3658eb898c333694365a231d9a0daf95",
+      "after_sha256": "4028a6c6b7db3c5922e2ff9c92240f0a3658eb898c333694365a231d9a0daf95",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-key-prompt.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-key-prompt.png",
+      "before_sha256": "dd1b3706e642039648cc2091baf30d3a534cf78072157ba209d3ef2520ffebc1",
+      "after_sha256": "dd1b3706e642039648cc2091baf30d3a534cf78072157ba209d3ef2520ffebc1",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-locked.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-locked.png",
+      "before_sha256": "567f2632120932d98c3db45b9a99d588d82c4f3065395571edefd5288440fb4b",
+      "after_sha256": "567f2632120932d98c3db45b9a99d588d82c4f3065395571edefd5288440fb4b",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-pause.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-pause.png",
+      "before_sha256": "0ad64371ec846e43adbf8cd1b9328cb4d9345daaeddb3060bd1bddd379d91129",
+      "after_sha256": "0ad64371ec846e43adbf8cd1b9328cb4d9345daaeddb3060bd1bddd379d91129",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-replayed.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-replayed.png",
+      "before_sha256": "f1b342ef11d6d1b1a853c2e7a074c7b5c2a93eb22a7065d847bdd83d810f8425",
+      "after_sha256": "f1b342ef11d6d1b1a853c2e7a074c7b5c2a93eb22a7065d847bdd83d810f8425",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-return-title.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-return-title.png",
+      "before_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "after_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-title.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-title.png",
+      "before_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "after_sha256": "649d76adc576f98d8d652826e21a834dc3c138248661675a1b8e7ce85d708385",
+      "identical": true
+    },
+    {
+      "before": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-unlock.png",
+      "after": "docs/validation/phase-6/lot-3/windows-vulkan/keyboard-1280x720-unlock.png",
+      "before_sha256": "d4643ce54f748d87fc5f00fcd628c11be06ee216a8fed1389aefd2f0151ac0e5",
+      "after_sha256": "d4643ce54f748d87fc5f00fcd628c11be06ee216a8fed1389aefd2f0151ac0e5",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm16-mono.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm16-mono.wav",
+      "before_sha256": "a77643fdd11365ffda573e6fe5747a2c586f3ce18c327cef18e957b0cd6c66b0",
+      "after_sha256": "a77643fdd11365ffda573e6fe5747a2c586f3ce18c327cef18e957b0cd6c66b0",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm16-stereo.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm16-stereo.wav",
+      "before_sha256": "78b302134e528dba497691368fc61a58a476d861b363b62c5db45c783518d5f4",
+      "after_sha256": "78b302134e528dba497691368fc61a58a476d861b363b62c5db45c783518d5f4",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm24-mono.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm24-mono.wav",
+      "before_sha256": "62e0ef356c08cd80050cb38ccfc5a0ddc8423e1036ba6f4a2e57a930b959fa23",
+      "after_sha256": "62e0ef356c08cd80050cb38ccfc5a0ddc8423e1036ba6f4a2e57a930b959fa23",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm24-stereo.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm24-stereo.wav",
+      "before_sha256": "48403717d9c549701cbe51fab48e164ddafe3bebf3fbf1e94b39aa319fb49acb",
+      "after_sha256": "48403717d9c549701cbe51fab48e164ddafe3bebf3fbf1e94b39aa319fb49acb",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm32-mono.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm32-mono.wav",
+      "before_sha256": "0a8d6e4a5c1039f67367f75d13b31eb3d541193f6f949c64c1083ca412c4e1e7",
+      "after_sha256": "0a8d6e4a5c1039f67367f75d13b31eb3d541193f6f949c64c1083ca412c4e1e7",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm32-stereo.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm32-stereo.wav",
+      "before_sha256": "3a3f619d0cc7a7b43bef5b3f665e3a81c6f05b9396630f7dc43697f582a419a8",
+      "after_sha256": "3a3f619d0cc7a7b43bef5b3f665e3a81c6f05b9396630f7dc43697f582a419a8",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm8-mono.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm8-mono.wav",
+      "before_sha256": "5b10607e1c2196ca89b83cb74f06223f76b0ed46a3a3e65609cae38804cad617",
+      "after_sha256": "5b10607e1c2196ca89b83cb74f06223f76b0ed46a3a3e65609cae38804cad617",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/pcm8-stereo.wav",
+      "after": "engine/assets/tests/fixtures/audio/pcm8-stereo.wav",
+      "before_sha256": "dbea0c73fd9d974321f03bfffd8280d5d781119aad16b56fc5eb75eb65cc94e1",
+      "after_sha256": "dbea0c73fd9d974321f03bfffd8280d5d781119aad16b56fc5eb75eb65cc94e1",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/audio/provenance.json",
+      "after": "engine/assets/tests/fixtures/audio/provenance.json",
+      "before_sha256": "7e35f2276afd47ecdf9323356d5af2ebed334728bd1eb0b427e5f74d42e54f99",
+      "after_sha256": "7e35f2276afd47ecdf9323356d5af2ebed334728bd1eb0b427e5f74d42e54f99",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/cube.glb",
+      "after": "engine/assets/tests/fixtures/cube.glb",
+      "before_sha256": "6cd95ff987472a80dc3fe0a49ed7920aeea04b1cbc48cc1facd3cef7d1efb305",
+      "after_sha256": "6cd95ff987472a80dc3fe0a49ed7920aeea04b1cbc48cc1facd3cef7d1efb305",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/mesh.bin",
+      "after": "engine/assets/tests/fixtures/mesh.bin",
+      "before_sha256": "ae26d5060fe917cf4e60fcb9084be802976ce0e5a52bc3dd2602a83c0870e6d8",
+      "after_sha256": "ae26d5060fe917cf4e60fcb9084be802976ce0e5a52bc3dd2602a83c0870e6d8",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/model.glb",
+      "after": "engine/assets/tests/fixtures/model.glb",
+      "before_sha256": "4c37c94660fba7da258c36aa7e9c1c65d30345fee38348db4a6b69074049d1d7",
+      "after_sha256": "4c37c94660fba7da258c36aa7e9c1c65d30345fee38348db4a6b69074049d1d7",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/skin.bin",
+      "after": "engine/assets/tests/fixtures/skin.bin",
+      "before_sha256": "d74f7eea64822bb4fb91f13de567f7916d8b78d3c692c7804b960b9b4f407cba",
+      "after_sha256": "d74f7eea64822bb4fb91f13de567f7916d8b78d3c692c7804b960b9b4f407cba",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/texture.png",
+      "after": "engine/assets/tests/fixtures/texture.png",
+      "before_sha256": "7f2538a6e81af23e034f8ca2efc2cb5f1d7d709f502fa30bdccfebe774e4ecab",
+      "after_sha256": "7f2538a6e81af23e034f8ca2efc2cb5f1d7d709f502fa30bdccfebe774e4ecab",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/third_party/UAL1_Standard.glb",
+      "after": "engine/assets/tests/fixtures/third_party/UAL1_Standard.glb",
+      "before_sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+      "after_sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+      "identical": true
+    },
+    {
+      "before": "engine/assets/tests/fixtures/third_party/compatibility.json",
+      "after": "engine/assets/tests/fixtures/third_party/compatibility.json",
+      "before_sha256": "d3c98d213ace00daffb4e96b677055fc04d060e452044a2dce395aed9dc331cd",
+      "after_sha256": "d3c98d213ace00daffb4e96b677055fc04d060e452044a2dce395aed9dc331cd",
+      "identical": true
+    },
+    {
+      "before": "engine/gpu/tests/reference/gpu_conventions.png",
+      "after": "engine/gpu/tests/reference/gpu_conventions.png",
+      "before_sha256": "cb88b4b571fc5b7216bb775ba458386fc0d8e0f224aad5a941faa9fcd93b20c6",
+      "after_sha256": "cb88b4b571fc5b7216bb775ba458386fc0d8e0f224aad5a941faa9fcd93b20c6",
+      "identical": true
+    },
+    {
+      "before": "engine/gpu/tests/reference/provenance.json",
+      "after": "engine/gpu/tests/reference/provenance.json",
+      "before_sha256": "c5a637290c8555c47a179633798abff6832dd882146e5e563113a462c3b89a6d",
+      "after_sha256": "c5a637290c8555c47a179633798abff6832dd882146e5e563113a462c3b89a6d",
+      "identical": true
+    },
+    {
+      "before": "engine/gpu/tests/reference_scene.json",
+      "after": "engine/gpu/tests/reference_scene.json",
+      "before_sha256": "8f8bd58c4c3ef44e44cd003b34d5de60b2f1f81e15ae7bc917ff72b1552fa292",
+      "after_sha256": "8f8bd58c4c3ef44e44cd003b34d5de60b2f1f81e15ae7bc917ff72b1552fa292",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/cube.png",
+      "after": "engine/renderer/tests/reference/cube.png",
+      "before_sha256": "dedd7662f51f2b6baeee2fa3f41c1d1e3a2cedfd6eb7d0c1a3b657a40be22af5",
+      "after_sha256": "dedd7662f51f2b6baeee2fa3f41c1d1e3a2cedfd6eb7d0c1a3b657a40be22af5",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/provenance.json",
+      "after": "engine/renderer/tests/reference/provenance.json",
+      "before_sha256": "b51cdb69c46669e604bc9a6a82120dc486d902bb68ccb90d8865753e79de0628",
+      "after_sha256": "f028d307ef3050cd65a7d88ef672b8fd53dfd7f58db07dbef860907fd47515ad",
+      "identical": false
+    },
+    {
+      "before": "engine/renderer/tests/reference/shader_reload_provenance.json",
+      "after": "engine/renderer/tests/reference/shader_reload_provenance.json",
+      "before_sha256": "7627d8b3157538c651789593eaad59b702365c21f313b048c57d1bb585dc893e",
+      "after_sha256": "7627d8b3157538c651789593eaad59b702365c21f313b048c57d1bb585dc893e",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/shader_reload_red.png",
+      "after": "engine/renderer/tests/reference/shader_reload_red.png",
+      "before_sha256": "a6d011d1ccaf0dbddf5dad6d188267c50c71fcfc4319210279335bd0999c03b3",
+      "after_sha256": "a6d011d1ccaf0dbddf5dad6d188267c50c71fcfc4319210279335bd0999c03b3",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/shader_reload_white.png",
+      "after": "engine/renderer/tests/reference/shader_reload_white.png",
+      "before_sha256": "4f97d685fe487794867b589a2cea77afc2e2eb8823ca922a133ce6690489e5f5",
+      "after_sha256": "4f97d685fe487794867b589a2cea77afc2e2eb8823ca922a133ce6690489e5f5",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/skinning/end.png",
+      "after": "engine/renderer/tests/reference/skinning/end.png",
+      "before_sha256": "60b101c9e86eb91f925188afb88e3ace3f27eaa32538fa02d79336500a072c11",
+      "after_sha256": "60b101c9e86eb91f925188afb88e3ace3f27eaa32538fa02d79336500a072c11",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/skinning/middle.png",
+      "after": "engine/renderer/tests/reference/skinning/middle.png",
+      "before_sha256": "10fba0e3466a9b70ce4a4ee0e74b2d52567831b2deb6947896d77ce22540526c",
+      "after_sha256": "10fba0e3466a9b70ce4a4ee0e74b2d52567831b2deb6947896d77ce22540526c",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/skinning/provenance.json",
+      "after": "engine/renderer/tests/reference/skinning/provenance.json",
+      "before_sha256": "7515aea99c16e6d07b97b58488073b37e805e5f4c5cd71eff385520375a0fe31",
+      "after_sha256": "7515aea99c16e6d07b97b58488073b37e805e5f4c5cd71eff385520375a0fe31",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/skinning/singular.png",
+      "after": "engine/renderer/tests/reference/skinning/singular.png",
+      "before_sha256": "5aeebf851e4e8cc1630bd06a4773e9a8ec8efc8f2cc72abd52fa738a3782c669",
+      "after_sha256": "5aeebf851e4e8cc1630bd06a4773e9a8ec8efc8f2cc72abd52fa738a3782c669",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/skinning/start.png",
+      "after": "engine/renderer/tests/reference/skinning/start.png",
+      "before_sha256": "35f6a3ca253e181adddb50f75544696ded0f6a45439193e0b3154d2670fcde25",
+      "after_sha256": "35f6a3ca253e181adddb50f75544696ded0f6a45439193e0b3154d2670fcde25",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/1280x720.mask.bin",
+      "after": "engine/renderer/tests/reference/ui/1280x720.mask.bin",
+      "before_sha256": "994ac31893157fed6f5d30358c1548433a24f3e4920bdee6201434dd33f070ab",
+      "after_sha256": "994ac31893157fed6f5d30358c1548433a24f3e4920bdee6201434dd33f070ab",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/1280x720.png",
+      "after": "engine/renderer/tests/reference/ui/1280x720.png",
+      "before_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "after_sha256": "ec1f0e564877ae2b94b8f29f073a50809dcdcfd49449fd21e9439161191294e5",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/1920x1080.mask.bin",
+      "after": "engine/renderer/tests/reference/ui/1920x1080.mask.bin",
+      "before_sha256": "c5fb8c26893c20aeec6764ab2f1a92f93a923bd44b0970ef1d882c271cf5fe80",
+      "after_sha256": "c5fb8c26893c20aeec6764ab2f1a92f93a923bd44b0970ef1d882c271cf5fe80",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/1920x1080.png",
+      "after": "engine/renderer/tests/reference/ui/1920x1080.png",
+      "before_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "after_sha256": "91f01c6ddb5dcbe4c5fd04a063c5e209885ef2b0c48d64fbe6c2eb72f550644d",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/960x540.mask.bin",
+      "after": "engine/renderer/tests/reference/ui/960x540.mask.bin",
+      "before_sha256": "e5331e702ba7fd8c0cd6fe441b5b4b06fa89e60919a2ef86e9f47c891ec63e13",
+      "after_sha256": "e5331e702ba7fd8c0cd6fe441b5b4b06fa89e60919a2ef86e9f47c891ec63e13",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/960x540.png",
+      "after": "engine/renderer/tests/reference/ui/960x540.png",
+      "before_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "after_sha256": "3e53500c708bcfaa2ee8b61114c87efdadc94b0911259437fe09cbcf8f51a072",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/color.png",
+      "after": "engine/renderer/tests/reference/ui/color.png",
+      "before_sha256": "1d52fdeba3b1be115237fe157ae012a326555e1d738fd30a7dfd31ea6eb2c3f3",
+      "after_sha256": "1d52fdeba3b1be115237fe157ae012a326555e1d738fd30a7dfd31ea6eb2c3f3",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/provenance.json",
+      "after": "engine/renderer/tests/reference/ui/provenance.json",
+      "before_sha256": "bf9493d728c2dfe9542d6de502d65e5637c00ea36d42e61722fafcf982876d19",
+      "after_sha256": "daa57ba0c6f7a1c5975b04bd5f80c7f671fd5bb5e09994914614f0c76fdccc62",
+      "identical": false
+    },
+    {
+      "before": "engine/renderer/tests/reference/ui/scene.json",
+      "after": "engine/renderer/tests/reference/ui/scene.json",
+      "before_sha256": "a43c5716227f0ef361b56b2567487bcd09185bd9fc5712b8dc28adbe4926d229",
+      "after_sha256": "a43c5716227f0ef361b56b2567487bcd09185bd9fc5712b8dc28adbe4926d229",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reference_scene.json",
+      "after": "engine/renderer/tests/reference_scene.json",
+      "before_sha256": "ea4c2cbe36bf1484008ca25a14eb118369a5f383cf4880518618de628c172260",
+      "after_sha256": "ea4c2cbe36bf1484008ca25a14eb118369a5f383cf4880518618de628c172260",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/reload_scene.json",
+      "after": "engine/renderer/tests/reload_scene.json",
+      "before_sha256": "ab8d9f72423ae012f749929003bc690903cb5b2d54fdcfd7657045605517ca1b",
+      "after_sha256": "ab8d9f72423ae012f749929003bc690903cb5b2d54fdcfd7657045605517ca1b",
+      "identical": true
+    },
+    {
+      "before": "engine/renderer/tests/skinning_scene.json",
+      "after": "engine/renderer/tests/skinning_scene.json",
+      "before_sha256": "281b732a7d0ce87f52f7d67edfe8c22a404b6e42401c3933d828ac407983e97c",
+      "after_sha256": "281b732a7d0ce87f52f7d67edfe8c22a404b6e42401c3933d828ac407983e97c",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/fixture_geometry.json",
+      "after": "engine/runtime/tests/fixture_geometry.json",
+      "before_sha256": "a1ce9cf83bd0a9f596cf1e7aaa18743eb503dfa47dd182ecbdebb6beb0ca6cce",
+      "after_sha256": "a1ce9cf83bd0a9f596cf1e7aaa18743eb503dfa47dd182ecbdebb6beb0ca6cce",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/fixtures/hierarchy.glb",
+      "after": "engine/runtime/tests/fixtures/hierarchy.glb",
+      "before_sha256": "810aa5bd7ab00faed8480b52bb31e3bde81c54484e3bb361be621e941f1a2428",
+      "after_sha256": "810aa5bd7ab00faed8480b52bb31e3bde81c54484e3bb361be621e941f1a2428",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/hierarchy.json",
+      "after": "engine/runtime/tests/hierarchy.json",
+      "before_sha256": "17dafd134f3e0811864d79ae7d9c94a67953b25b6cd5cafffa4f98871e8f887e",
+      "after_sha256": "17dafd134f3e0811864d79ae7d9c94a67953b25b6cd5cafffa4f98871e8f887e",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/reference/actual.png",
+      "after": "engine/runtime/tests/reference/actual.png",
+      "before_sha256": "2289aa8dca6d1b9a951993577e2bf5554ea4ea1ee553d28531457626f12e4975",
+      "after_sha256": "2289aa8dca6d1b9a951993577e2bf5554ea4ea1ee553d28531457626f12e4975",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/reference/current.png",
+      "after": "engine/runtime/tests/reference/current.png",
+      "before_sha256": "214827bb532201a4468e1c9fd22f2637a86d2ba0e6e627219ad65a6f515437c3",
+      "after_sha256": "214827bb532201a4468e1c9fd22f2637a86d2ba0e6e627219ad65a6f515437c3",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/reference/previous.png",
+      "after": "engine/runtime/tests/reference/previous.png",
+      "before_sha256": "403d9f4b0f3ca769f4a3b9480083f1ced8d272e9ffa10afae659c1cac1f2eaf9",
+      "after_sha256": "403d9f4b0f3ca769f4a3b9480083f1ced8d272e9ffa10afae659c1cac1f2eaf9",
+      "identical": true
+    },
+    {
+      "before": "engine/runtime/tests/reference/provenance.json",
+      "after": "engine/runtime/tests/reference/provenance.json",
+      "before_sha256": "1e4ba627e8c0fe2d1bd92c02452ee61b1542521823104b325bc9eb7884c88f48",
+      "after_sha256": "984d4a10df785e3965706031aeb7bbc86dd933fbb92eedee06ef29482358c1bd",
+      "identical": false
+    },
+    {
+      "before": "engine/runtime/tests/reference_scene.json",
+      "after": "engine/runtime/tests/reference_scene.json",
+      "before_sha256": "f735382640c4b95068f44107f9ec4350bec47e732998f9bfa273ad978791d185",
+      "after_sha256": "f735382640c4b95068f44107f9ec4350bec47e732998f9bfa273ad978791d185",
+      "identical": true
+    },
+    {
+      "before": "game/tests/fixtures/courtyard.json",
+      "after": "examples/courtyard/tests/fixtures/courtyard.json",
+      "before_sha256": "840cd6d31a478d3bdd54d87f6d28ef831fe7daca2bd0e280c70b5d8090f7c2ba",
+      "after_sha256": "840cd6d31a478d3bdd54d87f6d28ef831fe7daca2bd0e280c70b5d8090f7c2ba",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_audio.py",
+      "after": "examples/courtyard/tools/assets/generate_audio.py",
+      "before_sha256": "013c5395f2771dec2c8d01571a295918d5270b2807abfb27fb2ecdfe0c785f43",
+      "after_sha256": "013c5395f2771dec2c8d01571a295918d5270b2807abfb27fb2ecdfe0c785f43",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_character.py",
+      "after": "examples/courtyard/tools/assets/generate_character.py",
+      "before_sha256": "f83e0d7d03b3b99bf13f3627284497737f0742e8170908f2d1ba2c597222d395",
+      "after_sha256": "f83e0d7d03b3b99bf13f3627284497737f0742e8170908f2d1ba2c597222d395",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_fixtures.py",
+      "after": "tools/assets/generate_fixtures.py",
+      "before_sha256": "f3281e960e00609e49720b0d871ecc46abbac8a90365a3b3d3c7664ca77da030",
+      "after_sha256": "f3281e960e00609e49720b0d871ecc46abbac8a90365a3b3d3c7664ca77da030",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_playable.py",
+      "after": "examples/courtyard/tools/assets/generate_playable.py",
+      "before_sha256": "580d4bee5ee9606680484e86d269e2a2a2f78c54ee65a53e633d38297b4bf5a7",
+      "after_sha256": "580d4bee5ee9606680484e86d269e2a2a2f78c54ee65a53e633d38297b4bf5a7",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_sandbox.py",
+      "after": "examples/courtyard/tools/assets/generate_sandbox.py",
+      "before_sha256": "df82633f69038c10c12bc5c8a6c1e10677480b8f1bf5553d6e445dc06bb43a11",
+      "after_sha256": "bc733a6b228683e081e8f50cffe71d51436ae548566b2da31a521f6b98ab0881",
+      "identical": false
+    },
+    {
+      "before": "tools/assets/generate_skin_fixture.py",
+      "after": "tools/assets/generate_skin_fixture.py",
+      "before_sha256": "96fb8819df270a24efb77c12bde528a018035c2f8c6b9dc9259c610b0fa88387",
+      "after_sha256": "96fb8819df270a24efb77c12bde528a018035c2f8c6b9dc9259c610b0fa88387",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_title.py",
+      "after": "examples/courtyard/tools/assets/generate_title.py",
+      "before_sha256": "33f6a6573ceed9be9a2539188cc4b1a509733ccbc88a711fd563015d117b60ae",
+      "after_sha256": "33f6a6573ceed9be9a2539188cc4b1a509733ccbc88a711fd563015d117b60ae",
+      "identical": true
+    },
+    {
+      "before": "tools/assets/generate_wav_fixtures.py",
+      "after": "tools/assets/generate_wav_fixtures.py",
+      "before_sha256": "cfcbebdbd0898ef20596bbb66d6c78bf85b1294cff33de017aa575a9a2a28cae",
+      "after_sha256": "cfcbebdbd0898ef20596bbb66d6c78bf85b1294cff33de017aa575a9a2a28cae",
+      "identical": true
+    },
+    {
+      "before": "tools/gpu/cube_reference.py",
+      "after": "tools/gpu/cube_reference.py",
+      "before_sha256": "c1b85df1277a6cadd574564671c5515fb67f8c0af9e97b9d89ef33e1522b655b",
+      "after_sha256": "6fc4486ef98d7827b491c646e483c04f0481bd3c6b13431c23fd5fd6e515ff55",
+      "identical": false
+    },
+    {
+      "before": "tools/gpu/scene_reference.py",
+      "after": "tools/gpu/scene_reference.py",
+      "before_sha256": "38f6861965c4824e5719bbd8127a06ba7eb899e1e970a27a2bf3b5522eaa1ea2",
+      "after_sha256": "14771d28d842b0ffb8683956e4af41bcceb61c40df721d9230ce4173f9b8b2af",
+      "identical": false
+    },
+    {
+      "before": "tools/gpu/skinning_reference.py",
+      "after": "tools/gpu/skinning_reference.py",
+      "before_sha256": "35724e1574968bd24abc05b0572dc22e7c51c5096dd0d5d0eb50b333aa81fccc",
+      "after_sha256": "35724e1574968bd24abc05b0572dc22e7c51c5096dd0d5d0eb50b333aa81fccc",
+      "identical": true
+    },
+    {
+      "before": "tools/gpu/test_ui_reference.py",
+      "after": "tools/gpu/test_ui_reference.py",
+      "before_sha256": "931f487171e1c31bc02287ca0facd992b44731998551e21d3ddf2863f025c613",
+      "after_sha256": "931f487171e1c31bc02287ca0facd992b44731998551e21d3ddf2863f025c613",
+      "identical": true
+    },
+    {
+      "before": "tools/gpu/ui_reference.py",
+      "after": "tools/gpu/ui_reference.py",
+      "before_sha256": "fbdd7a234f1a23ad9e12a68f23dc1027d355053edc9e395f3a769e4a346b3d6c",
+      "after_sha256": "bd4fb43311774ac9b263bd1b18c7a7bd26844fc665eb0d54d3c60641fd9f4105",
+      "identical": false
+    },
+    {
+      "before": "tools/shaders/reload_reference.py",
+      "after": "tools/shaders/reload_reference.py",
+      "before_sha256": "8fca07e9527694325e4f1d3d4a34a1f6f72820454245c2d1d551a4026a448f65",
+      "after_sha256": "8fca07e9527694325e4f1d3d4a34a1f6f72820454245c2d1d551a4026a448f65",
+      "identical": true
+    }
+  ],
+  "serialized_components": [
+    "game.AabbCollider",
+    "game.Character",
+    "game.Door",
+    "game.ExitTrigger",
+    "game.FollowCamera",
+    "game.GameSession",
+    "game.KeyPickup",
+    "game.LockedDoor"
+  ],
+  "input_names": {
+    "courtyard.json": {
+      "actions": [
+        "Orbit",
+        "Reset",
+        "Interact"
+      ],
+      "axes": [
+        "MouseYaw",
+        "MousePitch",
+        "WheelZoom",
+        "StickYaw",
+        "StickPitch",
+        "TriggerZoom",
+        "MoveX",
+        "MoveZ"
+      ],
+      "contexts": []
+    },
+    "orbit.json": {
+      "actions": [
+        "Orbit",
+        "Reset"
+      ],
+      "axes": [
+        "MouseYaw",
+        "MousePitch",
+        "WheelZoom",
+        "StickYaw",
+        "StickPitch",
+        "TriggerZoom"
+      ],
+      "contexts": []
+    },
+    "playable.json": {
+      "actions": [
+        "Orbit",
+        "Reset",
+        "Interact",
+        "UiPrevious",
+        "UiNext",
+        "UiClick",
+        "Pause"
+      ],
+      "axes": [
+        "MouseYaw",
+        "MousePitch",
+        "WheelZoom",
+        "StickYaw",
+        "StickPitch",
+        "TriggerZoom",
+        "MoveX",
+        "MoveZ"
+      ],
+      "contexts": [
+        "Menu",
+        "Game"
+      ]
+    },
+    "title.json": {
+      "actions": [
+        "Orbit",
+        "Reset",
+        "Interact",
+        "UiPrevious",
+        "UiNext",
+        "UiClick"
+      ],
+      "axes": [
+        "MouseYaw",
+        "MousePitch",
+        "WheelZoom",
+        "StickYaw",
+        "StickPitch",
+        "TriggerZoom",
+        "MoveX",
+        "MoveZ"
+      ],
+      "contexts": []
+    }
+  },
+  "source_commit": "7632f7cbf2ac605ab7f217f2f32b8e48b30c0a7d"
+}

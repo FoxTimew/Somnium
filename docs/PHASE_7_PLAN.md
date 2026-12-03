@@ -4,7 +4,9 @@
 
 Statut : **accepté**, précisions intégrées le 2 décembre 2026. Le moteur est le
 produit ; la cour reste un banc d'essai. Les lots 1 et 2 sont autorisés, puis arrêt
-au point de contrôle intermédiaire. Les capacités décrites restent à prouver.
+au point de contrôle intermédiaire. Les preuves de ces lots sont rassemblées
+dans le [bilan de migration](validation/phase-7/migration/README.md) ; les lots
+3 et 4 attendent la validation de ce point de contrôle.
 
 ## Ordre et critères
 

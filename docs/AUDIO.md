@@ -44,7 +44,7 @@ python tools/assets/generate_wav_fixtures.py --verify
 La régénération exige `--confirm-regeneration`. Les tests CPU ajoutent troncatures,
 formats refusés, tailles contradictoires, duplications de chunks, padding, limites
 d'allocation, `Failed`, demandes comptées et handles périmés. Les fixtures binaires
-sont sous LFS et leur [licence CC0](../assets/LICENSES.md) est consignée.
+sont sous LFS et leur [licence CC0](../examples/courtyard/assets/LICENSES.md) est consignée.
 
 ## Voix et sortie
 
@@ -168,7 +168,7 @@ session peut commencer au pas zéro, sans accepter de pas répété en cours de 
 Les trois WAV mono originaux CC0 sont produits de façon déterministe par
 `python tools/assets/generate_audio.py --verify` : impact de pas de 120 ms,
 ouverture de porte de 600 ms et ambiance bouclée de quatre secondes. Leur
-provenance et leurs empreintes sont versionnées sous `assets/audio/`.
+provenance et leurs empreintes sont versionnées sous `examples/courtyard/assets/audio/`.
 
 Character v3 et Door v3 portent leurs sons ponctuels, gain et distances ; un
 chemin vide les désactive pour les anciennes scènes migrées. Start prépare ces
