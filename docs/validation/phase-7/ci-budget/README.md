@@ -120,3 +120,27 @@ Durées des jobs GitHub, checkout compris : **36 min 23 s Windows** et
 **23 min 11 s Linux** (20:48:43–21:25:06 / 20:48:43–21:11:54 UTC).
 Le budget de 50 minutes porte sur le job requis, y compris les futures preuves
 de projet ; il sera contrôlé de nouveau après ajout du spike.
+
+## Décodage des captures — 3 décembre 2026
+
+L'inventaire avant/après a identifié un coût de l'outil de preuve : le lecteur
+PNG calculait tous les prédicteurs, dont Paeth, même pour les lignes sans filtre
+produites par le moteur. Ces lignes sont désormais copiées à l'identique ; CRC,
+format, dimensions, autres filtres et critères de comparaison restent inchangés.
+Un test indépendant mêle une ligne sans filtre et une ligne Up, avec débordement
+de canal et d'alpha, pour vérifier la dépendance à la ligne précédente.
+
+[Mesure locale Windows](png-reader.json), trois lectures alternées par image,
+sur les captures shipping du run `47083826441-1` ; médianes :
+
+| Extent | Avant (s) | Après (s) |
+| --- | ---: | ---: |
+| 960×540 | 1,280 | 0,0042 |
+| 1280×720 | 2,265 | 0,0063 |
+| 1920×1080 | 4,995 | 0,0141 |
+
+Tous les octets RGBA décodés sont identiques. L'inventaire de 154 PNG produit
+exactement le même rapport avec les deux lecteurs ; les oracles cube, scène et
+skinning sont vérifiés sans modifier leurs références ni leurs provenances.
+Cette micro-mesure ne remplace pas la durée du pipeline complet et ne retire
+aucune preuve du job requis.

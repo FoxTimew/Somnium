@@ -1,0 +1,70 @@
+{
+  "status": "validated",
+  "reader_sha256": [
+    "7a4147f70a51d662a9dc4543ba6b86b2aef3cdf57176a3f933dfe7ea9d43d02a",
+    "1b18c4af9e4a9740a8622a2e8f631b9a31739d09a22815d928407e4b121b574c"
+  ],
+  "measurement": "three alternating reads of the same captured PNG; reference bytes and thresholds unchanged",
+  "images": [
+    {
+      "image": "C:\\SomniumCI\\runs\\47083826441-1\\title-shipping-direct3d12\\title-960x540.png",
+      "png_sha256": "f0dac5cc00b962639c9e9db16c289bf0b6620d488d4c33637c8e2167071e9e63",
+      "rgba_sha256": "78f900227a606228db5979997da554f6371714122664181fb627f77274bcea01",
+      "extent": [
+        960,
+        540
+      ],
+      "before_seconds": [
+        1.2882255000295117,
+        1.2796497999806888,
+        1.2675962999928743
+      ],
+      "after_seconds": [
+        0.0040689000161364675,
+        0.004254400031641126,
+        0.0041767000220716
+      ],
+      "identical": true
+    },
+    {
+      "image": "C:\\SomniumCI\\runs\\47083826441-1\\title-shipping-direct3d12\\title-1280x720.png",
+      "png_sha256": "9482d3f18be251a6a81df477c5e654ca3d56b9df0c9e21f0a18c6148e0591af8",
+      "rgba_sha256": "a93541624c1f25c23a382c3366c2c4bbd175c23edc523ce52ab12a4517635427",
+      "extent": [
+        1280,
+        720
+      ],
+      "before_seconds": [
+        2.2651844000210986,
+        2.314868399989791,
+        2.2424712000065483
+      ],
+      "after_seconds": [
+        0.006348100025206804,
+        0.006318800034932792,
+        0.006779899995308369
+      ],
+      "identical": true
+    },
+    {
+      "image": "C:\\SomniumCI\\runs\\47083826441-1\\title-shipping-direct3d12\\title-1920x1080.png",
+      "png_sha256": "da6196dd4033eb0d5ca550d2f1686134e544e29b633bdcd67a3b65998455cfa6",
+      "rgba_sha256": "8f3112d4ab2c725374b23006320a80e3de0bc30d7f02054caa9bddad7ef7628a",
+      "extent": [
+        1920,
+        1080
+      ],
+      "before_seconds": [
+        4.9776165000512265,
+        5.116219600022305,
+        4.994618199998513
+      ],
+      "after_seconds": [
+        0.013822500011883676,
+        0.014087699993979186,
+        0.014377199986483902
+      ],
+      "identical": true
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 These CPU tests never claim to prove a rendered GPU image.
 """
 import tempfile
+import struct
+import zlib
 from pathlib import Path
 import unittest
 from types import SimpleNamespace
@@ -57,6 +59,24 @@ class ComparisonTests(unittest.TestCase):
             path.write_bytes(corrupted)
             with self.assertRaises(ValueError):
                 read_png(path)
+
+    def test_unfiltered_row_remains_available_to_later_up_filter(self):
+        # Two RGBA pixels per row. The second row is Up-filtered, with wraparound
+        # in both a color channel and alpha; this is independent of write_png.
+        rows = bytes([0, 10, 20, 30, 255, 40, 50, 60, 128,
+                      2, 5, 10, 15, 0, 250, 0, 1, 200])
+        expected = bytes([10, 20, 30, 255, 40, 50, 60, 128,
+                          15, 30, 45, 255, 34, 50, 61, 72])
+
+        def chunk(kind, data):
+            return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+        image = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 2, 2, 8, 6, 0, 0, 0))
+                 + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'mixed.png'
+            path.write_bytes(image)
+            self.assertEqual(read_png(path), (2, 2, expected))
 
     def test_reference_updates_require_explicit_local_consent(self):
         args = SimpleNamespace(confirm_reference_update=True, accept_capture="unused")

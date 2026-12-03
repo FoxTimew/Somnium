@@ -52,6 +52,12 @@ def read_png(path, *, allow_rgb=False):
         mode = rows[y * (stride + 1)]
         if mode > 4:
             raise ValueError("Invalid PNG filter")
+        if mode == 0:
+            # Engine captures use unfiltered rows. Copy their exact bytes rather
+            # than computing every PNG predictor for each channel.
+            start = y * (stride + 1) + 1
+            result[y * stride:(y + 1) * stride] = rows[start:start + stride]
+            continue
         for x in range(stride):
             index = y * stride + x
             left = result[index - channels] if x >= channels else 0
