@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "system": "windows",
+  "binary_source": "0bfba944271b84c112d36e42fce830ccb0813d4a",
+  "scope": "Same copied courtyard CPU test binaries; CTest serial versus four workers",
+  "iteration": { "tests": 6, "serial_seconds": 56.39, "parallel_seconds": 51.84, "passed": 6 },
+  "shipping": { "tests": 5, "serial_seconds": 7.94, "parallel_seconds": 4.40, "passed": 5 },
+  "limitations": "Single local comparison, not a statistical speedup guarantee. No timing-sensitive audio or window proof is parallelized."
+}

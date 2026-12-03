@@ -65,9 +65,12 @@ def main():
     cli = [sys.executable, engine / 'tools/projects/somnium.py']
     records = []
 
-    def run(label, command):
+    def run(label, command, *, cpu_tests=False):
         start = time.monotonic()
-        result = subprocess.run(list(map(str, command)), cwd=user, env=environment,
+        # These project tests read shared inputs; scenarios write their own report directory.
+        # Keep timing-sensitive audio/window proofs outside this parallel CPU-only batch.
+        command_environment = dict(environment, CTEST_PARALLEL_LEVEL=str(max(1, args.jobs))) if cpu_tests else environment
+        result = subprocess.run(list(map(str, command)), cwd=user, env=command_environment,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='replace')
         (output / (label + '.log')).write_text(result.stdout, encoding='utf-8')
         records.append(dict(step=label, seconds=round(time.monotonic() - start, 3), exit_code=result.returncode))
@@ -87,7 +90,7 @@ def main():
         if before is not None:
             compilation_metrics.write_report(output / 'compilation' / (preset + '.json'), before,
                 compilation_metrics.snapshot(environment), preset=preset, jobs=args.jobs, seconds=records[-1]['seconds'])
-        run(preset + '-cpu-tests', [*cli, 'test', project, *common, '--preset', preset])
+        run(preset + '-cpu-tests', [*cli, 'test', project, *common, '--preset', preset], cpu_tests=True)
         configurations = read_json(project / 'CMakeUserPresets.json')['configurePresets']
         build = Path(next(item['binaryDir'] for item in configurations if item['name'] == preset)
                      .replace('${sourceDir}', str(project)))
