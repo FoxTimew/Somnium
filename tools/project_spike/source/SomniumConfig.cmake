@@ -11,6 +11,8 @@ if(NOT sha_length EQUAL 40 OR NOT actual STREQUAL SPIKE_ENGINE_SHA)
     message(FATAL_ERROR "Engine checkout does not match the pinned full commit")
 endif()
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+# The spike supplies its own consumer and facade, independently of examples.
+set(SOMNIUM_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory("${SPIKE_ENGINE}" "${CMAKE_BINARY_DIR}/engine" EXCLUDE_FROM_ALL)
 add_library(spike_game_api INTERFACE)
 add_library(somnium::game_api ALIAS spike_game_api)
