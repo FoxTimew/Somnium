@@ -327,12 +327,20 @@ class Runner:
             count = msvc_dependencies(dependencies, self.build_dir(preset), ROOT)
             self.summary(f"{preset}: Ninja header dependencies belong to this checkout for {count} project objects")
 
-    def test(self, preset):
+    def ctest_batches(self, label, preset):
         command = [self.ctest, "--test-dir", self.build_dir(preset), "--output-on-failure", "--no-tests=error"]
+        # Offline build contracts own separate temporary trees and do not use SDL devices.
+        # Run only this pair concurrently; audio, snapshots and window timings stay serial.
+        self.call(label + "-tools", command + ["-L", "^(fonts|shaders)$",
+                  "--parallel", str(min(2, self.args.jobs))])
+        excluded = ["fonts", "shaders"]
         if SYSTEM == "Windows" and self.args.window_mode == "service":
-            command += ["-LE", "window"]
+            excluded.append("window")
             self.summary("Window tests: **non validé** (session 0/service); manual proof required")
-        self.call("test-" + preset, command, window=True)
+        self.call(label, command + ["-LE", "^(" + "|".join(excluded) + ")$"], window=True)
+
+    def test(self, preset):
+        self.ctest_batches("test-" + preset, preset)
         audio_path = self.build_dir(preset) / "audio-output.json"
         audio = json.loads(audio_path.read_text(encoding="utf-8"))
         self.summary(f"Audio {preset}: {audio['device_mix_exact_samples']} exact mixed samples, "
@@ -635,11 +643,7 @@ class Runner:
         self.configure("iteration", examples=False)
         self.build("iteration", report_name="engine-only")
         self.py("engine-only-graph", "tools/check_engine_only.py", self.build_dir("iteration"))
-        command = [self.ctest, "--test-dir", self.build_dir("iteration"),
-                   "--output-on-failure", "--no-tests=error"]
-        if SYSTEM == "Windows" and self.args.window_mode == "service":
-            command += ["-LE", "window"]
-        self.call("test-engine-only", command, window=True)
+        self.ctest_batches("test-engine-only", "iteration")
         self.summary("Engine-only iteration: graph, build and all autonomous CTest fixtures validated without examples")
 
     def project_spike(self):

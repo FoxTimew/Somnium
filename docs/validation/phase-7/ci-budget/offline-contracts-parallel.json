@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "system": "windows",
+  "binary_source": "03ad757bcbe626ce80851e399bc62e93f973b441",
+  "serial_ci_run": 47118783338,
+  "serial_iteration": { "font_seconds": 21.19, "shader_seconds": 13.79 },
+  "local_parallel_pair": { "workers": 2, "seconds": 19.13, "passed": 2 },
+  "ctest_partition": {
+    "debug": { "offline": 2, "sequential": 45, "total": 47 },
+    "release": { "offline": 2, "sequential": 45, "total": 47 },
+    "shipping": { "offline": 2, "sequential": 44, "total": 46 },
+    "iteration": { "offline": 2, "sequential": 52, "total": 54 }
+  },
+  "partition_check": "CTest JSON discovery with -L and -LE: disjoint sets, union exactly equal to the full graph for every preset",
+  "isolation": "Both offline contracts own unique temporary source/build directories. Remaining tests, including audio, snapshots and windows, remain sequential.",
+  "limitations": "Single local comparison to CI timings, with different concurrent system load; final pipeline duration is measured separately."
+}
